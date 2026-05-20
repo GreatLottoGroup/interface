@@ -6,7 +6,12 @@
     "dev": "next dev --experimental-https",
     "build": "next build",
     "start": "next start",
-    "lint": "next lint"
+    "lint": "next lint",
+    "test": "vitest",
+    "test:run": "vitest run",
+    "test:ui": "vitest --ui",
+    "test:coverage": "vitest run --coverage",
+    "test:contract": "vitest run --config vitest.contract.config.js"
   },
   "dependencies": {
     "@emotion/cache": "^11.13.5",
@@ -15,25 +20,46 @@
     "@mui/icons-material": "^6.1.9",
     "@mui/material": "^6.1.9",
     "@mui/material-nextjs": "^6.1.9",
+    "@radix-ui/react-slot": "^1.2.4",
     "@serwist/next": "^9.0.12",
     "@tanstack/react-query": "^5.29.0",
     "blo": "^1.1.1",
     "bootstrap": "^5.3.2",
     "bootstrap-icons": "^1.11.2",
+    "class-variance-authority": "^0.7.1",
+    "clsx": "^2.1.1",
     "connectkit": "^1.8.2",
     "dayjs": "^1.11.10",
+    "framer-motion": "^12.39.0",
+    "geist": "^1.7.0",
+    "lucide-react": "^1.16.0",
     "next": "^14.2.18",
     "next-intl": "^3.9.1",
     "react": "^18",
     "react-bootstrap": "^2.10.1",
     "react-dom": "^18",
+    "serwist": "^9.0.12",
+    "tailwind-merge": "^3.6.0",
     "viem": "^2.21.9",
-    "wagmi": "^2.13.3",
-    "serwist": "^9.0.12"
+    "wagmi": "^2.13.3"
   },
   "devDependencies": {
+    "@testing-library/jest-dom": "^6.6.3",
+    "@testing-library/react": "^16.1.0",
+    "@testing-library/user-event": "^14.5.2",
+    "@types/node": "25.9.0",
+    "@vitejs/plugin-react": "^4.3.4",
+    "@vitest/coverage-v8": "^2.1.8",
+    "@vitest/ui": "^2.1.8",
+    "autoprefixer": "^10.5.0",
     "eslint": "^8",
     "eslint-config-next": "^14.2.18",
-    "sass": "^1.69.5"
+    "eslint-plugin-jsx-a11y": "^6.10.2",
+    "eslint-plugin-react-hooks": "^5.0.0",
+    "jsdom": "^25.0.1",
+    "postcss": "^8.5.15",
+    "sass": "^1.69.5",
+    "tailwindcss": "^3.4.19",
+    "vitest": "^2.1.8"
   }
 }

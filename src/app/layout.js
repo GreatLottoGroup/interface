@@ -1,12 +1,9 @@
 'use client';
 
 import { useState } from 'react';
-import { AppRouterCacheProvider } from '@mui/material-nextjs/v14-appRouter';
-//import { Inter } from 'next/font/google'
-import 'bootstrap/dist/css/bootstrap.min.css'
-import 'bootstrap-icons/font/bootstrap-icons.min.css'
 import './globals.css'
-//const inter = Inter({ subsets: ['latin'] })
+
+import { fontSans, fontMono } from './styles/fonts';
 
 import { useDark } from "./hooks/dark";
 import { DarkContext, ToggleDarkContext } from './hooks/darkContext';
@@ -27,9 +24,9 @@ export default function RootLayout({ children }) {
     const {locale, switchLocale, messages} = useI18nLocale()
     const {isMobile, isTablet, isDesktop} = useMediaQueryContext()
     const [bottomSpace, setBottomSpace] = useState(0)
-    
+
   return (
-    <html lang={locale} data-bs-theme={isDark ? 'dark' : 'light'} >
+    <html lang={locale} className={`dark ${fontSans.variable} ${fontMono.variable}`}>
         <head>
             <meta charSet="utf-8" />
             <meta httpEquiv="X-UA-Compatible" content="IE=edge,chrome=1" />
@@ -44,7 +41,7 @@ export default function RootLayout({ children }) {
             <meta name="apple-mobile-web-app-status-bar-style" content="default" />
             <meta name="apple-mobile-web-app-title" content="Great Lotto" />
             <meta name="mobile-web-app-capable" content="yes" />
-            <meta name="theme-color" content="#ffffff" />		
+            <meta name="theme-color" content="#0A0E1A" />
             <meta name="format-detection" content="telephone=no" />
             <meta name="apple-touch-fullscreen" content="yes"/>
 
@@ -60,7 +57,6 @@ export default function RootLayout({ children }) {
 
         </head>
         <body>
-        <AppRouterCacheProvider>
             <IsMobileContext.Provider value={isMobile}>
             <IsTabletContext.Provider value={isTablet}>
             <IsDesktopContext.Provider value={isDesktop}>
@@ -70,19 +66,18 @@ export default function RootLayout({ children }) {
                     <ToggleDarkContext.Provider value={toggleDarkMode}>
                         <LocaleContext.Provider value={locale}>
                             <SwitchLocaleContext.Provider value={switchLocale}>
-                                <NextIntlClientProvider locale={locale} messages={messages}>
+                                <NextIntlClientProvider locale={locale} messages={messages} timeZone="UTC">
                                     {children}
                                 </NextIntlClientProvider>
                             </SwitchLocaleContext.Provider>
                         </LocaleContext.Provider>
                     </ToggleDarkContext.Provider>
-                </DarkContext.Provider>    
+                </DarkContext.Provider>
             </SetBottomSpaceContext.Provider>
-            </BottomSpaceContext.Provider>    
+            </BottomSpaceContext.Provider>
             </IsDesktopContext.Provider>
             </IsTabletContext.Provider>
             </IsMobileContext.Provider>
-        </AppRouterCacheProvider>    
         </body>
     </html>
   )

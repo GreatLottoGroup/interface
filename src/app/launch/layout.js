@@ -10,7 +10,6 @@ import { getDefaultConfig, ConnectKitProvider  } from 'connectkit';
 import Image from 'next/image'
 import { blo } from "blo";
 
-import { DarkContext } from '@/hooks/darkContext';
 import { LocaleContext } from '@/hooks/localeContext'
  
 hardhat.name = "Localhost 8545";
@@ -33,9 +32,9 @@ const cnf = getDefaultConfig({
     infuraId: process.env.NEXT_PUBLIC_INFURA_ID,
     alchemyId:  process.env.NEXT_PUBLIC_ALCHEMY_ID,
     chains: [
-        holesky, 
-        sepolia,
-        //hardhat, 
+        //holesky, 
+        //sepolia,
+        hardhat, 
         //mainnet
     ],
     walletConnectProjectId: process.env.NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID,
@@ -64,15 +63,28 @@ const connectKitLanguage = {
     'zh-HK': 'zh-CN',
 }
 
+const ckCustomTheme = {
+    '--ck-body-background':           'var(--bg-elevated)',
+    '--ck-body-background-secondary': 'var(--bg-base)',
+    '--ck-body-color':                'var(--text-primary)',
+    '--ck-body-color-muted':          'var(--text-secondary)',
+    '--ck-primary-button-background': 'var(--bg-overlay)',
+    '--ck-primary-button-color':      'var(--text-primary)',
+    '--ck-primary-button-hover-background': 'rgba(0, 229, 255, 0.08)',
+    '--ck-secondary-button-background': 'var(--bg-overlay)',
+    '--ck-secondary-button-color':      'var(--text-primary)',
+    '--ck-focus-color':               'var(--accent-cyan)',
+    '--ck-border-radius':             'var(--radius-md)',
+}
+
 export default function AppLayout({ children }) {
 
-    const isDark = useContext(DarkContext)
     const locale = useContext(LocaleContext)
 
   return (
     <WagmiProvider config={config}>
-        <QueryClientProvider client={queryClient}> 
-            <ConnectKitProvider theme="default" mode={isDark ? 'dark' : 'light'} options={{
+        <QueryClientProvider client={queryClient}>
+            <ConnectKitProvider mode="dark" customTheme={ckCustomTheme} options={{
                 customAvatar: MyAvatar,
                 language: connectKitLanguage[locale]
             }}

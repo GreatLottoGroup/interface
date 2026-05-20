@@ -1,24 +1,13 @@
 // dark.js
-import { useState, useEffect } from 'react';
+//
+// Dark mode is locked to ON during the UI redesign (Stage 1).
+// `toggleDarkMode` is a no-op so existing consumers (Setting panel, Header, etc.)
+// keep compiling. The Setting toggle is removed during Stage 2 along with
+// dark.js itself in Stage 5 cleanup.
 
 export function useDark() {
-
-    const [isDark, setIsDark] = useState(false);
-
-    const toggleDarkMode = (val) => {
-        val = Boolean(val);
-        setIsDark(val);
-        localStorage.setItem('global-isDark', val);
-    }    
-
-    useEffect(() => {
-        setIsDark(localStorage.getItem('global-isDark') == 'true' ? true : false)
-    }, []);
-
-
     return {
-        isDark,
-        toggleDarkMode,
-    }
-
+        isDark: true,
+        toggleDarkMode: () => {},
+    };
 }
