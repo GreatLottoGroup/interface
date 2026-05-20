@@ -1,292 +1,238 @@
 'use client';
+
 import { useContext, useState, useEffect } from 'react';
 import { useAccount, useConfig } from 'wagmi'
+import { Loader2 } from 'lucide-react';
 
-import  useCoin  from '@/launch/hooks/coin'
-import './payCoin.css'
-
+import useCoin from '@/launch/hooks/coin'
+import useAddress from '@/launch/hooks/address'
 import { parseAmount, getCoinListByIsEth } from '@/launch/hooks/globalVars'
-import useAddress from "@/launch/hooks/address"
+import { coinShow, coinIcon } from '@/launch/components/coinShow'
 import WriteBtn from '@/launch/components/writeBtn'
 import { SetGlobalToastContext } from '@/launch/hooks/globalToastContext'
 import usdtABI from '@/abi/usdt_abi.json'
-import { coinShow, coinIcon } from "@/launch/components/coinShow"
-
-import { Stack, Radio, RadioGroup, FormControlLabel, FormControl, Select, MenuItem, Checkbox, InputLabel, CircularProgress } from '@mui/material';
-import { IsMobileContext } from '@/hooks/mediaQueryContext';
+import { cn } from '@/lib/cn'
 
 const usdtIncreaseAllowance = (abi, val, chainId, allowance) => {
-    if(chainId != 11155111){
-        abi = usdtABI;
-    }
-    if(allowance > 0n){
-        val = 0n;
-    }
+    if (chainId !== 11155111) abi = usdtABI;
+    if (allowance > 0n) val = 0n;
     return [abi, val];
-}
+};
 
 export function usePayCoin(payCoin, setPayCoin) {
-
     const { getAllowance, increaseAllowance, getBalance, error, isLoading, isSuccess, isPending, isConfirm } = useCoin();
     const { getApproveSpender, getIsEthCoin } = useAddress();
-
-    const setGlobalToast = useContext(SetGlobalToastContext)
-
+    const setGlobalToast = useContext(SetGlobalToastContext);
     const config = useConfig();
     const chainId = config.state.chainId;
 
     const updatePayCoin = async (t) => {
         let allowance, balance;
-        let newPayCoin = {...payCoin};
-
-        if(!t || t == 'allowance'){
+        const newPayCoin = { ...payCoin };
+        if (!t || t === 'allowance') {
             allowance = await getAllowance(getApproveSpender(payCoin.name), payCoin.address);
             newPayCoin.allowance = allowance;
         }
-        if(!t || t == 'balance'){
+        if (!t || t === 'balance') {
             balance = await getBalance(null, payCoin.address);
-            newPayCoin.balance = balance
+            newPayCoin.balance = balance;
         }
-
-        setPayCoin(newPayCoin)
-        return [balance, allowance]
-    }
+        setPayCoin(newPayCoin);
+        return [balance, allowance];
+    };
 
     const payExecute = async (payAction, payPermitAction, payAmount) => {
-        let _isEth = getIsEthCoin(payCoin.address);
-        if(!_isEth){
+        const _isEth = getIsEthCoin(payCoin.address);
+        if (!_isEth) {
             payAmount = parseAmount(payAmount, payCoin.decimals);
         }
 
-        // balance
-        if(payCoin.balance < payAmount){
-            setGlobalToast({
-                status: 'error',
-                subTitle: 'pay',
-                message: 'balance is not enough'
-            })
+        if (payCoin.balance < payAmount) {
+            setGlobalToast({ status: 'error', subTitle: 'pay', message: 'balance is not enough' });
             return false;
         }
 
         let txPay;
-        if(payCoin.allowance >= payAmount){
-            // pay
+        if (payCoin.allowance >= payAmount) {
             txPay = await payAction(payCoin, payAmount);
-        }else{
-            //console.log(payCoin.isPermit)
-            if(payCoin.isPermit){
-                // permit
-                // pay by permit
-                txPay = await payPermitAction(payCoin, payAmount)
-            }else{
-                // allowance
-                let val = payCoin.balance;
-                let abi;
-                if(payCoin.name == 'USDT'){
-                    [abi, val] = usdtIncreaseAllowance(abi, val, chainId, payCoin.allowance);
-                }
-                let tx = await increaseAllowance(getApproveSpender(payCoin.name), val, payCoin.address, abi)
-                if(tx){
-                    let [, _a] = await updatePayCoin('allowance')
-                    if(_a < payAmount){
-                        setGlobalToast({
-                            status: 'error',
-                            subTitle: 'pay',
-                            message: 'allowance is not enough, please try again'
-                        })
-                        return false;
-                    }    
-                }else{
-                    return false;
-                }
-                // pay
-                txPay = await payAction(payCoin, payAmount);
+        } else if (payCoin.isPermit) {
+            txPay = await payPermitAction(payCoin, payAmount);
+        } else {
+            let val = payCoin.balance;
+            let abi;
+            if (payCoin.name === 'USDT') {
+                [abi, val] = usdtIncreaseAllowance(abi, val, chainId, payCoin.allowance);
             }
+            const tx = await increaseAllowance(getApproveSpender(payCoin.name), val, payCoin.address, abi);
+            if (!tx) return false;
+            const [, _a] = await updatePayCoin('allowance');
+            if (_a < payAmount) {
+                setGlobalToast({ status: 'error', subTitle: 'pay', message: 'allowance is not enough, please try again' });
+                return false;
+            }
+            txPay = await payAction(payCoin, payAmount);
         }
 
-        if(txPay){
-            await updatePayCoin()
-        }else{
-            console.log('error---');
-        }
-
+        if (txPay) await updatePayCoin();
         return txPay;
-    }
+    };
 
-
-    return {
-        updatePayCoin,
-        payExecute, 
-
-        error,
-        isLoading,
-        isSuccess,
-        isPending,
-        isConfirm
-    }
+    return { updatePayCoin, payExecute, error, isLoading, isSuccess, isPending, isConfirm };
 }
 
-export function PayCoin({payCoin, setPayCoin, setCurrentBlock, isEth, setIsEth}) {
-    const { address: accountAddress } = useAccount()
+export function PayCoin({ payCoin, setPayCoin, setCurrentBlock, isEth, setIsEth }) {
+    const { address: accountAddress } = useAccount();
     const config = useConfig();
     const chainId = config.state.chainId;
 
     const { getAllowance, increaseAllowance, getBalance, isLoading, isPending } = useCoin();
     const { getApproveSpender, CoinList, getIsEthCoin } = useAddress();
-    
+
     const [coinList, setCoinList] = useState([]);
     const [isSelectLoading, setIsSelectLoading] = useState(false);
 
-    const getCoinList = (isEth) => {
-        let list = getCoinListByIsEth(isEth, CoinList);
-        setCoinList(list);
-     }
+    const refreshCoinList = (eth) => setCoinList(getCoinListByIsEth(eth, CoinList));
 
     const changeCoin = async (coin) => {
         setIsSelectLoading(true);
         try {
-            if(!coin){
+            if (!coin) {
                 setPayCoin({});
-            }else{
-                let coinData = {...CoinList[coin]}
-                coinData.name = coin
-
-                let allowance = await getAllowance(getApproveSpender(coin), coinData.address)
-                coinData.allowance = allowance
-
-                let balance = await getBalance(null, coinData.address)
-                coinData.balance = balance
-
-                setPayCoin(coinData);
-                if(setIsEth){
-                    setIsEth(getIsEthCoin(coinData.name));
-                }
+                return;
             }
+            const coinData = { ...CoinList[coin], name: coin };
+            coinData.allowance = await getAllowance(getApproveSpender(coin), coinData.address);
+            coinData.balance   = await getBalance(null, coinData.address);
+            setPayCoin(coinData);
+            if (setIsEth) setIsEth(getIsEthCoin(coinData.name));
         } finally {
             setIsSelectLoading(false);
         }
-    }
+    };
 
     const increaseCoinAllowance = async () => {
         let val = payCoin.balance;
         let abi;
-        if(payCoin.name == 'USDT'){
+        if (payCoin.name === 'USDT') {
             [abi, val] = usdtIncreaseAllowance(abi, val, chainId, payCoin.allowance);
         }
-        let approveSpender = getApproveSpender(payCoin.name);
-        let tx = await increaseAllowance(approveSpender, val, payCoin.address, abi)
-        if(tx){
-            let newCoin = {...payCoin};
-            newCoin.allowance = await getAllowance(approveSpender, payCoin.address)
-            setPayCoin(newCoin) 
-            setCurrentBlock()
+        const approveSpender = getApproveSpender(payCoin.name);
+        const tx = await increaseAllowance(approveSpender, val, payCoin.address, abi);
+        if (tx) {
+            const newCoin = { ...payCoin, allowance: await getAllowance(approveSpender, payCoin.address) };
+            setPayCoin(newCoin);
+            setCurrentBlock();
         }
-    }
+    };
 
     useEffect(() => {
-
-        console.log('useEffect~')
-        getCoinList(isEth);  
+        refreshCoinList(isEth);
         setPayCoin({});
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [accountAddress])
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [accountAddress]);
 
-    const isMobile = useContext(IsMobileContext);
+    const allowanceDisplay = (payCoin?.allowance > payCoin?.balance) ? payCoin?.balance : payCoin?.allowance;
+    const showIncreaseBtn = payCoin?.name && (payCoin?.allowance < payCoin?.balance) && !payCoin?.isPermit;
+    const canTogglePermit = payCoin?.isPermit && (payCoin?.allowance < payCoin?.balance);
 
     return (
-        <Stack 
-            direction={isMobile ? "column" : "row"} 
-            spacing={2}
-        >
-            <Stack sx={{ width: isMobile ? '100%' : '50%' }}>
-                {setIsEth && (
-                    <FormControl>
-                        <RadioGroup
-                            row
-                            value={isEth}
-                            onChange={(e) => {
-                                const newValue = e.target.value === 'true';
-                                setIsEth(newValue);
-                                getCoinList(newValue);
-                            }}
-                        >
-                            <FormControlLabel 
-                                value={false} 
-                                control={<Radio />} 
-                                label="Stable Coin" 
-                            />
-                            <FormControlLabel 
-                                value={true} 
-                                control={<Radio />} 
-                                label="ETH Coin" 
-                            />
-                        </RadioGroup>
-                    </FormControl>
-                )}
+        <div className="flex flex-col gap-4">
+            {/* Stable / ETH tab */}
+            {setIsEth && (
+                <div className="inline-flex p-1 rounded-md border border-border-subtle bg-bg-overlay self-start">
+                    {[
+                        { v: false, label: 'Stable Coin' },
+                        { v: true,  label: 'ETH Coin' },
+                    ].map(({ v, label }) => {
+                        const active = isEth === v;
+                        return (
+                            <button
+                                key={String(v)}
+                                type="button"
+                                onClick={() => { setIsEth(v); refreshCoinList(v); }}
+                                className={cn(
+                                    'h-8 px-4 rounded text-sm transition-all',
+                                    active
+                                        ? 'bg-bg-base text-fg shadow-[inset_0_0_0_1px_var(--border-strong)]'
+                                        : 'text-fg-secondary hover:text-fg'
+                                )}
+                            >
+                                {label}
+                            </button>
+                        );
+                    })}
+                </div>
+            )}
 
-                <Stack spacing={isMobile ? 2 : 1} direction={isMobile ? "row" : "column"}>
-                    <FormControl sx={{ mt: 3, width: '70%' }} size="small">
-                        <InputLabel>Select Coin</InputLabel>
-                        <Select
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                {/* Coin select */}
+                <div className="flex flex-col gap-1.5">
+                    <span className="text-xs uppercase tracking-wider text-fg-muted">Pay with</span>
+                    <div className="relative">
+                        <select
                             value={payCoin.name || ''}
                             onChange={(e) => changeCoin(e.target.value)}
-                            label="Select Coin"
                             disabled={isSelectLoading}
-                            endAdornment={isSelectLoading && (
-                                <CircularProgress 
-                                    size={20} 
-                                    sx={{ 
-                                        position: 'absolute',
-                                        right: 25,
-                                        top: 'calc(50% - 10px)'
-                                    }} 
-                                />
+                            className={cn(
+                                'w-full h-10 pl-3 pr-9 rounded-md text-sm',
+                                'border border-border-subtle bg-bg-overlay text-fg',
+                                'appearance-none cursor-pointer',
+                                'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-cyan',
+                                'disabled:opacity-60'
                             )}
                         >
-                            {coinList.map(name =>
-                                <MenuItem key={name} value={name}>
-                                    {coinIcon(name)}
-                                    {name}
-                                </MenuItem>
-                            )}
-                        </Select>
-                    </FormControl>
+                            <option value="">Select coin</option>
+                            {coinList.map((name) => (
+                                <option key={name} value={name}>{name}</option>
+                            ))}
+                        </select>
+                        <span aria-hidden className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-fg-muted text-xs">
+                            {isSelectLoading ? <Loader2 size={14} className="animate-spin" /> : '▾'}
+                        </span>
+                    </div>
 
-                    {payCoin.isPermit && (payCoin?.allowance < payCoin?.balance) && (
-                        <FormControlLabel
-                            sx={{ width: '30%' }}
-                            control={
-                                <Checkbox
-                                    checked={payCoin?.isPermit || false}
-                                    onChange={(e) => {
-                                        let coinData = {...payCoin}
-                                        coinData.isPermit = e.target.checked
-                                        setPayCoin(coinData)
-                                    }}
-                                />
-                            }
-                            label="Permit Pay"
-                        />
+                    {canTogglePermit && (
+                        <label className="mt-2 inline-flex items-center gap-2 cursor-pointer text-sm text-fg-secondary select-none">
+                            <input
+                                type="checkbox"
+                                checked={payCoin?.isPermit || false}
+                                onChange={(e) => setPayCoin({ ...payCoin, isPermit: e.target.checked })}
+                                className="h-4 w-4 accent-accent-cyan"
+                            />
+                            <span>Use Permit (no allowance tx)</span>
+                        </label>
                     )}
-                </Stack>
-                
-            </Stack>
+                </div>
 
-            <Stack sx={{ 
-                width: isMobile ? '100%' : '50%', 
-                overflow: 'hidden'
-            }}>
-                {payCoin?.name && (
-                    <>
-                        <div className='mb-1'>Balance: {coinShow(payCoin.name, payCoin.balance, null, payCoin.address)}</div>
-                        <div className='mb-2'>Allowance: {coinShow(payCoin.name, ((payCoin?.allowance > payCoin?.balance) ? payCoin?.balance : payCoin?.allowance), null, payCoin.address)}</div>
-
-                        {(payCoin?.allowance < payCoin?.balance) && (!payCoin?.isPermit) && (
-                            <WriteBtn action={increaseCoinAllowance} isLoading={isLoading || isPending} className="increaseBtn" color="success" size="small" variant="outlined"> Increase Allowance </WriteBtn>
-                        )}
-                    </>
-                )}
-            </Stack>
-        </Stack>
-    )
+                {/* Balance / Allowance */}
+                <div className="flex flex-col gap-2">
+                    {payCoin?.name ? (
+                        <>
+                            <div className="flex items-center gap-2">
+                                <span className="text-xs uppercase tracking-wider text-fg-muted w-20 shrink-0">Balance</span>
+                                <span className="truncate">{coinShow(payCoin.name, payCoin.balance, null, payCoin.address)}</span>
+                            </div>
+                            <div className="flex items-center gap-2">
+                                <span className="text-xs uppercase tracking-wider text-fg-muted w-20 shrink-0">Allowance</span>
+                                <span className="truncate">{coinShow(payCoin.name, allowanceDisplay, null, payCoin.address)}</span>
+                            </div>
+                            {showIncreaseBtn && (
+                                <WriteBtn
+                                    action={increaseCoinAllowance}
+                                    isLoading={isLoading || isPending}
+                                    variant="secondary"
+                                    size="sm"
+                                    className="self-start mt-1"
+                                >
+                                    Increase Allowance
+                                </WriteBtn>
+                            )}
+                        </>
+                    ) : (
+                        <span className="text-sm text-fg-muted">Select a coin to see balance & allowance.</span>
+                    )}
+                </div>
+            </div>
+        </div>
+    );
 }

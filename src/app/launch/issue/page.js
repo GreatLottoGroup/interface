@@ -1,169 +1,208 @@
 'use client';
 
-import { useState, useEffect, useContext } from 'react'
-import { Stack, Box, Button, Typography } from '@mui/material';
-import { IsMobileContext } from '@/hooks/mediaQueryContext';
+import { useState, useEffect } from 'react'
+import { RefreshCw } from 'lucide-react'
 
-import { Multiple, Periods} from './components/multiple'
-import { BallSelect, BallGroup, sumCount} from './components/ball'
+import { Multiple, Periods } from './components/multiple'
+import { BallSelect, BallGroup, sumCount } from './components/ball'
 import BlockNumberSelect from './components/blockNumber'
 import { PayCoin } from './components/payCoin'
 import Issue from './components/issue'
 import Channel from './components/channel'
-import  useCurrentBlock  from '@/launch/hooks/currentBlock'
-import './page.css'
-import TotalShow from './components/totalShow';
-import { PricePerCount, PricePerCountEth, formatAmount, parseAmount } from '@/launch/hooks/globalVars'
-import { amount, usd, eth, gldc } from "@/launch/components/coinShow"
+import TotalShow from './components/totalShow'
+
+import useCurrentBlock from '@/launch/hooks/currentBlock'
 import useDaoCoin from '@/launch/hooks/contracts/DaoCoin'
+import { PricePerCount, PricePerCountEth, formatAmount, parseAmount } from '@/launch/hooks/globalVars'
+import { amount, usd, eth, gldc } from '@/launch/components/coinShow'
+import { Button } from '@/components/ui/button'
+import { cn } from '@/lib/cn'
+
+function StepHeader({ index, title, subtitle }) {
+    return (
+        <div className="mb-4 flex items-baseline gap-3 flex-wrap">
+            <span className="font-mono text-xs uppercase tracking-[0.16em] text-accent-cyan">
+                STEP 0{index}
+            </span>
+            <h2 className="text-lg md:text-xl font-semibold tracking-tight">{title}</h2>
+            {subtitle && (
+                <span className="text-sm text-fg-secondary">{subtitle}</span>
+            )}
+        </div>
+    );
+}
+
+function Section({ children, className }) {
+    return (
+        <section
+            className={cn(
+                'rounded-lg border border-border-subtle',
+                'bg-gradient-to-b from-white/[0.03] to-white/[0.01]',
+                'backdrop-blur-sm',
+                'p-4 md:p-6',
+                'mb-5',
+                className
+            )}
+        >
+            {children}
+        </section>
+    );
+}
+
+function StatCard({ label, value, sub }) {
+    return (
+        <div className="rounded-md border border-border-subtle bg-bg-overlay/40 p-3">
+            <div className="text-xs uppercase tracking-wider text-fg-muted mb-1">{label}</div>
+            <div className="text-base font-semibold text-fg">{value}</div>
+            {sub && <div className="text-xs text-fg-muted mt-1">{sub}</div>}
+        </div>
+    );
+}
 
 export default function IssueTicket() {
 
-    const [numberList, setNumberList] = useState([])
-    const [multiple, setMultiple] = useState(1)
-    const [periods, setPeriods] = useState(1)
-    const [lotteryBlockNumber, setLotteryBlockNumber] = useState(0)
-    const [payCoin, setPayCoin] = useState({})
-    const [channel, setChannel] = useState(0)
-    const [isEth, setIsEth] = useState(false)
+    const [numberList, setNumberList] = useState([]);
+    const [multiple,   setMultiple]   = useState(1);
+    const [periods,    setPeriods]    = useState(1);
+    const [lotteryBlockNumber, setLotteryBlockNumber] = useState(0);
+    const [payCoin,    setPayCoin]    = useState({});
+    const [channel,    setChannel]    = useState(0);
+    const [isEth,      setIsEth]      = useState(false);
+    const [daoReward,  setDaoReward]  = useState(0);
 
-    const [daoReward, setDaoReward] = useState(0)
+    const { currentBlock, setCurrentBlock } = useCurrentBlock();
+    const { getMintShares } = useDaoCoin();
 
-    const {currentBlock, setCurrentBlock} = useCurrentBlock()
-    const { getMintShares } = useDaoCoin()
-
-    const isMobile = useContext(IsMobileContext);
-
-    const sumTotalCount = () => {
-        return sumCount(numberList) * BigInt(multiple * periods);
-    }
-    const getPricePerCount = () => {
-        return isEth ? formatAmount(PricePerCountEth) * 1 : Number(PricePerCount);
-    }
+    const sumTotalCount = () => sumCount(numberList) * BigInt(multiple * periods);
+    const getPricePerCount = () => isEth ? formatAmount(PricePerCountEth) * 1 : Number(PricePerCount);
     const sumTotalPrice = () => {
-        let price = isEth ? PricePerCountEth : PricePerCount;
-        let totalPrice = sumTotalCount() * price;
-        return totalPrice;
-    }
+        const price = isEth ? PricePerCountEth : PricePerCount;
+        return sumTotalCount() * price;
+    };
 
-    const getDaoReward = async () => {
+    const refreshDaoReward = async () => {
         let price = sumTotalPrice();
-        if(!isEth){
-            price = parseAmount(sumTotalPrice());
-        }
-        if(price > 0){
-            let reward = await getMintShares(price, isEth);
+        if (!isEth) price = parseAmount(sumTotalPrice());
+        if (price > 0) {
+            const reward = await getMintShares(price, isEth);
             setDaoReward(reward);
-        }else{
+        } else {
             setDaoReward(0);
         }
-    }
+    };
 
     useEffect(() => {
+        refreshDaoReward();
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [numberList, multiple, periods, isEth]);
 
-        console.log('useEffect~')
-        getDaoReward();  
-
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [numberList, multiple, periods, isEth])
-
-
-  return (
-    <>
-    
-        <BallSelect numberList={numberList} setNumberList={setNumberList}/>
-
-        <BallGroup numberList={numberList} setNumberList={setNumberList}/>
-
-        <div className='border px-3 py-3 mb-3'>
-            <Stack direction={isMobile ? 'column' : 'row'} spacing={isMobile ? 1 : 3}>
-                <Stack direction='row' spacing={3} sx={{ width: isMobile ? '100%' : '60%' }}>
-                    <Box sx={{ width: '50%' }}>                        
-                        <Typography variant="subtitle1" sx={{ fontWeight: 600, mb: 0.5 }}>Current Block Number</Typography>
-                        <div className='mt-2 mb-2'>
-                            {currentBlock?.number?.toString()}
-                            <Button
-                                variant="outlined"
-                                color="inherit"
-                                size="small"
-                                sx={{ ml: 2 }}
-                                onClick={()=>{setCurrentBlock()}}
-                            >
-                                ReLoad
-                            </Button>
-                        </div>
-                    </Box>
-                    <Box sx={{ width: '50%' }}>
-                        <BlockNumberSelect setLotteryBlockNumber={setLotteryBlockNumber} lotteryBlockNumber={lotteryBlockNumber} currentBlock={currentBlock}/>
-                    </Box>
-                </Stack>
-                <Stack direction='row' spacing={3} sx={{ width: isMobile ? '100%' : '40%' }}>
-                    <Box sx={{ width: '50%'}}>
-                        <Periods periods={periods} setPeriods={setPeriods} />
-                    </Box>
-
-                    <Box sx={{ width: '50%'}}>
-                        <Multiple multiple={multiple} setMultiple={setMultiple} />
-                    </Box>
-                </Stack>
-            </Stack>
-        </div>
-        
-        <div className='border px-3 py-3 mb-3'>
-            <Stack spacing={1}>
-                <Box>
-                    <Typography component="span" variant="subtitle1" sx={{ fontWeight: 600, mr: 1 }}>Sum Count:</Typography>
-                    <Typography component="span" variant="subtitle1" sx={{ fontWeight: 600, mr: 1 }}>{amount(sumTotalCount(), true)}</Typography>
-                    <Typography component="span" color="text.secondary"> = {sumCount(numberList).toString()} (Balls) * {periods} (Periods) * {multiple} (Multiple)</Typography>
-                </Box>
-                <Box>
-                    <Typography component="span" variant="subtitle1" sx={{ fontWeight: 600, mr: 1 }}>Sum Price:</Typography>
-                    <Typography component="span" variant="subtitle1" sx={{ fontWeight: 600, mr: 1 }}>{isEth ? eth(sumTotalPrice()) : usd(sumTotalPrice(), true)}</Typography>
-                    <Typography component="span" color="text.secondary"> = {sumTotalCount().toString()} (Sum Count) * {getPricePerCount()} (Per Count Price)</Typography>
-                </Box>
-                <Box>
-                    <Typography component="span" variant="subtitle1" sx={{ fontWeight: 600, mr: 1 }}>DAO Reward:</Typography>
-                    <Typography component="span" variant="subtitle1" sx={{ fontWeight: 600, mr: 1 }}>{gldc(daoReward)}</Typography>
-                </Box>
-
-                <TotalShow 
-                    lotteryBlockNumber={lotteryBlockNumber}  
-                    periods={periods} 
-                    currentBlock={currentBlock} 
-                    isEth={isEth}
+    return (
+        <div className="py-2">
+            {/* ============ STEP 01 · pick numbers ============ */}
+            <Section>
+                <StepHeader
+                    index={1}
+                    title="Pick your numbers"
+                    subtitle="Choose 6+ blue and 1+ red. Click a blue ball again to make it brave."
                 />
-            </Stack>
-        </div>
+                <BallSelect numberList={numberList} setNumberList={setNumberList} />
+                {numberList.length > 0 && (
+                    <div className="mt-5">
+                        <BallGroup numberList={numberList} setNumberList={setNumberList} />
+                    </div>
+                )}
+            </Section>
 
-        <div className='border px-3 py-3 mb-3'>
-            <Stack direction={isMobile ? 'column' : 'row'} spacing={2}>
-                <Stack sx={{ width: isMobile ? '100%' : '75%' }}>
-                    <PayCoin 
-                        payCoin={payCoin} 
-                        setPayCoin={setPayCoin} 
-                        setCurrentBlock={setCurrentBlock} 
-                        isEth={isEth} 
-                        setIsEth={setIsEth}
+            {/* ============ STEP 02 · configure draw ============ */}
+            <Section>
+                <div className="mb-4 flex items-baseline justify-between flex-wrap gap-3">
+                    <StepHeader index={2} title="Configure the draw" />
+                    <div className="flex items-center gap-2 text-xs text-fg-muted">
+                        <span className="uppercase tracking-wider">Current block</span>
+                        <span className="font-mono text-fg">{currentBlock?.number?.toString() || '—'}</span>
+                        <button
+                            type="button"
+                            onClick={() => setCurrentBlock()}
+                            aria-label="Reload current block"
+                            className="h-7 w-7 grid place-items-center rounded text-fg-secondary hover:text-fg hover:bg-bg-overlay"
+                        >
+                            <RefreshCw size={13} />
+                        </button>
+                    </div>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <BlockNumberSelect
+                        setLotteryBlockNumber={setLotteryBlockNumber}
+                        lotteryBlockNumber={lotteryBlockNumber}
+                        currentBlock={currentBlock}
                     />
-                </Stack>
+                    <Periods periods={periods} setPeriods={setPeriods} />
+                    <Multiple multiple={multiple} setMultiple={setMultiple} />
+                </div>
 
-                <Stack sx={{ width: isMobile ? '100%' : '25%', justifyContent: 'center' }} >
-                    <Channel channel={channel} setChannel={setChannel}/>
-                    <Issue 
-                        numberList={numberList} 
-                        setNumberList={setNumberList} 
-                        multiple={multiple} 
-                        periods={periods} 
-                        lotteryBlockNumber={lotteryBlockNumber} 
-                        payCoin={payCoin} 
-                        setPayCoin={setPayCoin} 
-                        setCurrentBlock={setCurrentBlock} 
-                        channel={channel} 
+                {/* Inline summary stats */}
+                <div className="mt-5 grid grid-cols-1 md:grid-cols-3 gap-3">
+                    <StatCard
+                        label="Sum count"
+                        value={amount(sumTotalCount(), true)}
+                        sub={`${sumCount(numberList).toString()} balls × ${periods} periods × ${multiple} multiple`}
+                    />
+                    <StatCard
+                        label="Sum price"
+                        value={isEth ? eth(sumTotalPrice()) : usd(sumTotalPrice(), true)}
+                        sub={`${sumTotalCount().toString()} × ${getPricePerCount()} per count`}
+                    />
+                    <StatCard
+                        label="DAO reward"
+                        value={gldc(daoReward)}
+                    />
+                </div>
+
+                {/* Draw schedule */}
+                {periods > 0 && lotteryBlockNumber > 0 && (
+                    <details className="mt-4 group">
+                        <summary className="cursor-pointer text-xs uppercase tracking-wider text-fg-muted hover:text-fg select-none">
+                            <span className="group-open:hidden">Show draw schedule ▾</span>
+                            <span className="hidden group-open:inline">Hide draw schedule ▴</span>
+                        </summary>
+                        <TotalShow
+                            lotteryBlockNumber={lotteryBlockNumber}
+                            periods={periods}
+                            currentBlock={currentBlock}
+                            isEth={isEth}
+                        />
+                    </details>
+                )}
+            </Section>
+
+            {/* ============ STEP 03 · pay & confirm ============ */}
+            <Section>
+                <StepHeader index={3} title="Pay & confirm" />
+                <PayCoin
+                    payCoin={payCoin}
+                    setPayCoin={setPayCoin}
+                    setCurrentBlock={setCurrentBlock}
+                    isEth={isEth}
+                    setIsEth={setIsEth}
+                />
+
+                <div className="mt-5 flex flex-col gap-3">
+                    <Channel channel={channel} setChannel={setChannel} />
+                    <Issue
+                        numberList={numberList}
+                        setNumberList={setNumberList}
+                        multiple={multiple}
+                        periods={periods}
+                        lotteryBlockNumber={lotteryBlockNumber}
+                        payCoin={payCoin}
+                        setPayCoin={setPayCoin}
+                        setCurrentBlock={setCurrentBlock}
+                        channel={channel}
                         isEth={isEth}
                     />
-                </Stack>
-            </Stack>
+                </div>
+            </Section>
         </div>
-    </>
-  )
+    );
 }

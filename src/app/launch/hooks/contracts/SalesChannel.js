@@ -1,7 +1,6 @@
 
 import { useAccount, useConfig } from 'wagmi'
 import { readContract } from '@wagmi/core'
-import {Chip} from '@mui/material'
 import  useWrite  from '@/launch/hooks/write';
 
 import useAddress from "@/launch/hooks/address"
@@ -99,15 +98,11 @@ export default function useSalesChannel() {
     }
 
     const statusEl = (status) => {
-        if(status){
-            return (
-                <Chip label="Working" color="success" size="small" variant="outlined" />
-            )
-        }else{
-            return (
-                <Chip label="Disabled" color="error" size="small" variant="outlined" />
-            )
+        const cls = 'inline-flex items-center px-2 py-0.5 rounded-full text-xs font-bold border';
+        if (status) {
+            return <span className={`${cls} bg-success/10 text-success border-success/40`}>Working</span>;
         }
+        return <span className={`${cls} bg-danger/10 text-danger border-danger/40`}>Disabled</span>;
     }
 
     return {

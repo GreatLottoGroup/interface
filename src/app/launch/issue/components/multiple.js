@@ -1,105 +1,68 @@
 'use client';
 
-import { Typography, ButtonGroup, Button, TextField, Box } from '@mui/material';
-import AddIcon from '@mui/icons-material/Add';
-import RemoveIcon from '@mui/icons-material/Remove';
+import { Minus, Plus } from 'lucide-react';
+import { cn } from '@/lib/cn';
 
-export function Periods({periods, setPeriods}) {
-    const handleChange = (e) => {
-        let p = Math.trunc(e.target.value * 1);
-        if (p >= 1 && p <= 100) {
-            setPeriods(p);
-        }
+function Stepper({ label, value, setValue, min = 1, max = 100 }) {
+    const dec = () => { if (value > min) setValue(value - 1) };
+    const inc = () => { if (value < max) setValue(value + 1) };
+    const onChange = (e) => {
+        const p = Math.trunc(Number(e.target.value));
+        if (p >= min && p <= max) setValue(p);
     };
 
     return (
-        <Box sx={{ mb: 2 }}>
-            <Typography variant="subtitle1" sx={{ fontWeight: 600, mb: 0.5 }}>
-                Periods
-            </Typography>
-            <ButtonGroup variant="outlined" color="inherit" size="small" sx={{ display: 'flex' }}>
-                <Button 
-                    onClick={() => { if (periods > 1) setPeriods(periods - 1) }}
-                    sx={{ flex: '0 0 auto' }}
+        <div className="flex flex-col gap-1.5">
+            <span className="text-xs uppercase tracking-wider text-fg-muted">{label}</span>
+            <div className={cn(
+                'flex items-stretch h-10 rounded-md',
+                'border border-border-subtle bg-bg-overlay',
+                'overflow-hidden'
+            )}>
+                <button
+                    type="button"
+                    onClick={dec}
+                    disabled={value <= min}
+                    aria-label={`Decrease ${label}`}
+                    className={cn(
+                        'h-full w-10 grid place-items-center text-fg-secondary',
+                        'hover:bg-bg-overlay hover:text-fg disabled:opacity-40 disabled:cursor-not-allowed',
+                        'border-r border-border-subtle'
+                    )}
                 >
-                    <RemoveIcon fontSize="small" />
-                </Button>
-                <TextField
+                    <Minus size={14} />
+                </button>
+                <input
                     type="number"
-                    value={periods}
-                    onChange={handleChange}
-                    size="small"
-                    slotProps={{
-                        input: {
-                            min: 1,
-                            max: 100,
-                            step: 1,
-                            style: { textAlign: 'center' }
-                        }
-                    }}
-                    sx={{
-                        '& .MuiOutlinedInput-root': {
-                            borderRadius: 0
-                        }
-                    }}
+                    min={min}
+                    max={max}
+                    step={1}
+                    value={value}
+                    onChange={onChange}
+                    className="flex-1 min-w-0 bg-transparent text-center font-mono text-sm text-fg outline-none [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
                 />
-                <Button 
-                    onClick={() => { if (periods < 100) setPeriods(periods + 1) }}
-                    sx={{ flex: '0 0 auto' }}
+                <button
+                    type="button"
+                    onClick={inc}
+                    disabled={value >= max}
+                    aria-label={`Increase ${label}`}
+                    className={cn(
+                        'h-full w-10 grid place-items-center text-fg-secondary',
+                        'hover:bg-bg-overlay hover:text-fg disabled:opacity-40 disabled:cursor-not-allowed',
+                        'border-l border-border-subtle'
+                    )}
                 >
-                    <AddIcon fontSize="small" />
-                </Button>
-            </ButtonGroup>
-        </Box>
+                    <Plus size={14} />
+                </button>
+            </div>
+        </div>
     );
 }
 
-export function Multiple({multiple, setMultiple}) {
-    const handleChange = (e) => {
-        let p = Math.trunc(e.target.value * 1);
-        if (p >= 1 && p <= 100) {
-            setMultiple(p);
-        }
-    };
+export function Periods({ periods, setPeriods }) {
+    return <Stepper label="Periods" value={periods} setValue={setPeriods} />;
+}
 
-    return (
-        <Box sx={{ mb: 2 }}>
-            <Typography variant="subtitle1" sx={{ fontWeight: 600, mb: 0.5 }}>
-                Multiple
-            </Typography>
-            <ButtonGroup variant="outlined" color="inherit" size="small" sx={{ display: 'flex' }}>
-                <Button 
-                    onClick={() => { if (multiple > 1) setMultiple(multiple - 1) }}
-                    sx={{ flex: '0 0 auto' }}
-                >
-                    <RemoveIcon fontSize="small" />
-                </Button>
-                <TextField
-                    type="number"
-                    value={multiple}
-                    onChange={handleChange}
-                    size="small"
-                    slotProps={{
-                        input: {
-                            min: 1,
-                            max: 100,
-                            step: 1,
-                            style: { textAlign: 'center' }
-                        }
-                    }}
-                    sx={{
-                        '& .MuiOutlinedInput-root': {
-                            borderRadius: 0
-                        }
-                    }}
-                />
-                <Button 
-                    onClick={() => { if (multiple < 100) setMultiple(multiple + 1) }}
-                    sx={{ flex: '0 0 auto' }}
-                >
-                    <AddIcon fontSize="small" />
-                </Button>
-            </ButtonGroup>
-        </Box>
-    );
+export function Multiple({ multiple, setMultiple }) {
+    return <Stepper label="Multiple" value={multiple} setValue={setMultiple} />;
 }

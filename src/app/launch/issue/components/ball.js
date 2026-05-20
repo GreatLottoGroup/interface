@@ -1,434 +1,338 @@
 'use client';
 
-import { useState, useRef, useContext, useEffect } from 'react'
-import { GroupBalls, BlueBalls, BraveBalls, RedBalls } from '@/launch/components/balls'
-import { BlueCount, BlueMax, RedCount, RedMax, C, BottomNavHeight } from '@/launch/hooks/globalVars'
-import { 
-    SwipeableDrawer, Table, TableBody, TableRow, TableCell, Button, Paper, 
-    Typography, IconButton, Box, TextField, Stack 
-} from '@mui/material';
-import { IsMobileContext } from '@/hooks/mediaQueryContext';
-import { SetBottomSpaceContext } from '@/hooks/bottomSpaceContext';
-import KeyboardArrowUpIcon from '@mui/icons-material/KeyboardArrowUp';
-import KeyboardArrowDownIcon from '@mui/icons-material/KeyboardArrowDown';
+import { useState, useRef } from 'react'
+import { Shuffle, X, Check } from 'lucide-react'
 
+import { GroupBalls, BlueBalls, BraveBalls, RedBalls } from '@/launch/components/balls'
+import { BlueCount, BlueMax, RedCount, RedMax, C } from '@/launch/hooks/globalVars'
+import { Button } from '@/components/ui/button'
+import { cn } from '@/lib/cn'
 
 const noteCount = (blueBrave, blue, red) => {
-    if(blueBrave.length + blue.length >= 6 && red.length >=1){
+    if (blueBrave.length + blue.length >= 6 && red.length >= 1) {
         return C(blue.length, BlueCount - blueBrave.length) * C(red.length, RedCount);
-    }else{
-        return 0n;
     }
-}
+    return 0n;
+};
 
 export function sumCount(numberList) {
     let count = 0n;
-    for(let i = 0; i < numberList.length; i ++){
-        count += noteCount(numberList[i][0], numberList[i][1], numberList[i][2])
+    for (let i = 0; i < numberList.length; i++) {
+        count += noteCount(numberList[i][0], numberList[i][1], numberList[i][2]);
     }
     return count;
 }
 
-export function BallSelect({numberList, setNumberList}) {
+const range = (n) => {
+    const list = [];
+    for (let i = 1; i <= n; i++) list.push(i);
+    return list;
+};
 
-    const [blueBraveBallList, setBlueBraveBallList] = useState([])
-    const [blueBallList, setBlueBallList] = useState([])
-    const [redBallList, setRedBallList] = useState([])
+const sortNum = (a, b) => a - b;
+
+const pushUnique = (list, n) => {
+    const next = [...list, n];
+    return [...new Set(next)].sort(sortNum);
+};
+
+// ---------------------------------------------------------------------------
+// Pickable ball cell
+// ---------------------------------------------------------------------------
+
+const CELL_BASE =
+    'h-9 w-9 grid place-items-center rounded-full text-xs font-mono font-bold ' +
+    'transition-all duration-150 select-none cursor-pointer ' +
+    'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-cyan';
+
+const CELL_OUTLINE = 'border border-border-strong text-fg-secondary hover:border-accent-cyan hover:text-fg';
+
+// red selected = solid red gradient
+const CELL_RED_ON =
+    'bg-ball-red text-white border-0 shadow-[0_3px_8px_rgba(201,24,74,0.4),inset_0_-2px_4px_rgba(0,0,0,0.3)]';
+const CELL_RED_OFF = 'border border-danger/40 text-danger/80 hover:border-danger hover:text-danger';
+
+// blue selected (regular)
+const CELL_BLUE_ON =
+    'bg-ball-blue text-white border-0 shadow-[0_3px_8px_rgba(58,134,255,0.4),inset_0_-2px_4px_rgba(0,0,0,0.3)]';
+// brave (darker, violet)
+const CELL_BRAVE_ON =
+    'bg-gradient-to-br from-accent-violet to-[#7C3AED] text-white border-0 shadow-[0_3px_8px_rgba(168,85,247,0.4),inset_0_-2px_4px_rgba(0,0,0,0.3)]';
+
+function PickerCell({ children, onClick, state, type }) {
+    let cls;
+    if (type === 'red') {
+        cls = state === 'on' ? CELL_RED_ON : CELL_RED_OFF;
+    } else {
+        // blue | brave | off
+        cls =
+            state === 'blue'  ? CELL_BLUE_ON  :
+            state === 'brave' ? CELL_BRAVE_ON :
+                                CELL_OUTLINE;
+    }
+    return (
+        <button
+            type="button"
+            onClick={onClick}
+            className={cn(CELL_BASE, cls)}
+        >
+            {children}
+        </button>
+    );
+}
+
+// ---------------------------------------------------------------------------
+// BallSelect
+// ---------------------------------------------------------------------------
+
+export function BallSelect({ numberList, setNumberList }) {
+
+    const [braveList, setBraveList] = useState([]);
+    const [blueList,  setBlueList]  = useState([]);
+    const [redList,   setRedList]   = useState([]);
 
     const blueRandomCount = useRef(null);
-    const redRandomCount = useRef(null);
-    
-    const isMobile = useContext(IsMobileContext);
+    const redRandomCount  = useRef(null);
 
-    const ballSort = (list) => {
-        list.sort((a,b) => {return a-b;});
-        return list;
-    }
-
-    const initBlueBallList = () => {
-        let items = []
-        for(let i = 1; i <= BlueMax; i++) {
-            let selectedStatus = 0;
-            let btnClass = 'btn-outline-primary';
-            if(blueBallList.includes(i)){
-                selectedStatus = 1;
-                btnClass = 'btn-primary btn-blue-light';
-            }else if(blueBraveBallList.includes(i)){
-                selectedStatus = 2;
-                btnClass = 'btn-primary';
+    const blueClick = (val) => {
+        if (braveList.includes(val)) {
+            // brave -> off
+            setBraveList(braveList.filter((i) => i !== val));
+        } else if (blueList.includes(val)) {
+            // blue -> brave (capped at BlueCount - 1)
+            if (braveList.length < BlueCount - 1) {
+                setBraveList(pushUnique(braveList, val));
             }
-            items.push(<a key={i} className={'lottey-ball rounded-circle btn m-1 ' + btnClass} onClick={() => {blueBallSelect(i, selectedStatus)}}>{i}</a>)
+            setBlueList(blueList.filter((i) => i !== val));
+        } else {
+            // off -> blue
+            setBlueList(pushUnique(blueList, val));
         }
-        return items;
-    } 
-
-    const initRedBallList = () => {
-        let items = []
-        for(let i = 1; i <= RedMax; i++) {
-            let isSelected = redBallList.includes(i);
-            items.push(<a key={i} className={'lottey-ball rounded-circle btn m-1 ' + (isSelected ? 'btn-danger' : 'btn-outline-danger')} onClick={() => {redBallSelect(i, isSelected)}}>{i}</a>)
-        }
-        return items;
-}
-
-    const pushBallToList = (list, item) => {
-        let newList = [...list]
-        newList.push(item);
-        newList = [...(new Set(newList))];
-        ballSort(newList);
-        return newList;
-    }
-
-    const getNumberList = (n) => {
-        let list = [];
-        for(let i = 0; i < n; i ++){
-            list.push(i+1);
-        }
-        return list;
-    }
-
-    const blueBallSelect = (val, selectedStatus) => {
-        if(selectedStatus == 0){
-            setBlueBallList(pushBallToList(blueBallList, val))
-        }else if(selectedStatus == 1){
-            if(blueBraveBallList.length < BlueCount-1){
-                setBlueBraveBallList(pushBallToList(blueBraveBallList, val))
-            }
-            setBlueBallList(blueBallList.filter((i) => {
-                return i != val;
-            }))
-        }else{
-            setBlueBraveBallList(blueBraveBallList.filter((i) => {
-                return i != val;
-            }))
-        }
-    }
-
-    const redBallSelect = (val, isSelected) => {
-        if(isSelected){
-            setRedBallList(redBallList.filter((i) => {
-                return i != val;
-            }))
-        }else if(redBallList.length < RedMax){
-            setRedBallList(pushBallToList(redBallList, val))
-        }
-    }
-
-    const addToNumberList = (item) => {
-        if(noteCount(...item) > 0){
-            let newList = [...numberList];
-            newList.push(item)
-            setNumberList(newList);
-
-            setBlueBallList([]);
-            setBlueBraveBallList([]);
-            setRedBallList([]);
-        }
-    }
-
-    const randomBall = () => {
-        let blue = blueRandomCount.current.value;
-        let red = redRandomCount.current.value;                    
-
-        if(blue > BlueMax){
-            blue = BlueMax;
-            blueRandomCount.current.value = blue;
-        }else if(blue < BlueCount){
-            blue = BlueCount;
-            blueRandomCount.current.value = blue;
-        }
-        if(red > RedMax){
-            red = RedMax;
-            redRandomCount.current.value = red;
-        }else if(red < RedCount){
-            red = RedCount;
-            redRandomCount.current.value = red;
-        }
-
-        setBlueBraveBallList([])
-
-        let newBlue = []
-        while(newBlue.length < blue){
-            let n = parseInt(Math.random() * BlueMax) + 1;
-            if(!newBlue.includes(n)){
-                newBlue.push(n)
-            }
-        }
-        ballSort(newBlue);
-        setBlueBallList(newBlue)
-
-        let newRed = []
-        while(newRed.length < red){
-            let n = parseInt(Math.random() * RedMax) + 1;
-            if(!newRed.includes(n)){
-                newRed.push(n)
-            }
-        }
-        ballSort(newRed);
-        setRedBallList(newRed)
-
-    }
-
-
-    return (
-        <>
-            <Box sx={{ p: 3, mb: 3, border: '1px solid', borderColor: 'divider' }}>
-                <Stack direction={isMobile ? 'column' : 'row'} spacing={3}>
-                    <Box sx={{ width: isMobile ? '100%' : '70%' }}>
-                        <Box sx={{ mb: 2, display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                            <Typography variant="h6">
-                            6 Blue Balls or more
-                            </Typography>
-                            <Box>
-                                <Button 
-                                    variant="outlined" 
-                                    size="small" 
-                                    sx={{ mr: 2 }}
-                                    onClick={() => {setBlueBraveBallList([]); setBlueBallList(getNumberList(BlueMax));}}
-                                >
-                                    Select All
-                                </Button>
-                                <Button 
-                                    variant="outlined" 
-                                    color="inherit" 
-                                    size="small"
-                                    onClick={() => {setBlueBraveBallList([]); setBlueBallList([]);}}
-                                >
-                                    Deselect All
-                                </Button>
-                            </Box>
-                        </Box>
-                        <Box>
-                            {initBlueBallList()}
-                        </Box>
-                    </Box>
-
-                    <Box sx={{ width: isMobile ? '100%' : '30%' }}>
-                        <Box sx={{ mb: 2, display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                            <Typography variant="h6">
-                            1 Red Ball or more
-                            </Typography>
-                            <Box>
-                                <Button 
-                                    variant="outlined" 
-                                    color="error" 
-                                    size="small" 
-                                    sx={{ mr: 2 }}
-                                    onClick={() => {setRedBallList(getNumberList(RedMax))}}
-                                >
-                                    Select All
-                                </Button>
-                                <Button 
-                                    variant="outlined" 
-                                    color="inherit" 
-                                    size="small"
-                                    onClick={() => {setRedBallList([])}}
-                                >
-                                    Deselect All
-                                </Button>
-                            </Box>
-                        </Box>
-                        <Box>
-                            {initRedBallList()}
-                        </Box>
-                    </Box>
-                </Stack>
-            </Box>
-
-            <Box sx={{ px: 3, py: 3 }}>
-                <Stack direction="row" spacing={1} alignItems="center">
-                    <TextField
-                        size="small"
-                        type="number"
-                        label="Blue"
-                        defaultValue={BlueCount}
-                        sx={{ width: '8rem', input: { min: BlueCount, max: BlueMax, step: 1 } }}
-                        inputRef={blueRandomCount}
-                    />
-                    <TextField
-                        size="small"
-                        type="number"
-                        label="Red"
-                        defaultValue={RedCount}
-                        sx={{ width: '8rem', input: { min: RedCount, max: RedMax, step: 1 } }}
-                        inputRef={redRandomCount}
-                    />
-                    <Button 
-                        variant="outlined" 
-                        color="inherit"
-                        onClick={() => {randomBall()}}
-                    >
-                        Random Balls
-                    </Button>
-                </Stack>
-            </Box>
-
-            <Box sx={{ p: 1, mb: 3, border: '1px solid', borderColor: 'divider' }}>
-                <Stack spacing={2} direction="row">
-                    <Stack spacing={2} direction="row" sx={{ width: "80%", alignItems: 'center' }}>
-                        {blueBraveBallList.length > 0 && (
-                            <div>
-                                <BraveBalls numberList={blueBraveBallList}/>
-                            </div>
-                        )}
-                        <div>
-                            <BlueBalls numberList={blueBallList}/>
-                        </div>
-                        <div>
-                            <RedBalls numberList={redBallList}/>
-                        </div>
-                    </Stack>
-                    <div>
-                        <Box sx={{ my: 1 }}>
-                            Count: {noteCount(blueBraveBallList, blueBallList, redBallList).toString()}
-                        </Box>
-                        <Button
-                            variant="outlined"
-                            color="success"
-                            disabled={noteCount(blueBraveBallList, blueBallList, redBallList) == 0n}
-                            onClick={() => {addToNumberList([blueBraveBallList, blueBallList, redBallList])}}
-                        >
-                            Confirm
-                        </Button>
-                    </div>
-                </Stack>
-            </Box>
-        </>
-    )
-}
-
-export function BallGroup({numberList, setNumberList}) {
-    const headerHeight = 52; // 标题栏高度
-    const maxContentHeight = 160;
-
-    const isMobile = useContext(IsMobileContext);
-    const setBottomSpace = useContext(SetBottomSpaceContext);
-    const [contentHeight, setContentHeight] = useState(headerHeight);
-    const tableRef = useRef(null);
-    
-    const removeFromNumberList = (index) => {
-        setNumberList(numberList.filter((l, i) => {
-            return i != index;
-        }))
-    }
-
-    const ballGroupContent = () => (
-        <>
-            <Table ref={tableRef}>
-                <TableBody>
-                    {numberList.map((item, index) => (
-                        <TableRow 
-                            key={index}
-                            sx={{
-                                '&:last-child td': { borderBottom: 'none' }
-                            }}
-                        >
-                            <TableCell sx={{ width: '80%' }}>
-                                <GroupBalls numberLists={item}/>
-                            </TableCell>
-                            <TableCell>
-                                <div className='mb-2'>
-                                    Count: {noteCount(item[0], item[1], item[2]).toString()}
-                                </div>
-                                <Button 
-                                    variant="outlined" 
-                                    color="error" 
-                                    size="small"
-                                    onClick={() => {removeFromNumberList(index)}}
-                                >
-                                    Remove
-                                </Button>
-                            </TableCell>
-                        </TableRow>
-                    ))}
-                </TableBody>
-            </Table>
-        </>
-    );
-
-    const getContentHeight = () => {
-        const tableHeight =!!tableRef.current? tableRef.current.getBoundingClientRect().height : 0;
-        const contentHeight = tableHeight + headerHeight;
-        return contentHeight;
-    }
-
-    const getMaxContentHeight = (contentHeight) => {
-        return Math.min(contentHeight, maxContentHeight);
-    }
-
-    const [open, setOpen] = useState(false);
-    const toggleDrawer = (newOpen) => () => {
-        setOpen(newOpen);
     };
 
-    useEffect(() => {
-        if (isMobile) {
-            const contentHeight = getContentHeight();
-            const maxHeight = getMaxContentHeight(contentHeight);
-            setBottomSpace(maxHeight);
-            setContentHeight(contentHeight);
+    const redClick = (val) => {
+        if (redList.includes(val)) {
+            setRedList(redList.filter((i) => i !== val));
+        } else if (redList.length < RedMax) {
+            setRedList(pushUnique(redList, val));
         }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [isMobile, numberList]);
+    };
 
-    return isMobile ? (
-        <SwipeableDrawer
-            anchor="bottom"
-            open={open}
-            onClose={toggleDrawer(false)}
-            onOpen={toggleDrawer(true)}
-            ModalProps={{
-                keepMounted: true,
-            }}
-            sx={{
-                '& .MuiDrawer-paper': {
-                    bottom: `${BottomNavHeight}px`,
-                    height: open ? `${contentHeight}px` : `${getMaxContentHeight(contentHeight)}px`,
-                    overflow: 'hidden',
-                    transform: 'none !important',
-                    transition: 'height 225ms cubic-bezier(0, 0, 0.2, 1) !important'
-                }
-            }}
-        >
-            <Paper elevation={3} sx={{
-                visibility: 'visible',
-                pointerEvents: 'auto'   
-            }}>
-                <Box 
-                    onClick={toggleDrawer(!open)}
-                    sx={{ 
-                        border: 'solid rgba(0, 0, 0, 0.12)',
-                        borderWidth: '1px 0px 1px 0px'
-                    }}
-                >
-                    <Typography 
-                        variant="h6" 
-                        sx={{ 
-                            px: 2,
-                            py: 1.5,
-                            display: 'flex',
-                            alignItems: 'center',
-                            justifyContent: 'space-between',
-                            width: '100%'
-                        }}
+    const addToNumberList = () => {
+        const item = [braveList, blueList, redList];
+        if (noteCount(...item) > 0n) {
+            setNumberList([...numberList, item]);
+            setBraveList([]);
+            setBlueList([]);
+            setRedList([]);
+        }
+    };
+
+    const randomBall = () => {
+        let blue = Number(blueRandomCount.current?.value || BlueCount);
+        let red  = Number(redRandomCount.current?.value || RedCount);
+
+        blue = Math.min(Math.max(blue, BlueCount), BlueMax);
+        red  = Math.min(Math.max(red,  RedCount),  RedMax);
+
+        if (blueRandomCount.current) blueRandomCount.current.value = blue;
+        if (redRandomCount.current)  redRandomCount.current.value  = red;
+
+        setBraveList([]);
+
+        const newBlue = [];
+        while (newBlue.length < blue) {
+            const n = Math.floor(Math.random() * BlueMax) + 1;
+            if (!newBlue.includes(n)) newBlue.push(n);
+        }
+        setBlueList(newBlue.sort(sortNum));
+
+        const newRed = [];
+        while (newRed.length < red) {
+            const n = Math.floor(Math.random() * RedMax) + 1;
+            if (!newRed.includes(n)) newRed.push(n);
+        }
+        setRedList(newRed.sort(sortNum));
+    };
+
+    const blueBallState = (i) => {
+        if (braveList.includes(i)) return 'brave';
+        if (blueList.includes(i))  return 'blue';
+        return 'off';
+    };
+
+    const ballsCount = noteCount(braveList, blueList, redList);
+
+    return (
+        <div className="flex flex-col gap-5">
+            {/* Picker grids */}
+            <div className="grid grid-cols-1 lg:grid-cols-[2fr_1fr] gap-5">
+                {/* Blue picker */}
+                <div>
+                    <div className="flex items-center justify-between mb-3 gap-2 flex-wrap">
+                        <h3 className="text-sm font-semibold">
+                            Pick <span className="text-accent-cyan">{BlueCount}+</span> Blue Balls
+                            <span className="ml-2 text-xs text-fg-muted font-normal">
+                                (1 – {BlueMax}, click again for brave)
+                            </span>
+                        </h3>
+                        <div className="flex gap-2">
+                            <Button variant="ghost" size="sm" onClick={() => { setBraveList([]); setBlueList(range(BlueMax)); }}>
+                                Select All
+                            </Button>
+                            <Button variant="ghost" size="sm" onClick={() => { setBraveList([]); setBlueList([]); }}>
+                                Clear
+                            </Button>
+                        </div>
+                    </div>
+                    <div className="flex flex-wrap gap-1.5">
+                        {range(BlueMax).map((i) => (
+                            <PickerCell key={i} state={blueBallState(i)} onClick={() => blueClick(i)}>
+                                {i}
+                            </PickerCell>
+                        ))}
+                    </div>
+                </div>
+
+                {/* Red picker */}
+                <div>
+                    <div className="flex items-center justify-between mb-3 gap-2 flex-wrap">
+                        <h3 className="text-sm font-semibold">
+                            Pick <span className="text-danger">{RedCount}+</span> Red Balls
+                            <span className="ml-2 text-xs text-fg-muted font-normal">(1 – {RedMax})</span>
+                        </h3>
+                        <div className="flex gap-2">
+                            <Button variant="ghost" size="sm" onClick={() => setRedList(range(RedMax))}>
+                                Select All
+                            </Button>
+                            <Button variant="ghost" size="sm" onClick={() => setRedList([])}>
+                                Clear
+                            </Button>
+                        </div>
+                    </div>
+                    <div className="flex flex-wrap gap-1.5">
+                        {range(RedMax).map((i) => (
+                            <PickerCell key={i} type="red" state={redList.includes(i) ? 'on' : 'off'} onClick={() => redClick(i)}>
+                                {i}
+                            </PickerCell>
+                        ))}
+                    </div>
+                </div>
+            </div>
+
+            {/* Random row */}
+            <div className="flex flex-wrap items-end gap-3 p-3 rounded-md border border-border-subtle bg-bg-overlay">
+                <div className="flex flex-col gap-1.5">
+                    <label className="text-xs uppercase tracking-wider text-fg-muted">Blue count</label>
+                    <input
+                        ref={blueRandomCount}
+                        type="number"
+                        defaultValue={BlueCount}
+                        min={BlueCount}
+                        max={BlueMax}
+                        className="h-9 w-20 px-3 rounded-md bg-bg-base border border-border-subtle font-mono text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-cyan"
+                    />
+                </div>
+                <div className="flex flex-col gap-1.5">
+                    <label className="text-xs uppercase tracking-wider text-fg-muted">Red count</label>
+                    <input
+                        ref={redRandomCount}
+                        type="number"
+                        defaultValue={RedCount}
+                        min={RedCount}
+                        max={RedMax}
+                        className="h-9 w-20 px-3 rounded-md bg-bg-base border border-border-subtle font-mono text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-cyan"
+                    />
+                </div>
+                <Button variant="secondary" size="sm" onClick={randomBall}>
+                    <Shuffle size={14} />
+                    <span>Random</span>
+                </Button>
+            </div>
+
+            {/* Current selection preview + confirm */}
+            <div className={cn(
+                'flex flex-wrap items-center gap-3 p-3 rounded-md',
+                'border border-border-subtle bg-bg-overlay/40'
+            )}>
+                <div className="flex flex-wrap items-center gap-1 flex-1 min-w-0 min-h-[44px]">
+                    {braveList.length === 0 && blueList.length === 0 && redList.length === 0 ? (
+                        <span className="text-sm text-fg-muted">Pick balls above to preview a combination</span>
+                    ) : (
+                        <>
+                            <BraveBalls numberList={braveList} />
+                            <BlueBalls  numberList={blueList} />
+                            <RedBalls   numberList={redList} />
+                        </>
+                    )}
+                </div>
+                <div className="flex items-center gap-3">
+                    <span className="text-xs text-fg-muted">
+                        Count: <span className="font-mono text-fg">{ballsCount.toString()}</span>
+                    </span>
+                    <Button
+                        variant="primary"
+                        size="sm"
+                        disabled={ballsCount === 0n}
+                        onClick={addToNumberList}
                     >
-                        Selected Balls ( {numberList.length} groups )
-                        <IconButton size="small">
-                            {open ? <KeyboardArrowDownIcon /> : <KeyboardArrowUpIcon />}
-                        </IconButton>
-                    </Typography>
-                </Box>
-                <Box sx={{                     
-                    maxHeight: open ? 'auto' : `${maxContentHeight - headerHeight}px`,
-                    overflow: 'auto'
-                }}>
-                    {ballGroupContent()}
-                </Box>
-            </Paper>
-        </SwipeableDrawer>
-    ) : (
-        <Box sx={{ p: 1, mb: 3, border: '1px solid', borderColor: 'divider' }}>
-            {ballGroupContent()}
-        </Box>
+                        <Check size={14} />
+                        <span>Confirm</span>
+                    </Button>
+                </div>
+            </div>
+        </div>
+    );
+}
+
+// ---------------------------------------------------------------------------
+// BallGroup — confirmed combinations list
+// ---------------------------------------------------------------------------
+
+export function BallGroup({ numberList, setNumberList }) {
+    const removeAt = (index) => {
+        setNumberList(numberList.filter((_, i) => i !== index));
+    };
+
+    if (numberList.length === 0) return null;
+
+    return (
+        <div className="rounded-md border border-border-subtle">
+            <div className="flex items-center justify-between px-3 py-2 border-b border-border-subtle">
+                <span className="text-xs uppercase tracking-wider text-fg-muted">
+                    Confirmed combinations
+                </span>
+                <span className="text-xs font-mono text-fg-secondary">
+                    {numberList.length} {numberList.length === 1 ? 'group' : 'groups'}
+                </span>
+            </div>
+            <ul className="divide-y divide-border-subtle/60 max-h-80 overflow-y-auto">
+                {numberList.map((item, index) => {
+                    const count = noteCount(item[0], item[1], item[2]);
+                    return (
+                        <li
+                            key={index}
+                            className="flex items-center gap-3 px-3 py-2 hover:bg-bg-overlay"
+                        >
+                            <span className="text-xs font-mono text-fg-muted shrink-0 w-6">#{index + 1}</span>
+                            <div className="flex-1 min-w-0 flex flex-wrap items-center gap-1">
+                                <GroupBalls numberLists={item} />
+                            </div>
+                            <span className="text-xs text-fg-muted whitespace-nowrap shrink-0">
+                                <span className="font-mono text-fg">{count.toString()}</span> notes
+                            </span>
+                            <button
+                                type="button"
+                                onClick={() => removeAt(index)}
+                                aria-label={`Remove combination ${index + 1}`}
+                                className="h-7 w-7 grid place-items-center rounded text-fg-muted hover:text-danger hover:bg-danger/10 shrink-0"
+                            >
+                                <X size={14} />
+                            </button>
+                        </li>
+                    );
+                })}
+            </ul>
+        </div>
     );
 }
