@@ -1,20 +1,27 @@
 'use client';
 
-import { Stack, CircularProgress, Typography } from '@mui/material';
+import { Loader2 } from 'lucide-react';
 
-export default function List({children, list, isLoading}) {
-  return (
-    <Stack alignItems={isLoading || list.length == 0 ? "center" : "flex-start"} spacing={2}>
-      {isLoading ? (
-        <CircularProgress size={24} />
-      ) : (
-        list.length > 0 ? children : (
-          <Typography variant="subtitle1" color="text.secondary">
-            No Data
-          </Typography>
-        )
-      )}
-    </Stack>
-  )
+export default function List({ children, list, isLoading }) {
+    if (isLoading) {
+        return (
+            <div className="flex items-center justify-center py-6 text-fg-muted">
+                <Loader2 size={22} className="animate-spin" />
+            </div>
+        );
+    }
+
+    if (!list || list.length === 0) {
+        return (
+            <div className="py-6 text-center text-sm text-fg-secondary">
+                No Data
+            </div>
+        );
+    }
+
+    return (
+        <div className="flex flex-col items-stretch gap-3">
+            {children}
+        </div>
+    );
 }
-

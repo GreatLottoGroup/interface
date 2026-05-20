@@ -1,30 +1,21 @@
 import { useConfig } from 'wagmi'
 import { ServerUrl } from '@/launch/hooks/globalVars'
-import '../components/colorTheme.css'
+
+const BADGE = 'inline-flex items-center px-2 py-0.5 rounded-full text-xs font-bold border';
+
+const STATUS_BADGE = {
+    drawn:         { label: 'Drawn',              cls: 'bg-success text-bg-base border-success' },
+    rolled:        { label: 'Rolled',             cls: 'bg-success/10 text-success border-success/40' },
+    waitingDraw:   { label: 'Waiting for Draw',   cls: 'bg-accent-cyan/10 text-accent-cyan border-accent-cyan/40' },
+    drawSoon:      { label: 'Draw Soon',          cls: 'bg-accent-cyan text-bg-base border-accent-cyan' },
+    waitingRollup: { label: 'Waiting for Rollup', cls: 'bg-warning/10 text-warning border-warning/40' },
+};
 
 const getStatusEl = (status) => {
-    let el;
-    switch (status) {
-        case 'drawn':
-            el = (<span className="badge text-bg-success">Drawn</span>);
-            break;
-        case 'rolled':
-            el = (<span className="badge success-bg-subtle">Rolled</span>);
-            break;
-        case 'waitingDraw':
-            el = (<span className="badge primary-bg-subtle">Waiting for Draw</span>);
-            break;
-        case 'drawSoon':
-            el = (<span className="badge text-bg-primary">Draw Soon</span>);
-            break;
-        case 'waitingRollup':
-            el = (<span className="badge warning-bg-subtle">Waiting for Rollup</span>);
-            break;
-        default:
-            break;
-    }
-    return el;
-}
+    const meta = STATUS_BADGE[status];
+    if (!meta) return null;
+    return <span className={`${BADGE} ${meta.cls}`}>{meta.label}</span>;
+};
 
 export {
     getStatusEl

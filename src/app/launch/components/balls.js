@@ -1,87 +1,80 @@
 'use client';
 
-import './balls.scss'
+import { Check } from 'lucide-react';
+import { cn } from '@/lib/cn';
 
-export function Ball({number, type, isDraw}) {
-    let cls = '';
-    switch (type) {
-        case 'red':
-            cls = ' btn-danger '
-            break;
-        case 'blue':
-            cls = ' btn-primary btn-blue-light '
-            break;
-        default:
-            cls = ' btn-primary '
-            break;
-    }
+const BALL_VARIANT = {
+    red: {
+        bg: 'bg-ball-red',
+        ring: 'shadow-[0_4px_12px_rgba(201,24,74,0.4),inset_0_-3px_8px_rgba(0,0,0,0.3),inset_0_2px_6px_rgba(255,255,255,0.3)]',
+    },
+    blue: {
+        bg: 'bg-ball-blue',
+        ring: 'shadow-[0_4px_12px_rgba(58,134,255,0.4),inset_0_-3px_8px_rgba(0,0,0,0.3),inset_0_2px_6px_rgba(255,255,255,0.3)]',
+    },
+    brave: {
+        bg: 'bg-gradient-to-br from-accent-violet to-[#7C3AED]',
+        ring: 'shadow-[0_4px_12px_rgba(168,85,247,0.4),inset_0_-3px_8px_rgba(0,0,0,0.3),inset_0_2px_6px_rgba(255,255,255,0.3)]',
+    },
+};
+
+export function Ball({ number, type = 'blue', isDraw }) {
+    const variant = BALL_VARIANT[type] || BALL_VARIANT.blue;
 
     return (
-
-        <a className={'lottey-ball rounded-circle btn m-1 ' + cls + (isDraw ? 'lottey-ball-draw position-relative' : '')}>{number}
-            {isDraw && (
-                <span className="position-absolute top-0 start-100 translate-middle badge rounded-pill border border-white bi bg-success bi-check-lg"></span>
+        <span
+            className={cn(
+                'relative inline-grid place-items-center select-none',
+                'h-7 w-7 rounded-full text-white font-mono font-bold text-xs',
+                'm-1 align-middle',
+                variant.bg,
+                variant.ring
             )}
-        </a>
-            
-    )
+        >
+            {number}
+            {isDraw && (
+                <span
+                    className={cn(
+                        'absolute -top-1 -right-1',
+                        'h-3.5 w-3.5 rounded-full',
+                        'bg-success text-bg-base grid place-items-center',
+                        'ring-2 ring-bg-base'
+                    )}
+                    aria-label="winning number"
+                >
+                    <Check size={10} strokeWidth={3} />
+                </span>
+            )}
+        </span>
+    );
 }
 
-export function BlueBalls({numberList}) {
+const renderList = (numberList, type) => {
+    if (!numberList || numberList.length === 0) return null;
+    return numberList.map((num, i) => (
+        <Ball number={num} key={i} type={type} isDraw={false} />
+    ));
+};
+
+export function BlueBalls({ numberList })  { return renderList(numberList, 'blue'); }
+export function RedBalls({ numberList })   { return renderList(numberList, 'red'); }
+export function BraveBalls({ numberList }) { return renderList(numberList, 'brave'); }
+
+export function GroupBalls({ numberLists }) {
     return (
-    <>
-        {numberList.length > 0 && (
-            <>
-            {numberList.map((num, index) => (
-                <Ball number={num} key={index} type="blue" isDraw={false}/>
-                ))}
-            </>
-        )}
-    </>
-    )
-}
-export function BraveBalls({numberList}) {
-    return (
-    <>
-        {numberList.length > 0 && (
-            <>
-            {numberList.map((num, index) => (
-                <Ball number={num} key={index} type="brave" isDraw={false}/>
-            ))}
-            </>
-        )}
-    </>
-    )
-}
-export function RedBalls({numberList}) {
-    return (
-    <>
-        {numberList.length > 0 && (
-            <>
-            {numberList.map((num, index) => (
-                <Ball number={num} key={index} type="red" isDraw={false}/>
-            ))}
-            </>
-        )}
-    </>
-    )
+        <>
+            <BraveBalls numberList={numberLists[0]} />
+            <BlueBalls  numberList={numberLists[1]} />
+            <RedBalls   numberList={numberLists[2]} />
+        </>
+    );
 }
 
-export function GroupBalls({numberLists}) {
+export function DrawGroupBalls({ drawNumbers }) {
     return (
-    <>
-        <BraveBalls numberList={numberLists[0]}/>
-        <BlueBalls numberList={numberLists[1]}/>
-        <RedBalls numberList={numberLists[2]}/>
-    </>
-    )
-}
-
-export function DrawGroupBalls({drawNumbers}) {
-    return (
-    <>
-        <BraveBalls numberList={drawNumbers.slice(0,6)}/>
-        <RedBalls numberList={drawNumbers.slice(6)}/>
-    </>
-    )
+        <>
+            <BraveBalls numberList={drawNumbers.slice(0, 6)} />
+            <RedBalls   numberList={drawNumbers.slice(6)} />
+        </>
+    );
 }

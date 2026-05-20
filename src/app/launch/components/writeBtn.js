@@ -1,47 +1,75 @@
 'use client';
 
-import { useState } from 'react'
-import { Button, CircularProgress } from '@mui/material';
+import { useState } from 'react';
+import { Loader2 } from 'lucide-react';
 
-export default function WriteBtn({children, action, isLoading, variant, color, size, className, hasLoadingProgress = true, sx}) {
-    const [disabled, setDisabled] = useState(false);
+import { Button } from '@/components/ui/button';
+import { cn } from '@/lib/cn';
+
+// Map historical MUI variants/colors used by call-sites onto the new Button variants.
+const VARIANT_MAP = {
+    contained: 'primary',
+    outlined:  'secondary',
+    text:      'ghost',
+};
+
+const COLOR_OVERRIDE = {
+    error:     'danger',
+    danger:    'danger',
+    secondary: 'secondary',
+    inherit:   'ghost',
+};
+
+const SIZE_MAP = {
+    small:  'sm',
+    medium: 'md',
+    large:  'lg',
+};
+
+export default function WriteBtn({
+    children,
+    action,
+    isLoading,
+    variant,
+    color,
+    size,
+    className,
+    hasLoadingProgress = true,
+}) {
+    const [cooldown, setCooldown] = useState(false);
 
     const setPause = () => {
-        setDisabled(true);
-        setTimeout(()=>{
-            setDisabled(false);
-        }, 3000)
+        setCooldown(true);
+        setTimeout(() => setCooldown(false), 3000);
+    };
+
+    let resolvedVariant = VARIANT_MAP[variant] || variant || 'primary';
+    if (color && COLOR_OVERRIDE[color]) {
+        resolvedVariant = COLOR_OVERRIDE[color];
     }
+    const resolvedSize = SIZE_MAP[size] || size || 'md';
 
     return (
         <Button
-            variant= { variant || "contained" }
-            color= { color || 'primary' }
-            size={ size || 'medium' }
-            disabled={isLoading || disabled}
+            variant={resolvedVariant}
+            size={resolvedSize}
+            disabled={isLoading || cooldown}
             onClick={() => {
                 setPause();
-                action();
+                action?.();
             }}
-            className={className}
-            sx={{
-                position: 'relative',
-                ...sx
-            }}
+            className={cn('relative', className)}
         >
-            {children}
-            {isLoading ? ' ...' : ''}
+            <span className={cn('inline-flex items-center gap-2', isLoading && hasLoadingProgress && 'pr-5')}>
+                {children}
+                {isLoading && <span aria-hidden>...</span>}
+            </span>
             {isLoading && hasLoadingProgress && (
-                <CircularProgress
-                    size={20}
-                    color={ color || 'primary' }
-                    sx={{
-                        position: 'absolute',
-                        right: 8
-                    }}
+                <Loader2
+                    size={16}
+                    className="absolute right-2 top-1/2 -translate-y-1/2 animate-spin"
                 />
             )}
         </Button>
-    )
+    );
 }
-
