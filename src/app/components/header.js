@@ -1,89 +1,58 @@
 'use client';
 
-import { useContext } from 'react';
 import Link from 'next/link'
 import { useSelectedLayoutSegment } from 'next/navigation';
-// 导入 MUI 组件
-import { AppBar, Toolbar, Typography, Box, Button } from '@mui/material';
 
 import BrandLogo from './brandLogo'
 import Setting from './setting'
+import { cn } from '@/lib/cn'
 
-import { DarkContext } from '@/hooks/darkContext';
-import { IsMobileContext, IsTabletContext, IsDesktopContext } from '@/hooks/mediaQueryContext';
-
-export default function Header({children, navList}) {
-
-    const isDark = useContext(DarkContext);
-    const isMobile = useContext(IsMobileContext);
-    const isTablet = useContext(IsTabletContext);
-    const isDesktop = useContext(IsDesktopContext);
-
-    console.log('isMobile: ', isMobile);
-    console.log('isTablet: ', isTablet);
-    console.log('isDesktop: ', isDesktop);
-
+export default function Header({ children, navList }) {
 
     let segment = useSelectedLayoutSegment()
-    console.log('segment: ', segment);
-    if(!segment){
+    if (!segment) {
         segment = navList[0].name;
     }
 
-    const navListItems = navList.map((item, index) => 
-        <li key={index}><Link href={item.href} className={"nav-link px-2 fs-5 " + (item.name == segment ? "active" : "")} >{item.title}</Link></li>  
-    );
-
     return (
-        <AppBar 
-            position="static" 
-            elevation={0} 
-            sx={{ 
-                borderBottom: 1, 
-                borderColor: 'divider',
-                background: 'transparent',  // 移除底色
-                color: 'inherit',
-                marginBottom: '1rem',
-            }}
+        <header
+            className={cn(
+                'sticky top-0 z-30',
+                'backdrop-blur-md bg-bg-base/60',
+                'border-b border-border-subtle',
+                'mb-4'
+            )}
         >
-            <Toolbar sx={{ justifyContent: 'space-between' }}>
-                <Link href="/" style={{ textDecoration: 'none', color: 'inherit' }}>
-                    <Box sx={{ display: 'flex', alignItems: 'center' }}>
-                        <BrandLogo />
-                        <Typography variant="h5" sx={{ ml: 2 }}>
-                            Great Lotto
-                        </Typography>
-                    </Box>
+            <div className="mx-auto max-w-7xl px-4 md:px-8 h-14 md:h-16 flex items-center gap-3 md:gap-4">
+                <Link href="/" className="flex items-center gap-2.5 shrink-0">
+                    <BrandLogo size={32} />
+                    <span className="hidden sm:inline text-lg font-bold tracking-wide">
+                        Great Lotto
+                    </span>
                 </Link>
 
-                <Box sx={{ display: 'flex', flexGrow: 1, ml: 3 }}>
-                    {isTablet && 
-                        navList.map((item, index) => (
-                            <Button
-                                key={index}
-                                component={Link}
-                                href={item.href}
-                                color="inherit"
-                                sx={{
-                                    fontSize: '1.1rem',
-                                    textTransform: 'none',
-                                    ...(item.name === segment && {
-                                        borderBottom: 2,
-                                        borderColor: 'currentColor'
-                                    })
-                                }}
-                            >
-                                {item.title}
-                            </Button>
-                        ))
-                    }
-                </Box>
+                <nav className="hidden md:flex flex-1 items-center gap-1 ml-4">
+                    {navList.map((item) => (
+                        <Link
+                            key={item.name}
+                            href={item.href}
+                            className={cn(
+                                'px-3.5 py-2 rounded-md text-sm transition-all',
+                                'text-fg-secondary hover:text-fg hover:bg-bg-overlay',
+                                item.name === segment &&
+                                    'text-fg bg-bg-overlay shadow-[inset_0_0_0_1px_var(--border-subtle)]'
+                            )}
+                        >
+                            {item.title}
+                        </Link>
+                    ))}
+                </nav>
 
-                {children}
-
-                <Setting />
-            </Toolbar>
-        </AppBar>
+                <div className="flex items-center gap-2 md:gap-3 ml-auto md:ml-0 shrink-0">
+                    {children}
+                    <Setting />
+                </div>
+            </div>
+        </header>
     )
 }
-  

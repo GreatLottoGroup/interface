@@ -1,40 +1,36 @@
 'use client';
 
-import { useState, useContext } from 'react'
+import { useContext } from 'react'
 import { ConnectKitButton, Avatar } from "connectkit";
+import { Wallet } from 'lucide-react'
+
 import { IsDesktopContext } from '@/hooks/mediaQueryContext';
-import AccountBalanceWalletRoundedIcon from '@mui/icons-material/AccountBalanceWalletRounded';
+import { Button } from '@/components/ui/button'
 
 export default function ConnectKitButtonCustom() {
 
     const isDesktop = useContext(IsDesktopContext);
-     
-  return (
-    <> 
-    <ConnectKitButton.Custom>
-        {({ isConnected, isConnecting, show, address, truncatedAddress }) => {
-            return (
-                <button onClick={show} className='btn btn-light' type='button'>
-                    {isConnected ? (
-                        <div className='d-flex align-items-center'>
-                            <Avatar address={address} size={24} />
+
+    return (
+        <ConnectKitButton.Custom>
+            {({ isConnected, show, address, truncatedAddress }) => {
+                if (isConnected) {
+                    return (
+                        <Button onClick={show} variant="secondary" size="sm">
+                            <Avatar address={address} size={20} />
                             {isDesktop && (
-                                <span className='ms-2 fs-5'>{truncatedAddress}</span>
+                                <span className="font-mono text-sm">{truncatedAddress}</span>
                             )}
-                        </div>
-                    ) : (
-                        <>
-                        <AccountBalanceWalletRoundedIcon sx={{ fontSize: 24 }} className='align-text-top'/>
-                        <span className='ms-2 fs-5 align-text-top'>Connect Wallet</span>
-                        </>
-                    )}
-                </button>
-            );
-        }}
-
-    </ConnectKitButton.Custom>
-    </>
-
-  )
+                        </Button>
+                    );
+                }
+                return (
+                    <Button onClick={show} variant="primary" size="sm">
+                        <Wallet size={16} strokeWidth={2.2} />
+                        <span>Connect Wallet</span>
+                    </Button>
+                );
+            }}
+        </ConnectKitButton.Custom>
+    )
 }
-

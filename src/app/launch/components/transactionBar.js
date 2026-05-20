@@ -1,190 +1,151 @@
 'use client';
 
-import './transactionBar.css'
-
 import { useContext, useState } from 'react';
-import { DarkContext } from '@/hooks/darkContext';
-
 import { useConfig } from 'wagmi'
 import { watchChainId } from '@wagmi/core'
-import { Menu, MenuItem, IconButton, Stack, SwipeableDrawer } from '@mui/material';
-import { chains } from '@/launch/hooks/globalVars'
-import { ChainIcon  } from 'connectkit';
-import { IsMobileContext, IsDesktopContext } from '@/hooks/mediaQueryContext';
-import DeleteIcon from '@mui/icons-material/Delete';
-import RefreshIcon from '@mui/icons-material/Refresh';
-import { LightBtn } from './lightBtn';
+import { ChainIcon } from 'connectkit';
+import { RefreshCw, Trash2, Loader2, ExternalLink } from 'lucide-react';
 
-export default function TransactionBar({transactions, checkTransactions, hasPendingTrans, delTransaction}) {
-    
-    const isDark = useContext(DarkContext)
+import { chains } from '@/launch/hooks/globalVars'
+import { IsMobileContext, IsDesktopContext } from '@/hooks/mediaQueryContext';
+import { Button } from '@/components/ui/button'
+import { Popover, PopoverTrigger, PopoverContent } from '@/components/ui/popover'
+import { Sheet, SheetTrigger, SheetContent } from '@/components/ui/sheet'
+import { cn } from '@/lib/cn'
+
+function StatusPill({ status }) {
+    if (status === 'success') {
+        return <span className="text-success text-xs font-medium capitalize">{status}</span>
+    }
+    if (status === 'reverted') {
+        return <span className="text-danger text-xs font-medium capitalize">{status}</span>
+    }
+    return (
+        <span className="inline-flex items-center gap-1 text-warning text-xs font-medium capitalize">
+            {status}
+            <Loader2 size={10} className="animate-spin" />
+        </span>
+    )
+}
+
+function getTransLink(chainId, chainName, hash) {
+    const subdomain = (chainId === 11155111 || chainId === 17000) ? chainName + '.' : ''
+    return `https://${subdomain}etherscan.io/tx/${hash}`
+}
+
+function TransactionsContent({ transactions, checkTransactions, delTransaction, chainId, chainName }) {
+    const reversed = [...transactions].reverse();
+    return (
+        <div className="flex flex-col">
+            <div className="flex items-center justify-between px-3 py-2 border-b border-border-subtle">
+                <span className="text-xs uppercase tracking-wider text-fg-muted">Your Transactions</span>
+                <div className="flex gap-1">
+                    <button
+                        onClick={checkTransactions}
+                        className="h-7 w-7 grid place-items-center rounded text-fg-secondary hover:text-fg hover:bg-bg-overlay"
+                        aria-label="Refresh"
+                    >
+                        <RefreshCw size={14} />
+                    </button>
+                    <button
+                        onClick={delTransaction}
+                        className="h-7 w-7 grid place-items-center rounded text-fg-secondary hover:text-danger hover:bg-bg-overlay"
+                        aria-label="Clear"
+                    >
+                        <Trash2 size={14} />
+                    </button>
+                </div>
+            </div>
+
+            {reversed.length === 0 ? (
+                <div className="px-3 py-6 text-center text-fg-muted text-sm">No Transactions</div>
+            ) : (
+                <ul className="max-h-96 overflow-y-auto py-1">
+                    {reversed.map((trans, i) => (
+                        <li key={i}>
+                            <a
+                                href={getTransLink(chainId, chainName, trans.hash)}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="flex items-center justify-between gap-3 px-3 py-2.5 hover:bg-bg-overlay group"
+                            >
+                                <span className="text-sm capitalize truncate">{trans.action}</span>
+                                <span className="flex flex-col items-end gap-0.5 shrink-0">
+                                    <StatusPill status={trans.status} />
+                                    <span className="text-[0.7rem] text-fg-muted font-mono">{trans.time}</span>
+                                </span>
+                                <ExternalLink size={12} className="text-fg-muted opacity-0 group-hover:opacity-100 shrink-0" />
+                            </a>
+                        </li>
+                    ))}
+                </ul>
+            )}
+        </div>
+    )
+}
+
+export default function TransactionBar({ transactions, checkTransactions, hasPendingTrans, delTransaction }) {
 
     const config = useConfig();
-    
     const chainId = config.state.chainId;
     const chainName = chains[chainId];
 
     const isMobile = useContext(IsMobileContext);
     const isDesktop = useContext(IsDesktopContext);
+    const [open, setOpen] = useState(false);
 
-    const [anchorEl, setAnchorEl] = useState(null);
-    const open = Boolean(anchorEl);
-    
-    const handleClick = (event) => {
-        setAnchorEl(event.currentTarget);
-    };
-    
-    const handleClose = () => {
-        setAnchorEl(null);
-    };
+    const hasPending = hasPendingTrans(transactions) > -1;
 
-    const statusElm = (s) => {
-        if(s == 'success'){
-            return <div className='trans-status text-success text-capitalize'>{s}</div>
-        }else if(s == 'reverted'){
-            return <div className='trans-status text-danger text-capitalize'>{s}</div>
-        }else{
-            return (
-                <div className="trans-status text-warning">
-                    <span className='text-capitalize'>{s}</span>
-                    <div className="spinner-border spinner-border-sm ms-1 align-bottom"></div>
-                </div>
-            )
+    watchChainId(config, {
+        onChange() {
+            window.location.reload();
         }
-    }
+    })
 
-    const tipElm = () => {
-        let hasPending = hasPendingTrans(transactions);
-        if(hasPending > -1){
-            return <span className="position-absolute top-0 start-100 translate-middle p-1 bg-warning border border-light rounded-circle"></span>
-        }else{
-            return ''
-        }
-    }
+    const trigger = (
+        <Button variant="secondary" size="sm" className="relative">
+            <span className="inline-flex items-center" aria-hidden>
+                <ChainIcon id={chainId} />
+            </span>
+            {isDesktop && (
+                <span className="capitalize ml-1">{chainName}</span>
+            )}
+            {hasPending && (
+                <span
+                    aria-label="Pending transactions"
+                    className={cn(
+                        'absolute -top-0.5 -right-0.5 h-2.5 w-2.5 rounded-full',
+                        'bg-warning ring-2 ring-bg-base',
+                        'animate-pulse'
+                    )}
+                />
+            )}
+        </Button>
+    );
 
-    const getTransLink = (hash) => {
-        let perHost = ''
-        if(chainId == 11155111 || chainId == 17000){
-            perHost = chainName + '.'
-        }
-        return 'https://' + perHost + 'etherscan.io/tx/' + hash;
-    }
+    const content = (
+        <TransactionsContent
+            transactions={transactions}
+            checkTransactions={checkTransactions}
+            delTransaction={delTransaction}
+            chainId={chainId}
+            chainName={chainName}
+        />
+    );
 
-    const transactionsList = () => {
-        if(transactions.length > 0){
-            let _transactions = [...transactions];
-            _transactions.reverse();
-            return (_transactions.map((trans, i) => 
-                <MenuItem 
-                    key={i} 
-                    component="a" 
-                    href={getTransLink(trans.hash)} 
-                    target="_blank"
-                    sx={{ 
-                        borderBottom: i === _transactions.length - 1 ? 'none' : '1px solid #eee'
-                    }}
-                >
-                    <Stack direction="row" justifyContent="space-between" alignItems="center" style={{ 
-                        width: '100%'
-                    }}>
-                        <div className="trans-action text-capitalize">{trans.action}</div>
-                        <Stack direction="column" alignItems="flex-end">
-                            {statusElm(trans.status)}
-                            <div className='trans-time text-secondary'>{trans.time}</div>
-                        </Stack>
-                    </Stack>
-                </MenuItem>
-            ))
-        }else{
-            return <MenuItem disabled>No Transactions</MenuItem>
-        }
-    }
-
-    const transActionBar = () => {
+    if (isMobile) {
         return (
-            <MenuItem sx={{ borderBottom: '1px solid #ddd' }}>
-                <div className='trans-action-bar'>
-                    <span className='trans-action-title'>Your Transaction</span>
-                    <div>
-                    <IconButton size="small" onClick={checkTransactions}>
-                        <RefreshIcon fontSize="small" />
-                    </IconButton>
-                    <IconButton size="small" onClick={delTransaction}>
-                        <DeleteIcon fontSize="small" />
-                        </IconButton>
-                    </div>
-                </div>
-            </MenuItem>
+            <Sheet open={open} onOpenChange={setOpen}>
+                <SheetTrigger asChild>{trigger}</SheetTrigger>
+                <SheetContent>{content}</SheetContent>
+            </Sheet>
         )
     }
 
-    watchChainId(config, {
-        onChange(chainId) {
-          window.location.reload();
-        }
-    })
- 
     return (
-    <>
-    <LightBtn
-        className="ms-3"
-        onClick={handleClick}
-        variant='outlined'
-        sx={{ textTransform: 'none' }}
-        aria-controls={open ? 'transactions-menu' : undefined}
-        aria-haspopup="true"
-        aria-expanded={open ? 'true' : undefined}
-        disableElevation
-        disableFocusRipple
-        disableRipple
-    >
-        <div className='align-text-top d-inline-block'>
-            <ChainIcon id={chainId}/>
-        </div>
-        {isDesktop && (
-            <span className='text-capitalize align-text-top fs-5 ms-2'>{chainName}</span>
-        )}
-        {tipElm()}
-    </LightBtn>
-
-    {isMobile ? (
-        <SwipeableDrawer
-            anchor="bottom"
-            open={open}
-            onClose={handleClose}
-            sx={{ zIndex: 99999 }}
-        >
-            {transActionBar()}
-            {transactionsList()}
-        </SwipeableDrawer>
-    ) : (
-        <Menu
-            id="transactions-menu"
-            anchorEl={anchorEl}
-            open={open}
-            onClose={handleClose}
-            anchorOrigin={{
-                vertical: 'bottom',
-                horizontal: 'right',
-            }}
-            transformOrigin={{
-                vertical: 'top',
-                horizontal: 'right',
-            }}
-            slotProps={{
-                paper: {
-                    sx: {
-                        width: '25rem',
-                    },
-                },
-            }}
-        >
-            {transActionBar()}
-            {transactionsList()}
-        </Menu>
-    )}
-    </>
-  
+        <Popover open={open} onOpenChange={setOpen}>
+            <PopoverTrigger asChild>{trigger}</PopoverTrigger>
+            <PopoverContent className="w-80 p-0">{content}</PopoverContent>
+        </Popover>
     )
-  }
-  
+}

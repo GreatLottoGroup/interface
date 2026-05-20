@@ -1,13 +1,16 @@
 'use client';
-import {Avatar} from '@mui/material'
+import Image from 'next/image'
+import { cn } from '@/lib/cn'
 
-export default function BrandLogo({sx}) {
-
+export default function BrandLogo({ size = 32, className }) {
     return (
-  
-        <Avatar src="/logo@2x.png" variant="rounded" sx={{ width: 35, height: 35, ...sx }}/>
-    
-  
+        <Image
+            src="/logo@2x.png"
+            alt="Great Lotto"
+            width={size}
+            height={size}
+            className={cn('rounded-md', className)}
+            priority
+        />
     )
-  }
-  
+}

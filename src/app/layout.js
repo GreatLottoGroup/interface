@@ -5,9 +5,6 @@ import './globals.css'
 
 import { fontSans, fontMono } from './styles/fonts';
 
-import { useDark } from "./hooks/dark";
-import { DarkContext, ToggleDarkContext } from './hooks/darkContext';
-
 import { useI18nLocale } from './hooks/i18nLocale'
 import { LocaleContext, SwitchLocaleContext } from './hooks/localeContext'
 
@@ -20,7 +17,6 @@ import {NextIntlClientProvider} from 'next-intl';
 
 export default function RootLayout({ children }) {
 
-    const {isDark, toggleDarkMode} = useDark()
     const {locale, switchLocale, messages} = useI18nLocale()
     const {isMobile, isTablet, isDesktop} = useMediaQueryContext()
     const [bottomSpace, setBottomSpace] = useState(0)
@@ -62,17 +58,13 @@ export default function RootLayout({ children }) {
             <IsDesktopContext.Provider value={isDesktop}>
             <BottomSpaceContext.Provider value={bottomSpace}>
             <SetBottomSpaceContext.Provider value={setBottomSpace}>
-                <DarkContext.Provider value={isDark}>
-                    <ToggleDarkContext.Provider value={toggleDarkMode}>
-                        <LocaleContext.Provider value={locale}>
-                            <SwitchLocaleContext.Provider value={switchLocale}>
-                                <NextIntlClientProvider locale={locale} messages={messages} timeZone="UTC">
-                                    {children}
-                                </NextIntlClientProvider>
-                            </SwitchLocaleContext.Provider>
-                        </LocaleContext.Provider>
-                    </ToggleDarkContext.Provider>
-                </DarkContext.Provider>
+                <LocaleContext.Provider value={locale}>
+                    <SwitchLocaleContext.Provider value={switchLocale}>
+                        <NextIntlClientProvider locale={locale} messages={messages} timeZone="UTC">
+                            {children}
+                        </NextIntlClientProvider>
+                    </SwitchLocaleContext.Provider>
+                </LocaleContext.Provider>
             </SetBottomSpaceContext.Provider>
             </BottomSpaceContext.Provider>
             </IsDesktopContext.Provider>

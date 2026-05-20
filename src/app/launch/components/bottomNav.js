@@ -1,69 +1,87 @@
 'use client';
 
-import { useState, useContext } from 'react'
+import { useContext, useEffect, useRef } from 'react'
 import { useSelectedLayoutSegment } from 'next/navigation';
-
 import Link from 'next/link'
-import Paper from '@mui/material/Paper';
-import BottomNavigation from '@mui/material/BottomNavigation';
-import BottomNavigationAction from '@mui/material/BottomNavigationAction';
 
-import ConfirmationNumberRoundedIcon from '@mui/icons-material/ConfirmationNumberRounded';
-import EmojiEventsRoundedIcon from '@mui/icons-material/EmojiEventsRounded';
-import PaidRoundedIcon from '@mui/icons-material/PaidRounded';
-import Diversity3RoundedIcon from '@mui/icons-material/Diversity3Rounded';
-import AccountCircleRoundedIcon from '@mui/icons-material/AccountCircleRounded';
-import { StyledEngineProvider } from '@mui/material/styles';
-import './bottomNav.css';
+import { Ticket, Trophy, Coins, Users, UserCircle } from 'lucide-react'
 
 import { IsMobileContext } from '@/hooks/mediaQueryContext';
 import { SetBottomSpaceContext } from '@/hooks/bottomSpaceContext';
+import { BottomNavHeight } from '@/launch/hooks/globalVars'
+import { cn } from '@/lib/cn'
 
 const navList = [
-    {title: 'Issue', name:'issue', href: '/launch/issue', icon: <ConfirmationNumberRoundedIcon />},
-    {title: 'Draw', name:'draw', href: '/launch/draw', icon: <EmojiEventsRoundedIcon />},
-    {title: 'Investment', name:'investment', href: '/launch/investment', icon: <PaidRoundedIcon />},
-    {title: 'DAO', name:'dao', href: '/launch/dao', icon: <Diversity3RoundedIcon />},
-    {title: 'Mine', name:'mine', href: '/launch/mine', icon: <AccountCircleRoundedIcon />},
+    { title: 'Issue',      name: 'issue',      href: '/launch/issue',      Icon: Ticket },
+    { title: 'Draw',       name: 'draw',       href: '/launch/draw',       Icon: Trophy },
+    { title: 'Investment', name: 'investment', href: '/launch/investment', Icon: Coins },
+    { title: 'DAO',        name: 'dao',        href: '/launch/dao',        Icon: Users },
+    { title: 'Mine',       name: 'mine',       href: '/launch/mine',       Icon: UserCircle },
 ];
 
 export default function BottomNav() {
 
+    const isMobile = useContext(IsMobileContext);
+    const setBottomSpace = useContext(SetBottomSpaceContext);
+    const navRef = useRef(null);
 
     let segment = useSelectedLayoutSegment()
-    if(!segment){
+    if (!segment) {
         segment = navList[0].name;
     }
 
-    const [value, setValue] = useState(segment);
+    useEffect(() => {
+        if (isMobile && navRef.current) {
+            setBottomSpace(navRef.current.offsetHeight);
+        } else {
+            setBottomSpace(0);
+        }
+    }, [isMobile, setBottomSpace]);
 
-    const navListItems = navList.map((item, index) =>
-        <BottomNavigationAction component={Link} value={item.name} label={item.title} icon={item.icon} key={index} href={item.href} />
-    );
+    if (!isMobile) return null;
 
-    const isMobile = useContext(IsMobileContext);
-    const setBottomSpace = useContext(SetBottomSpaceContext);
-     
-  return (
-    <>
-    {isMobile && (
-        <StyledEngineProvider injectFirst>
-        <Paper sx={{ position: 'fixed', bottom: 0, left: 0, right: 0, zIndex: 9999, padding: '3px 0 8px 0' }} elevation={3}>
-            <BottomNavigation  
-                showLabels
-                value={value}
-                onChange={(event, newValue) => {
-                    setValue(newValue);
-                    setBottomSpace(0);
-                }}  
-            >
-                {navListItems}
-            </BottomNavigation>
-        </Paper>
-        </StyledEngineProvider>
-    )}
-    </>
-
-  )
+    return (
+        <nav
+            ref={navRef}
+            className={cn(
+                'fixed bottom-0 inset-x-0 z-40',
+                'bg-bg-base/85 backdrop-blur-xl',
+                'border-t border-border-subtle',
+                'flex justify-around',
+                'px-2 pt-2'
+            )}
+            style={{
+                paddingBottom: 'calc(0.5rem + env(safe-area-inset-bottom))',
+                minHeight: BottomNavHeight + 'px',
+            }}
+        >
+            {navList.map(({ name, href, title, Icon }) => {
+                const active = name === segment;
+                return (
+                    <Link
+                        key={name}
+                        href={href}
+                        className={cn(
+                            'relative flex-1 flex flex-col items-center gap-0.5',
+                            'py-1.5 transition-colors',
+                            active ? 'text-accent-cyan' : 'text-fg-muted hover:text-fg-secondary'
+                        )}
+                    >
+                        {active && (
+                            <span
+                                aria-hidden
+                                className={cn(
+                                    'absolute top-0 left-1/2 -translate-x-1/2',
+                                    'h-0.5 w-6 rounded-b',
+                                    'bg-accent-cyan shadow-[0_0_8px_var(--accent-cyan)]'
+                                )}
+                            />
+                        )}
+                        <Icon size={22} strokeWidth={active ? 2.2 : 1.8} />
+                        <span className="text-[0.68rem] leading-none">{title}</span>
+                    </Link>
+                );
+            })}
+        </nav>
+    )
 }
-
