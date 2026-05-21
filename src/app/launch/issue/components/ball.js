@@ -41,8 +41,10 @@ const pushUnique = (list, n) => {
 // ---------------------------------------------------------------------------
 
 const CELL_BASE =
-    'h-9 w-9 grid place-items-center rounded-full text-xs font-mono font-bold ' +
-    'transition-all duration-150 select-none cursor-pointer ' +
+    'inline-flex items-center justify-center shrink-0 box-border ' +
+    'h-9 w-9 min-h-9 min-w-9 aspect-square ' +
+    'rounded-full text-xs font-mono font-bold leading-none ' +
+    'transition-all duration-150 select-none cursor-pointer p-0 ' +
     'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-cyan';
 
 const CELL_OUTLINE = 'border border-border-strong text-fg-secondary hover:border-accent-cyan hover:text-fg';
@@ -50,7 +52,8 @@ const CELL_OUTLINE = 'border border-border-strong text-fg-secondary hover:border
 // red selected = solid red gradient
 const CELL_RED_ON =
     'bg-ball-red text-white border-0 shadow-[0_3px_8px_rgba(201,24,74,0.4),inset_0_-2px_4px_rgba(0,0,0,0.3)]';
-const CELL_RED_OFF = 'border border-danger/40 text-danger/80 hover:border-danger hover:text-danger';
+// unselected red — neutral outline matching blue, with red hint on hover
+const CELL_RED_OFF = 'border border-border-strong text-fg-secondary hover:border-danger hover:text-danger';
 
 // blue selected (regular)
 const CELL_BLUE_ON =
@@ -253,7 +256,7 @@ export function BallSelect({ numberList, setNumberList }) {
             {/* Current selection preview + confirm */}
             <div className={cn(
                 'flex flex-wrap items-center gap-3 p-3 rounded-md',
-                'border border-border-subtle bg-bg-overlay/40'
+                'border border-border-subtle bg-white/[0.02]'
             )}>
                 <div className="flex flex-wrap items-center gap-1 flex-1 min-w-0 min-h-[44px]">
                     {braveList.length === 0 && blueList.length === 0 && redList.length === 0 ? (

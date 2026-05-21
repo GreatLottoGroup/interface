@@ -18,16 +18,23 @@ import { amount, usd, eth, gldc } from '@/launch/components/coinShow'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/cn'
 
-function StepHeader({ index, title, subtitle }) {
+function StepHeader({ index, title, subtitle, right }) {
     return (
-        <div className="mb-4 flex items-baseline gap-3 flex-wrap">
-            <span className="font-mono text-xs uppercase tracking-[0.16em] text-accent-cyan">
-                STEP 0{index}
-            </span>
-            <h2 className="text-lg md:text-xl font-semibold tracking-tight">{title}</h2>
-            {subtitle && (
-                <span className="text-sm text-fg-secondary">{subtitle}</span>
-            )}
+        <div className="mb-4 flex items-start justify-between gap-3 flex-wrap">
+            <div className="min-w-0">
+                <div className="flex items-center gap-2.5">
+                    <span className="font-mono text-[0.78rem] font-bold uppercase tracking-[0.18em] text-accent-cyan tabular-nums leading-none">
+                        STEP 0{index}
+                    </span>
+                    <span className="text-[0.78rem] font-semibold uppercase tracking-[0.18em] text-fg leading-none">
+                        {title}
+                    </span>
+                </div>
+                {subtitle && (
+                    <p className="mt-1.5 text-sm text-fg-secondary">{subtitle}</p>
+                )}
+            </div>
+            {right}
         </div>
     );
 }
@@ -51,7 +58,7 @@ function Section({ children, className }) {
 
 function StatCard({ label, value, sub }) {
     return (
-        <div className="rounded-md border border-border-subtle bg-bg-overlay/40 p-3">
+        <div className="rounded-md border border-border-subtle bg-white/[0.02] p-3">
             <div className="text-xs uppercase tracking-wider text-fg-muted mb-1">{label}</div>
             <div className="text-base font-semibold text-fg">{value}</div>
             {sub && <div className="text-xs text-fg-muted mt-1">{sub}</div>}
@@ -102,7 +109,7 @@ export default function IssueTicket() {
             <Section>
                 <StepHeader
                     index={1}
-                    title="Pick your numbers"
+                    title="Pick numbers"
                     subtitle="Choose 6+ blue and 1+ red. Click a blue ball again to make it brave."
                 />
                 <BallSelect numberList={numberList} setNumberList={setNumberList} />
@@ -115,21 +122,24 @@ export default function IssueTicket() {
 
             {/* ============ STEP 02 · configure draw ============ */}
             <Section>
-                <div className="mb-4 flex items-baseline justify-between flex-wrap gap-3">
-                    <StepHeader index={2} title="Configure the draw" />
-                    <div className="flex items-center gap-2 text-xs text-fg-muted">
-                        <span className="uppercase tracking-wider">Current block</span>
-                        <span className="font-mono text-fg">{currentBlock?.number?.toString() || '—'}</span>
-                        <button
-                            type="button"
-                            onClick={() => setCurrentBlock()}
-                            aria-label="Reload current block"
-                            className="h-7 w-7 grid place-items-center rounded text-fg-secondary hover:text-fg hover:bg-bg-overlay"
-                        >
-                            <RefreshCw size={13} />
-                        </button>
-                    </div>
-                </div>
+                <StepHeader
+                    index={2}
+                    title="Configure draw"
+                    right={
+                        <div className="flex items-center gap-2 text-xs text-fg-muted">
+                            <span className="uppercase tracking-wider">Current block</span>
+                            <span className="font-mono text-fg">{currentBlock?.number?.toString() || '—'}</span>
+                            <button
+                                type="button"
+                                onClick={() => setCurrentBlock()}
+                                aria-label="Reload current block"
+                                className="h-7 w-7 grid place-items-center rounded text-fg-secondary hover:text-fg hover:bg-bg-overlay"
+                            >
+                                <RefreshCw size={13} />
+                            </button>
+                        </div>
+                    }
+                />
 
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                     <BlockNumberSelect

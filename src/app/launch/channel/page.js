@@ -1,31 +1,15 @@
 'use client';
 
-
 import MyChannel from './components/myChannel'
 import ChannelList from './components/channelList'
 
 export default function SalesChannel() {
-
     return (
-
-    <>  
-
-        <div className='mb-3 row'>
-            <div className='col'>
+        <div className="py-2 flex flex-col gap-4">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
                 <MyChannel />
             </div>
-            <div className='col'>
-
-            </div>
+            <ChannelList hasActions={false} />
         </div>
-
-        <div className='mb-3 row'>
-            <div className='col'>
-                <ChannelList hasActions={false} />
-            </div>
-        </div>
-
-    </>
-
-    )
+    );
 }

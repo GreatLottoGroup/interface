@@ -24,8 +24,9 @@ export function Ball({ number, type = 'blue', isDraw }) {
     return (
         <span
             className={cn(
-                'relative inline-grid place-items-center select-none',
-                'h-7 w-7 rounded-full text-white font-mono font-bold text-xs',
+                'relative inline-flex items-center justify-center shrink-0 select-none',
+                'h-7 w-7 min-h-7 min-w-7 aspect-square box-border',
+                'rounded-full text-white font-mono font-bold text-xs leading-none',
                 'm-1 align-middle',
                 variant.bg,
                 variant.ring
@@ -36,8 +37,8 @@ export function Ball({ number, type = 'blue', isDraw }) {
                 <span
                     className={cn(
                         'absolute -top-1 -right-1',
-                        'h-3.5 w-3.5 rounded-full',
-                        'bg-success text-bg-base grid place-items-center',
+                        'h-3.5 w-3.5 rounded-full aspect-square',
+                        'bg-success text-bg-base inline-flex items-center justify-center',
                         'ring-2 ring-bg-base'
                     )}
                     aria-label="winning number"

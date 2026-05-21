@@ -93,15 +93,17 @@ export default function Issue({
     };
 
     return (
-        <WriteBtn
-            action={issueTicketExecute}
-            isLoading={actionLoading || issueIsLoading || coinIsLoading || issueIsPending || coinIsPending}
-            variant="primary"
-            size="lg"
-            className="w-full"
-        >
-            <span>Issue Ticket</span>
-            <ArrowRight size={18} />
-        </WriteBtn>
+        <div className="flex justify-stretch md:justify-end">
+            <WriteBtn
+                action={issueTicketExecute}
+                isLoading={actionLoading || issueIsLoading || coinIsLoading || issueIsPending || coinIsPending}
+                variant="primary"
+                size="lg"
+                className="w-full md:w-auto md:min-w-[240px] md:px-8"
+            >
+                <span>Issue Ticket</span>
+                <ArrowRight size={18} />
+            </WriteBtn>
+        </div>
     );
 }

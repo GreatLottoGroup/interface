@@ -18,7 +18,7 @@ export default function Header({ children, navList }) {
         <header
             className={cn(
                 'sticky top-0 z-30',
-                'backdrop-blur-md bg-bg-base/60',
+                'backdrop-blur-md bg-[rgba(10,14,26,0.6)]',
                 'border-b border-border-subtle',
                 'mb-4'
             )}
@@ -26,7 +26,7 @@ export default function Header({ children, navList }) {
             <div className="mx-auto max-w-7xl px-4 md:px-8 h-14 md:h-16 flex items-center gap-3 md:gap-4">
                 <Link href="/" className="flex items-center gap-2.5 shrink-0">
                     <BrandLogo size={32} />
-                    <span className="hidden sm:inline text-lg font-bold tracking-wide">
+                    <span className="text-base md:text-lg font-bold tracking-wide whitespace-nowrap">
                         Great Lotto
                     </span>
                 </Link>

@@ -7,15 +7,17 @@ import { GreatCoinDecimals, CoinList, formatAmount, shortAddress } from '@/launc
 import Tooltips from './tooltips';
 import { cn } from '@/lib/cn';
 
-// Token color tints — kept intentionally subtle to fit the dark palette.
+// Token color tints — bg + text color carry the token identity.
+// All chips share the same subtle border so the outline reads as one segmented pill,
+// not as multiple competing lines.
 const TINT = {
-    success: 'bg-success/15 text-success border-success/25',
-    primary: 'bg-accent-cyan/15 text-accent-cyan border-accent-cyan/25',
-    info:    'bg-accent-cyan/12 text-accent-cyan border-accent-cyan/25',
-    warning: 'bg-warning/15 text-warning border-warning/30',
-    danger:  'bg-danger/15 text-danger border-danger/25',
-    violet:  'bg-accent-violet/15 text-accent-violet border-accent-violet/25',
-    dark:    'bg-bg-overlay text-fg-secondary border-border-subtle',
+    success: 'bg-success/15 text-success',
+    primary: 'bg-accent-cyan/15 text-accent-cyan',
+    info:    'bg-accent-cyan/12 text-accent-cyan',
+    warning: 'bg-warning/15 text-warning',
+    danger:  'bg-danger/15 text-danger',
+    violet:  'bg-accent-violet/15 text-accent-violet',
+    dark:    'bg-bg-overlay text-fg-secondary',
 };
 
 const VALUE_BASE =
@@ -24,8 +26,8 @@ const VALUE_BASE =
     'rounded-l-md';
 
 const NAME_BASE =
-    'inline-flex items-center gap-1 font-mono text-[0.78rem] leading-none px-2 py-1 ' +
-    'border rounded-r-md';
+    'inline-flex items-center gap-1 font-mono text-[0.85rem] leading-none px-2 py-1 ' +
+    'border border-border-subtle border-l-0 rounded-r-md';
 
 const InfoIcon = () => (
     <Info size={12} className="opacity-50 ml-0.5 align-middle inline" />
@@ -81,16 +83,16 @@ const _coinShow = (value, isFormat, fixed, coinName, tint, coinIcon, coinAddr, i
 };
 
 const usd     = (value, isFormat) => amount(value, isFormat, '$');
-const eth     = (value, isFormat) => _coinShow(value, isFormat, 5, 'ETH',    'dark');
+const eth     = (value, isFormat) => _coinShow(value, isFormat, 5, 'ETH', 'dark');
 const dai     = (value, isFormat, coinAddr) => _coinShow(value, isFormat, 2, 'DAI',    'warning', null, coinAddr);
 const usdt    = (value, isFormat, coinAddr) => _coinShow(value, isFormat, 2, 'USDT',   'success', null, coinAddr);
 const usdc    = (value, isFormat, coinAddr) => _coinShow(value, isFormat, 2, 'USDC',   'primary', null, coinAddr);
 const weth    = (value, isFormat, coinAddr) => _coinShow(value, isFormat, 5, 'WETH',   'danger',  null, coinAddr);
 const glc     = (value, isFormat, coinAddr) => _coinShow(value, isFormat, 2, 'GLC',    'info',    null, coinAddr);
 const gleth   = (value, isFormat, coinAddr) => _coinShow(value, isFormat, 5, 'GLETH',  'info',    null, coinAddr);
-const gldc    = (value, isFormat, coinAddr) => _coinShow(value, isFormat, 2, 'GLDC',   'violet',  null, coinAddr);
-const glic    = (value, isFormat, coinAddr) => _coinShow(value, isFormat, 2, 'GLIC',   'violet',  null, coinAddr);
-const glieth  = (value, isFormat, coinAddr) => _coinShow(value, isFormat, 5, 'GLIETH', 'violet',  null, coinAddr);
+const gldc    = (value, isFormat, coinAddr) => _coinShow(value, isFormat, 2, 'GLDC',   'warning',  null, coinAddr);
+const glic    = (value, isFormat, coinAddr) => _coinShow(value, isFormat, 2, 'GLIC',   'warning',  null, coinAddr);
+const glieth  = (value, isFormat, coinAddr) => _coinShow(value, isFormat, 5, 'GLIETH', 'warning',  null, coinAddr);
 
 const amount = (value, isFormat, coinName, info) => {
     if (coinName) {

@@ -69,7 +69,7 @@ export default function Setting() {
             variant="secondary"
             size="icon"
             aria-label={t('global-settings')}
-            className="!h-9 !w-9"
+            className="!h-9 !w-9 !min-h-9 !min-w-9"
         >
             <GearIcon size={16} />
         </Button>

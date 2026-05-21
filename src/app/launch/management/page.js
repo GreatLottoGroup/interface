@@ -4,41 +4,30 @@ import DaoManagement from './components/daoM'
 import CoinManagement from './components/coinM'
 import GreatCoin from '../explore/components/greatCoin'
 import NftManagement from './components/nftM'
-import ChannelList from '../channel/components/channelList';
+import ChannelList from '../channel/components/channelList'
 import RewardManagement from './components/rewardM'
 import GovCoinManagement from './components/govCoinM'
 
 export default function Management() {
-
-  return (
-    <>
-        <div className='mb-3 row'>
-            <div className='col'>
-                <DaoManagement />
-                <div className='mb-3'></div>
-                <NftManagement />
-                <div className='mb-3'></div>
-                <GreatCoin title="GreatLotto Coin Recover" isEth={false}>
-                    <CoinManagement />
-                </GreatCoin>
-                <div className='mb-3'></div>
-                <GreatCoin title="GreatLotto Eth Coin Recover" isEth={true}>
-                    <CoinManagement />
-                </GreatCoin>
+    return (
+        <div className="py-2 flex flex-col gap-4">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                <div className="flex flex-col gap-4">
+                    <DaoManagement />
+                    <NftManagement />
+                    <GreatCoin title="GreatLotto Coin Recover" isEth={false}>
+                        <CoinManagement />
+                    </GreatCoin>
+                    <GreatCoin title="GreatLotto Eth Coin Recover" isEth={true}>
+                        <CoinManagement />
+                    </GreatCoin>
+                </div>
+                <div className="flex flex-col gap-4">
+                    <RewardManagement />
+                    <GovCoinManagement />
+                </div>
             </div>
-            <div className='col'>
-                <RewardManagement/>
-                <div className='mb-3'></div>
-                <GovCoinManagement/>
-            </div>
+            <ChannelList hasActions={true} />
         </div>
-        <div className='mb-3 row'>
-            <div className='col'>
-                <ChannelList hasActions={true} />
-            </div>
-        </div>
-    </>
-
-  )
+    );
 }
-

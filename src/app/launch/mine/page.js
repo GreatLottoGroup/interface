@@ -2,115 +2,118 @@
 
 import { useContext, useState } from 'react'
 import Link from 'next/link'
-import { Stack, Tabs, Tab } from '@mui/material'
-import Grid from '@mui/material/Grid2';
+import { Ticket, Wallet, Trophy, Coins, Megaphone } from 'lucide-react'
+
 import MyCoinBase from './components/myCoinBase'
 import WrapEthCoin from './components/wrapEthCoin'
+import Tickets from './components/tickets'
 import MyDaoCoin from '../dao/components/myDao'
 import MyInvestmentCoin from '../investment/components/myInvestment'
-import Tickets from './components/tickets'
-import { IsMobileContext } from '@/hooks/mediaQueryContext';
 import MyChannelCoin from '../channel/components/myChannel'
 
-export default function Mine() {
-    const isMobile = useContext(IsMobileContext);
-    const [tabValue, setTabValue] = useState(0);
+import { IsMobileContext } from '@/hooks/mediaQueryContext';
+import { cn } from '@/lib/cn'
 
-    const handleTabChange = (event, newValue) => {
-        setTabValue(newValue);
-    };
-    
-    const gridSize = (md) => {
-        if(isMobile){
-            return 12;
-        }else{
-            return md;
-        }
-    };
+const TABS = [
+    { key: 'tickets',    label: 'My Tickets',    Icon: Ticket  },
+    { key: 'coins',      label: 'My Coins',      Icon: Wallet  },
+    { key: 'dao',        label: 'My DAO',        Icon: Trophy  },
+    { key: 'investment', label: 'My Investment', Icon: Coins   },
+    { key: 'channel',    label: 'My Channel',    Icon: Megaphone },
+];
 
-    const myTicketsContent = () => (
-        <Tickets />
-    );
+const linkCls = 'inline-flex items-center gap-1 text-xs text-accent-cyan hover:underline';
 
-    const myCoinContent = () => (
-        <Stack spacing={2} direction="column">
-            <MyCoinBase isEth={false}/>
+function CoinsContent() {
+    return (
+        <div className="flex flex-col gap-4">
+            <MyCoinBase isEth={false} />
             <MyCoinBase isEth={true}>
                 <WrapEthCoin />
             </MyCoinBase>
-        </Stack>
-    );
-
-    const myDaoContent = () => (
-        <MyDaoCoin>
-            <Link className="card-link" href="/launch/dao">DAO View</Link>
-        </MyDaoCoin>
-    );
-
-    const myInvestmentContent = () => (
-        <Stack spacing={2} direction="column">
-            <MyInvestmentCoin isEth={false}>
-                <Link className="card-link" href="/launch/investment">Investment View</Link>
-            </MyInvestmentCoin>
-            <MyInvestmentCoin isEth={true}>
-                <Link className="card-link" href="/launch/investment">Investment View</Link>
-            </MyInvestmentCoin>
-        </Stack>
-    );
-
-    const myChannelContent = () => (
-        <MyChannelCoin />
-    );
-
-    return (
-        <Stack spacing={2} direction="column">
-            {isMobile ? (
-                <>
-                    <Tabs value={tabValue} onChange={handleTabChange} 
-                        variant="scrollable" 
-                        scrollButtons="auto"
-                        allowScrollButtonsMobile
-                        sx={{
-                            mb: 2,
-                            '& .MuiTabs-scrollButtons.Mui-disabled': {
-                                opacity: 0.3,
-                            }
-                        }}
-                    >
-                        <Tab label="My Tickets" />
-                        <Tab label="My Coins" />
-                        <Tab label="My Dao" />
-                        <Tab label="My Investment" />
-                        <Tab label="My Channel" />
-                    </Tabs>
-                    {tabValue === 0 && myTicketsContent()}
-                    {tabValue === 1 && myCoinContent()}
-                    {tabValue === 2 && myDaoContent()}
-                    {tabValue === 3 && myInvestmentContent()}
-                    {tabValue === 4 && myChannelContent()}
-                </>
-            ) : (
-                <>
-                    <Grid container spacing={2} columns="12">
-                        <Grid size={gridSize(4)}>
-                            {myCoinContent()}
-                        </Grid>
-                        <Grid size={gridSize(4)}>
-                            {myInvestmentContent()}
-                        </Grid>
-                        <Grid size={gridSize(4)}>
-                            <Stack spacing={2} direction="column">
-                                {myDaoContent()}
-                                {myChannelContent()}
-                            </Stack>
-                        </Grid>
-                    </Grid>
-                    <Stack>
-                        {myTicketsContent()}
-                    </Stack>
-                </>
-            )}
-        </Stack>
+        </div>
     );
 }
 
+function DaoContent() {
+    return (
+        <MyDaoCoin>
+            <Link href="/launch/dao" className={linkCls}>DAO View →</Link>
+        </MyDaoCoin>
+    );
+}
+
+function InvestmentContent() {
+    return (
+        <div className="flex flex-col gap-4">
+            <MyInvestmentCoin isEth={false}>
+                <Link href="/launch/investment" className={linkCls}>Investment View →</Link>
+            </MyInvestmentCoin>
+            <MyInvestmentCoin isEth={true}>
+                <Link href="/launch/investment" className={linkCls}>Investment View →</Link>
+            </MyInvestmentCoin>
+        </div>
+    );
+}
+
+function ChannelContent() {
+    return <MyChannelCoin />;
+}
+
+export default function Mine() {
+    const isMobile = useContext(IsMobileContext);
+    const [tab, setTab] = useState('tickets');
+
+    if (isMobile) {
+        return (
+            <div className="py-2">
+                {/* Scrollable mobile tabs */}
+                <div className="-mx-4 mb-4 overflow-x-auto">
+                    <div className="px-4 inline-flex items-center gap-1 min-w-max">
+                        {TABS.map(({ key, label, Icon }) => {
+                            const active = tab === key;
+                            return (
+                                <button
+                                    key={key}
+                                    type="button"
+                                    onClick={() => setTab(key)}
+                                    className={cn(
+                                        'inline-flex items-center gap-1.5 px-3.5 py-2 rounded-md text-sm whitespace-nowrap transition-all',
+                                        active
+                                            ? 'text-fg bg-bg-overlay shadow-[inset_0_0_0_1px_var(--border-subtle)]'
+                                            : 'text-fg-secondary hover:text-fg hover:bg-bg-overlay'
+                                    )}
+                                >
+                                    <Icon size={14} />
+                                    <span>{label}</span>
+                                </button>
+                            );
+                        })}
+                    </div>
+                </div>
+
+                {tab === 'tickets'    && <Tickets />}
+                {tab === 'coins'      && <CoinsContent />}
+                {tab === 'dao'        && <DaoContent />}
+                {tab === 'investment' && <InvestmentContent />}
+                {tab === 'channel'    && <ChannelContent />}
+            </div>
+        );
+    }
+
+    return (
+        <div className="py-2 flex flex-col gap-4">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                <div>
+                    <CoinsContent />
+                </div>
+                <div className="flex flex-col gap-4">
+                    <InvestmentContent />
+                    <DaoContent />
+                    <ChannelContent />
+                </div>
+            </div>
+            <Tickets />
+        </div>
+    );
+}

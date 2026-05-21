@@ -58,7 +58,7 @@ export default function TotalShow({ lotteryBlockNumber, periods, currentBlock, i
                         <tr
                             key={index}
                             className={cn(
-                                'border-b border-border-subtle/50 last:border-b-0',
+                                'border-b border-white/[0.04] last:border-b-0',
                                 'hover:bg-bg-overlay'
                             )}
                         >

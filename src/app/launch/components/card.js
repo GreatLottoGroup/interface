@@ -3,7 +3,6 @@
 import { useState } from 'react';
 import { Loader2, RefreshCw } from 'lucide-react';
 
-import WriteBtn from '@/launch/components/writeBtn';
 import { cn } from '@/lib/cn';
 
 export default function Card({ children, title, subTitle, reload, className }) {
@@ -19,46 +18,47 @@ export default function Card({ children, title, subTitle, reload, className }) {
         }
     };
 
+    const hasHeader = title || subTitle || reload;
+
     return (
         <div
             className={cn(
-                'relative rounded-lg border border-border-subtle',
+                'rounded-lg border border-border-subtle',
                 'bg-gradient-to-b from-white/[0.03] to-white/[0.01]',
                 'backdrop-blur-sm',
                 'p-5 md:p-6',
                 className
             )}
         >
-            {reload && (
-                <div className="absolute right-4 top-4">
-                    <WriteBtn
-                        action={reloadExecute}
-                        isLoading={isReloading}
-                        variant="ghost"
-                        size="sm"
-                        hasLoadingProgress={false}
-                    >
-                        <RefreshCw size={14} className={cn(isReloading && 'animate-spin')} />
-                        <span>Reload</span>
-                    </WriteBtn>
-                </div>
-            )}
-
-            {(title || subTitle) && (
-                <div className="mb-3 flex items-center gap-2 pr-24">
-                    {title && (
-                        <h3 className="text-base md:text-lg font-semibold leading-tight">
-                            {title}
-                        </h3>
-                    )}
-                    {subTitle && (
-                        <span className={cn(
-                            'inline-flex items-center px-2 py-0.5 rounded-md',
-                            'bg-bg-overlay border border-border-subtle',
-                            'text-xs text-fg-secondary'
-                        )}>
-                            {subTitle}
-                        </span>
+            {hasHeader && (
+                <div className="mb-4 flex items-center justify-between gap-3 flex-wrap">
+                    <div className="flex items-center gap-2 min-w-0">
+                        {title && (
+                            <h3 className="text-[0.78rem] font-semibold uppercase tracking-[0.18em] text-fg leading-none">
+                                {title}
+                            </h3>
+                        )}
+                        {subTitle && (
+                            <span className="inline-flex items-center px-2 py-0.5 rounded-md bg-bg-overlay border border-border-subtle text-xs text-fg-secondary font-mono">
+                                {subTitle}
+                            </span>
+                        )}
+                    </div>
+                    {reload && (
+                        <button
+                            type="button"
+                            onClick={reloadExecute}
+                            disabled={isReloading}
+                            aria-label="Reload"
+                            className={cn(
+                                'inline-flex items-center justify-center shrink-0 aspect-square box-border p-0',
+                                'h-9 w-9 min-h-9 min-w-9 rounded-md text-fg-muted',
+                                'hover:text-fg hover:bg-bg-overlay transition-colors',
+                                'disabled:opacity-50'
+                            )}
+                        >
+                            <RefreshCw size={14} className={cn(isReloading && 'animate-spin')} />
+                        </button>
                     )}
                 </div>
             )}

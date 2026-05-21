@@ -45,7 +45,7 @@ export default function BottomNav() {
             ref={navRef}
             className={cn(
                 'fixed bottom-0 inset-x-0 z-40',
-                'bg-bg-base/85 backdrop-blur-xl',
+                'bg-[rgba(10,14,26,0.85)] backdrop-blur-xl',
                 'border-t border-border-subtle',
                 'flex justify-around',
                 'px-2 pt-2'

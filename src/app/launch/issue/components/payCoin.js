@@ -2,12 +2,12 @@
 
 import { useContext, useState, useEffect } from 'react';
 import { useAccount, useConfig } from 'wagmi'
-import { Loader2 } from 'lucide-react';
 
 import useCoin from '@/launch/hooks/coin'
 import useAddress from '@/launch/hooks/address'
 import { parseAmount, getCoinListByIsEth } from '@/launch/hooks/globalVars'
-import { coinShow, coinIcon } from '@/launch/components/coinShow'
+import { coinShow } from '@/launch/components/coinShow'
+import CoinPicker from '@/launch/components/coinPicker'
 import WriteBtn from '@/launch/components/writeBtn'
 import { SetGlobalToastContext } from '@/launch/hooks/globalToastContext'
 import usdtABI from '@/abi/usdt_abi.json'
@@ -137,9 +137,9 @@ export function PayCoin({ payCoin, setPayCoin, setCurrentBlock, isEth, setIsEth 
 
     return (
         <div className="flex flex-col gap-4">
-            {/* Stable / ETH tab */}
+            {/* Stable / ETH tab — matches Header nav style */}
             {setIsEth && (
-                <div className="inline-flex p-1 rounded-md border border-border-subtle bg-bg-overlay self-start">
+                <div className="inline-flex items-center gap-1 self-start">
                     {[
                         { v: false, label: 'Stable Coin' },
                         { v: true,  label: 'ETH Coin' },
@@ -151,10 +151,10 @@ export function PayCoin({ payCoin, setPayCoin, setCurrentBlock, isEth, setIsEth 
                                 type="button"
                                 onClick={() => { setIsEth(v); refreshCoinList(v); }}
                                 className={cn(
-                                    'h-8 px-4 rounded text-sm transition-all',
+                                    'px-3.5 py-2 rounded-md text-sm transition-all',
                                     active
-                                        ? 'bg-bg-base text-fg shadow-[inset_0_0_0_1px_var(--border-strong)]'
-                                        : 'text-fg-secondary hover:text-fg'
+                                        ? 'text-fg bg-bg-overlay shadow-[inset_0_0_0_1px_var(--border-subtle)]'
+                                        : 'text-fg-secondary hover:text-fg hover:bg-bg-overlay'
                                 )}
                             >
                                 {label}
@@ -168,28 +168,13 @@ export function PayCoin({ payCoin, setPayCoin, setCurrentBlock, isEth, setIsEth 
                 {/* Coin select */}
                 <div className="flex flex-col gap-1.5">
                     <span className="text-xs uppercase tracking-wider text-fg-muted">Pay with</span>
-                    <div className="relative">
-                        <select
-                            value={payCoin.name || ''}
-                            onChange={(e) => changeCoin(e.target.value)}
-                            disabled={isSelectLoading}
-                            className={cn(
-                                'w-full h-10 pl-3 pr-9 rounded-md text-sm',
-                                'border border-border-subtle bg-bg-overlay text-fg',
-                                'appearance-none cursor-pointer',
-                                'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-cyan',
-                                'disabled:opacity-60'
-                            )}
-                        >
-                            <option value="">Select coin</option>
-                            {coinList.map((name) => (
-                                <option key={name} value={name}>{name}</option>
-                            ))}
-                        </select>
-                        <span aria-hidden className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-fg-muted text-xs">
-                            {isSelectLoading ? <Loader2 size={14} className="animate-spin" /> : '▾'}
-                        </span>
-                    </div>
+                    <CoinPicker
+                        value={payCoin.name || ''}
+                        options={coinList}
+                        onChange={changeCoin}
+                        isLoading={isSelectLoading}
+                        sheetTitle="Select pay coin"
+                    />
 
                     {canTogglePermit && (
                         <label className="mt-2 inline-flex items-center gap-2 cursor-pointer text-sm text-fg-secondary select-none">
