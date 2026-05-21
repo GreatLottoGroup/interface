@@ -31,10 +31,52 @@ const ExecutorRewardSaveRate = 1n
 const BottomNavHeight = 67;
 
 const chains = {
-    "31337": "hardhat",
-    "1": "mainnet",
-    "17000": "holesky",
-    "11155111": "sepolia"
+    "42161":  "arbitrum",
+    "421614": "arbitrumSepolia",
+    "8453":   "base",
+    "84532":  "baseSepolia",
+    "31337":  "hardhat",
+}
+
+// ScratchCard 相关常量
+const MaxAwardLevels = 32           // 与合约 AwardUtils.MAX_AWARD_TIERS 对齐
+const MaxDrawQuantity = 10          // 与合约 ScratchCard.MAX_DRAW_QUANTITY 对齐
+const ScratchCardPayCoins = ['USDT', 'USDC']  // MVP 仅支持稳定币
+const EntropyFeeBufferRate = 1.2    // entropy fee 显示缓冲倍数
+const CardArtAspectRatio = '5:3'    // 卡面长宽比（SVG viewBox）
+
+// 区块浏览器映射（按 chainId）
+const blockExplorers = {
+    42161:  'https://arbiscan.io',
+    421614: 'https://sepolia.arbiscan.io',
+    8453:   'https://basescan.org',
+    84532:  'https://sepolia.basescan.org',
+    31337:  '',  // 本地无浏览器
+}
+
+const getTxUrl = (chainId, hash) => {
+    const base = blockExplorers[chainId];
+    return base ? `${base}/tx/${hash}` : '';
+}
+
+const getAddressUrl = (chainId, address) => {
+    const base = blockExplorers[chainId];
+    return base ? `${base}/address/${address}` : '';
+}
+
+const getNftMarketplaceUrl = (chainId, nftAddr, tokenId) => {
+    // OpenSea 在 Arbitrum / Base 上同样支持
+    const path = ({
+        42161:  'arbitrum',
+        421614: 'arbitrum_sepolia',
+        8453:   'base',
+        84532:  'base_sepolia',
+    })[chainId];
+    if (!path) return '';
+    const root = (chainId === 421614 || chainId === 84532)
+        ? 'https://testnets.opensea.io/assets/'
+        : 'https://opensea.io/assets/';
+    return `${root}${path}/${nftAddr}/${tokenId}`;
 }
 
 const OwnerAddress = process.env.NEXT_PUBLIC_OWNER_ADDRESS
@@ -219,4 +261,15 @@ export  {
     getBlockTime,
 
     BottomNavHeight,
+
+    MaxAwardLevels,
+    MaxDrawQuantity,
+    ScratchCardPayCoins,
+    EntropyFeeBufferRate,
+    CardArtAspectRatio,
+
+    blockExplorers,
+    getTxUrl,
+    getAddressUrl,
+    getNftMarketplaceUrl,
 }

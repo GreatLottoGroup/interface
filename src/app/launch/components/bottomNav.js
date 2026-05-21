@@ -11,12 +11,13 @@ import { SetBottomSpaceContext } from '@/hooks/bottomSpaceContext';
 import { BottomNavHeight } from '@/launch/hooks/globalVars'
 import { cn } from '@/lib/cn'
 
+// 移动端底部导航：跨产品 5 项快捷入口。`name` 对应 /launch 一级段，用于高亮。
 const navList = [
-    { title: 'Issue',      name: 'issue',      href: '/launch/issue',      Icon: Ticket },
-    { title: 'Draw',       name: 'draw',       href: '/launch/draw',       Icon: Trophy },
-    { title: 'Investment', name: 'investment', href: '/launch/investment', Icon: Coins },
-    { title: 'DAO',        name: 'dao',        href: '/launch/dao',        Icon: Users },
-    { title: 'Mine',       name: 'mine',       href: '/launch/mine',       Icon: UserCircle },
+    { title: 'Lottery',     name: 'lottery',     href: '/launch/lottery/issue',       Icon: Ticket },
+    { title: 'ScratchCard', name: 'scratchcard', href: '/launch/scratchcard/explore', Icon: Trophy },
+    { title: 'Balance',     name: 'balance',     href: '/launch/balance',             Icon: Coins },
+    { title: 'DAO',         name: 'dao',         href: '/launch/dao',                 Icon: Users },
+    { title: 'Channel',     name: 'channel',     href: '/launch/channel',             Icon: UserCircle },
 ];
 
 export default function BottomNav() {

@@ -4,13 +4,24 @@ import { useChainId } from 'wagmi'
 import AddressPackages from '@/launch/address.json'
 import { CoinList, chains } from '@/launch/hooks/globalVars'
 
+const EMPTY_PACKAGE = {
+    payToken: {},
+    contracts: {},
+    entropy: { entropyAddress: '', entropyProvider: '' },
+}
+
+const safeIsAddressEqual = (a, b) => {
+    if (!a || !b) return false;
+    if (!isAddress(a) || !isAddress(b)) return false;
+    return isAddressEqual(a, b);
+}
+
 export default function useAddress() {
 
     const chainId = useChainId()
 
-    const addressPackage = AddressPackages[chainId]
-
-    //console.log(addressPackage)
+    const addressPackage = AddressPackages[chainId] ?? EMPTY_PACKAGE
+    const entropy = addressPackage.entropy ?? EMPTY_PACKAGE.entropy
 
     const _coinList = {
         'GLC': {
@@ -18,8 +29,8 @@ export default function useAddress() {
             address: addressPackage.contracts.GreatCoinContractAddress
         },
         'GLETH': {
-        ...CoinList.GLETH,
-        address: addressPackage.contracts.GreatEthContractAddress
+            ...CoinList.GLETH,
+            address: addressPackage.contracts.GreatEthContractAddress
         },
     }
 
@@ -32,17 +43,8 @@ export default function useAddress() {
         }
     })
 
-    if(chainId === 11155111){
-        _coinList['DAI'].isPermit = false;
-    }
-
-    const isGreatCoin = (addr) => {
-        return isAddressEqual(addr, addressPackage.contracts.GreatCoinContractAddress);
-    }
-
-    const isGreatEth = (addr) => {
-        return isAddressEqual(addr, addressPackage.contracts.GreatEthContractAddress);
-    }
+    const isGreatCoin = (addr) => safeIsAddressEqual(addr, addressPackage.contracts.GreatCoinContractAddress);
+    const isGreatEth = (addr) => safeIsAddressEqual(addr, addressPackage.contracts.GreatEthContractAddress);
 
     return {
         chainName: chains[chainId],
@@ -51,11 +53,13 @@ export default function useAddress() {
         contracts: addressPackage.contracts,
         ...addressPackage.contracts,
         ...addressPackage.payToken,
+        entropyAddress: entropy.entropyAddress,
+        entropyProvider: entropy.entropyProvider,
         getApproveSpender: (name) => {
             if(isAddress(name)){
                 if(isGreatCoin(name) || isGreatEth(name)){
                     return addressPackage.contracts.PrizePoolContractAddress;
-                }else if(isAddressEqual(name, _coinList['WETH']?.address)){
+                }else if(safeIsAddressEqual(name, _coinList['WETH']?.address)){
                     return addressPackage.contracts.GreatEthContractAddress;
                 }else{
                     return addressPackage.contracts.GreatCoinContractAddress;
@@ -78,7 +82,7 @@ export default function useAddress() {
                 tokenName = 'GLETH';
             }else{
                 Object.keys(addressPackage.payToken).forEach((name)=>{
-                    if(isAddressEqual(addressPackage.payToken[name], addr)){
+                    if(safeIsAddressEqual(addressPackage.payToken[name], addr)){
                         tokenName = name;
                     }
                 })
@@ -93,7 +97,7 @@ export default function useAddress() {
                 decimals = CoinList['GLETH'].decimals;
             }else{
                 Object.keys(addressPackage.payToken).forEach((name)=>{
-                    if(isAddressEqual(addressPackage.payToken[name], addr)){
+                    if(safeIsAddressEqual(addressPackage.payToken[name], addr)){
                         decimals = CoinList[name].decimals;
                     }
                 })
@@ -102,7 +106,7 @@ export default function useAddress() {
         },
         getIsEthCoin: (name) => {
             if(isAddress(name)){
-                if(isGreatEth(name) || (_coinList['WETH']?.address && isAddressEqual(name, _coinList['WETH']?.address))){
+                if(isGreatEth(name) || safeIsAddressEqual(name, _coinList['WETH']?.address)){
                     return true;
                 }else{
                     return false;

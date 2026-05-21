@@ -14,7 +14,9 @@ import usdtABI from '@/abi/usdt_abi.json'
 import { cn } from '@/lib/cn'
 
 const usdtIncreaseAllowance = (abi, val, chainId, allowance) => {
-    if (chainId !== 11155111) abi = usdtABI;
+    // 旧 Ethereum mainnet Tether 的 approve() 不返回 bool；hardhat fork 主网时会命中此 quirk，需用 usdtABI 兜底。
+    // Arbitrum / Base 的 USDT 是标准 ERC20，沿用传入的 abi。
+    if (chainId === 31337) abi = usdtABI;
     if (allowance > 0n) val = 0n;
     return [abi, val];
 };

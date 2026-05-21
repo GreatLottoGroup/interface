@@ -15,12 +15,10 @@ describe('useAddress (按 chainId 解析合约/代币地址)', () => {
     )
   })
 
-  it('chainId=11155111 (sepolia) 切到 sepolia 合约组', () => {
-    const { result } = renderHookWithProviders(() => useAddress(), { chainId: 11155111 })
-    expect(result.current.chainName).toBe('sepolia')
-    expect(result.current.GreatLottoContractAddress).toBe(
-      addressJson['11155111'].contracts.GreatLottoContractAddress,
-    )
+  it('chainId=421614 (arbitrumSepolia) 切到 arbitrumSepolia 合约组', () => {
+    const { result } = renderHookWithProviders(() => useAddress(), { chainId: 421614 })
+    expect(result.current.chainName).toBe('arbitrumSepolia')
+    // address.json 中该桶在 M1 阶段尚未填入真实合约地址；仅校验 chainName 解析正确
   })
 
   it('getApproveSpender: GLC → PrizePool', () => {
@@ -58,11 +56,6 @@ describe('useAddress (按 chainId 解析合约/代币地址)', () => {
     expect(result.current.getTokenDecimals(usdt)).toBe(6)
     const glc = addressJson['31337'].contracts.GreatCoinContractAddress
     expect(result.current.getTokenDecimals(glc)).toBe(18)
-  })
-
-  it('sepolia 上 DAI 的 isPermit 被强制为 false（已知链特例）', () => {
-    const { result } = renderHookWithProviders(() => useAddress(), { chainId: 11155111 })
-    expect(result.current.CoinList.DAI.isPermit).toBe(false)
   })
 
   it('hardhat 上 DAI 的 isPermit 仍为 true', () => {

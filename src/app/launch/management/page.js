@@ -2,9 +2,9 @@
 
 import DaoManagement from './components/daoM'
 import CoinManagement from './components/coinM'
-import GreatCoin from '../explore/components/greatCoin'
+import GreatCoin from '@/launch/lottery/explore/components/greatCoin'
 import NftManagement from './components/nftM'
-import ChannelList from '../channel/components/channelList'
+import ChannelList from '@/launch/channel/components/channelList'
 import RewardManagement from './components/rewardM'
 import GovCoinManagement from './components/govCoinM'
 

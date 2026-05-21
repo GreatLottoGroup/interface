@@ -14,7 +14,7 @@ import Metric, { MetricList } from '@/launch/components/metric'
 import Select from '@/components/ui/select'
 import { SetGlobalToastContext } from '@/launch/hooks/globalToastContext'
 
-import { PayCoin, usePayCoin } from '@/launch/issue/components/payCoin'
+import { PayCoin, usePayCoin } from '@/launch/lottery/issue/components/payCoin'
 import { glic, usd, glieth, eth } from '@/launch/components/coinShow'
 import { cn } from '@/lib/cn'
 

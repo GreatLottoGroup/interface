@@ -1,66 +1,109 @@
 {
-    "1": {
+    "42161": {
         "payToken": {
-            "USDT": "0xdAC17F958D2ee523a2206206994597C13D831ec7",
-            "USDC": "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48",
-            "DAI": "0x6B175474E89094C44Da98b954EedeAC495271d0F",
-            "WETH": "0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2"
+            "USDT": "",
+            "USDC": ""
         },
         "contracts": {
-            "GreatLottoContractAddress": "0x0dEC227f56AC4D342F041D486aa60742D4BdC483",
-            "PrizePoolContractAddress": "0x0462Bc7390a33C8BB748d5c2ad76E93690A365c5",
-            "GuaranteePoolContractAddress": "0x9a8164cA007ff0899140719E9aEC9a9C889CbF1E",
-            "GreatCoinContractAddress": "0x0b5dcAf621a877dAcF3C540c1e5208C8a3eb7B23",
-            "GreatNftContractAddress": "0x81F82957608f74441E085851cA5Cc091b23d17A2",
-            "InvestmentCoinContractAddress": "0xE0a1556ef66873d965A2F4caD06F051646BE6707",
-            "InvestmentBenefitPoolContractAddress": "0x5BFaaA02cAb795d576276a19CB1c2D2D2d652717",
-            "DaoCoinContractAddress": "0xA3E5DfE71aE3e6DeC4D98fa28821dF355d7244B3",
-            "DaoBenefitPoolContractAddress": "0x69F94e46cbC82Ab02781ac4FaFc3580d21f1a888",
-            "SalesChannelContractAddress": "0xa51807d5a12E7e78148c66dC4851CD33EEd1FDfD"    
-
+            "GreatLottoContractAddress": "",
+            "PrizePoolContractAddress": "",
+            "GuaranteePoolContractAddress": "",
+            "GreatCoinContractAddress": "",
+            "GreatEthContractAddress": "",
+            "GreatNftContractAddress": "",
+            "InvestmentCoinContractAddress": "",
+            "InvestmentEthContractAddress": "",
+            "InvestmentBenefitPoolContractAddress": "",
+            "DaoCoinContractAddress": "",
+            "DaoBenefitPoolContractAddress": "",
+            "SalesChannelContractAddress": "",
+            "ScratchCardContractAddress": "",
+            "ScratchCardNFTContractAddress": ""
+        },
+        "entropy": {
+            "entropyAddress": "",
+            "entropyProvider": ""
         }
     },
-    "11155111": {
+    "421614": {
         "payToken": {
-            "USDT": "0xaA8E23Fb1079EA71e0a56F48a2aA51851D8433D0",
-            "USDC": "0x1c7D4B196Cb0C7B01d743Fbc6116a902379C7238",
-            "DAI": "0x68194a729C2450ad26072b3D33ADaCbcef39D574",
-            "WETH": "0xfFf9976782d46CC05630D1f6eBAb18b2324d6B14"
+            "USDT": "",
+            "USDC": ""
         },
         "contracts": {
-            "GreatLottoContractAddress": "0xFb3447eB8e5954ac6B877277020c8609F7D15001",
-            "PrizePoolContractAddress": "0x6a46886b64450456862e6b575B8703Bcb9d35587",
-            "GuaranteePoolContractAddress": "0xfC2C6257155897C443D467Ee248bC75C5b16ca12",
-            "GreatCoinContractAddress": "0xb5D4486478c28DDeA62609390DfFF00Acb1b81A9",
-            "GreatEthContractAddress": "0x0B9b14A3Ed0b27D706971DbF7BFA35a524eb3E82",
-            "GreatNftContractAddress": "0xfE317452F891f34410F1139567E9490251f2cF95",
-            "InvestmentCoinContractAddress": "0x5A007E7B7696c80f3bBc4Abf8B0698E2b15469b1",
-            "InvestmentEthContractAddress": "0x6504d422BDc4093cf2E6772ae9C4b8d742dAb918",
-            "InvestmentBenefitPoolContractAddress": "0x243fCb1E119A17cA848F93CED604781bF0bEF411",
-            "DaoCoinContractAddress": "0xa2A6cB0d28226652Fc4a5e2A69fBc21861945e20",
-            "DaoBenefitPoolContractAddress": "0x246b503701A59e625bd96700B25A2DFC8FBA6f7f",
-            "SalesChannelContractAddress": "0x66C2EeFFeDfc36158b86Eb5cd07AdAa06A7C6681"              
+            "GreatLottoContractAddress": "",
+            "PrizePoolContractAddress": "",
+            "GuaranteePoolContractAddress": "",
+            "GreatCoinContractAddress": "",
+            "GreatEthContractAddress": "",
+            "GreatNftContractAddress": "",
+            "InvestmentCoinContractAddress": "",
+            "InvestmentEthContractAddress": "",
+            "InvestmentBenefitPoolContractAddress": "",
+            "DaoCoinContractAddress": "",
+            "DaoBenefitPoolContractAddress": "",
+            "SalesChannelContractAddress": "",
+            "ScratchCardContractAddress": "",
+            "ScratchCardNFTContractAddress": ""
+        },
+        "entropy": {
+            "entropyAddress": "",
+            "entropyProvider": ""
         }
     },
-    "17000":{
+    "8453": {
         "payToken": {
+            "USDT": "",
+            "USDC": ""
         },
         "contracts": {
-            "GreatLottoContractAddress": "0x26bA7D98a2671021930600f725942C5eE051B896",
-            "PrizePoolContractAddress": "0xdB4cF0A8D36459161683FdFd80bd917E0796E8e5",
-            "GuaranteePoolContractAddress": "0xc780D5CCf6feBF8B62c7e5c85a2a483980dA5013",
-            "GreatCoinContractAddress": "0x708015fc156453C4e17cfAF013054d3F90931dac",
-            "GreatEthContractAddress": "0xD72D7FBf0f26F03067AF515BCeda0D34F1C943B5",
-            "GreatNftContractAddress": "0xF2E05425C8b4fC2B184008269868da0cf4D39e5f",
-            "InvestmentCoinContractAddress": "0x1b228bb830f6aB8915E27Dd7FCd6A554D5278148",
-            "InvestmentEthContractAddress": "0x787DFda8fC62138183Ee4365D90C2ccE5B83A276",
-            "InvestmentBenefitPoolContractAddress": "0x37fEb91002bE934866f4a3333f22b9D7783c60fC",
-            "DaoCoinContractAddress": "0xB09A3Fd33E29CA1AD62af83954fB1f5C0EAAD75C",
-            "DaoBenefitPoolContractAddress": "0xC3e3b112DD92a3E3FaBEDE0452c8551E84272584",
-            "SalesChannelContractAddress": "0x5D683559de531AC8939f552619E242D0eE795348"              
+            "GreatLottoContractAddress": "",
+            "PrizePoolContractAddress": "",
+            "GuaranteePoolContractAddress": "",
+            "GreatCoinContractAddress": "",
+            "GreatEthContractAddress": "",
+            "GreatNftContractAddress": "",
+            "InvestmentCoinContractAddress": "",
+            "InvestmentEthContractAddress": "",
+            "InvestmentBenefitPoolContractAddress": "",
+            "DaoCoinContractAddress": "",
+            "DaoBenefitPoolContractAddress": "",
+            "SalesChannelContractAddress": "",
+            "ScratchCardContractAddress": "",
+            "ScratchCardNFTContractAddress": ""
+        },
+        "entropy": {
+            "entropyAddress": "",
+            "entropyProvider": ""
         }
     },
-    "31337":{
+    "84532": {
+        "payToken": {
+            "USDT": "",
+            "USDC": ""
+        },
+        "contracts": {
+            "GreatLottoContractAddress": "",
+            "PrizePoolContractAddress": "",
+            "GuaranteePoolContractAddress": "",
+            "GreatCoinContractAddress": "",
+            "GreatEthContractAddress": "",
+            "GreatNftContractAddress": "",
+            "InvestmentCoinContractAddress": "",
+            "InvestmentEthContractAddress": "",
+            "InvestmentBenefitPoolContractAddress": "",
+            "DaoCoinContractAddress": "",
+            "DaoBenefitPoolContractAddress": "",
+            "SalesChannelContractAddress": "",
+            "ScratchCardContractAddress": "",
+            "ScratchCardNFTContractAddress": ""
+        },
+        "entropy": {
+            "entropyAddress": "",
+            "entropyProvider": ""
+        }
+    },
+    "31337": {
         "payToken": {
             "USDT": "0xdAC17F958D2ee523a2206206994597C13D831ec7",
             "USDC": "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48",
@@ -79,8 +122,13 @@
             "InvestmentBenefitPoolContractAddress": "0x17975FB494576ae89D627F904Ec723B87c7C35c8",
             "DaoCoinContractAddress": "0xb2961fd4214D19af644a7d80e02488e579444a6E",
             "DaoBenefitPoolContractAddress": "0x1bA8781Ca57ce21Be27a0aE424097daC91C19175",
-            "SalesChannelContractAddress": "0x1C9f974DF781C6EB3764F21Fe961ba38305213df"
+            "SalesChannelContractAddress": "0x1C9f974DF781C6EB3764F21Fe961ba38305213df",
+            "ScratchCardContractAddress": "",
+            "ScratchCardNFTContractAddress": ""
+        },
+        "entropy": {
+            "entropyAddress": "",
+            "entropyProvider": ""
         }
     }
-
 }

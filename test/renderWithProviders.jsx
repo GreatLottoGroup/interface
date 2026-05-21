@@ -2,15 +2,16 @@ import React from 'react'
 import { render, renderHook } from '@testing-library/react'
 import { WagmiProvider, createConfig, http } from 'wagmi'
 import { mock } from 'wagmi/connectors'
-import { mainnet, sepolia, holesky, hardhat } from 'wagmi/chains'
+import { arbitrum, arbitrumSepolia, base, baseSepolia, hardhat } from 'wagmi/chains'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 
 export const TEST_ACCOUNT = '0xC691F40E4c6eF5B44FA654AB1b5D4e33c880f174'
 
 const CHAIN_MAP = {
-  1: mainnet,
-  11155111: sepolia,
-  17000: holesky,
+  42161: arbitrum,
+  421614: arbitrumSepolia,
+  8453: base,
+  84532: baseSepolia,
   31337: hardhat,
 }
 

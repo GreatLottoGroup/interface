@@ -17,21 +17,25 @@ import { SetTransactionContext } from './hooks/transactionsContext';
 import { GlobalToast, useGlobalToast } from './hooks/globalToast'
 import { SetGlobalToastContext } from './hooks/globalToastContext'
 
-const _navList = [
-    { title: 'Issue',        name: 'issue',      href: '/launch/issue' },
-    { title: 'Explore',      name: 'explore',    href: '/launch/explore' },
-    { title: 'Mine',         name: 'mine',       href: '/launch/mine' },
-    { title: 'Draw',         name: 'draw',       href: '/launch/draw' },
-    { title: 'Investment',   name: 'investment', href: '/launch/investment' },
-    { title: 'DAO',          name: 'dao',        href: '/launch/dao' },
+// 双产品 + 共享区导航。`name` 对应 /launch 下一级 route segment，
+// `Header` 使用 useSelectedLayoutSegment() 匹配它来高亮当前项。
+const productNav = [
+    { title: 'Lottery',     name: 'lottery',     href: '/launch/lottery/issue' },
+    { title: 'ScratchCard', name: 'scratchcard', href: '/launch/scratchcard/explore' },
+];
+const sharedNav = [
+    { title: 'Balance',     name: 'balance',     href: '/launch/balance' },
+    { title: 'DAO',         name: 'dao',         href: '/launch/dao' },
     { title: 'SalesChannel', name: 'channel',    href: '/launch/channel' },
 ];
 const ownerNav = { title: 'Management', name: 'management', href: '/launch/management' };
 
+const baseNavList = [...productNav, ...sharedNav];
+
 export default function Template({ children }) {
 
     const [connectedStatus, setConnectedStatus] = useState(false);
-    const [navList, setNavList] = useState(_navList);
+    const [navList, setNavList] = useState(baseNavList);
 
     const { isConnected, address: accountAddress } = useAccount();
 
@@ -41,9 +45,9 @@ export default function Template({ children }) {
     useEffect(() => {
         setConnectedStatus(isConnected);
         if (isConnected && isOwner(accountAddress)) {
-            setNavList([..._navList, ownerNav])
+            setNavList([...baseNavList, ownerNav])
         } else {
-            setNavList([..._navList])
+            setNavList([...baseNavList])
         }
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [isConnected, accountAddress])

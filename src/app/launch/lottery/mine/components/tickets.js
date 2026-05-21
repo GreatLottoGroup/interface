@@ -6,7 +6,7 @@ import { Ticket as TicketIcon, ExternalLink, Loader2 } from 'lucide-react'
 
 import { drawTicketList } from '@/launch/hooks/drawNumbers'
 import { dateFormatLocal } from '@/launch/hooks/dateFormat'
-import { BlockPeriods, IssueInterval, getBlockTime } from '@/launch/hooks/globalVars'
+import { BlockPeriods, IssueInterval, getBlockTime, getNftMarketplaceUrl } from '@/launch/hooks/globalVars'
 import useAddress from '@/launch/hooks/address'
 import useGreatLottoNft from '@/launch/hooks/contracts/GreatLottoNft'
 import useCurrentBlock from '@/launch/hooks/currentBlock'
@@ -27,12 +27,7 @@ import { cn } from '@/lib/cn'
 // Helpers
 // ===================================================================
 
-const getOpenSeaUrl = (chainId, nftAddr, tokenId) => {
-    const base = chainId === 11155111
-        ? 'https://testnets.opensea.io/assets/sepolia/'
-        : 'https://opensea.io/assets/';
-    return `${base}${nftAddr}/${tokenId}`;
-};
+const getOpenSeaUrl = (chainId, nftAddr, tokenId) => getNftMarketplaceUrl(chainId, nftAddr, tokenId);
 
 const isBallDraw = (targetBlocks, num, isBlue) => {
     for (const tb of targetBlocks) {

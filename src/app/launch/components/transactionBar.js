@@ -6,7 +6,7 @@ import { watchChainId } from '@wagmi/core'
 import { ChainIcon } from 'connectkit';
 import { RefreshCw, Trash2, Loader2, ExternalLink } from 'lucide-react';
 
-import { chains } from '@/launch/hooks/globalVars'
+import { chains, getTxUrl } from '@/launch/hooks/globalVars'
 import { IsMobileContext, IsDesktopContext } from '@/hooks/mediaQueryContext';
 import { Button } from '@/components/ui/button'
 import { Popover, PopoverTrigger, PopoverContent } from '@/components/ui/popover'
@@ -29,8 +29,7 @@ function StatusPill({ status }) {
 }
 
 function getTransLink(chainId, chainName, hash) {
-    const subdomain = (chainId === 11155111 || chainId === 17000) ? chainName + '.' : ''
-    return `https://${subdomain}etherscan.io/tx/${hash}`
+    return getTxUrl(chainId, hash);
 }
 
 function TransactionsContent({ transactions, checkTransactions, delTransaction, chainId, chainName }) {
