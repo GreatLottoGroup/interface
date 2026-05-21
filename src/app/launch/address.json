@@ -68,18 +68,18 @@
             "WETH": "0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2"
         },
         "contracts": {
-            "GreatLottoContractAddress": "0xa21A5dCD1bdFDAC07791AbfEdA235d5b3312648c",
-            "PrizePoolContractAddress": "0x9853Eb1dc3946F78f043EA513Ed87ADBdA6eeE09",
-            "GuaranteePoolContractAddress": "0x43E8D89972ba22ed79b84fA2766811c3ca07Ccf3",
-            "GreatCoinContractAddress": "0x45C823850AeB23E2ed11c9105d5f666C0BD539d1",
-            "GreatEthContractAddress": "0x452B235ef1D390a823081DE654d22b5d096aB997",
-            "GreatNftContractAddress": "0x6Fd91CA8653bBC35164E753e1Fcd6794c0C43fDE",
-            "InvestmentCoinContractAddress": "0x54e3a7AB81B3610C529002c24d5eAD542819407C",
-            "InvestmentEthContractAddress": "0xD27464A4f21C2c08888A0F37fEF82199BAFabC48",
-            "InvestmentBenefitPoolContractAddress": "0x962D2e6C9Eca21234F7DF0A0D923A0fe1DbBe327",
-            "DaoCoinContractAddress": "0x1AAA839cB044f9E4e5118E15c132fF3E4736E810",
-            "DaoBenefitPoolContractAddress": "0x55a036088fDA9CB4C784783b081C89e1F40De66D",
-            "SalesChannelContractAddress": "0xfCA7f990115e4Bd6134Db9D5A32885C9c362f677"
+            "GreatLottoContractAddress": "0x511930A41fae024714948b700764394CB759B72f",
+            "PrizePoolContractAddress": "0xC138B397Be84Ec53E2654eEf1D0D63355E459791",
+            "GuaranteePoolContractAddress": "0x85f93384BAd10d7751Fcc3bBD8F8710db3190700",
+            "GreatCoinContractAddress": "0xf334cC3649C999aA6E0ca85001db97c0aaC4A0f4",
+            "GreatEthContractAddress": "0x21432F2F86d056D1F4Ee99eC81758042C9588D03",
+            "GreatNftContractAddress": "0x06fAddefDE8Dd5d4C6FAACe68b400754d960cb75",
+            "InvestmentCoinContractAddress": "0xa73860deb1c33dE92Bf63B3f2075173F4D794dE0",
+            "InvestmentEthContractAddress": "0x7Af7475Abe02a2e9CD03B0dc50EA534F84194e09",
+            "InvestmentBenefitPoolContractAddress": "0x17975FB494576ae89D627F904Ec723B87c7C35c8",
+            "DaoCoinContractAddress": "0xb2961fd4214D19af644a7d80e02488e579444a6E",
+            "DaoBenefitPoolContractAddress": "0x1bA8781Ca57ce21Be27a0aE424097daC91C19175",
+            "SalesChannelContractAddress": "0x1C9f974DF781C6EB3764F21Fe961ba38305213df"
         }
     }
 

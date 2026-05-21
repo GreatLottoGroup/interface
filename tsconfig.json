@@ -1,15 +1,17 @@
 {
   "compilerOptions": {
+    "target": "es2020",
     "paths": {
         "@/*": ["./src/app/*"]
       },
-  
+
     "lib": [
       "dom",
       "dom.iterable",
       "esnext",
       "webworker"
     ],
+    "types": ["@serwist/next/typings", "node", "vitest/globals", "@testing-library/jest-dom"],
     "allowJs": true,
     "skipLibCheck": true,
     "strict": false,
@@ -27,10 +29,6 @@
       }
     ]
   },
-  "types": [
-      // This allows Serwist to type `window.serwist`.
-      "@serwist/next/typings"
-    ],
   "include": [
     "next-env.d.ts",
     ".next/types/**/*.ts",
