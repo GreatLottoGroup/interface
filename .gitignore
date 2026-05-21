@@ -46,3 +46,6 @@ package-lock.json
 # Serwist
 public/sw*
 public/swe-worker*
+
+# .claude
+.claude/settings.json
