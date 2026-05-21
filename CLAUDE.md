@@ -1,0 +1,102 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+## 常用命令
+
+```bash
+npx next dev --experimental-https            # 本地开发（HTTPS，证书在 ./certificates）
+npx next dev --experimental-https --hostname 172.23.146.12   # 指定主机名访问
+npx next build                               # 构建（output: 'export'，产物为静态站点）
+npx next start                               # 启动构建后的产物
+pnpm lint                                   # ESLint（next/core-web-vitals + react-hooks + jsx-a11y）
+pnpm test                                    # Vitest（watch 模式）
+pnpm test:run                                # Vitest 单次跑
+pnpm test:coverage                           # 覆盖率报告（v8）
+pnpm test:contract                           # 合约集成测试（需本机 anvil）
+```
+
+> 包管理器：仓库使用 **pnpm**（`pnpm-lock.yaml` / `pnpm-workspace.yaml`）。首次安装与依赖变更请用 `pnpm install`。
+
+### 关于 TypeScript
+
+**项目不做 TS 化。** `tsconfig.json` 保留只是为 Next.js 的 `paths` 别名服务，`strict: false` + `ignoreBuildErrors: true` 是有意保留的设定，不要当成"待还的债"。新写文件默认 `.js` / `.jsx`；不要建议 TS 迁移。运行时测试（`vitest`）就是 source of truth。
+
+## 测试体系（3 层）
+
+| 层 | 位置 | 跑法 |
+|---|---|---|
+| 0 Lint | `.eslintrc.json` | `pnpm lint` |
+| 1 单元（纯函数） | `src/app/**/__tests__/*.test.js` | `pnpm test:run` |
+| 2 组件 / Hook | 同上，使用 `test/renderWithProviders.jsx`（wagmi mock connector） | `pnpm test:run` |
+| 3 合约集成 | `test/contract/*.test.js` + `vitest.contract.config.js` | `pnpm test:contract` |
+
+要点：
+
+- **第 1、2 层共用** `vitest.config.js`（jsdom 环境）和 `test/setup.js`（注入 `NEXT_PUBLIC_*` 测试常量，polyfill `matchMedia` / `IntersectionObserver`）。
+- **第 2 层** 通过 `renderWithProviders(ui, { chainId, account })` 包装 `WagmiProvider + QueryClientProvider`，连接器用 `wagmi/connectors` 的 `mock`。多链相关测试传 `chainId` 即可，不要直接 import 真实的 `getDefaultConfig`。
+- **第 3 层** 用 `test/contract/anvilFixture.js` 启停 anvil（默认端口 8546，避开生产 8545）。所有用例以 `describe.skipIf(!isAnvilAvailable())` 包裹，未装 foundry 时自动 skip。详见 [test/contract/README.md](test/contract/README.md)。
+- 常见陷阱：`launch/hooks/globalVars.js` 在 import 时即读取 `process.env.NEXT_PUBLIC_OWNER_ADDRESS`，所以这些环境变量必须在 `test/setup.js` 顶部、任何业务模块 import 之前赋值。
+
+## 整体架构
+
+这是 GreatLotto 协议（链上彩票 + 投资 + DAO）的 Next.js 14 App Router 前端，纯前端、纯静态导出（`output: 'export'`），通过钱包直连链上合约，无应用后端。
+
+### 路由结构
+
+- `src/app/page.js` — 营销落地页（共享 Header，hash anchor 导航，自包含的 hero / features / flow / tokenomics / channels / stats / CTA 7 屏）。
+- `src/app/launch/` — Web3 应用主壳，所有功能页都挂在这里：
+  - `issue`（购票）、`explore`（浏览开奖）、`mine`（我的票）、`draw`（开奖）、`investment`（投资）、`dao`（治理）、`channel`（销售渠道）、`management`（仅 Owner 可见，含 `minttestcoin` / `setcaller` 子页）。
+- `src/app/launch/layout.js` 提供 wagmi / react-query / ConnectKit 三层 Provider；`src/app/launch/template.js` 提供顶部导航 + 底部导航 + 全局 toast + 交易栏，并根据 `useAccount()` 决定是否渲染受保护内容。
+- 根 `src/app/layout.js` 注入全局 Context：`Locale`（next-intl）、`IsMobile/IsTablet/IsDesktop`、`BottomSpace`，并固定 `<html className="dark">`（单一深色主题，无切换）。
+
+### 链上层（重点）
+
+- **支持的链** 由 `src/app/launch/layout.js` 中 `getDefaultConfig({ chains: [...] })` 决定（当前默认仅 `hardhat`，需切换到 `sepolia/holesky/mainnet` 时在此取消注释）。
+- **合约地址** 全部集中在 `src/app/launch/address.json`，按 chainId（`1` / `11155111` / `17000` / `31337`）分桶，每桶含 `payToken`（USDT/USDC/DAI/WETH）和 `contracts`（GreatLotto、PrizePool、GreatCoin、GreatEth、InvestmentCoin、DaoCoin、SalesChannel 等）。
+- **地址解析**：`src/app/launch/hooks/address.js` 的 `useAddress()` 以 `useChainId()` 为索引读取 `address.json`，导出 `chainName`、各合约地址、`getApproveSpender`、`getTokenName`、`getTokenDecimals`、`getIsEthCoin`、`CoinList` 等。**所有页面都应通过 `useAddress` 获取地址，禁止硬编码。**
+- **ABI**：`src/app/abi/*.json` 与 `src/app/launch/hooks/contracts/*.js` 一一对应；后者包装合约的读/写为 React Hook，并通过 `useWrite`（`hooks/write.js`）统一处理 `simulateContract → writeContract → waitForTransactionReceipt` 流程、错误归一化（`errorHandle` 解析 viem 的 `BaseError` / `ContractFunctionRevertedError`）和事务条目持久化。
+- **签名授权**：`hooks/permit.js` 处理 EIP-2612 permit；某些代币在某些链上不支持 permit（如 sepolia 的 DAI），需走标准 `approve`。
+- **全局常量与工具**：`src/app/launch/hooks/globalVars.js` 包含游戏参数（`BlueMax/BlueCount/RedMax/RedCount`、`PricePerCount`、`IssueInterval`、`BlockPeriods`、`PerBlockTime`）、Owner 校验（`isOwner` 比较 `NEXT_PUBLIC_OWNER_ADDRESS`）、金额格式化（`formatAmount/parseAmount`）、组合数 `C(n,m)`、错误归一化等。修改这些常量会影响多个页面，需同步链端配置。
+
+### 跨切面（cross-cutting）
+
+- **全局 Toast**：`launch/hooks/globalToast.js` + `globalToastContext.js`，由 `template.js` 提供 `SetGlobalToastContext`，错误处理路径默认推送 toast。Toast 组件本身基于 Tailwind + lucide 图标自定义，按 status 自动隐藏（success/info 5s、error 15s、pending 不自动消失）。
+- **交易追踪**：`launch/hooks/transactions.js` 维护 pending 交易列表并轮询回执；`useWrite` 写入，`TransactionBar` 展示。
+- **i18n**：`hooks/i18nLocale.js` 维护 `locale` state（持久化到 `localStorage['global-locale']`），按需 `import('/messages/${locale}.json')`，与 `next-intl` 的 `NextIntlClientProvider` 配合。支持 7 种语言：`en/fr/es/pt/ja/zh-CN/zh-HK`，新增语言需同时更新 `locales` 表、`/messages/*.json` 与 `connectKitLanguage` 映射。
+- **媒体查询**：`hooks/mediaQuery.js` 用 `window.matchMedia` 实现 `isMobile/isTablet/isDesktop`，断点对齐 Tailwind（`md=768`、`sm=640`、`lg=1024`）。优先用 Tailwind 响应式 class（`md:`、`lg:`）；只有真正需要 JS 分支（不同 hook、不同布局组件）时才用 Context。
+- **路径别名**：`@/*` → `./src/app/*`（见 `tsconfig.json`）。注意：app 内的引用是 `@/launch/...`、`@/hooks/...`、`@/components/...`、`@/abi/...`，**不是** `@/src/app/...`。
+
+### UI 体系
+
+- **样式栈**：Tailwind CSS v3 + shadcn 风格自定义 primitives + Radix UI（Popover / Dialog / Tooltip）+ lucide-react 图标 + framer-motion + Geist + JetBrains Mono 字体（通过 `next/font` 与 `geist` 包）。
+- **设计 token**：所有颜色 / 圆角 / 阴影 / 球号渐变定义在 [src/app/styles/tokens.css](src/app/styles/tokens.css)；Tailwind 通过 `tailwind.config.ts` 映射到工具类（`bg-bg-base`、`text-fg`、`border-border-subtle`、`bg-ball-red` / `bg-ball-blue`、`shadow-glowCyan` 等）。
+- **共享 primitives**：
+  - [components/ui/button.tsx](src/app/components/ui/button.tsx) — `Button`（variants: primary/secondary/ghost/danger，sizes: sm/md/lg/icon；统一 uppercase + tracking）
+  - [components/ui/popover.tsx](src/app/components/ui/popover.tsx) / [sheet.tsx](src/app/components/ui/sheet.tsx) / [dialog.tsx](src/app/components/ui/dialog.tsx) / [tooltip.tsx](src/app/components/ui/tooltip.tsx) — Radix-based 弹层
+  - [components/ui/responsiveModal.tsx](src/app/components/ui/responsiveModal.tsx) — 桌面 Dialog / 移动 Sheet 自动切换
+  - [components/ui/select.tsx](src/app/components/ui/select.tsx) — 通用 Select（**禁止使用原生 `<select>`**）
+- **业务原子**：
+  - [launch/components/card.js](src/app/launch/components/card.js) — 玻璃拟态卡片（标题 + 可选 reload icon）
+  - [launch/components/metric.js](src/app/launch/components/metric.js) — `Metric` / `MetricList` 标签-数值列表
+  - [launch/components/coinPicker.js](src/app/launch/components/coinPicker.js) — 带 icon + 余额副标的代币选择器（基于 Select 模式）
+  - [launch/components/balls.js](src/app/launch/components/balls.js) — 红 / 蓝 / 紫（brave）球号渲染
+  - [launch/components/coinShow.js](src/app/launch/components/coinShow.js) — `glc()` / `eth()` / `usd()` 等格式化 helper
+  - [launch/components/blockStatus.js](src/app/launch/components/blockStatus.js) — 区块状态 chip
+  - [launch/components/writeBtn.js](src/app/launch/components/writeBtn.js) — 写交易按钮（基于 `Button`，3s 冷却 + Loader2 spinner）
+- **重要约定**：
+  - 颜色用 `bg-bg-base` / `text-fg-secondary` / `border-border-subtle` 等 token-class，**不要**对它们加 `/X` 透明度修饰（`var(--xxx)` 内含 rgba，Tailwind 的 `/X` 不会再叠加）。需要透明叠加时直接写 `bg-white/[0.02]` 或 `bg-[rgba(10,14,26,0.6)]`。
+  - 统一类名合并用 [lib/cn](src/app/lib/cn.ts) 的 `cn()`（`clsx` + `tailwind-merge`）。
+  - 移动端触屏目标已通过 [globals.css](src/app/globals.css) 的 `@media (pointer: coarse) { button { min-height: 44px } }` 全局保底，组件内不必单独加。
+
+### 服务工作线程（PWA）
+
+- `next.config.js` 中通过 `@serwist/next` 在 dev / build 阶段注入 SW：`swSrc: "src/app/sw.js"`，输出到 `public/sw.js`（`tsconfig` 已 `exclude` 该输出文件）。
+- `src/app/layout.js` 含 PWA manifest / apple-touch-icon / theme-color 等 meta，已按移动 App 体验配置。
+
+## 重要约定
+
+- **静态导出限制**：`output: 'export'` + `images: { unoptimized: true }` + `trailingSlash: true`。不要使用任何依赖 Node.js 运行时的 Next 特性（API Routes、Server Actions、动态 SSR 等）。所有动态行为必须发生在客户端（`'use client'`）或链上。
+- **Owner 路由**：`management` 页面通过 `template.js` 中 `isOwner(accountAddress)` 动态加入导航；该比较基于 `NEXT_PUBLIC_OWNER_ADDRESS`，仅是 UI 守卫，真正权限由合约校验。
+- **环境变量**（`.env.local` / `.env.production`）：`NEXT_PUBLIC_ALCHEMY_API_KEY`、`NEXT_PUBLIC_INFURA_API_KEY`、`NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID`、`NEXT_PUBLIC_OWNER_ADDRESS`、`NEXT_PUBLIC_BENEFIT_ADDRESS`、`NEXT_PUBLIC_SERVER_URL`。RPC URL 在 `launch/layout.js` 中以 Alchemy 为默认覆写。
+- **金额单位**：链端余额一律用 `bigint`；展示用 `formatAmount(amount, decimals)`，输入解析用 `parseAmount(str, decimals)`，decimals 按代币从 `CoinList` 取（GLC/GLETH/DAI/WETH 为 18，USDT/USDC 为 6）。

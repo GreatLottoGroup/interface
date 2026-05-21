@@ -1,90 +1,101 @@
 'use client';
 
-import { useState } from 'react'
-import { Snackbar, Alert, AlertTitle, CircularProgress } from '@mui/material';
-import CancelOutlinedIcon from '@mui/icons-material/CancelOutlined';
-import BackupOutlinedIcon from '@mui/icons-material/BackupOutlined';
+import { useState, useEffect } from 'react'
+import { CheckCircle2, XCircle, Info, AlertTriangle, Loader2, X } from 'lucide-react'
 
-export function useGlobalToast(){
-    const [globalToast, setGlobalToast] = useState({}); 
+import { cn } from '@/lib/cn'
 
-    return {
-        globalToast,
-        setGlobalToast
-    }
+export function useGlobalToast() {
+    const [globalToast, setGlobalToast] = useState({});
+    return { globalToast, setGlobalToast };
 }
 
-export function GlobalToast({globalToast, setGlobalToast}) {
+const STATUS_TONE = {
+    success: { Icon: CheckCircle2,   ring: 'ring-success/40',   text: 'text-success' },
+    error:   { Icon: XCircle,        ring: 'ring-danger/40',    text: 'text-danger'  },
+    pending: { Icon: Loader2,        ring: 'ring-warning/40',   text: 'text-warning' },
+    info:    { Icon: Info,           ring: 'ring-accent-cyan/40', text: 'text-accent-cyan' },
+    warning: { Icon: AlertTriangle,  ring: 'ring-warning/40',   text: 'text-warning' },
+};
 
-    /**
-     {
-        status: 'success', // 'error' 'info'
-        title: 'xxx',
-        subTitle: 'xxx'
-        message: 'xxx'
-     }
-    */
+const AUTO_HIDE_MS = {
+    success: 5000,
+    info:    5000,
+    warning: 8000,
+    error:   15000,
+    pending: 0,   // sticky until cleared / replaced
+};
 
-    const getToastStatus = (status) => {
-        let s = {}
-        if(status == 'success'){
-            s.color = 'success';
-            s.icon = null;
-        }else if(status == 'error'){
-            s.color = 'error';
-            s.icon = <CancelOutlinedIcon fontSize="inherit"/>;
-        }else if(status == 'pending'){
-            s.color = 'warning';
-            s.icon = <BackupOutlinedIcon fontSize="inherit"/>;
-        }else if(status == 'info'){
-            s.color = 'info';
-            s.icon = null;
-        }
-        return s;
-    }
+export function GlobalToast({ globalToast, setGlobalToast }) {
 
+    const status = globalToast?.status;
+    const message = globalToast?.message;
+    const tone = STATUS_TONE[status] || STATUS_TONE.info;
+    const Icon = tone.Icon;
+    const isPending = status === 'pending';
 
-    const handleClose = (event, reason) => {
-        if (reason === 'clickaway') {
-          return;
-        }
-        setGlobalToast({});
-      };
+    useEffect(() => {
+        if (!message) return;
+        const ms = AUTO_HIDE_MS[status] ?? 5000;
+        if (ms <= 0) return;
+        const t = setTimeout(() => setGlobalToast({}), ms);
+        return () => clearTimeout(t);
+    }, [globalToast, message, status, setGlobalToast]);
 
-    const toastStatus = getToastStatus(globalToast?.status);
-    
+    if (!message) return null;
 
     return (
-        <Snackbar
-            open={!!globalToast?.message}
-            onClose={globalToast?.status !== 'pending' ? handleClose : null}
-            autoHideDuration={globalToast?.status === 'error' ? 15000 : 5000}
-            anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}
-            sx={{ width: '400px', zIndex: 99999, left: 'auto' }}
-        >
-            {globalToast?.message && (
-                <Alert
-                    onClose={handleClose}
-                    severity={toastStatus.color}
-                    icon={toastStatus.icon || ''}
-                    sx={{ width: '100%', backgroundColor: '#fff' }}
-                    variant="outlined" 
-                >
-                    <AlertTitle sx={{ textTransform: 'capitalize', mt: 0 }}>
-                        {globalToast?.title ?? globalToast?.status ?? 'Info'}
-                        <span style={{ fontSize: '0.8rem', opacity: 0.8, marginLeft: '10px' }}>
-                            {globalToast?.subTitle}
-                        </span>
-                    </AlertTitle>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                        {globalToast?.status === 'pending' && (
-                            <CircularProgress size={20} color="warning"/>
-                        )}
-                        <span style={{ textTransform: 'capitalize' }}>{globalToast?.message}</span>
-                    </div>
-                </Alert>
+        <div
+            role="status"
+            aria-live="polite"
+            className={cn(
+                'fixed z-[9999]',
+                'left-3 right-3 bottom-3 sm:left-auto sm:right-4 sm:bottom-4 sm:w-[380px]',
+                'pb-[env(safe-area-inset-bottom)]'
             )}
-        </Snackbar>
-    )
+        >
+            <div
+                className={cn(
+                    'flex items-start gap-3 p-4 rounded-lg',
+                    'bg-bg-elevated border border-border-subtle ring-1',
+                    tone.ring,
+                    'shadow-2xl backdrop-blur-md',
+                    'animate-in slide-in-from-bottom-4 fade-in-0 duration-200'
+                )}
+            >
+                <Icon
+                    size={18}
+                    className={cn('mt-0.5 shrink-0', tone.text, isPending && 'animate-spin')}
+                />
+                <div className="min-w-0 flex-1">
+                    <div className="flex items-baseline gap-2 flex-wrap">
+                        <span className="text-sm font-semibold capitalize">
+                            {globalToast?.title ?? status ?? 'Info'}
+                        </span>
+                        {globalToast?.subTitle && (
+                            <span className="text-xs text-fg-muted lowercase">
+                                {globalToast.subTitle}
+                            </span>
+                        )}
+                    </div>
+                    <p className="mt-1 text-sm text-fg-secondary break-words first-letter:uppercase">
+                        {message}
+                    </p>
+                </div>
+                {!isPending && (
+                    <button
+                        type="button"
+                        aria-label="Close"
+                        onClick={() => setGlobalToast({})}
+                        className={cn(
+                            'shrink-0 -mr-1 -mt-1 h-7 w-7 grid place-items-center rounded',
+                            'text-fg-muted hover:text-fg hover:bg-bg-overlay transition-colors'
+                        )}
+                    >
+                        <X size={14} />
+                    </button>
+                )}
+            </div>
+        </div>
+    );
 }
-
