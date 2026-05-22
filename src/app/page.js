@@ -122,7 +122,7 @@ export default function Home() {
     return (
         <>
             <Header navList={NAV}>
-                <Link href="/launch/issue">
+                <Link href="/launch/lottery/issue">
                     <Button variant="primary" size="sm">
                         Launch App
                         <ArrowRight size={14} />
@@ -151,7 +151,7 @@ export default function Home() {
                     </p>
 
                     <div className="mt-8 flex items-center justify-center gap-3 flex-wrap">
-                        <Link href="/launch/issue">
+                        <Link href="/launch/lottery/issue">
                             <Button variant="primary" size="lg">
                                 Launch App
                                 <ArrowRight size={16} />
@@ -351,7 +351,7 @@ export default function Home() {
                                 Connect a wallet. Pick your numbers. The chain handles the rest.
                             </p>
                             <div className="mt-7 flex items-center justify-center gap-3 flex-wrap">
-                                <Link href="/launch/issue">
+                                <Link href="/launch/lottery/issue">
                                     <Button variant="primary" size="lg">
                                         Launch App
                                         <ArrowRight size={16} />

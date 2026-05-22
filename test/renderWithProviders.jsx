@@ -15,11 +15,21 @@ const CHAIN_MAP = {
   31337: hardhat,
 }
 
-export function makeWagmiConfig({ chainId = 31337, account = TEST_ACCOUNT } = {}) {
-  const chain = CHAIN_MAP[chainId]
-  if (!chain) {
-    throw new Error(`Unsupported chainId in test: ${chainId}`)
+// Synthesize a minimal wagmi-compatible chain for chainIds that are NOT in
+// the app's supported set (e.g. when testing useAddress's "unknown chainId"
+// fallback). Real test cases that need wagmi RPC plumbing should stick to
+// the chainIds already in CHAIN_MAP.
+function syntheticChain(chainId) {
+  return {
+    id: chainId,
+    name: `synthetic-${chainId}`,
+    nativeCurrency: { name: 'Ether', symbol: 'ETH', decimals: 18 },
+    rpcUrls: { default: { http: [] } },
   }
+}
+
+export function makeWagmiConfig({ chainId = 31337, account = TEST_ACCOUNT } = {}) {
+  const chain = CHAIN_MAP[chainId] ?? syntheticChain(chainId)
   return createConfig({
     chains: [chain],
     connectors: [mock({ accounts: [account] })],

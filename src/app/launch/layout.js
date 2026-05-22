@@ -31,8 +31,6 @@ const enableHardhat = process.env.NEXT_PUBLIC_ENABLE_HARDHAT === 'true';
 
 const cnf = getDefaultConfig({
     appName: 'GreatLotto',
-    infuraId: process.env.NEXT_PUBLIC_INFURA_ID,
-    alchemyId:  process.env.NEXT_PUBLIC_ALCHEMY_ID,
     chains: [
         arbitrum,
         arbitrumSepolia,

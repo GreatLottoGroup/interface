@@ -26,7 +26,7 @@ const productNav = [
 const sharedNav = [
     { title: 'Balance',     name: 'balance',     href: '/launch/balance' },
     { title: 'DAO',         name: 'dao',         href: '/launch/dao' },
-    { title: 'SalesChannel', name: 'channel',    href: '/launch/channel' },
+    { title: 'Channel',     name: 'channel',     href: '/launch/channel' },
 ];
 const ownerNav = { title: 'Management', name: 'management', href: '/launch/management' };
 

@@ -75,21 +75,28 @@ function TicketDetailContent({ item, svgString, NFTSVGAddress, GreatNftContractA
             )}>
                 <div className="flex-1 grid place-items-center min-h-[200px] rounded-md bg-white/[0.025] p-2">
                     {svgString ? (
-                        <a
-                            href={openSeaUrl}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="block group"
-                        >
+                        openSeaUrl ? (
+                            <a
+                                href={openSeaUrl}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="block group"
+                            >
+                                <div
+                                    className="text-center group-hover:opacity-80 transition-opacity"
+                                    dangerouslySetInnerHTML={{ __html: svgString }}
+                                />
+                                <div className="mt-2 inline-flex items-center gap-1 text-xs text-fg-muted">
+                                    <span>Open in OpenSea</span>
+                                    <ExternalLink size={12} />
+                                </div>
+                            </a>
+                        ) : (
                             <div
-                                className="text-center group-hover:opacity-80 transition-opacity"
+                                className="text-center"
                                 dangerouslySetInnerHTML={{ __html: svgString }}
                             />
-                            <div className="mt-2 inline-flex items-center gap-1 text-xs text-fg-muted">
-                                <span>Open in OpenSea</span>
-                                <ExternalLink size={12} />
-                            </div>
-                        </a>
+                        )
                     ) : (
                         <Loader2 size={22} className="animate-spin text-fg-muted" />
                     )}

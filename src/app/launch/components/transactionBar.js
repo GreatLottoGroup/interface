@@ -28,10 +28,6 @@ function StatusPill({ status }) {
     )
 }
 
-function getTransLink(chainId, chainName, hash) {
-    return getTxUrl(chainId, hash);
-}
-
 function TransactionsContent({ transactions, checkTransactions, delTransaction, chainId, chainName }) {
     const reversed = [...transactions].reverse();
     return (
@@ -60,12 +56,16 @@ function TransactionsContent({ transactions, checkTransactions, delTransaction, 
                 <div className="px-3 py-6 text-center text-fg-muted text-sm">No Transactions</div>
             ) : (
                 <ul className="max-h-96 overflow-y-auto py-1">
-                    {reversed.map((trans, i) => (
+                    {reversed.map((trans, i) => {
+                        const link = getTxUrl(chainId, trans.hash);
+                        const Wrapper = link ? 'a' : 'div';
+                        const wrapperProps = link
+                            ? { href: link, target: '_blank', rel: 'noopener noreferrer' }
+                            : {};
+                        return (
                         <li key={i}>
-                            <a
-                                href={getTransLink(chainId, chainName, trans.hash)}
-                                target="_blank"
-                                rel="noopener noreferrer"
+                            <Wrapper
+                                {...wrapperProps}
                                 className="flex items-center justify-between gap-3 px-3 py-2.5 hover:bg-bg-overlay group"
                             >
                                 <span className="text-sm capitalize truncate">{trans.action}</span>
@@ -74,9 +74,10 @@ function TransactionsContent({ transactions, checkTransactions, delTransaction, 
                                     <span className="text-[0.7rem] text-fg-muted font-mono">{trans.time}</span>
                                 </span>
                                 <ExternalLink size={12} className="text-fg-muted opacity-0 group-hover:opacity-100 shrink-0" />
-                            </a>
+                            </Wrapper>
                         </li>
-                    ))}
+                        );
+                    })}
                 </ul>
             )}
         </div>

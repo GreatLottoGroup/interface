@@ -62,4 +62,36 @@ describe('useAddress (按 chainId 解析合约/代币地址)', () => {
     const { result } = renderHookWithProviders(() => useAddress(), { chainId: 31337 })
     expect(result.current.CoinList.DAI.isPermit).toBe(true)
   })
+
+  it('未配置的 chainId（如 1）走 EMPTY_PACKAGE，hook 不抛错', () => {
+    const { result } = renderHookWithProviders(() => useAddress(), { chainId: 1 })
+    expect(result.current.chainName).toBeUndefined()
+    expect(result.current.GreatLottoContractAddress).toBeUndefined()
+    expect(result.current.entropyAddress).toBe('')
+    expect(result.current.entropyProvider).toBe('')
+    expect(result.current.payToken).toEqual({})
+  })
+
+  it('arbitrumSepolia 桶（地址全空）下导出 entropy / ScratchCard 字段为空字符串', () => {
+    const { result } = renderHookWithProviders(() => useAddress(), { chainId: 421614 })
+    expect(result.current.ScratchCardContractAddress).toBe('')
+    expect(result.current.ScratchCardNFTContractAddress).toBe('')
+    expect(result.current.entropyAddress).toBe('')
+    expect(result.current.entropyProvider).toBe('')
+  })
+
+  it('空地址桶下 getApproveSpender / getTokenName / getIsEthCoin 不抛错', () => {
+    const { result } = renderHookWithProviders(() => useAddress(), { chainId: 421614 })
+    expect(() => result.current.getApproveSpender('USDT')).not.toThrow()
+    expect(() => result.current.getApproveSpender('GLC')).not.toThrow()
+    expect(() => result.current.getTokenName('0x0000000000000000000000000000000000000001')).not.toThrow()
+    expect(result.current.getIsEthCoin('USDT')).toBe(false)
+    expect(result.current.getIsEthCoin('GLETH')).toBe(true)
+  })
+
+  it('hardhat 桶导出新增的 ScratchCard 字段（M1 阶段为空字符串占位）', () => {
+    const { result } = renderHookWithProviders(() => useAddress(), { chainId: 31337 })
+    expect(result.current.ScratchCardContractAddress).toBe('')
+    expect(result.current.ScratchCardNFTContractAddress).toBe('')
+  })
 })
