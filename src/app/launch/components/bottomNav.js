@@ -4,7 +4,7 @@ import { useContext, useEffect, useRef } from 'react'
 import { useSelectedLayoutSegment } from 'next/navigation';
 import Link from 'next/link'
 
-import { Ticket, Trophy, Coins, Users, UserCircle } from 'lucide-react'
+import { Ticket, Sparkles, Coins, Users, Megaphone } from 'lucide-react'
 
 import { IsMobileContext } from '@/hooks/mediaQueryContext';
 import { SetBottomSpaceContext } from '@/hooks/bottomSpaceContext';
@@ -14,10 +14,10 @@ import { cn } from '@/lib/cn'
 // 移动端底部导航：跨产品 5 项快捷入口。`name` 对应 /launch 一级段，用于高亮。
 const navList = [
     { title: 'Lottery',     name: 'lottery',     href: '/launch/lottery/issue',       Icon: Ticket },
-    { title: 'ScratchCard', name: 'scratchcard', href: '/launch/scratchcard/explore', Icon: Trophy },
+    { title: 'ScratchCard', name: 'scratchcard', href: '/launch/scratchcard/explore', Icon: Sparkles },
     { title: 'Balance',     name: 'balance',     href: '/launch/balance',             Icon: Coins },
     { title: 'DAO',         name: 'dao',         href: '/launch/dao',                 Icon: Users },
-    { title: 'Channel',     name: 'channel',     href: '/launch/channel',             Icon: UserCircle },
+    { title: 'Channel',     name: 'channel',     href: '/launch/channel',             Icon: Megaphone },
 ];
 
 export default function BottomNav() {
