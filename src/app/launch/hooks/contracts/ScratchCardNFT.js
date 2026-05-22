@@ -1,0 +1,212 @@
+import { useAccount, useConfig } from 'wagmi'
+import { readContract } from '@wagmi/core'
+
+import useWrite from '@/launch/hooks/write'
+import useAddress from '@/launch/hooks/address'
+import useDeadline from '@/launch/hooks/deadline'
+
+import ScratchCardNFTABI from '@/abi/ScratchCardNFT.json'
+
+/**
+ * Reads + writes for ScratchCardNFT.sol.
+ *
+ * - Card / Ticket struct fields follow the on-chain layout. `Card.totalSupply`
+ *   is computed at read-time on-chain (not a stored snapshot); `createdAt` is
+ *   persistent.
+ * - pause / unpause / stop are creator-only and require the card to exist.
+ *   These set storage flags after the storage-bug fix in scratchcard-m2-issuer-queries.
+ */
+export default function useScratchCardNFT() {
+    const config = useConfig()
+    const { address: accountAddress } = useAccount()
+    const { ScratchCardNFTContractAddress } = useAddress()
+    const { getDeadline } = useDeadline()
+
+    const { write, error, isLoading, isSuccess, isPending, isConfirm } = useWrite()
+
+    // ============ Reads ============
+
+    const getCard = async (tokenId) => {
+        return await readContract(config, {
+            address: ScratchCardNFTContractAddress,
+            abi: ScratchCardNFTABI,
+            functionName: 'getCard',
+            args: [tokenId],
+        })
+    }
+
+    const getTicket = async (tokenId) => {
+        return await readContract(config, {
+            address: ScratchCardNFTContractAddress,
+            abi: ScratchCardNFTABI,
+            functionName: 'getTicket',
+            args: [tokenId],
+        })
+    }
+
+    const isCardId = async (tokenId) =>
+        readContract(config, {
+            address: ScratchCardNFTContractAddress,
+            abi: ScratchCardNFTABI,
+            functionName: 'isCardId',
+            args: [tokenId],
+        })
+
+    const isTicketId = async (tokenId) =>
+        readContract(config, {
+            address: ScratchCardNFTContractAddress,
+            abi: ScratchCardNFTABI,
+            functionName: 'isTicketId',
+            args: [tokenId],
+        })
+
+    const balanceOf = async (owner, tokenId) =>
+        readContract(config, {
+            address: ScratchCardNFTContractAddress,
+            abi: ScratchCardNFTABI,
+            functionName: 'balanceOf',
+            args: [owner, tokenId],
+        })
+
+    const totalSupply = async (tokenId) =>
+        readContract(config, {
+            address: ScratchCardNFTContractAddress,
+            abi: ScratchCardNFTABI,
+            functionName: 'totalSupply',
+            args: [tokenId],
+        })
+
+    // owner enumeration
+    const balanceOfCards = async (owner) =>
+        readContract(config, {
+            address: ScratchCardNFTContractAddress,
+            abi: ScratchCardNFTABI,
+            functionName: 'balanceOfCards',
+            args: [owner ?? accountAddress],
+        })
+
+    const balanceOfTickets = async (owner) =>
+        readContract(config, {
+            address: ScratchCardNFTContractAddress,
+            abi: ScratchCardNFTABI,
+            functionName: 'balanceOfTickets',
+            args: [owner ?? accountAddress],
+        })
+
+    const tokenOfOwnerByIndexOfCards = async (owner, index) =>
+        readContract(config, {
+            address: ScratchCardNFTContractAddress,
+            abi: ScratchCardNFTABI,
+            functionName: 'tokenOfOwnerByIndexOfCards',
+            args: [owner ?? accountAddress, index],
+        })
+
+    const tokenOfOwnerByIndexOfTickets = async (owner, index) =>
+        readContract(config, {
+            address: ScratchCardNFTContractAddress,
+            abi: ScratchCardNFTABI,
+            functionName: 'tokenOfOwnerByIndexOfTickets',
+            args: [owner ?? accountAddress, index],
+        })
+
+    // global enumeration
+    const totalSupplyOfCards = async () =>
+        readContract(config, {
+            address: ScratchCardNFTContractAddress,
+            abi: ScratchCardNFTABI,
+            functionName: 'totalSupplyOfCards',
+        })
+
+    const tokenByIndexOfCards = async (index) =>
+        readContract(config, {
+            address: ScratchCardNFTContractAddress,
+            abi: ScratchCardNFTABI,
+            functionName: 'tokenByIndexOfCards',
+            args: [index],
+        })
+
+    // creator enumeration (M2 §7.1.1)
+    const balanceOfCardsByCreator = async (creator) =>
+        readContract(config, {
+            address: ScratchCardNFTContractAddress,
+            abi: ScratchCardNFTABI,
+            functionName: 'balanceOfCardsByCreator',
+            args: [creator ?? accountAddress],
+        })
+
+    const tokenOfCreatorByIndex = async (creator, index) =>
+        readContract(config, {
+            address: ScratchCardNFTContractAddress,
+            abi: ScratchCardNFTABI,
+            functionName: 'tokenOfCreatorByIndex',
+            args: [creator ?? accountAddress, index],
+        })
+
+    /**
+     * Convenience helper: list ALL card tokenIds for `creator` in one round trip.
+     * Uses `balanceOfCardsByCreator` for length, then sequential `tokenOfCreatorByIndex`
+     * (Promise.all). Acceptable for typical issuer card counts (<= ~50); for larger
+     * sets, prefer event-log indexing.
+     */
+    const listCreatorCardIds = async (creator) => {
+        const len = await balanceOfCardsByCreator(creator)
+        const n = Number(len)
+        if (n === 0) return []
+        const indices = Array.from({ length: n }, (_, i) => BigInt(i))
+        return await Promise.all(indices.map((i) => tokenOfCreatorByIndex(creator, i)))
+    }
+
+    // ============ Writes (creator-only) ============
+
+    const pauseCard = async (tokenId) => {
+        const [tx, status] = await write({
+            account: accountAddress,
+            address: ScratchCardNFTContractAddress,
+            abi: ScratchCardNFTABI,
+            functionName: 'pauseCard',
+            args: [tokenId, await getDeadline()],
+        })
+        return [tx, status]
+    }
+
+    const unpauseCard = async (tokenId) => {
+        const [tx, status] = await write({
+            account: accountAddress,
+            address: ScratchCardNFTContractAddress,
+            abi: ScratchCardNFTABI,
+            functionName: 'unpauseCard',
+            args: [tokenId, await getDeadline()],
+        })
+        return [tx, status]
+    }
+
+    return {
+        // reads
+        getCard,
+        getTicket,
+        isCardId,
+        isTicketId,
+        balanceOf,
+        totalSupply,
+        balanceOfCards,
+        balanceOfTickets,
+        tokenOfOwnerByIndexOfCards,
+        tokenOfOwnerByIndexOfTickets,
+        totalSupplyOfCards,
+        tokenByIndexOfCards,
+        balanceOfCardsByCreator,
+        tokenOfCreatorByIndex,
+        listCreatorCardIds,
+
+        // writes
+        pauseCard,
+        unpauseCard,
+
+        // state
+        error,
+        isLoading,
+        isSuccess,
+        isPending,
+        isConfirm,
+    }
+}
