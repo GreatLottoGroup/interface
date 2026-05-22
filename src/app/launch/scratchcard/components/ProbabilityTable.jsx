@@ -66,7 +66,11 @@ export default function ProbabilityTable({
                                 )}
                                 <td className="px-3 py-2 text-right font-mono">{pct(t.probability)}</td>
                                 {isLive && (
-                                    <td className={cn('px-3 py-2 text-right font-mono', liveP > t.probability ? 'text-success' : liveP < t.probability ? 'text-warning' : '')}>
+                                    <td className={cn(
+                                        'px-3 py-2 text-right font-mono',
+                                        liveP != null && liveP > t.probability && 'text-success',
+                                        liveP != null && liveP < t.probability && 'text-warning',
+                                    )}>
                                         {liveP != null ? pct(liveP) : '—'}
                                     </td>
                                 )}

@@ -15,6 +15,7 @@ import { formatAmount } from '@/launch/hooks/globalVars';
 
 import CardArtwork from '@/launch/scratchcard/components/CardArtwork';
 import CardStatusBadge, { getCardStatus } from '@/launch/scratchcard/components/CardStatusBadge';
+import { deriveCardStats } from '@/launch/scratchcard/lib/cardStats';
 
 const BATCH_SIZE = 32; // contract MAX_OVERVIEW_BATCH
 
@@ -55,10 +56,14 @@ export default function ScratchCardManage() {
         }
     }, [accountAddress, ScratchCardContractAddress, ScratchCardNFTContractAddress, listCreatorCardIds, getCardOverviewBatch]);
 
+    // Refetch on account or chain change. We intentionally omit `refresh` from
+    // deps because the underlying hook returns (listCreatorCardIds /
+    // getCardOverviewBatch) are not memoized and would cause an infinite render
+    // loop. Including both contract addresses covers chain-switch scenarios.
     useEffect(() => {
         refresh();
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [accountAddress, ScratchCardContractAddress]);
+    }, [accountAddress, ScratchCardContractAddress, ScratchCardNFTContractAddress]);
 
     if (!ScratchCardContractAddress) {
         return (
@@ -135,10 +140,7 @@ function CardListItem({ overview, getTokenName, getTokenDecimals }) {
         try { return formatAmount(BigInt(units), decimals); } catch { return units.toString(); }
     };
 
-    const sold = card.totalSupply;
-    const remaining = overview.remainingCards;
-    const pending = overview.pendingCount;
-    const drawn = card.quantity - remaining - pending - sold;
+    const { sold, pending, drawn, buyable } = deriveCardStats(card, overview);
     const status = getCardStatus(card);
 
     return (
@@ -164,9 +166,9 @@ function CardListItem({ overview, getTokenName, getTokenDecimals }) {
                 <div className="grid grid-cols-2 gap-x-3 gap-y-1 text-xs">
                     <Stat label="Price" value={`${formatTok(card.price)} ${coinName}`} />
                     <Stat label="Total" value={card.quantity.toString()} />
-                    <Stat label="Sold" value={sold.toString()} />
-                    <Stat label="Remaining" value={remaining.toString()} />
-                    <Stat label="Drawn" value={drawn >= 0n ? drawn.toString() : '—'} />
+                    <Stat label="Sold (held)" value={sold.toString()} />
+                    <Stat label="Buyable" value={buyable.toString()} />
+                    <Stat label="Drawn" value={drawn.toString()} />
                     <Stat label="Pending" value={pending.toString()} highlight={pending > 0n ? 'warning' : null} />
                 </div>
                 <div className="flex items-center justify-between mt-1">

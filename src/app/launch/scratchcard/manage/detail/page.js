@@ -21,6 +21,7 @@ import { SetGlobalToastContext } from '@/launch/hooks/globalToastContext';
 import CardArtwork from '@/launch/scratchcard/components/CardArtwork';
 import CardStatusBadge, { getCardStatus } from '@/launch/scratchcard/components/CardStatusBadge';
 import ProbabilityTable from '@/launch/scratchcard/components/ProbabilityTable';
+import { deriveCardStats } from '@/launch/scratchcard/lib/cardStats';
 
 export default function ScratchCardManageDetailPage() {
     return (
@@ -78,11 +79,8 @@ function ScratchCardManageDetail() {
         try { return formatAmount(BigInt(units), decimals); } catch { return units.toString(); }
     }, [decimals]);
 
-    // ============ derived numbers ============
-    const sold = card?.totalSupply ?? 0n;
-    const remaining = overview?.remainingCards ?? 0n;
-    const pending = overview?.pendingCount ?? 0n;
-    const drawn = card ? (card.quantity - remaining - pending - sold) : 0n;
+    // ============ derived numbers (see lib/cardStats.js for accounting rules) ============
+    const { sold, remainingCards: remaining, pending, drawn, buyable } = deriveCardStats(card, overview);
 
     // ============ stats for ProbabilityTable ============
     const tiers = useMemo(() => {
@@ -230,8 +228,9 @@ function ScratchCardManageDetail() {
                         <Metric label="Price"><span className="font-mono">{formatTok(card.price)} {coinName}</span></Metric>
                         <Metric label="Total quantity"><span className="font-mono">{card.quantity.toString()}</span></Metric>
                         <Metric label="Sold (held)"><span className="font-mono">{sold.toString()}</span></Metric>
-                        <Metric label="Drawn"><span className="font-mono">{drawn >= 0n ? drawn.toString() : '—'}</span></Metric>
-                        <Metric label="Remaining (buyable)"><span className="font-mono">{remaining.toString()}</span></Metric>
+                        <Metric label="Drawn"><span className="font-mono">{drawn.toString()}</span></Metric>
+                        <Metric label="Buyable"><span className="font-mono">{buyable.toString()}</span></Metric>
+                        <Metric label="Slot pool (draw-side)"><span className="font-mono">{remaining.toString()}</span></Metric>
                         <Metric label="Pending draws">
                             <span className={cn('font-mono', pending > 0n && 'text-warning')}>
                                 {pending.toString()}

@@ -1,0 +1,595 @@
+'use client';
+
+import { Suspense, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import { useAccount, useConfig } from 'wagmi';
+import { useSearchParams } from 'next/navigation';
+import Link from 'next/link';
+import { ArrowLeft, AlertTriangle, ShoppingCart, Sparkles, Minus, Plus } from 'lucide-react';
+
+import Card from '@/launch/components/card';
+import Metric, { MetricList } from '@/launch/components/metric';
+import WriteBtn from '@/launch/components/writeBtn';
+import { cn } from '@/lib/cn';
+
+import useAddress from '@/launch/hooks/address';
+import useCoin from '@/launch/hooks/coin';
+import useScratchCard from '@/launch/hooks/contracts/ScratchCard';
+import useScratchCardNFT from '@/launch/hooks/contracts/ScratchCardNFT';
+import { formatAmount, MaxDrawQuantity, getTxUrl, getAddressUrl } from '@/launch/hooks/globalVars';
+import { SetGlobalToastContext } from '@/launch/hooks/globalToastContext';
+
+import { persistPendingFromReceipt } from '@/launch/scratchcard/lib/drawReceipt';
+
+import CardArtwork from '@/launch/scratchcard/components/CardArtwork';
+import CardStatusBadge, { getCardStatus } from '@/launch/scratchcard/components/CardStatusBadge';
+import ProbabilityTable from '@/launch/scratchcard/components/ProbabilityTable';
+import EntropyFeeHint from '@/launch/scratchcard/components/EntropyFeeHint';
+import PendingDrawList from '@/launch/scratchcard/components/PendingDrawList';
+
+import useDrawWatcher from '@/launch/scratchcard/hooks/useDrawWatcher';
+import useEntropyFee from '@/launch/scratchcard/hooks/useEntropyFee';
+
+import { usePayCoin } from '@/launch/lottery/issue/components/payCoin';
+
+const STABLE_DECIMALS = 6;
+
+export default function ScratchCardDetailPage() {
+    return (
+        <Suspense fallback={<div className="py-12 text-center text-fg-muted text-sm">Loading…</div>}>
+            <ScratchCardDetail />
+        </Suspense>
+    );
+}
+
+function ScratchCardDetail() {
+    const searchParams = useSearchParams();
+    const tokenIdStr = searchParams?.get('tokenId');
+    const tokenId = useMemo(() => {
+        try { return tokenIdStr != null && tokenIdStr !== '' ? BigInt(tokenIdStr) : null; } catch { return null; }
+    }, [tokenIdStr]);
+
+    const config = useConfig();
+    const chainId = config.state.chainId;
+    const { address: accountAddress, isConnected } = useAccount();
+    const { ScratchCardContractAddress, getTokenName, getTokenDecimals, CoinList, getApproveSpender } = useAddress();
+    const setGlobalToast = useContext(SetGlobalToastContext);
+
+    const { getAllowance, getBalance } = useCoin();
+    const sc = useScratchCard();
+    const nft = useScratchCardNFT();
+    const fee = useEntropyFee({ enabled: !!ScratchCardContractAddress });
+    const watcher = useDrawWatcher({ enabled: !!ScratchCardContractAddress });
+
+    const [overview, setOverview] = useState(null);
+    const [loading, setLoading] = useState(false);
+    const [error, setError] = useState(null);
+    const [actionLoading, setActionLoading] = useState(false);
+    const [heldBalance, setHeldBalance] = useState(0n);
+
+    // Buy form state
+    const [quantity, setQuantity] = useState(1);
+    const [payCoin, setPayCoin] = useState({});
+
+    const refresh = useCallback(async () => {
+        if (tokenId == null || !ScratchCardContractAddress) return;
+        setLoading(true);
+        setError(null);
+        try {
+            const ov = await sc.getCardOverview(tokenId);
+            setOverview(ov);
+            if (accountAddress) {
+                try {
+                    const bal = await nft.balanceOf(accountAddress, tokenId);
+                    setHeldBalance(BigInt(bal ?? 0));
+                } catch { /* ignore */ }
+            } else {
+                setHeldBalance(0n);
+            }
+        } catch (e) {
+            console.error(e);
+            setError(e?.shortMessage || e?.message || 'Failed to load card');
+            setOverview(null);
+        } finally {
+            setLoading(false);
+        }
+    }, [tokenId, ScratchCardContractAddress, accountAddress, sc, nft]);
+
+    useEffect(() => { refresh(); /* eslint-disable-next-line */ }, [tokenId, ScratchCardContractAddress, accountAddress]);
+
+    const card = overview?.card;
+    const status = card ? getCardStatus(card) : 'unknown';
+    const coinName = card ? (getTokenName(card.payToken) || (card.isEth ? 'ETH' : 'USD')) : '';
+    const decimals = card ? (getTokenDecimals(card.payToken) ?? STABLE_DECIMALS) : STABLE_DECIMALS;
+    const fmt = useCallback((units) => {
+        if (units == null) return '—';
+        try { return formatAmount(BigInt(units), decimals); } catch { return units.toString(); }
+    }, [decimals]);
+
+    const { payExecute, updatePayCoin, isLoading: coinIsLoading, isPending: coinIsPending } = usePayCoin(payCoin, setPayCoin);
+
+    // Bind payCoin to the card's payToken once card loads, then fetch balance + allowance.
+    // The card determines the pay token (it's stored on-chain at issue time), so the buyer
+    // doesn't get to pick — they just need to approve / sign for that specific token.
+    useEffect(() => {
+        if (!card?.payToken || !accountAddress) {
+            setPayCoin({});
+            return;
+        }
+        const name = getTokenName(card.payToken);
+        if (!name || !CoinList[name]) {
+            setPayCoin({});
+            return;
+        }
+        let cancelled = false;
+        (async () => {
+            try {
+                const data = { ...CoinList[name], name };
+                data.allowance = await getAllowance(getApproveSpender(name), data.address);
+                data.balance = await getBalance(null, data.address);
+                if (!cancelled) setPayCoin(data);
+            } catch (e) {
+                if (!cancelled) setPayCoin({ ...CoinList[name], name });
+            }
+        })();
+        return () => { cancelled = true; };
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [card?.payToken, accountAddress]);
+
+    // ---- derived numbers ----
+    const remaining   = overview?.remainingCards ?? 0n;
+    const pending     = overview?.pendingCount ?? 0n;
+    const sold        = card?.totalSupply ?? 0n;
+
+    const tiers = useMemo(() => {
+        if (!card?.awards || !overview) return [];
+        const q = card.quantity;
+        return card.awards.map((row) => {
+            const prize = BigInt(Array.isArray(row) ? row[0] : row.prize ?? 0);
+            const count = BigInt(Array.isArray(row) ? row[1] : row.count ?? 0);
+            const probability = q > 0n ? Number(count) / Number(q) : 0;
+            const ev = q > 0n ? (Number(prize) * Number(count)) / Number(q) : 0;
+            return { prize, count, probability, ev };
+        });
+    }, [card, overview]);
+
+    const emptyCount = useMemo(() => {
+        if (!card) return 0n;
+        let sum = 0n;
+        for (const row of card.awards ?? []) sum += BigInt(Array.isArray(row) ? row[1] : row.count ?? 0);
+        return card.quantity > sum ? card.quantity - sum : 0n;
+    }, [card]);
+
+    const liveRtp = useMemo(() => {
+        if (!card || remaining === 0n) return null;
+        let sumExpected = 0n;
+        const ar = overview?.awardRemaining ?? [];
+        (card.awards ?? []).forEach((row, i) => {
+            const prize = BigInt(Array.isArray(row) ? row[0] : row.prize ?? 0);
+            const rem = BigInt(ar[i] ?? 0);
+            sumExpected += prize * rem;
+        });
+        const denom = card.price * remaining;
+        if (denom === 0n) return null;
+        return Number(sumExpected) / Number(denom);
+    }, [card, overview, remaining]);
+
+    // ---- pending draws list scoped to THIS card ----
+    const pendingForThisCard = useMemo(() => {
+        if (tokenId == null) return [];
+        return watcher.watched.filter((e) => e.tokenId === tokenId.toString());
+    }, [watcher.watched, tokenId]);
+
+    // ---- form validation ----
+    const totalCost = useMemo(() => {
+        if (!card) return 0n;
+        return card.price * BigInt(Math.max(1, quantity));
+    }, [card, quantity]);
+
+    // Two flavors: `disabledHard` (real blocker → red/yellow) vs `loadingSoft`
+    // (transient → muted gray). Mixing them in the same yellow box made first
+    // paint look like an error state.
+    const buyDisabledHard = (() => {
+        if (!isConnected) return 'Connect your wallet';
+        if (!card) return null;
+        if (status !== 'active') return 'Card is not currently for sale';
+        if (remaining < BigInt(quantity)) return `Only ${remaining.toString()} card(s) remaining`;
+        return null;
+    })();
+    const buyLoadingSoft = (!buyDisabledHard && card && (!payCoin?.name || !payCoin?.address))
+        ? 'Loading pay token…'
+        : null;
+    const buyDisabledReason = buyDisabledHard || buyLoadingSoft;
+
+    // ---- buy / buyAndDraw / draw existing ----
+    // `card.price` and `totalCost` are already in token units (decimals applied
+    // at issue time), so payExecute is invoked with `asUnits: true`.
+    const coinSnapshot = useMemo(() => ({
+        payToken: card?.payToken ?? null,
+        decimals,
+        name: coinName,
+    }), [card?.payToken, decimals, coinName]);
+
+    const onBuy = async () => {
+        if (buyDisabledReason) {
+            setGlobalToast({ status: 'error', subTitle: 'Buy', message: buyDisabledReason });
+            return;
+        }
+        setActionLoading(true);
+        try {
+            const buyParam = {
+                tokenId,
+                quantity: BigInt(quantity),
+                payToken: payCoin.address,
+                channelId: 0n,
+                deadline: 0n,
+            };
+            const tx = await payExecute(
+                () => sc.buyScratchCard(buyParam),
+                () => sc.buyScratchCardWithSign(buyParam, totalCost),
+                totalCost,
+                { asUnits: true },
+            );
+            if (tx) {
+                setGlobalToast({ status: 'success', subTitle: 'Buy', message: 'Cards purchased.' });
+                await refresh();
+            }
+        } catch (e) {
+            console.error(e);
+            setGlobalToast({ status: 'error', subTitle: 'Buy', message: e?.shortMessage || e?.message || 'failed' });
+        } finally {
+            setActionLoading(false);
+        }
+    };
+
+    const onBuyAndDraw = async () => {
+        if (buyDisabledReason) {
+            setGlobalToast({ status: 'error', subTitle: 'Buy & Draw', message: buyDisabledReason });
+            return;
+        }
+        if (quantity > MaxDrawQuantity) {
+            setGlobalToast({ status: 'error', subTitle: 'Buy & Draw', message: `Quantity must be ≤ ${MaxDrawQuantity} for buyAndDraw` });
+            return;
+        }
+        if (fee.fee == null) {
+            setGlobalToast({ status: 'error', subTitle: 'Buy & Draw', message: 'Entropy fee not loaded yet' });
+            return;
+        }
+        setActionLoading(true);
+        try {
+            const buyParam = {
+                tokenId,
+                quantity: BigInt(quantity),
+                payToken: payCoin.address,
+                channelId: 0n,
+                deadline: 0n,
+            };
+            const result = await payExecute(
+                () => sc.buyAndDraw(buyParam, { fee: fee.fee, feeBudget: fee.withBuffer }),
+                () => sc.buyAndDrawWithSign(buyParam, totalCost, { fee: fee.fee, feeBudget: fee.withBuffer }),
+                totalCost,
+                { asUnits: true },
+            );
+            const tx = Array.isArray(result) ? result[0] : result;
+            const status = Array.isArray(result) ? result[1] : null;
+            if (tx && status === 'success') {
+                await persistPendingFromReceipt({
+                    config, txHash: tx, addPending: watcher.addPending, kind: 'buyAndDraw',
+                    paidFeeWei: fee.withBuffer,
+                    fallbackTokenId: tokenId, fallbackQuantity: quantity,
+                    coin: coinSnapshot,
+                });
+                setGlobalToast({ status: 'success', subTitle: 'Buy & Draw', message: 'Request sent. Waiting for Pyth callback…' });
+                await refresh();
+            }
+        } catch (e) {
+            console.error(e);
+            setGlobalToast({ status: 'error', subTitle: 'Buy & Draw', message: e?.shortMessage || e?.message || 'failed' });
+        } finally {
+            setActionLoading(false);
+        }
+    };
+
+    const onDrawExisting = async () => {
+        if (!isConnected) return;
+        if (heldBalance === 0n) return;
+        const drawQty = Number(heldBalance > BigInt(MaxDrawQuantity) ? BigInt(MaxDrawQuantity) : heldBalance);
+        if (fee.fee == null) {
+            setGlobalToast({ status: 'error', subTitle: 'Draw', message: 'Entropy fee not loaded yet' });
+            return;
+        }
+        setActionLoading(true);
+        try {
+            const result = await sc.draw(tokenId, BigInt(drawQty), { fee: fee.fee, feeBudget: fee.withBuffer });
+            const tx = Array.isArray(result) ? result[0] : result;
+            const status = Array.isArray(result) ? result[1] : null;
+            if (tx && status === 'success') {
+                await persistPendingFromReceipt({
+                    config, txHash: tx, addPending: watcher.addPending, kind: 'draw',
+                    paidFeeWei: fee.withBuffer,
+                    fallbackTokenId: tokenId, fallbackQuantity: drawQty,
+                    coin: coinSnapshot,
+                });
+                setGlobalToast({ status: 'success', subTitle: 'Draw', message: 'Request sent. Waiting for Pyth callback…' });
+                await refresh();
+            }
+        } catch (e) {
+            console.error(e);
+            setGlobalToast({ status: 'error', subTitle: 'Draw', message: e?.shortMessage || e?.message || 'failed' });
+        } finally {
+            setActionLoading(false);
+        }
+    };
+
+    // ---- claim handlers passed to PendingDrawList ----
+    // Only forget the entry from localStorage when the tx CONFIRMED successfully —
+    // otherwise the user loses the pending row (and the pending entry on-chain
+    // still exists, so they need it to retry).
+    const onClaimTimedOut = async (seq) => {
+        try {
+            const [tx, status] = await sc.claimTimedOutDraw(BigInt(seq));
+            if (tx && status === 'success') {
+                setGlobalToast({ status: 'success', subTitle: 'Claim refund', message: 'Refund submitted' });
+                watcher.forget(seq);
+                await refresh();
+            }
+        } catch (e) {
+            setGlobalToast({ status: 'error', subTitle: 'Claim refund', message: e?.shortMessage || e?.message || 'failed' });
+        }
+    };
+    const onClaimFailed = async (seq) => {
+        try {
+            const [tx, status] = await sc.claimFailedDraw(BigInt(seq));
+            if (tx && status === 'success') {
+                setGlobalToast({ status: 'success', subTitle: 'Claim failed', message: 'Refund submitted' });
+                watcher.forget(seq);
+                await refresh();
+            }
+        } catch (e) {
+            setGlobalToast({ status: 'error', subTitle: 'Claim failed', message: e?.shortMessage || e?.message || 'failed' });
+        }
+    };
+
+    const isBusy = actionLoading || sc.isLoading || sc.isPending || coinIsLoading || coinIsPending;
+    const txExplorer = (hash) => getTxUrl(chainId, hash);
+
+    // ---- render guards ----
+    if (!ScratchCardContractAddress) return <FallbackCard title="Card detail" message="ScratchCard contract not configured for this chain yet." />;
+    if (tokenId == null) return <FallbackCard title="Card detail" message="Invalid card id." />;
+    if (loading && !card) return <FallbackCard title="Card detail" message="Loading…" muted />;
+    if (error || !card) {
+        return (
+            <div className="py-2">
+                <Card title="Card detail">
+                    <div className="py-8 text-center">
+                        <AlertTriangle className="mx-auto mb-3 text-warning" size={28} />
+                        <p className="text-sm text-fg-secondary">{error || 'Card not found'}</p>
+                        <Link href="/launch/scratchcard/explore" className="text-xs text-accent-cyan hover:underline mt-2 inline-block">
+                            ← Back to explore
+                        </Link>
+                    </div>
+                </Card>
+            </div>
+        );
+    }
+
+    const maxBuy = Number(remaining > BigInt(MaxDrawQuantity) ? BigInt(MaxDrawQuantity) : remaining);
+
+    return (
+        <div className="py-2 space-y-5">
+            <div className="flex items-center justify-between gap-3 flex-wrap">
+                <Link href="/launch/scratchcard/explore" className="inline-flex items-center gap-1.5 text-xs text-fg-muted hover:text-fg transition-colors">
+                    <ArrowLeft size={14} /> Browse all cards
+                </Link>
+                <CardStatusBadge status={status} />
+            </div>
+
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+                <Card title={card.name || `Card #${tokenId.toString()}`} subTitle={`#${tokenId.toString()}`}>
+                    <CardArtwork card={card} coinName={coinName} formatAmount={fmt} />
+                    {card.description && (
+                        <p className="text-sm text-fg-secondary mt-3">{card.description}</p>
+                    )}
+                </Card>
+
+                <Card title="Buy" reload={refresh}>
+                    {status !== 'active' && (
+                        <div className="mb-3 px-3 py-2 rounded text-xs text-warning bg-warning/10 border border-warning/30">
+                            This card is {status}. New purchases are disabled.
+                        </div>
+                    )}
+                    {heldBalance > 0n && (
+                        <div className="mb-3 px-3 py-2 rounded text-xs text-accent-cyan bg-accent-cyan/10 border border-accent-cyan/30 flex items-center justify-between gap-3 flex-wrap">
+                            <span>You hold <span className="font-mono">{heldBalance.toString()}</span> unburned card{heldBalance === 1n ? '' : 's'} of this kind.</span>
+                            <Link href="/launch/scratchcard/mine" className="underline hover:text-fg whitespace-nowrap">Open in Mine →</Link>
+                        </div>
+                    )}
+
+                    <div className="flex items-center gap-3 mb-3">
+                        <span className="text-xs uppercase tracking-wider text-fg-muted w-20 shrink-0">Quantity</span>
+                        <QuantityStepper value={quantity} onChange={setQuantity} max={Math.max(1, maxBuy)} />
+                        <span className="text-xs text-fg-muted">max {MaxDrawQuantity} per Buy & Draw</span>
+                    </div>
+
+                    <MetricList className="mb-4">
+                        <Metric label="Pay token"><span className="font-mono">{coinName || '—'}</span></Metric>
+                        <Metric label="Unit price"><span className="font-mono">{fmt(card.price)} {coinName}</span></Metric>
+                        <Metric label="Total"><span className="font-mono">{fmt(totalCost)} {coinName}</span></Metric>
+                        <Metric label="Allowance"><span className="font-mono text-fg-muted">{payCoin?.allowance != null ? fmt(payCoin.allowance) : '—'}</span></Metric>
+                        <Metric label="Balance"><span className="font-mono text-fg-muted">{payCoin?.balance != null ? fmt(payCoin.balance) : '—'}</span></Metric>
+                    </MetricList>
+
+                    <EntropyFeeHint
+                        fee={fee.fee}
+                        withBuffer={fee.withBuffer}
+                        loading={fee.loading}
+                        error={fee.error}
+                        onRefresh={fee.refresh}
+                        className="mb-4"
+                    />
+
+                    {buyDisabledHard && (
+                        <div className="mb-3 text-xs text-warning bg-warning/10 border border-warning/30 rounded px-3 py-2">
+                            {buyDisabledHard}
+                        </div>
+                    )}
+                    {!buyDisabledHard && buyLoadingSoft && (
+                        <div className="mb-3 text-xs text-fg-muted bg-bg-overlay/40 border border-border-subtle rounded px-3 py-2">
+                            {buyLoadingSoft}
+                        </div>
+                    )}
+
+                    <div className="flex flex-col gap-2">
+                        <WriteBtn
+                            action={onBuyAndDraw}
+                            isLoading={isBusy}
+                            disabled={!!buyDisabledReason}
+                            variant="primary"
+                            size="lg"
+                            className={cn('justify-center', buyDisabledReason && 'opacity-50 cursor-not-allowed')}
+                        >
+                            <Sparkles size={16} /> Buy &amp; Draw {quantity > 1 ? `× ${quantity}` : ''}
+                        </WriteBtn>
+                        <WriteBtn
+                            action={onBuy}
+                            isLoading={isBusy}
+                            disabled={!!buyDisabledReason}
+                            variant="secondary"
+                            size="md"
+                            className={cn('justify-center', buyDisabledReason && 'opacity-50 cursor-not-allowed')}
+                        >
+                            <ShoppingCart size={14} /> Buy only · draw later
+                        </WriteBtn>
+                        {heldBalance > 0n && (
+                            <WriteBtn
+                                action={onDrawExisting}
+                                isLoading={isBusy}
+                                variant="secondary"
+                                size="md"
+                                className="justify-center"
+                            >
+                                <Sparkles size={14} /> Draw {heldBalance > BigInt(MaxDrawQuantity) ? MaxDrawQuantity : heldBalance.toString()} held card{heldBalance === 1n ? '' : 's'}
+                            </WriteBtn>
+                        )}
+                    </div>
+                </Card>
+            </div>
+
+            <Card title="Stats">
+                <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-x-4">
+                    <Metric label="Status"><CardStatusBadge status={status} /></Metric>
+                    <Metric label="Creator">
+                        <a
+                            href={getAddressUrl(chainId, card.creator)}
+                            target="_blank"
+                            rel="noreferrer noopener"
+                            className="font-mono text-xs hover:underline"
+                        >
+                            {shortAddr(card.creator)}
+                        </a>
+                    </Metric>
+                    <Metric label="Created"><span className="font-mono text-xs">{formatDate(card.createdAt)}</span></Metric>
+                    <Metric label="Total quantity"><span className="font-mono">{card.quantity.toString()}</span></Metric>
+                    <Metric label="Sold (held)"><span className="font-mono">{sold.toString()}</span></Metric>
+                    <Metric label="Remaining"><span className="font-mono">{remaining.toString()}</span></Metric>
+                    <Metric label="Pending draws">
+                        <span className={cn('font-mono', pending > 0n && 'text-warning')}>{pending.toString()}</span>
+                    </Metric>
+                    <Metric label="Prize pool"><span className="font-mono">{fmt(overview.prizePool)} {coinName}</span></Metric>
+                    {liveRtp != null && (
+                        <Metric label="Live RTP">
+                            <span className="font-mono">{(liveRtp * 100).toFixed(2)}%</span>
+                        </Metric>
+                    )}
+                </div>
+            </Card>
+
+            <Card title="Awards & probability">
+                <ProbabilityTable
+                    tiers={tiers}
+                    emptyCount={emptyCount}
+                    cardsRemaining={remaining}
+                    awardRemaining={overview.awardRemaining}
+                    formatAmount={fmt}
+                />
+                <div className="text-[0.7rem] text-fg-muted mt-3 leading-relaxed">
+                    <strong>Live</strong> probability comes from the contract&apos;s draw-without-replacement
+                    accounting (<code>awardRemaining</code> ÷ <code>remainingCards</code>). It changes after
+                    every draw — winning a top prize early actually <em>raises</em> later cards&apos; expected
+                    value if smaller prizes remain.
+                </div>
+            </Card>
+
+            {pendingForThisCard.length > 0 && (
+                <Card title="Your in-flight draws">
+                    <PendingDrawList
+                        entries={pendingForThisCard}
+                        onClaimTimedOut={onClaimTimedOut}
+                        onClaimFailed={onClaimFailed}
+                        onForget={watcher.forget}
+                        busy={isBusy}
+                        txExplorer={txExplorer}
+                    />
+                </Card>
+            )}
+        </div>
+    );
+}
+
+function QuantityStepper({ value, onChange, max = 10 }) {
+    return (
+        <div className="inline-flex items-stretch border border-border-subtle rounded overflow-hidden">
+            <button
+                type="button"
+                onClick={() => onChange(Math.max(1, value - 1))}
+                disabled={value <= 1}
+                className="px-2 py-1 hover:bg-bg-overlay/60 disabled:opacity-40"
+            >
+                <Minus size={12} />
+            </button>
+            <input
+                type="number"
+                value={value}
+                onChange={(e) => {
+                    const n = parseInt(e.target.value, 10);
+                    if (Number.isNaN(n)) return;
+                    onChange(Math.max(1, Math.min(max, n)));
+                }}
+                className="w-12 text-center bg-bg-overlay/40 text-sm font-mono"
+            />
+            <button
+                type="button"
+                onClick={() => onChange(Math.min(max, value + 1))}
+                disabled={value >= max}
+                className="px-2 py-1 hover:bg-bg-overlay/60 disabled:opacity-40"
+            >
+                <Plus size={12} />
+            </button>
+        </div>
+    );
+}
+
+function FallbackCard({ title, message, muted }) {
+    return (
+        <div className="py-2">
+            <Card title={title}>
+                <div className={cn('py-8 text-center', muted ? 'text-fg-muted text-sm' : 'text-fg-secondary')}>
+                    {message}
+                </div>
+            </Card>
+        </div>
+    );
+}
+
+function shortAddr(a) {
+    if (!a) return '—';
+    return `${a.slice(0, 6)}…${a.slice(-4)}`;
+}
+
+function formatDate(secs) {
+    if (!secs) return '—';
+    try {
+        const d = new Date(Number(secs) * 1000);
+        return d.toISOString().replace('T', ' ').slice(0, 16) + ' UTC';
+    } catch { return '—'; }
+}
+

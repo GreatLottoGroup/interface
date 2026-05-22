@@ -183,3 +183,41 @@ Channel 用 `Megaphone` 或 `Store` 更贴；ScratchCard 用 `Sparkles` 或 `Gif
 1. （等用户决定）按上表选择修哪些。
 2. 选定后修完跑 `pnpm test:run` + `pnpm next build` 验证。
 3. 修复以**单独 commit** 提交，commit message 引用本 review 的条目编号，便于审计。
+
+---
+
+## 修复情况（2026-05-22 落实）
+
+按用户指示按优先级执行，分两个 commit：
+
+- `e289e22 M1 review fixes: legacy URL refs, dead config, redirect UX, defensive tests`（11 项）
+- `d5213b4 M1 review #10: bottomNav icons — Trophy → Sparkles, UserCircle → Megaphone`（图标）
+
+| # | 问题 | 状态 | Commit | 落实细节 |
+|---|---|---|---|---|
+| 1 | 落地页 3 处 CTA 旧 URL | ✅ 已修 | `e289e22` | [src/app/page.js](../src/app/page.js) 三处 `Link` 一次替换为 `/launch/lottery/issue` |
+| 2 | address.test.jsx 容错路径无测 | ✅ 已修 | `e289e22` | `makeWagmiConfig` 加 synthetic chain 兜底 → `address.test.jsx` 加 4 用例（EMPTY_PACKAGE / 空地址 getApproveSpender / entropy 字段 / ScratchCard 字段），从 8 → 12 用例 |
+| 3 | layout.js 死配置 `infuraId/alchemyId` | ✅ 已修 | `e289e22` | 直接删除两行 |
+| 4 | transactionBar `chainName` 形参未用 | ✅ 已修 | `e289e22` | 删 `getTransLink` wrapper，调用点直接 `getTxUrl(chainId, hash)` |
+| 5 | Hardhat 浏览器链接为空 href | ✅ 已修 | `e289e22` | `transactionBar`：动态 Wrapper（`<a>` ↔ `<div>`）；`tickets.js`：openSeaUrl 为空时只渲染 SVG 不包 `<a>` |
+| 6 | sub-layout 重复 | ❌ 未做 | — | 标 phase 2，留给后续 DRY |
+| 7 | redirect stub 重复 | ✅ 已修（顺手）| `e289e22` | 抽出 [redirectStub.js](../src/app/launch/components/redirectStub.js)，5 个 stub 各缩到 4 行（顺道解决了 #8）|
+| 8 | redirect 闪烁 | ✅ 已修 | `e289e22` | `RedirectStub` 渲染 "Redirecting…" 占位，避免空白闪 |
+| 9 | balance/page.js 细节 | ✅ 已修 | `e289e22` | 去掉 4 处 `cn('inline-block')` 单参噪音 + 删 `cn` import；右卡加 "Shared pools not deployed" empty-state；加 `mountedRef` 防 race |
+| 10 | bottomNav 图标语义 | ✅ 已修 | `d5213b4` | ScratchCard `Trophy → Sparkles`，Channel `UserCircle → Megaphone` |
+| 11 | template `'SalesChannel'` 不一致 | ✅ 已修 | `e289e22` | 改为 `'Channel'`，与 href 一致 |
+| 12 | 文档重复风险 | 🟡 待约束 | — | 流程性，下次再写 execution-notes 时遵守 "plan 稳定 / notes 只记 deltas" |
+
+**统计**：12 项中 **10 项已修**（含 1 项顺手解决）、1 项明确不修（#6 phase 2 再 DRY）、1 项流程性约束（#12 下次起规避）。
+
+### 验证
+
+- `pnpm test:run`：**88 / 88 通过**（`address.test.jsx` 从 8 → 12 用例，其它 76 来自 globalVars / i18nLocale / dateFormat / M2 进行中的测试）。
+- `pnpm next build`：M1 review fixes 单独验证通过；带 M2 进行中代码时遇到 SSG `indexedDB is not defined`（M2 page 模块级访问浏览器 API），与本轮无关。
+- `pnpm lint`：仍 fail，根因是 `.eslintrc.json` 的 `react-hooks` 插件与 `next/core-web-vitals` 双重声明（pre-existing）。**未在本轮范围**。
+
+### 留给 M2 / 后续
+
+- **#6** sub-layout DRY：等 M2 / M3 把 scratchcard 子树填充完后，再决定是否抽 `<ProductSubNav />`。两边稳定下来才好抽接口。
+- **#12** doc 约束：M2 写 execution-notes 时，plan 文档只更新决议变化、notes 只记 deltas，避免重复维护。
+- 上面 review 报告中提到的 "lint pre-existing 问题" 与 "M2 SSG indexedDB 问题"：超出 M1 review 范围，独立任务跟进。

@@ -5,22 +5,25 @@ import { Plus, Trash2, AlertTriangle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/cn';
 
-import { MAX_AWARD_TIERS, validateAwards, normalizeAwards, getTotalBonus } from '@/launch/scratchcard/lib/awards';
+import { MAX_AWARD_TIERS, normalizeAwards, getTotalBonus } from '@/launch/scratchcard/lib/awards';
 
 /**
  * Awards editor — controlled component for an array of `[prize, count]` rows.
  *
- * Stores rows as { prize: string|'', count: string|'' } so the UI can hold
- * intermediate empty states. Conversion to bigint happens at submit-time via
- * `normalizeAwards` in the page wrapper.
+ * Rows are HUMAN-READABLE: `prize` is "100" / "1.5" in `coinName`'s natural
+ * units; `count` is integer. The page wrapper converts these to token smallest
+ * units via `parseAmount(decimals)` before sending on-chain or running stats.
+ *
+ * Subtotal column is a pure UX preview ("100 USDC × 5 = 500 USDC") and stays
+ * in human units — no token-decimals encoding here.
  *
  * @param {object} props
  * @param {Array<{prize: string, count: string}>} props.rows
  * @param {(rows: Array) => void} props.onChange
  * @param {bigint|number|string} props.quantity   — total card supply for sum-checks
- * @param {(prize: string) => string} [props.formatPrize]  — display-only prize formatter
+ * @param {string} [props.coinName]               — display-only coin label, e.g. "USDC"
  */
-export default function AwardEditor({ rows, onChange, quantity, formatPrize }) {
+export default function AwardEditor({ rows, onChange, quantity, coinName = '' }) {
     const setRow = (i, patch) => {
         const next = rows.map((r, idx) => (idx === i ? { ...r, ...patch } : r));
         onChange(next);
@@ -28,7 +31,10 @@ export default function AwardEditor({ rows, onChange, quantity, formatPrize }) {
     const removeRow = (i) => onChange(rows.filter((_, idx) => idx !== i));
     const addRow = () => onChange([...rows, { prize: '', count: '' }]);
 
-    const validation = validateAwards(rows, quantity || 0n);
+    // Form-level validation operates on raw human strings; canonical token-unit
+    // validation happens in the page wrapper (after parseAmount conversion) via
+    // lib/awards.js — that's the source of truth for on-chain submission.
+    const validation = validateRowsHuman(rows, quantity);
     const winningCount = sumCounts(rows);
     const emptyCount = (() => {
         try {
@@ -89,7 +95,7 @@ export default function AwardEditor({ rows, onChange, quantity, formatPrize }) {
                                         />
                                     </td>
                                     <td className="px-3 py-2 text-right text-fg-muted font-mono text-xs">
-                                        {sub != null ? (formatPrize ? formatPrize(sub.toString()) : sub.toString()) : '—'}
+                                        {sub != null ? `${formatHuman(sub)}${coinName ? ' ' + coinName : ''}` : '—'}
                                     </td>
                                     <td className="px-3 py-2 text-right">
                                         <button
@@ -173,13 +179,77 @@ function sumCounts(rows) {
     return sum;
 }
 
+/**
+ * Compute prize × count as a Number (sufficient precision for UX preview,
+ * subtotals are display-only and never cross the wire). Returns null on parse
+ * failure.
+ */
 function safeSubtotal(prize, count) {
     if (!prize || !count) return null;
-    try {
-        return BigInt(prize) * BigInt(count);
-    } catch {
-        return null;
+    const p = Number(prize);
+    const c = Number(count);
+    if (!Number.isFinite(p) || !Number.isFinite(c) || p < 0 || c < 0) return null;
+    return p * c;
+}
+
+/** Display a number with up to 6 decimals, trimming trailing zeros. */
+function formatHuman(n) {
+    if (!Number.isFinite(n)) return '—';
+    if (n === 0) return '0';
+    const fixed = n.toFixed(6).replace(/\.?0+$/, '');
+    return fixed === '' ? '0' : fixed;
+}
+
+/**
+ * Form-level validation on human input. Mirrors the codes from
+ * AwardUtils.sol so error UX is consistent, but tolerates decimal prize input
+ * that hasn't been converted to token units yet.
+ */
+function validateRowsHuman(rows, quantity) {
+    if (!Array.isArray(rows)) return { ok: true };
+    if (rows.length > MAX_AWARD_TIERS) {
+        return {
+            ok: false,
+            code: 'ErrorAwardLengthExceedsLimit',
+            message: `awards length ${rows.length} exceeds ${MAX_AWARD_TIERS}`,
+        };
     }
+    let sumCount = 0n;
+    for (let i = 0; i < rows.length; i++) {
+        const r = rows[i];
+        if (!r) continue;
+        const prize = (r.prize ?? '').trim();
+        const count = (r.count ?? '').trim();
+        if (prize === '' && count === '') continue; // empty rows are filtered at submit
+        const p = Number(prize);
+        if (!Number.isFinite(p) || p <= 0) {
+            return {
+                ok: false,
+                code: 'ErrorAwardEntryInvalid',
+                message: `awards[${i}].prize must be > 0`,
+            };
+        }
+        let c;
+        try { c = BigInt(count); } catch { c = -1n; }
+        if (c <= 0n) {
+            return {
+                ok: false,
+                code: 'ErrorAwardEntryInvalid',
+                message: `awards[${i}].count must be a positive integer`,
+            };
+        }
+        sumCount += c;
+    }
+    let q;
+    try { q = BigInt(quantity || 0); } catch { q = 0n; }
+    if (sumCount >= q) {
+        return {
+            ok: false,
+            code: 'ErrorAwardCountNotLessThanQuantity',
+            message: `sum(counts)=${sumCount} must be < quantity=${q}`,
+        };
+    }
+    return { ok: true };
 }
 
 export { getTotalBonus, normalizeAwards };

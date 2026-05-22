@@ -1,7 +1,7 @@
 'use client';
 
 import { useContext, useEffect, useMemo, useState } from 'react';
-import { useAccount, useConfig } from 'wagmi';
+import { useAccount, useChainId, useConfig } from 'wagmi';
 import { ArrowRight, Sparkles } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
@@ -80,6 +80,7 @@ export default function ScratchCardIssue() {
     const [actionLoading, setActionLoading] = useState(false);
 
     const { address: accountAddress } = useAccount();
+    const chainId = useChainId();
     const config = useConfig();
     const { ScratchCardContractAddress, CoinList, getApproveSpender, getIsEthCoin } = useAddress();
     const { getAllowance, getBalance } = useCoin();
@@ -116,10 +117,10 @@ export default function ScratchCardIssue() {
     };
 
     useEffect(() => {
-        // Reset coin selection on account / chain change
+        // Reset coin selection on account / chain change so we don't carry a
+        // stale token address from a different network.
         setPayCoin({});
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [accountAddress]);
+    }, [accountAddress, chainId]);
 
     // ============ derived ============
     const decimals = payCoin?.decimals ?? STABLE_DECIMALS;
@@ -170,6 +171,8 @@ export default function ScratchCardIssue() {
     }), [name, description, priceUnits, quantity, awardsAsUnits, payCoin]);
 
     // ============ submit ============
+    // Hard errors block submission; warnings are advisory (e.g. lottery-style
+    // subsidy cards where issuer wants prize pool >= revenue is legitimate).
     const formError = (() => {
         if (!name.trim()) return 'Card name required';
         if (name.length > 32) return 'Card name must be ≤ 32 characters';
@@ -178,7 +181,15 @@ export default function ScratchCardIssue() {
         if (quantity == null || quantity === 0n) return 'Quantity must be > 0';
         if (!payCoin?.name) return 'Select a pay coin (USDT or USDC)';
         if (!validation.ok) return validation.message;
-        if (totalBonus >= priceUnits * quantity) return 'Total prize pool ≥ revenue — no profit margin';
+        return null;
+    })();
+
+    const formWarning = (() => {
+        if (formError) return null; // suppress while hard errors exist
+        if (priceUnits != null && quantity != null && priceUnits > 0n && quantity > 0n &&
+            totalBonus >= priceUnits * quantity) {
+            return 'Prize pool ≥ revenue — no profit margin (allowed but unusual)';
+        }
         return null;
     })();
 
@@ -200,10 +211,13 @@ export default function ScratchCardIssue() {
                 deadline: 0n, // overwritten by hook
             };
 
+            // ScratchCard prices are stored as token UNITS on-chain (decimals applied
+             // at issue time). Pass `asUnits: true` so payExecute doesn't double-parse.
             const tx = await payExecute(
                 () => issueScratchCard(issueParam),
                 () => issueScratchCardWithSign(issueParam, totalBonus),
                 totalBonus,
+                { asUnits: true },
             );
 
             if (tx) {
@@ -314,7 +328,7 @@ export default function ScratchCardIssue() {
                     rows={awardRows}
                     onChange={setAwardRows}
                     quantity={quantity ?? 0n}
-                    formatPrize={(s) => formatTokenAmount(s)}
+                    coinName={payCoin?.name || ''}
                 />
             </Section>
 
@@ -367,8 +381,13 @@ export default function ScratchCardIssue() {
                     <SummaryCard label="Award tiers" value={`${normalizeAwards(awardsAsUnits).length} / 32`} />
                 </div>
                 {formError && (
-                    <div className="mb-3 text-xs text-warning bg-warning/10 border border-warning/30 rounded-md px-3 py-2">
+                    <div className="mb-3 text-xs text-danger bg-danger/10 border border-danger/30 rounded-md px-3 py-2">
                         {formError}
+                    </div>
+                )}
+                {formWarning && (
+                    <div className="mb-3 text-xs text-warning bg-warning/10 border border-warning/30 rounded-md px-3 py-2">
+                        ⚠ {formWarning}
                     </div>
                 )}
                 <div className="flex justify-end">

@@ -1,0 +1,62 @@
+'use client';
+
+import { Layers } from 'lucide-react';
+
+import DrawProgress from './DrawProgress';
+
+/**
+ * Render a list of in-flight / recently terminal draw requests for the current
+ * (chainId, account). Empty state hidden when the list is empty unless
+ * `showEmpty` is set.
+ *
+ * Bonus formatting is per-entry (DrawProgress reads `entry.decimals` /
+ * `entry.coinName` snapshotted at request time). The optional `formatBonus`
+ * override is for non-token-unit displays (rare).
+ *
+ * @param {object} props
+ * @param {Array} props.entries - shaped output from useDrawWatcher.watched
+ * @param {(seq: string) => Promise<any>} props.onClaimTimedOut
+ * @param {(seq: string) => Promise<any>} props.onClaimFailed
+ * @param {(seq: string) => void} props.onForget
+ * @param {boolean} [props.busy]
+ * @param {(amt: bigint) => string} [props.formatBonus] - override per-entry decimals
+ * @param {(hash: string) => string} [props.txExplorer]
+ * @param {boolean} [props.showEmpty]
+ */
+export default function PendingDrawList({
+    entries,
+    onClaimTimedOut,
+    onClaimFailed,
+    onForget,
+    busy,
+    formatBonus,
+    txExplorer,
+    showEmpty = false,
+}) {
+    if (!entries || entries.length === 0) {
+        if (!showEmpty) return null;
+        return (
+            <div className="py-6 text-center">
+                <Layers className="mx-auto mb-2 text-fg-muted" size={24} />
+                <p className="text-sm text-fg-muted">No pending draws.</p>
+            </div>
+        );
+    }
+
+    return (
+        <div className="flex flex-col gap-2">
+            {entries.map((e) => (
+                <DrawProgress
+                    key={`${e.seq}`}
+                    entry={e}
+                    onClaimTimedOut={onClaimTimedOut}
+                    onClaimFailed={onClaimFailed}
+                    onForget={onForget}
+                    busy={busy}
+                    formatBonus={formatBonus}
+                    txExplorer={txExplorer}
+                />
+            ))}
+        </div>
+    );
+}

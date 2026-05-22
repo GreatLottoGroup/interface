@@ -7,8 +7,14 @@ import { toHex } from 'viem'
  * (CSPRNG) and re-roll if (statistically impossible but) all-zero is produced.
  *
  * @returns {`0x${string}`} 32-byte hex string suitable for passing to draw / buyAndDraw
+ * @throws {Error} when invoked in an environment without WebCrypto (SSR).
  */
 export function generateUserRandomNumber() {
+    // Defensive guard: this lib only runs in the browser. Static export shouldn't
+    // reach this code path during build, but throw clearly if SSR ever does.
+    if (typeof crypto === 'undefined' || typeof crypto.getRandomValues !== 'function') {
+        throw new Error('generateUserRandomNumber requires a browser crypto context');
+    }
     const buf = new Uint8Array(32);
     while (true) {
         crypto.getRandomValues(buf);

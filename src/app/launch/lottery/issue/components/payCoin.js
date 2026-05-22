@@ -43,10 +43,23 @@ export function usePayCoin(payCoin, setPayCoin) {
         return [balance, allowance];
     };
 
-    const payExecute = async (payAction, payPermitAction, payAmount) => {
+    /**
+     * Run a payment action, handling allowance / permit / increaseAllowance up front.
+     *
+     * `payAmount` is interpreted as HUMAN units by default (e.g., `100` means $100,
+     * `parseAmount` converts to token units). Pass `{ asUnits: true }` when the
+     * caller has already converted to on-chain units (e.g., `card.price * qty`
+     * which is already in token decimals). The lottery flow uses HUMAN units to
+     * stay consistent with the existing `quoteTicket` return shape; the
+     * scratchcard flow uses UNITS because card prices are stored as units on-chain.
+     */
+    const payExecute = async (payAction, payPermitAction, payAmount, options = {}) => {
         const _isEth = getIsEthCoin(payCoin.address);
-        if (!_isEth) {
+        if (!_isEth && !options.asUnits) {
             payAmount = parseAmount(payAmount, payCoin.decimals);
+        } else if (typeof payAmount !== 'bigint') {
+            // Caller said "asUnits" but passed a number / string — coerce defensively.
+            payAmount = BigInt(payAmount ?? 0);
         }
 
         if (payCoin.balance < payAmount) {

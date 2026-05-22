@@ -35,6 +35,7 @@ export default function WriteBtn({
     size,
     className,
     hasLoadingProgress = true,
+    disabled = false,
 }) {
     const [cooldown, setCooldown] = useState(false);
 
@@ -49,12 +50,15 @@ export default function WriteBtn({
     }
     const resolvedSize = SIZE_MAP[size] || size || 'md';
 
+    const isDisabled = isLoading || cooldown || disabled;
+
     return (
         <Button
             variant={resolvedVariant}
             size={resolvedSize}
-            disabled={isLoading || cooldown}
+            disabled={isDisabled}
             onClick={() => {
+                if (isDisabled) return;
                 setPause();
                 action?.();
             }}

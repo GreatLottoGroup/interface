@@ -29,6 +29,10 @@ export default function useScratchCard() {
     const { write, error, isLoading, isSuccess, isPending, isConfirm } = useWrite()
     const permit = usePermit()
 
+    // Writes use the merged ABI so that custom errors raised by the NFT
+    // contract during burnCardForDraw / mintCard / pauseCard internals decode
+    // cleanly. Reads stay on the bare ScratchCardABI because read paths never
+    // cross-call into the NFT.
     const _abi = [...ScratchCardABI, ...ScratchCardNFTABI]
 
     // ============ Reads — single ============
@@ -231,6 +235,30 @@ export default function useScratchCard() {
         return [tx, status, { userRandomNumber, fee, value }]
     }
 
+    const buyAndDrawWithSign = async (buyParam, totalCost, opts = {}) => {
+        const userRandomNumber = opts.userRandomNumber ?? generateUserRandomNumber()
+        const deadline = opts.deadline ?? buyParam.deadline ?? (await getDeadline())
+        const fee = opts.fee ?? (await getEntropyFee())
+        const value = opts.feeBudget ?? feeWithBuffer(fee)
+
+        const sign = await permit.getSignMessage(
+            buyParam.payToken,
+            getApproveSpender(buyParam.payToken),
+            totalCost,
+            deadline,
+        )
+        if (!sign) return false
+        const [tx, status] = await write({
+            account: accountAddress,
+            address: ScratchCardContractAddress,
+            abi: _abi,
+            functionName: 'buyAndDrawWithSign',
+            args: [{ ...buyParam, deadline }, userRandomNumber, sign.v, sign.r, sign.s],
+            value,
+        })
+        return [tx, status, { userRandomNumber, fee, value }]
+    }
+
     // ============ Writes — refund / payout ============
 
     const claimTimedOutDraw = async (sequenceNumber) => {
@@ -302,6 +330,7 @@ export default function useScratchCard() {
         buyScratchCardWithSign,
         draw,
         buyAndDraw,
+        buyAndDrawWithSign,
         claimTimedOutDraw,
         claimFailedDraw,
         claimPayout,
@@ -316,9 +345,14 @@ export default function useScratchCard() {
     }
 }
 
-/** Multiply Pyth Entropy fee by EntropyFeeBufferRate (1.2x). Pure helper. */
+/**
+ * Multiply Pyth Entropy fee by 1.3x to absorb provider-side fee fluctuation
+ * between fee quote and tx submission, plus a small headroom against OOG on
+ * the callback path. design.md D6 / CLAUDE.md target 30%-50%; we sit at 30%
+ * which is the conservative end without over-charging users.
+ */
 function feeWithBuffer(fee) {
     if (typeof fee !== 'bigint') return fee
-    // 1.2x via integer math: fee + fee/5
-    return fee + fee / 5n
+    // 1.3x via integer math: fee + 3*fee/10
+    return fee + (fee * 3n) / 10n
 }

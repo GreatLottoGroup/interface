@@ -66,11 +66,13 @@ export default function CardArtwork({ card, coinName, formatAmount = (v) => v?.t
                 <rect width="500" height="300" rx="14" fill={`url(#${id}-bg)`} />
                 <rect width="500" height="300" rx="14" fill={`url(#${id}-grid)`} />
 
-                {/* guilloché — 3 concentric arcs at seed-driven offset */}
+                {/* guilloché — 3 concentric arcs at seed-driven offset.
+                   Mask to 16 bits BEFORE Number() to avoid losing precision on
+                   the 256-bit seed (Number can't represent ints > 2^53). */}
                 {[0, 1, 2].map((i) => {
                     const rad = 90 + i * 38;
-                    const cx = 60 + Number(seed >> BigInt(8 + i * 4)) % 380;
-                    const cy = 30 + Number(seed >> BigInt(12 + i * 3)) % 240;
+                    const cx = 60 + Number((seed >> BigInt(8 + i * 4)) & 0xFFFFn) % 380;
+                    const cy = 30 + Number((seed >> BigInt(12 + i * 3)) & 0xFFFFn) % 240;
                     return (
                         <circle
                             key={i}
