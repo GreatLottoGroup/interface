@@ -148,44 +148,11 @@ watcher 改成**批量分类**：把所有 resolved 桶里的 entries 按 seq �
 
 `useScratchCard()` / `useScratchCardNFT()` 内部所有 read fn 都是每 render 重新创建（无 useCallback）。**任何用这些 fn 作为 useEffect dep 的下游 hook 都会 setInterval/effect 抖动**。M3 hooks（`useDrawWatcher` / `useEntropyFee`）改用 `useRef` 持有最新闭包 + 收窄 effect deps（M3 review #2、#3）。后续在这两个合约 hook 之上写新 hook 时同样要小心。
 
-## Review + 修复（2026-05-22 同日定稿）
+## Review + 修复
 
-初稿写完后做了一轮代码 review，发现 13 个问题（3 critical + 4 major + 6 minor），全部已修。详细：
+初稿写完后做了一轮代码 review，13 个问题（3 critical + 4 major + 6 minor）全部已修。**问题清单 + 修复细节 + 文件清单见独立归档：[m3-review-fixes.md](./m3-review-fixes.md)**。
 
-| # | 严重度 | 问题 | 修复 |
-|---|---|---|---|
-| 1 | 🔴 critical | `payExecute` 双重解析 — ScratchCard 传 units 被当 human 值再 `parseAmount`，precheck 永远拦截。**M2 issue 页继承同 bug**。 | `usePayCoin` 加 `options.asUnits` 形参，issue / card 两页都传 `{asUnits:true}`；lottery 流程零改动 |
-| 2 | 🔴 critical | `useDrawWatcher` poll effect deps 含不稳定 `pendingDraw` 闭包 → setInterval 每 render 重建 | refs 持有最新闭包 + 收窄 effect deps；entries 变化通过独立 one-shot effect 触发一次 classify |
-| 3 | 🔴 critical | `useEntropyFee` 同样问题：refresh 每 render 重新创建 → effect 每 render 重跑 → fetch fee 每 render 一次 | refs 同治 |
-| 4 | 🟠 major | Drawn 事件无 indexed seq，多 draw 同 tokenId 时归属错位 | watcher 改批量分类，按 seq 升序与 Drawn log 按发生顺序配对（不改合约） |
-| 5 | 🟠 major | "callback failed but not yet claimed" 状态完全检测不到 | 新增 [IEntropyV2.json](../src/app/abi/IEntropyV2.json)；watcher Pass 2 调 `getRequestV2.callbackStatus`；新增 `failed-claimable` 状态（红框 + 立即 claim） |
-| 6 | 🟠 major | mine 页 In-flight tab `formatBonus` 写死 18 decimals — 1 USDC 显示 0.000000000001 USDC | `persistPendingFromReceipt` 增 `coin: {payToken, decimals, name}` 快照；DrawProgress 用 `entry.decimals` per-entry 渲染 |
-| 7 | 🟠 major | claim handler 检查 `if (tx)` 而非 `if (status === 'success')` — tx reverted 时仍把 entry 从 localStorage 删掉 | 全部改为 `if (tx && status === 'success')`，draw / buyAndDraw 的 persist 也加同样守卫 |
-| 8 | 🟠 major | explore / mine 枚举无并发限速，N=200 时 Alchemy 免费档（25 cps）throttle | 新增 [lib/rpcChunk.js](../src/app/launch/scratchcard/lib/rpcChunk.js) `chunkedAll(items, concurrency=20, fn)` |
-| 9 | 🟡 minor | 死引入：card 页 `Button`、mine 页 `ScratchCardNFTContractAddress` / `fmt`、watcher `evtRequested` | 全删 |
-| 10 | 🟡 minor | `<ScratchOverlay />` 用 `blur(2px)` + `opacity(0.3)`，DOM 里仍能直接读金额 | 改全不透明 foil 渐变，`opacity:0` + `pointerEvents:none` 隐藏 children |
-| 11 | 🟡 minor | `PendingDrawList` `formatBonus` 是 per-list 的，bonus 币种应 per-entry | 配合 #6，coinName / decimals 改 per-entry，删 `coinName` prop |
-| 12 | 🟡 minor | "Loading pay token…" 用 warning 黄色样式 — 首屏闪警告色 | 拆 `buyDisabledHard`（黄）/ `buyLoadingSoft`（灰）两个 reason，分别对应不同样式 |
-| 13 | 🟡 minor | `unknown` 状态显示"Try claim failed"按钮 — 现在有真正的 `failed-claimable` 状态 | 删该按钮，unknown 仅作过渡态 |
-
-修复后：vitest 114 / 114（+6 rpcChunk）；next build 通过；三个新页面各 +~0.2 KB。
-
-新增文件清单（review 配套）：
-- [src/app/launch/scratchcard/lib/rpcChunk.js](../src/app/launch/scratchcard/lib/rpcChunk.js) + 测试
-- [src/app/abi/IEntropyV2.json](../src/app/abi/IEntropyV2.json)
-
-修改文件清单（review 配套）：
-- `lib/drawReceipt.js`：参数加 `coin` 快照
-- `hooks/useDrawWatcher.js`：refs + Pyth callbackStatus + 批量分类
-- `hooks/useEntropyFee.js`：refs
-- `lottery/issue/components/payCoin.js`：`payExecute` 加 `options.asUnits`
-- `scratchcard/issue/page.js`：`payExecute` 调用加 `{asUnits:true}`
-- `scratchcard/card/page.js`：units 模式 + tx-status 守卫 + warning 拆分 + dead imports
-- `scratchcard/mine/page.js`：tx-status 守卫 + coin 快照 + 同 chunkedAll
-- `scratchcard/explore/page.js`：chunkedAll
-- `scratchcard/components/DrawProgress.jsx`：`failed-claimable` 状态 + per-entry bonus
-- `scratchcard/components/PendingDrawList.jsx`：删 `coinName` prop
-- `scratchcard/components/ScratchOverlay.jsx`：完全不透明 foil cover
+本文档 §设计决策 g/h/i 三条是从 review 沉淀下来的、值得长期遵守的约定，不只是"修了什么"。
 
 ## 待办（不在 M3 范围）
 
