@@ -1,5 +1,7 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
+
 import { cn } from '@/lib/cn';
 
 /** Derive Active / Paused / Stopped from card flags. */
@@ -17,15 +19,10 @@ const STATUS_STYLES = {
     unknown: 'bg-fg-muted/15 text-fg-muted border-fg-muted/30',
 };
 
-const STATUS_LABEL = {
-    active:  'Active',
-    paused:  'Paused',
-    stopped: 'Stopped',
-    unknown: '—',
-};
-
 export default function CardStatusBadge({ card, status: statusProp, className }) {
+    const t = useTranslations('ScratchCard.common');
     const status = statusProp ?? getCardStatus(card);
+    const label = status === 'unknown' ? '—' : t(status);
     return (
         <span className={cn(
             'inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full border',
@@ -38,7 +35,7 @@ export default function CardStatusBadge({ card, status: statusProp, className })
                 status === 'paused' && 'bg-warning',
                 status === 'stopped' && 'bg-fg-muted',
             )} />
-            {STATUS_LABEL[status]}
+            {label}
         </span>
     );
 }

@@ -2,6 +2,7 @@
 
 import { Suspense, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { useAccount, useConfig } from 'wagmi';
+import { useTranslations } from 'next-intl';
 import { useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { ArrowLeft, AlertTriangle, ShoppingCart, Sparkles, Minus, Plus } from 'lucide-react';
@@ -35,13 +36,19 @@ const STABLE_DECIMALS = 6;
 
 export default function ScratchCardDetailPage() {
     return (
-        <Suspense fallback={<div className="py-12 text-center text-fg-muted text-sm">Loading…</div>}>
+        <Suspense fallback={<SuspenseFallback />}>
             <ScratchCardDetail />
         </Suspense>
     );
 }
 
+function SuspenseFallback() {
+    const t = useTranslations('ScratchCard.card');
+    return <div className="py-12 text-center text-fg-muted text-sm">{t('loading')}</div>;
+}
+
 function ScratchCardDetail() {
+    const t = useTranslations('ScratchCard');
     const searchParams = useSearchParams();
     const tokenIdStr = searchParams?.get('tokenId');
     const tokenId = useMemo(() => {
@@ -87,12 +94,12 @@ function ScratchCardDetail() {
             }
         } catch (e) {
             console.error(e);
-            setError(e?.shortMessage || e?.message || 'Failed to load card');
+            setError(e?.shortMessage || e?.message || t('card.failedToLoad'));
             setOverview(null);
         } finally {
             setLoading(false);
         }
-    }, [tokenId, ScratchCardContractAddress, accountAddress, sc, nft]);
+    }, [tokenId, ScratchCardContractAddress, accountAddress, sc, nft, t]);
 
     useEffect(() => { refresh(); /* eslint-disable-next-line */ }, [tokenId, ScratchCardContractAddress, accountAddress]);
 
@@ -189,14 +196,14 @@ function ScratchCardDetail() {
     // (transient → muted gray). Mixing them in the same yellow box made first
     // paint look like an error state.
     const buyDisabledHard = (() => {
-        if (!isConnected) return 'Connect your wallet';
+        if (!isConnected) return t('card.buyDisabledConnect');
         if (!card) return null;
-        if (status !== 'active') return 'Card is not currently for sale';
-        if (remaining < BigInt(quantity)) return `Only ${remaining.toString()} card(s) remaining`;
+        if (status !== 'active') return t('card.buyDisabledNotActive');
+        if (remaining < BigInt(quantity)) return t('card.buyDisabledLowRemaining', { n: remaining.toString() });
         return null;
     })();
     const buyLoadingSoft = (!buyDisabledHard && card && (!payCoin?.name || !payCoin?.address))
-        ? 'Loading pay token…'
+        ? t('card.loadingPayToken')
         : null;
     const buyDisabledReason = buyDisabledHard || buyLoadingSoft;
 
@@ -211,7 +218,7 @@ function ScratchCardDetail() {
 
     const onBuy = async () => {
         if (buyDisabledReason) {
-            setGlobalToast({ status: 'error', subTitle: 'Buy', message: buyDisabledReason });
+            setGlobalToast({ status: 'error', subTitle: t('card.buyToastSubTitle'), message: buyDisabledReason });
             return;
         }
         setActionLoading(true);
@@ -230,12 +237,12 @@ function ScratchCardDetail() {
                 { asUnits: true },
             );
             if (tx) {
-                setGlobalToast({ status: 'success', subTitle: 'Buy', message: 'Cards purchased.' });
+                setGlobalToast({ status: 'success', subTitle: t('card.buyToastSubTitle'), message: t('card.buySuccess') });
                 await refresh();
             }
         } catch (e) {
             console.error(e);
-            setGlobalToast({ status: 'error', subTitle: 'Buy', message: e?.shortMessage || e?.message || 'failed' });
+            setGlobalToast({ status: 'error', subTitle: t('card.buyToastSubTitle'), message: e?.shortMessage || e?.message || t('card.claimGenericFailure') });
         } finally {
             setActionLoading(false);
         }
@@ -243,15 +250,15 @@ function ScratchCardDetail() {
 
     const onBuyAndDraw = async () => {
         if (buyDisabledReason) {
-            setGlobalToast({ status: 'error', subTitle: 'Buy & Draw', message: buyDisabledReason });
+            setGlobalToast({ status: 'error', subTitle: t('card.buyAndDrawToastSubTitle'), message: buyDisabledReason });
             return;
         }
         if (quantity > MaxDrawQuantity) {
-            setGlobalToast({ status: 'error', subTitle: 'Buy & Draw', message: `Quantity must be ≤ ${MaxDrawQuantity} for buyAndDraw` });
+            setGlobalToast({ status: 'error', subTitle: t('card.buyAndDrawToastSubTitle'), message: t('card.qtyExceedsMax', { n: MaxDrawQuantity }) });
             return;
         }
         if (fee.fee == null) {
-            setGlobalToast({ status: 'error', subTitle: 'Buy & Draw', message: 'Entropy fee not loaded yet' });
+            setGlobalToast({ status: 'error', subTitle: t('card.buyAndDrawToastSubTitle'), message: t('card.feeNotLoaded') });
             return;
         }
         setActionLoading(true);
@@ -278,12 +285,12 @@ function ScratchCardDetail() {
                     fallbackTokenId: tokenId, fallbackQuantity: quantity,
                     coin: coinSnapshot,
                 });
-                setGlobalToast({ status: 'success', subTitle: 'Buy & Draw', message: 'Request sent. Waiting for Pyth callback…' });
+                setGlobalToast({ status: 'success', subTitle: t('card.buyAndDrawToastSubTitle'), message: t('card.drawRequested') });
                 await refresh();
             }
         } catch (e) {
             console.error(e);
-            setGlobalToast({ status: 'error', subTitle: 'Buy & Draw', message: e?.shortMessage || e?.message || 'failed' });
+            setGlobalToast({ status: 'error', subTitle: t('card.buyAndDrawToastSubTitle'), message: e?.shortMessage || e?.message || t('card.claimGenericFailure') });
         } finally {
             setActionLoading(false);
         }
@@ -294,7 +301,7 @@ function ScratchCardDetail() {
         if (heldBalance === 0n) return;
         const drawQty = Number(heldBalance > BigInt(MaxDrawQuantity) ? BigInt(MaxDrawQuantity) : heldBalance);
         if (fee.fee == null) {
-            setGlobalToast({ status: 'error', subTitle: 'Draw', message: 'Entropy fee not loaded yet' });
+            setGlobalToast({ status: 'error', subTitle: t('card.drawToastSubTitle'), message: t('card.feeNotLoaded') });
             return;
         }
         setActionLoading(true);
@@ -309,12 +316,12 @@ function ScratchCardDetail() {
                     fallbackTokenId: tokenId, fallbackQuantity: drawQty,
                     coin: coinSnapshot,
                 });
-                setGlobalToast({ status: 'success', subTitle: 'Draw', message: 'Request sent. Waiting for Pyth callback…' });
+                setGlobalToast({ status: 'success', subTitle: t('card.drawToastSubTitle'), message: t('card.drawRequested') });
                 await refresh();
             }
         } catch (e) {
             console.error(e);
-            setGlobalToast({ status: 'error', subTitle: 'Draw', message: e?.shortMessage || e?.message || 'failed' });
+            setGlobalToast({ status: 'error', subTitle: t('card.drawToastSubTitle'), message: e?.shortMessage || e?.message || t('card.claimGenericFailure') });
         } finally {
             setActionLoading(false);
         }
@@ -328,24 +335,24 @@ function ScratchCardDetail() {
         try {
             const [tx, status] = await sc.claimTimedOutDraw(BigInt(seq));
             if (tx && status === 'success') {
-                setGlobalToast({ status: 'success', subTitle: 'Claim refund', message: 'Refund submitted' });
+                setGlobalToast({ status: 'success', subTitle: t('card.claimRefundSubTitle'), message: t('card.claimRefundSuccess') });
                 watcher.forget(seq);
                 await refresh();
             }
         } catch (e) {
-            setGlobalToast({ status: 'error', subTitle: 'Claim refund', message: e?.shortMessage || e?.message || 'failed' });
+            setGlobalToast({ status: 'error', subTitle: t('card.claimRefundSubTitle'), message: e?.shortMessage || e?.message || t('card.claimGenericFailure') });
         }
     };
     const onClaimFailed = async (seq) => {
         try {
             const [tx, status] = await sc.claimFailedDraw(BigInt(seq));
             if (tx && status === 'success') {
-                setGlobalToast({ status: 'success', subTitle: 'Claim failed', message: 'Refund submitted' });
+                setGlobalToast({ status: 'success', subTitle: t('card.claimFailedSubTitle'), message: t('card.claimRefundSuccess') });
                 watcher.forget(seq);
                 await refresh();
             }
         } catch (e) {
-            setGlobalToast({ status: 'error', subTitle: 'Claim failed', message: e?.shortMessage || e?.message || 'failed' });
+            setGlobalToast({ status: 'error', subTitle: t('card.claimFailedSubTitle'), message: e?.shortMessage || e?.message || t('card.claimGenericFailure') });
         }
     };
 
@@ -353,18 +360,18 @@ function ScratchCardDetail() {
     const txExplorer = (hash) => getTxUrl(chainId, hash);
 
     // ---- render guards ----
-    if (!ScratchCardContractAddress) return <FallbackCard title="Card detail" message="ScratchCard contract not configured for this chain yet." />;
-    if (tokenId == null) return <FallbackCard title="Card detail" message="Invalid card id." />;
-    if (loading && !card) return <FallbackCard title="Card detail" message="Loading…" muted />;
+    if (!ScratchCardContractAddress) return <FallbackCard title={t('card.pageTitleFallback')} message={t('card.contractNotConfigured')} />;
+    if (tokenId == null) return <FallbackCard title={t('card.pageTitleFallback')} message={t('card.invalidId')} />;
+    if (loading && !card) return <FallbackCard title={t('card.pageTitleFallback')} message={t('card.loading')} muted />;
     if (error || !card) {
         return (
             <div className="py-2">
-                <Card title="Card detail">
+                <Card title={t('card.pageTitleFallback')}>
                     <div className="py-8 text-center">
                         <AlertTriangle className="mx-auto mb-3 text-warning" size={28} />
-                        <p className="text-sm text-fg-secondary">{error || 'Card not found'}</p>
+                        <p className="text-sm text-fg-secondary">{error || t('card.cardNotFound')}</p>
                         <Link href="/launch/scratchcard/explore" className="text-xs text-accent-cyan hover:underline mt-2 inline-block">
-                            ← Back to explore
+                            {t('card.backToExplore')}
                         </Link>
                     </div>
                 </Card>
@@ -378,44 +385,49 @@ function ScratchCardDetail() {
         <div className="py-2 space-y-5">
             <div className="flex items-center justify-between gap-3 flex-wrap">
                 <Link href="/launch/scratchcard/explore" className="inline-flex items-center gap-1.5 text-xs text-fg-muted hover:text-fg transition-colors">
-                    <ArrowLeft size={14} /> Browse all cards
+                    <ArrowLeft size={14} /> {t('card.browseAllCards')}
                 </Link>
                 <CardStatusBadge status={status} />
             </div>
 
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
-                <Card title={card.name || `Card #${tokenId.toString()}`} subTitle={`#${tokenId.toString()}`}>
+                <Card title={card.name || t('explore.cardFallback', { tokenId })} subTitle={`#${tokenId.toString()}`}>
                     <CardArtwork card={card} coinName={coinName} formatAmount={fmt} />
                     {card.description && (
                         <p className="text-sm text-fg-secondary mt-3">{card.description}</p>
                     )}
                 </Card>
 
-                <Card title="Buy" reload={refresh}>
+                <Card title={t('card.buyTitle')} reload={refresh}>
                     {status !== 'active' && (
                         <div className="mb-3 px-3 py-2 rounded text-xs text-warning bg-warning/10 border border-warning/30">
-                            This card is {status}. New purchases are disabled.
+                            {t('card.notForSale', { status: t(`common.${status}`) })}
                         </div>
                     )}
                     {heldBalance > 0n && (
                         <div className="mb-3 px-3 py-2 rounded text-xs text-accent-cyan bg-accent-cyan/10 border border-accent-cyan/30 flex items-center justify-between gap-3 flex-wrap">
-                            <span>You hold <span className="font-mono">{heldBalance.toString()}</span> unburned card{heldBalance === 1n ? '' : 's'} of this kind.</span>
-                            <Link href="/launch/scratchcard/mine" className="underline hover:text-fg whitespace-nowrap">Open in Mine →</Link>
+                            <span>
+                                {t.rich('card.youHold', {
+                                    n: Number(heldBalance),
+                                    b: (chunks) => <span className="font-mono">{chunks}</span>,
+                                })}
+                            </span>
+                            <Link href="/launch/scratchcard/mine" className="underline hover:text-fg whitespace-nowrap">{t('card.openInMine')}</Link>
                         </div>
                     )}
 
                     <div className="flex items-center gap-3 mb-3">
-                        <span className="text-xs uppercase tracking-wider text-fg-muted w-20 shrink-0">Quantity</span>
+                        <span className="text-xs uppercase tracking-wider text-fg-muted w-20 shrink-0">{t('card.quantity')}</span>
                         <QuantityStepper value={quantity} onChange={setQuantity} max={Math.max(1, maxBuy)} />
-                        <span className="text-xs text-fg-muted">max {MaxDrawQuantity} per Buy & Draw</span>
+                        <span className="text-xs text-fg-muted">{t('card.maxPerBuyAndDraw', { n: MaxDrawQuantity })}</span>
                     </div>
 
                     <MetricList className="mb-4">
-                        <Metric label="Pay token"><span className="font-mono">{coinName || '—'}</span></Metric>
-                        <Metric label="Unit price"><span className="font-mono">{fmt(card.price)} {coinName}</span></Metric>
-                        <Metric label="Total"><span className="font-mono">{fmt(totalCost)} {coinName}</span></Metric>
-                        <Metric label="Allowance"><span className="font-mono text-fg-muted">{payCoin?.allowance != null ? fmt(payCoin.allowance) : '—'}</span></Metric>
-                        <Metric label="Balance"><span className="font-mono text-fg-muted">{payCoin?.balance != null ? fmt(payCoin.balance) : '—'}</span></Metric>
+                        <Metric label={t('card.metricPayToken')}><span className="font-mono">{coinName || '—'}</span></Metric>
+                        <Metric label={t('card.metricUnitPrice')}><span className="font-mono">{fmt(card.price)} {coinName}</span></Metric>
+                        <Metric label={t('card.metricTotal')}><span className="font-mono">{fmt(totalCost)} {coinName}</span></Metric>
+                        <Metric label={t('card.metricAllowance')}><span className="font-mono text-fg-muted">{payCoin?.allowance != null ? fmt(payCoin.allowance) : '—'}</span></Metric>
+                        <Metric label={t('card.metricBalance')}><span className="font-mono text-fg-muted">{payCoin?.balance != null ? fmt(payCoin.balance) : '—'}</span></Metric>
                     </MetricList>
 
                     <EntropyFeeHint
@@ -447,7 +459,7 @@ function ScratchCardDetail() {
                             size="lg"
                             className={cn('justify-center', buyDisabledReason && 'opacity-50 cursor-not-allowed')}
                         >
-                            <Sparkles size={16} /> Buy &amp; Draw {quantity > 1 ? `× ${quantity}` : ''}
+                            <Sparkles size={16} /> {t('card.buyAndDrawCta')} {quantity > 1 ? `× ${quantity}` : ''}
                         </WriteBtn>
                         <WriteBtn
                             action={onBuy}
@@ -457,7 +469,7 @@ function ScratchCardDetail() {
                             size="md"
                             className={cn('justify-center', buyDisabledReason && 'opacity-50 cursor-not-allowed')}
                         >
-                            <ShoppingCart size={14} /> Buy only · draw later
+                            <ShoppingCart size={14} /> {t('card.buyOnlyCta')}
                         </WriteBtn>
                         {heldBalance > 0n && (
                             <WriteBtn
@@ -467,17 +479,17 @@ function ScratchCardDetail() {
                                 size="md"
                                 className="justify-center"
                             >
-                                <Sparkles size={14} /> Draw {heldBalance > BigInt(MaxDrawQuantity) ? MaxDrawQuantity : heldBalance.toString()} held card{heldBalance === 1n ? '' : 's'}
+                                <Sparkles size={14} /> {t('card.drawHeldCta', { n: Number(heldBalance > BigInt(MaxDrawQuantity) ? BigInt(MaxDrawQuantity) : heldBalance) })}
                             </WriteBtn>
                         )}
                     </div>
                 </Card>
             </div>
 
-            <Card title="Stats">
+            <Card title={t('card.statsTitle')}>
                 <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-x-4">
-                    <Metric label="Status"><CardStatusBadge status={status} /></Metric>
-                    <Metric label="Creator">
+                    <Metric label={t('card.statusLabel')}><CardStatusBadge status={status} /></Metric>
+                    <Metric label={t('card.creator')}>
                         <a
                             href={getAddressUrl(chainId, card.creator)}
                             target="_blank"
@@ -487,23 +499,23 @@ function ScratchCardDetail() {
                             {shortAddr(card.creator)}
                         </a>
                     </Metric>
-                    <Metric label="Created"><span className="font-mono text-xs">{formatDate(card.createdAt)}</span></Metric>
-                    <Metric label="Total quantity"><span className="font-mono">{card.quantity.toString()}</span></Metric>
-                    <Metric label="Sold (held)"><span className="font-mono">{sold.toString()}</span></Metric>
-                    <Metric label="Remaining"><span className="font-mono">{remaining.toString()}</span></Metric>
-                    <Metric label="Pending draws">
+                    <Metric label={t('card.created')}><span className="font-mono text-xs">{formatDate(card.createdAt)}</span></Metric>
+                    <Metric label={t('card.totalQuantity')}><span className="font-mono">{card.quantity.toString()}</span></Metric>
+                    <Metric label={t('card.sold')}><span className="font-mono">{sold.toString()}</span></Metric>
+                    <Metric label={t('card.remaining')}><span className="font-mono">{remaining.toString()}</span></Metric>
+                    <Metric label={t('card.pendingDraws')}>
                         <span className={cn('font-mono', pending > 0n && 'text-warning')}>{pending.toString()}</span>
                     </Metric>
-                    <Metric label="Prize pool"><span className="font-mono">{fmt(overview.prizePool)} {coinName}</span></Metric>
+                    <Metric label={t('card.prizePool')}><span className="font-mono">{fmt(overview.prizePool)} {coinName}</span></Metric>
                     {liveRtp != null && (
-                        <Metric label="Live RTP">
+                        <Metric label={t('card.liveRtp')}>
                             <span className="font-mono">{(liveRtp * 100).toFixed(2)}%</span>
                         </Metric>
                     )}
                 </div>
             </Card>
 
-            <Card title="Awards & probability">
+            <Card title={t('card.awardsTitle')}>
                 <ProbabilityTable
                     tiers={tiers}
                     emptyCount={emptyCount}
@@ -512,15 +524,16 @@ function ScratchCardDetail() {
                     formatAmount={fmt}
                 />
                 <div className="text-[0.7rem] text-fg-muted mt-3 leading-relaxed">
-                    <strong>Live</strong> probability comes from the contract&apos;s draw-without-replacement
-                    accounting (<code>awardRemaining</code> ÷ <code>remainingCards</code>). It changes after
-                    every draw — winning a top prize early actually <em>raises</em> later cards&apos; expected
-                    value if smaller prizes remain.
+                    {t.rich('card.probabilityNote', {
+                        b: (chunks) => <strong>{chunks}</strong>,
+                        em: (chunks) => <em>{chunks}</em>,
+                        code: (chunks) => <code>{chunks}</code>,
+                    })}
                 </div>
             </Card>
 
             {pendingForThisCard.length > 0 && (
-                <Card title="Your in-flight draws">
+                <Card title={t('card.yourInflightDraws')}>
                     <PendingDrawList
                         entries={pendingForThisCard}
                         onClaimTimedOut={onClaimTimedOut}

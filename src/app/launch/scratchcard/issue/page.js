@@ -2,6 +2,7 @@
 
 import { useContext, useEffect, useMemo, useState } from 'react';
 import { useAccount, useChainId, useConfig } from 'wagmi';
+import { useTranslations } from 'next-intl';
 import { ArrowRight, Sparkles } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
@@ -26,13 +27,13 @@ import { calcStats, validateAwards, normalizeAwards, getTotalBonus } from '@/lau
 
 const STABLE_DECIMALS = 6; // USDT/USDC default
 
-function StepHeader({ index, title, subtitle, right }) {
+function StepHeader({ index, title, subtitle, right, stepLabel = 'STEP' }) {
     return (
         <div className="mb-4 flex items-start justify-between gap-3 flex-wrap">
             <div className="min-w-0">
                 <div className="flex items-center gap-2.5">
                     <span className="font-mono text-[0.78rem] font-bold uppercase tracking-[0.18em] text-accent-cyan tabular-nums leading-none">
-                        STEP 0{index}
+                        {stepLabel} 0{index}
                     </span>
                     <span className="text-[0.78rem] font-semibold uppercase tracking-[0.18em] text-fg leading-none">
                         {title}
@@ -70,6 +71,7 @@ const inputCls = cn(
 );
 
 export default function ScratchCardIssue() {
+    const t = useTranslations('ScratchCard.issue');
     // ============ form state ============
     const [name, setName] = useState('');
     const [description, setDescription] = useState('');
@@ -174,12 +176,12 @@ export default function ScratchCardIssue() {
     // Hard errors block submission; warnings are advisory (e.g. lottery-style
     // subsidy cards where issuer wants prize pool >= revenue is legitimate).
     const formError = (() => {
-        if (!name.trim()) return 'Card name required';
-        if (name.length > 32) return 'Card name must be ≤ 32 characters';
-        if (description.length > 200) return 'Description must be ≤ 200 characters';
-        if (priceUnits == null || priceUnits === 0n) return 'Price must be > 0';
-        if (quantity == null || quantity === 0n) return 'Quantity must be > 0';
-        if (!payCoin?.name) return 'Select a pay coin (USDT or USDC)';
+        if (!name.trim()) return t('errCardNameRequired');
+        if (name.length > 32) return t('errCardNameTooLong');
+        if (description.length > 200) return t('errDescTooLong');
+        if (priceUnits == null || priceUnits === 0n) return t('errPriceZero');
+        if (quantity == null || quantity === 0n) return t('errQuantityZero');
+        if (!payCoin?.name) return t('errPayCoinMissing');
         if (!validation.ok) return validation.message;
         return null;
     })();
@@ -188,14 +190,14 @@ export default function ScratchCardIssue() {
         if (formError) return null; // suppress while hard errors exist
         if (priceUnits != null && quantity != null && priceUnits > 0n && quantity > 0n &&
             totalBonus >= priceUnits * quantity) {
-            return 'Prize pool ≥ revenue — no profit margin (allowed but unusual)';
+            return t('warnNoMargin');
         }
         return null;
     })();
 
     const issueExecute = async () => {
         if (formError) {
-            setGlobalToast({ status: 'error', subTitle: 'Issue', message: formError });
+            setGlobalToast({ status: 'error', subTitle: t('toastSubTitle'), message: formError });
             return;
         }
         setActionLoading(true);
@@ -221,7 +223,7 @@ export default function ScratchCardIssue() {
             );
 
             if (tx) {
-                setGlobalToast({ status: 'success', subTitle: 'Issue', message: 'Card issued. Redirecting…' });
+                setGlobalToast({ status: 'success', subTitle: t('toastSubTitle'), message: t('toastSuccess') });
                 // Reset for clarity (user navigates to manage to find it)
                 setName('');
                 setDescription('');
@@ -244,76 +246,73 @@ export default function ScratchCardIssue() {
                 <Section>
                     <div className="text-center py-8">
                         <Sparkles className="mx-auto mb-3 text-fg-muted" size={28} />
-                        <p className="text-sm text-fg-secondary">
-                            ScratchCard contract not configured for this chain yet.
-                        </p>
-                        <p className="text-xs text-fg-muted mt-1">
-                            Switch to a supported network or wait for deployment.
-                        </p>
+                        <p className="text-sm text-fg-secondary">{t('contractNotConfigured')}</p>
+                        <p className="text-xs text-fg-muted mt-1">{t('switchNetwork')}</p>
                     </div>
                 </Section>
             </div>
         );
     }
 
+    const stepLabel = t('stepLabel');
     return (
         <div className="py-2">
             {/* ============ STEP 01 · basic info ============ */}
             <Section>
-                <StepHeader index={1} title="Basic info" subtitle="Card name, description and stable-coin denomination." />
+                <StepHeader index={1} stepLabel={stepLabel} title={t('step01Title')} subtitle={t('step01Subtitle')} />
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div className="flex flex-col gap-1.5">
-                        <label className="text-xs uppercase tracking-wider text-fg-muted">Card name</label>
+                        <label className="text-xs uppercase tracking-wider text-fg-muted">{t('labelCardName')}</label>
                         <input
                             type="text"
                             value={name}
                             maxLength={32}
-                            placeholder="Lucky Star"
+                            placeholder={t('placeholderName')}
                             onChange={(e) => setName(e.target.value)}
                             className={inputCls}
                         />
                         <span className="text-[0.7rem] text-fg-muted">{name.length}/32</span>
                     </div>
                     <div className="flex flex-col gap-1.5">
-                        <label className="text-xs uppercase tracking-wider text-fg-muted">Pay token</label>
+                        <label className="text-xs uppercase tracking-wider text-fg-muted">{t('labelPayToken')}</label>
                         <CoinPicker
                             value={payCoin.name || ''}
                             options={stableCoinList}
                             onChange={changeCoin}
-                            sheetTitle="Select pay coin (stablecoin only)"
+                            sheetTitle={t('coinPickerTitle')}
                         />
                     </div>
                     <div className="flex flex-col gap-1.5">
-                        <label className="text-xs uppercase tracking-wider text-fg-muted">Price per ticket</label>
+                        <label className="text-xs uppercase tracking-wider text-fg-muted">{t('labelPrice')}</label>
                         <input
                             type="text"
                             inputMode="decimal"
                             value={priceStr}
-                            placeholder="1.00"
+                            placeholder={t('placeholderPrice')}
                             onChange={(e) => setPriceStr(e.target.value.replace(/[^0-9.]/g, ''))}
                             className={inputCls}
                         />
-                        <span className="text-[0.7rem] text-fg-muted">{payCoin?.name || '—'} per card</span>
+                        <span className="text-[0.7rem] text-fg-muted">{t('hintPricePerCard', { coin: payCoin?.name || '—' })}</span>
                     </div>
                     <div className="flex flex-col gap-1.5">
-                        <label className="text-xs uppercase tracking-wider text-fg-muted">Total quantity</label>
+                        <label className="text-xs uppercase tracking-wider text-fg-muted">{t('labelQuantity')}</label>
                         <input
                             type="text"
                             inputMode="numeric"
                             value={quantityStr}
-                            placeholder="1000"
+                            placeholder={t('placeholderQty')}
                             onChange={(e) => setQuantityStr(e.target.value.replace(/[^0-9]/g, ''))}
                             className={inputCls}
                         />
-                        <span className="text-[0.7rem] text-fg-muted">total cards to issue</span>
+                        <span className="text-[0.7rem] text-fg-muted">{t('hintTotalCards')}</span>
                     </div>
                 </div>
                 <div className="mt-4 flex flex-col gap-1.5">
-                    <label className="text-xs uppercase tracking-wider text-fg-muted">Description</label>
+                    <label className="text-xs uppercase tracking-wider text-fg-muted">{t('labelDescription')}</label>
                     <textarea
                         value={description}
                         maxLength={200}
-                        placeholder="Optional — rules, theme, lore."
+                        placeholder={t('placeholderDesc')}
                         onChange={(e) => setDescription(e.target.value)}
                         className={cn(inputCls, 'min-h-[60px] resize-y')}
                     />
@@ -323,7 +322,7 @@ export default function ScratchCardIssue() {
 
             {/* ============ STEP 02 · awards table ============ */}
             <Section>
-                <StepHeader index={2} title="Award tiers" subtitle={`Up to 32 winning tiers. Empty count is derived (quantity − sum(counts)).`} />
+                <StepHeader index={2} stepLabel={stepLabel} title={t('step02Title')} subtitle={t('step02Subtitle')} />
                 <AwardEditor
                     rows={awardRows}
                     onChange={setAwardRows}
@@ -334,7 +333,7 @@ export default function ScratchCardIssue() {
 
             {/* ============ STEP 03 · probability + profit ============ */}
             <Section>
-                <StepHeader index={3} title="Probability & profit preview" subtitle="Live computed from awards × quantity × price. No on-chain calls." />
+                <StepHeader index={3} stepLabel={stepLabel} title={t('step03Title')} subtitle={t('step03Subtitle')} />
                 {stats ? (
                     <>
                         <div className="mb-5">
@@ -348,37 +347,30 @@ export default function ScratchCardIssue() {
                     </>
                 ) : (
                     <div className="text-sm text-fg-muted py-6 text-center">
-                        Fill in price, quantity and at least one award tier to see preview.
+                        {t('previewMissing')}
                     </div>
                 )}
             </Section>
 
             {/* ============ STEP 04 · card design preview ============ */}
             <Section>
-                <StepHeader index={4} title="Card design" subtitle="Auto-generated from card metadata. Deterministic — same inputs always render the same card." />
+                <StepHeader index={4} stepLabel={stepLabel} title={t('step04Title')} subtitle={t('step04Subtitle')} />
                 <div className="flex flex-col md:flex-row items-start gap-5">
                     <CardArtwork card={cardDraft} coinName={payCoin?.name || ''} formatAmount={formatTokenAmount} />
                     <div className="text-sm text-fg-muted space-y-2 flex-1">
-                        <p>
-                            MVP only supports auto-generated artwork. The card SVG is rendered locally
-                            from <code>name + description + payToken + chainId + tokenId</code>.
-                            Nothing image-related is uploaded or stored on-chain.
-                        </p>
-                        <p className="text-xs">
-                            Each card&apos;s actual <code>tokenId</code> is assigned at issue time, so the
-                            preview here uses <code>0</code> as a placeholder.
-                        </p>
+                        <p>{t.rich('designNoteA', { code: (chunks) => <code>{chunks}</code> })}</p>
+                        <p className="text-xs">{t.rich('designNoteB', { code: (chunks) => <code>{chunks}</code> })}</p>
                     </div>
                 </div>
             </Section>
 
             {/* ============ STEP 05 · confirm + issue ============ */}
             <Section>
-                <StepHeader index={5} title="Confirm & issue" subtitle="Review costs and submit the on-chain transaction." />
+                <StepHeader index={5} stepLabel={stepLabel} title={t('step05Title')} subtitle={t('step05Subtitle')} />
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-3 mb-4">
-                    <SummaryCard label="Upfront cost (prize pool)" value={`${formatTokenAmount(totalBonus)} ${payCoin?.name || ''}`} sub="Issuer pays this on issue tx" highlight="warning" />
-                    <SummaryCard label="Total quantity" value={quantity?.toString() ?? '—'} sub="Cards to be created" />
-                    <SummaryCard label="Award tiers" value={`${normalizeAwards(awardsAsUnits).length} / 32`} />
+                    <SummaryCard label={t('summaryUpfront')}  value={`${formatTokenAmount(totalBonus)} ${payCoin?.name || ''}`} sub={t('summaryUpfrontSub')} highlight="warning" />
+                    <SummaryCard label={t('summaryQuantity')} value={quantity?.toString() ?? '—'} sub={t('summaryQuantitySub')} />
+                    <SummaryCard label={t('summaryTiers')}    value={`${normalizeAwards(awardsAsUnits).length} / 32`} />
                 </div>
                 {formError && (
                     <div className="mb-3 text-xs text-danger bg-danger/10 border border-danger/30 rounded-md px-3 py-2">
@@ -399,7 +391,7 @@ export default function ScratchCardIssue() {
                         size="lg"
                         className={cn('w-full md:w-auto md:min-w-[240px] md:px-8', submitDisabled && 'opacity-50 cursor-not-allowed')}
                     >
-                        <span>Issue ScratchCard</span>
+                        <span>{t('submitCta')}</span>
                         <ArrowRight size={18} />
                     </WriteBtn>
                 </div>

@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
+import { useTranslations } from 'next-intl';
 import { ChevronRight, Grid3x3, List, Layers } from 'lucide-react';
 
 import Card from '@/launch/components/card';
@@ -30,6 +31,7 @@ const RPC_CONCURRENCY = 20;  // tokenByIndex fan-out limit (Alchemy free tier �
  * already has `creator` indexed for that purpose).
  */
 export default function ScratchCardExplore() {
+    const t = useTranslations('ScratchCard');
     const { ScratchCardContractAddress, getTokenName, getTokenDecimals } = useAddress();
     const { totalSupplyOfCards, tokenByIndexOfCards } = useScratchCardNFT();
     const { getCardOverviewBatch } = useScratchCard();
@@ -119,9 +121,9 @@ export default function ScratchCardExplore() {
     if (!ScratchCardContractAddress) {
         return (
             <div className="py-2">
-                <Card title="Explore ScratchCards">
+                <Card title={t('explore.pageTitle')}>
                     <div className="py-8 text-center text-fg-secondary">
-                        ScratchCard contract not configured for this chain yet.
+                        {t('explore.contractNotConfigured')}
                     </div>
                 </Card>
             </div>
@@ -131,17 +133,17 @@ export default function ScratchCardExplore() {
     return (
         <div className="py-2">
             <Card
-                title="Explore ScratchCards"
-                subTitle={`${sorted.length} of ${overviews.length}`}
+                title={t('explore.pageTitle')}
+                subTitle={t('explore.subtitleCount', { shown: sorted.length, total: overviews.length })}
                 reload={refresh}
             >
                 <div className="mb-4 flex items-center gap-2 flex-wrap">
                     <div className="inline-flex items-center gap-1">
                         {[
-                            { v: 'active',  label: 'Active' },
-                            { v: 'paused',  label: 'Paused' },
-                            { v: 'stopped', label: 'Stopped' },
-                            { v: 'all',     label: 'All' },
+                            { v: 'active',  label: t('common.active') },
+                            { v: 'paused',  label: t('common.paused') },
+                            { v: 'stopped', label: t('common.stopped') },
+                            { v: 'all',     label: t('common.all') },
                         ].map(({ v, label }) => (
                             <button
                                 key={v}
@@ -163,7 +165,7 @@ export default function ScratchCardExplore() {
                         onChange={(e) => setCoinFilter(e.target.value)}
                         className="px-2 py-1 rounded text-xs bg-bg-overlay/50 border border-border-subtle text-fg-secondary"
                     >
-                        <option value="">All coins</option>
+                        <option value="">{t('explore.filterAllCoins')}</option>
                         {coinOptions.map((name) => (
                             <option key={name} value={name}>{name}</option>
                         ))}
@@ -173,14 +175,14 @@ export default function ScratchCardExplore() {
                         onChange={(e) => setSortBy(e.target.value)}
                         className="px-2 py-1 rounded text-xs bg-bg-overlay/50 border border-border-subtle text-fg-secondary"
                     >
-                        <option value="newest">Newest</option>
-                        <option value="price-asc">Price ↑</option>
-                        <option value="price-desc">Price ↓</option>
-                        <option value="top-prize">Top prize</option>
-                        <option value="win-rate">Overall win rate</option>
+                        <option value="newest">{t('explore.sortNewest')}</option>
+                        <option value="price-asc">{t('explore.sortPriceAsc')}</option>
+                        <option value="price-desc">{t('explore.sortPriceDesc')}</option>
+                        <option value="top-prize">{t('explore.sortTopPrize')}</option>
+                        <option value="win-rate">{t('explore.sortWinRate')}</option>
                     </select>
                     <div className="ml-auto inline-flex items-center gap-1">
-                        <ViewToggle current={view} onChange={setView} />
+                        <ViewToggle current={view} onChange={setView} t={t} />
                     </div>
                 </div>
 
@@ -190,17 +192,17 @@ export default function ScratchCardExplore() {
                     </div>
                 )}
                 {loading && overviews.length === 0 && (
-                    <div className="py-12 text-center text-fg-muted text-sm">Loading…</div>
+                    <div className="py-12 text-center text-fg-muted text-sm">{t('explore.loading')}</div>
                 )}
-                {!loading && overviews.length === 0 && !error && <EmptyState />}
+                {!loading && overviews.length === 0 && !error && <EmptyState t={t} />}
                 {sorted.length > 0 && (
                     view === 'grid'
-                        ? <GridView items={sorted} />
-                        : <ListView items={sorted} />
+                        ? <GridView items={sorted} t={t} />
+                        : <ListView items={sorted} t={t} />
                 )}
                 {sorted.length === 0 && overviews.length > 0 && !loading && (
                     <div className="py-10 text-center text-fg-muted text-sm">
-                        No cards match the current filter.
+                        {t('explore.noMatch')}
                     </div>
                 )}
             </Card>
@@ -208,13 +210,13 @@ export default function ScratchCardExplore() {
     );
 }
 
-function ViewToggle({ current, onChange }) {
+function ViewToggle({ current, onChange, t }) {
     return (
         <div className="inline-flex items-center gap-1">
             {[
-                { v: 'grid', icon: Grid3x3 },
-                { v: 'list', icon: List },
-            ].map(({ v, icon: Icon }) => (
+                { v: 'grid', icon: Grid3x3, title: t('explore.viewGrid') },
+                { v: 'list', icon: List,    title: t('explore.viewList') },
+            ].map(({ v, icon: Icon, title }) => (
                 <button
                     key={v}
                     type="button"
@@ -225,7 +227,7 @@ function ViewToggle({ current, onChange }) {
                             ? 'text-fg bg-bg-overlay shadow-[inset_0_0_0_1px_var(--border-subtle)]'
                             : 'text-fg-muted hover:text-fg hover:bg-bg-overlay/60'
                     )}
-                    title={v}
+                    title={title}
                 >
                     <Icon size={14} />
                 </button>
@@ -234,15 +236,15 @@ function ViewToggle({ current, onChange }) {
     );
 }
 
-function GridView({ items }) {
+function GridView({ items, t }) {
     return (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-            {items.map((it) => <GridCard key={it.card.tokenId.toString()} {...it} />)}
+            {items.map((it) => <GridCard key={it.card.tokenId.toString()} t={t} {...it} />)}
         </div>
     );
 }
 
-function GridCard({ ov, card, status, coinName, decimals, winRate, topPrize }) {
+function GridCard({ ov, card, status, coinName, decimals, winRate, topPrize, t }) {
     const fmt = (units) => formatTok(units, decimals);
     return (
         <Link
@@ -259,20 +261,20 @@ function GridCard({ ov, card, status, coinName, decimals, winRate, topPrize }) {
             <div className="px-4 pb-3 flex flex-col gap-2">
                 <div className="flex items-center justify-between gap-2 flex-wrap">
                     <div className="min-w-0">
-                        <div className="text-sm font-semibold truncate">{card.name || `Card #${card.tokenId}`}</div>
+                        <div className="text-sm font-semibold truncate">{card.name || t('explore.cardFallback', { tokenId: card.tokenId })}</div>
                         <div className="text-[0.7rem] text-fg-muted font-mono">#{card.tokenId.toString()}</div>
                     </div>
                     <CardStatusBadge status={status} />
                 </div>
                 <div className="grid grid-cols-2 gap-x-3 gap-y-1 text-xs">
-                    <Stat label="Price" value={`${fmt(card.price)} ${coinName}`} />
-                    <Stat label="Top prize" value={`${fmt(topPrize)} ${coinName}`} />
-                    <Stat label="Remaining" value={ov.remainingCards.toString()} />
-                    <Stat label="Win rate" value={`${(winRate * 100).toFixed(2)}%`} />
+                    <Stat label={t('explore.statPrice')}     value={`${fmt(card.price)} ${coinName}`} />
+                    <Stat label={t('explore.statTopPrize')}  value={`${fmt(topPrize)} ${coinName}`} />
+                    <Stat label={t('explore.statRemaining')} value={ov.remainingCards.toString()} />
+                    <Stat label={t('explore.statWinRate')}   value={`${(winRate * 100).toFixed(2)}%`} />
                 </div>
                 <div className="flex items-center justify-between mt-1">
                     <span className="text-xs text-fg-muted font-mono">
-                        Pool · {fmt(ov.prizePool)} {coinName}
+                        {t('explore.statPool')} · {fmt(ov.prizePool)} {coinName}
                     </span>
                     <ChevronRight size={14} className="text-fg-muted group-hover:text-accent-cyan transition-colors" />
                 </div>
@@ -281,18 +283,18 @@ function GridCard({ ov, card, status, coinName, decimals, winRate, topPrize }) {
     );
 }
 
-function ListView({ items }) {
+function ListView({ items, t }) {
     return (
         <div className="overflow-x-auto rounded-md border border-border-subtle">
             <table className="min-w-full text-sm">
                 <thead>
                     <tr className="text-xs uppercase tracking-wider text-fg-muted bg-bg-overlay/40">
-                        <th className="text-left px-3 py-2 font-medium">Card</th>
-                        <th className="text-right px-3 py-2 font-medium">Price</th>
-                        <th className="text-right px-3 py-2 font-medium">Top prize</th>
-                        <th className="text-right px-3 py-2 font-medium">Remaining</th>
-                        <th className="text-right px-3 py-2 font-medium">Win rate</th>
-                        <th className="text-center px-3 py-2 font-medium">Status</th>
+                        <th className="text-left px-3 py-2 font-medium">{t('explore.headerCard')}</th>
+                        <th className="text-right px-3 py-2 font-medium">{t('explore.headerPrice')}</th>
+                        <th className="text-right px-3 py-2 font-medium">{t('explore.headerTopPrize')}</th>
+                        <th className="text-right px-3 py-2 font-medium">{t('explore.headerRemaining')}</th>
+                        <th className="text-right px-3 py-2 font-medium">{t('explore.headerWinRate')}</th>
+                        <th className="text-center px-3 py-2 font-medium">{t('explore.headerStatus')}</th>
                         <th />
                     </tr>
                 </thead>
@@ -302,7 +304,7 @@ function ListView({ items }) {
                         return (
                             <tr key={card.tokenId.toString()} className="border-t border-border-subtle/60 hover:bg-white/[0.02]">
                                 <td className="px-3 py-2">
-                                    <div className="font-medium truncate max-w-[12rem]">{card.name || `Card #${card.tokenId}`}</div>
+                                    <div className="font-medium truncate max-w-[12rem]">{card.name || t('explore.cardFallback', { tokenId: card.tokenId })}</div>
                                     <div className="text-[0.7rem] text-fg-muted font-mono">#{card.tokenId.toString()}</div>
                                 </td>
                                 <td className="px-3 py-2 text-right font-mono">{fmt(card.price)} {coinName}</td>
@@ -315,7 +317,7 @@ function ListView({ items }) {
                                         href={`/launch/scratchcard/card/?tokenId=${card.tokenId.toString()}`}
                                         className="inline-flex items-center gap-1 text-xs text-accent-cyan hover:underline"
                                     >
-                                        Open <ChevronRight size={12} />
+                                        {t('explore.tableOpen')} <ChevronRight size={12} />
                                     </Link>
                                 </td>
                             </tr>
@@ -327,14 +329,17 @@ function ListView({ items }) {
     );
 }
 
-function EmptyState() {
+function EmptyState({ t }) {
     return (
         <div className="py-12 text-center">
             <Layers className="mx-auto mb-3 text-fg-muted" size={28} />
-            <p className="text-sm text-fg-secondary">No scratch cards have been issued on this chain yet.</p>
+            <p className="text-sm text-fg-secondary">{t('explore.emptyTitle')}</p>
             <p className="text-xs text-fg-muted mt-1">
-                Be the first — head to{' '}
-                <Link href="/launch/scratchcard/issue" className="underline hover:text-fg">Issue</Link>.
+                {t.rich('explore.emptyHint', {
+                    link: (chunks) => (
+                        <Link href="/launch/scratchcard/issue" className="underline hover:text-fg">{chunks}</Link>
+                    ),
+                })}
             </p>
         </div>
     );

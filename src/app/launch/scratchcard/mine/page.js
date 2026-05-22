@@ -2,6 +2,7 @@
 
 import { useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { useAccount, useChainId, useConfig } from 'wagmi';
+import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { Layers, Ticket as TicketIcon, ChevronRight, Coins, Sparkles, AlertCircle } from 'lucide-react';
 
@@ -28,14 +29,15 @@ import { chunkedAll } from '@/launch/scratchcard/lib/rpcChunk';
 
 const RPC_CONCURRENCY = 20;
 
-const TABS = [
-    { v: 'cards',    label: 'My Cards',        icon: Layers },
-    { v: 'tickets',  label: 'My Tickets',      icon: TicketIcon },
-    { v: 'pending',  label: 'In-flight Draws', icon: Sparkles },
-    { v: 'payouts',  label: 'Pending Payouts', icon: Coins },
+const TAB_DEFS = [
+    { v: 'cards',    labelKey: 'tabCards',    icon: Layers },
+    { v: 'tickets',  labelKey: 'tabTickets',  icon: TicketIcon },
+    { v: 'pending',  labelKey: 'tabInflight', icon: Sparkles },
+    { v: 'payouts',  labelKey: 'tabPayouts',  icon: Coins },
 ];
 
 export default function ScratchCardMine() {
+    const t = useTranslations('ScratchCard');
     const { address: accountAddress, isConnected } = useAccount();
     const chainId = useChainId();
     const config = useConfig();
@@ -52,9 +54,9 @@ export default function ScratchCardMine() {
     if (!ScratchCardContractAddress) {
         return (
             <div className="py-2">
-                <Card title="My ScratchCards">
+                <Card title={t('mine.pageTitle')}>
                     <div className="py-8 text-center text-fg-secondary">
-                        ScratchCard contract not configured for this chain yet.
+                        {t('explore.contractNotConfigured')}
                     </div>
                 </Card>
             </div>
@@ -64,8 +66,8 @@ export default function ScratchCardMine() {
     if (!isConnected) {
         return (
             <div className="py-2">
-                <Card title="My ScratchCards">
-                    <div className="py-8 text-center text-fg-secondary">Connect your wallet to view your cards.</div>
+                <Card title={t('mine.pageTitle')}>
+                    <div className="py-8 text-center text-fg-secondary">{t('mine.connectWallet')}</div>
                 </Card>
             </div>
         );
@@ -76,7 +78,7 @@ export default function ScratchCardMine() {
     return (
         <div className="py-2 space-y-4">
             <div className="flex flex-wrap items-center gap-1 border-b border-border-subtle pb-2">
-                {TABS.map(({ v, label, icon: Icon }) => (
+                {TAB_DEFS.map(({ v, labelKey, icon: Icon }) => (
                     <button
                         key={v}
                         type="button"
@@ -88,13 +90,14 @@ export default function ScratchCardMine() {
                                 : 'text-fg-secondary hover:text-fg hover:bg-bg-overlay'
                         )}
                     >
-                        <Icon size={14} /> {label}
+                        <Icon size={14} /> {t(`mine.${labelKey}`)}
                     </button>
                 ))}
             </div>
 
             {tab === 'cards' && (
                 <MyCardsTab
+                    t={t}
                     accountAddress={accountAddress}
                     config={config}
                     nft={nft}
@@ -108,6 +111,7 @@ export default function ScratchCardMine() {
             )}
             {tab === 'tickets' && (
                 <MyTicketsTab
+                    t={t}
                     accountAddress={accountAddress}
                     nft={nft}
                     getTokenName={getTokenName}
@@ -115,26 +119,26 @@ export default function ScratchCardMine() {
                 />
             )}
             {tab === 'pending' && (
-                <Card title="In-flight draws" reload={watcher.reload}>
+                <Card title={t('mine.inflightTitle')} reload={watcher.reload}>
                     <PendingDrawList
                         entries={watcher.watched}
                         onClaimTimedOut={async (seq) => {
                             try {
                                 const [tx, status] = await sc.claimTimedOutDraw(BigInt(seq));
                                 if (tx && status === 'success') {
-                                    setGlobalToast({ status: 'success', subTitle: 'Claim refund', message: 'Refund submitted' });
+                                    setGlobalToast({ status: 'success', subTitle: t('mine.claimRefundSubTitle'), message: t('mine.claimRefundSuccess') });
                                     watcher.forget(seq);
                                 }
-                            } catch (e) { setGlobalToast({ status: 'error', subTitle: 'Claim refund', message: e?.shortMessage || e?.message || 'failed' }); }
+                            } catch (e) { setGlobalToast({ status: 'error', subTitle: t('mine.claimRefundSubTitle'), message: e?.shortMessage || e?.message || t('mine.claimGenericFailure') }); }
                         }}
                         onClaimFailed={async (seq) => {
                             try {
                                 const [tx, status] = await sc.claimFailedDraw(BigInt(seq));
                                 if (tx && status === 'success') {
-                                    setGlobalToast({ status: 'success', subTitle: 'Claim failed', message: 'Refund submitted' });
+                                    setGlobalToast({ status: 'success', subTitle: t('mine.claimFailedSubTitle'), message: t('mine.claimRefundSuccess') });
                                     watcher.forget(seq);
                                 }
-                            } catch (e) { setGlobalToast({ status: 'error', subTitle: 'Claim failed', message: e?.shortMessage || e?.message || 'failed' }); }
+                            } catch (e) { setGlobalToast({ status: 'error', subTitle: t('mine.claimFailedSubTitle'), message: e?.shortMessage || e?.message || t('mine.claimGenericFailure') }); }
                         }}
                         onForget={watcher.forget}
                         txExplorer={txExplorer}
@@ -144,6 +148,7 @@ export default function ScratchCardMine() {
             )}
             {tab === 'payouts' && (
                 <PendingPayoutsTab
+                    t={t}
                     accountAddress={accountAddress}
                     sc={sc}
                     getTokenName={getTokenName}
@@ -157,7 +162,7 @@ export default function ScratchCardMine() {
 
 /* ============== My Cards ============== */
 
-function MyCardsTab({ accountAddress, config, nft, sc, fee, watcher, getTokenName, getTokenDecimals, setGlobalToast }) {
+function MyCardsTab({ t, accountAddress, config, nft, sc, fee, watcher, getTokenName, getTokenDecimals, setGlobalToast }) {
     const [groups, setGroups] = useState([]);
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState(null);
@@ -200,7 +205,7 @@ function MyCardsTab({ accountAddress, config, nft, sc, fee, watcher, getTokenNam
 
     const onDraw = async (tokenId, balance, card) => {
         if (fee.fee == null) {
-            setGlobalToast({ status: 'error', subTitle: 'Draw', message: 'Entropy fee not loaded yet' });
+            setGlobalToast({ status: 'error', subTitle: t('mine.drawToastSubTitle'), message: t('mine.drawFeeNotLoaded') });
             return;
         }
         const qty = balance > BigInt(MaxDrawQuantity) ? BigInt(MaxDrawQuantity) : balance;
@@ -217,33 +222,37 @@ function MyCardsTab({ accountAddress, config, nft, sc, fee, watcher, getTokenNam
                     paidFeeWei: fee.withBuffer, fallbackTokenId: tokenId, fallbackQuantity: Number(qty),
                     coin: { payToken: card.payToken, decimals, name: coinName },
                 });
-                setGlobalToast({ status: 'success', subTitle: 'Draw', message: 'Request sent. Track progress in the In-flight Draws tab.' });
+                setGlobalToast({ status: 'success', subTitle: t('mine.drawToastSubTitle'), message: t('mine.drawSuccess') });
                 refresh();
             }
         } catch (e) {
-            setGlobalToast({ status: 'error', subTitle: 'Draw', message: e?.shortMessage || e?.message || 'failed' });
+            setGlobalToast({ status: 'error', subTitle: t('mine.drawToastSubTitle'), message: e?.shortMessage || e?.message || t('mine.claimGenericFailure') });
         } finally {
             setActionBusy(false);
         }
     };
 
-    if (loading && groups.length === 0) return <Card title="My Cards"><div className="py-8 text-center text-fg-muted text-sm">Loading…</div></Card>;
-    if (error) return <Card title="My Cards"><div className="py-3 px-3 text-xs text-warning bg-warning/10 border border-warning/30 rounded-md">{error}</div></Card>;
+    if (loading && groups.length === 0) return <Card title={t('mine.tabCards')}><div className="py-8 text-center text-fg-muted text-sm">{t('mine.loading')}</div></Card>;
+    if (error) return <Card title={t('mine.tabCards')}><div className="py-3 px-3 text-xs text-warning bg-warning/10 border border-warning/30 rounded-md">{error}</div></Card>;
     if (groups.length === 0) {
         return (
-            <Card title="My Cards" reload={refresh}>
+            <Card title={t('mine.tabCards')} reload={refresh}>
                 <div className="py-12 text-center">
                     <Layers className="mx-auto mb-3 text-fg-muted" size={28} />
-                    <p className="text-sm text-fg-secondary">No unburned cards.</p>
+                    <p className="text-sm text-fg-secondary">{t('mine.cardsEmptyTitle')}</p>
                     <p className="text-xs text-fg-muted mt-1">
-                        Buy some at <Link href="/launch/scratchcard/explore" className="underline hover:text-fg">Explore</Link>.
+                        {t.rich('mine.cardsEmptyHint', {
+                            link: (chunks) => (
+                                <Link href="/launch/scratchcard/explore" className="underline hover:text-fg">{chunks}</Link>
+                            ),
+                        })}
                     </p>
                 </div>
             </Card>
         );
     }
     return (
-        <Card title="My Cards" subTitle={`${groups.length} kind${groups.length === 1 ? '' : 's'}`} reload={refresh}>
+        <Card title={t('mine.tabCards')} subTitle={t('mine.cardsCount', { n: groups.length })} reload={refresh}>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                 {groups.map(({ tokenId, ov, balance }) => {
                     const card = ov.card;
@@ -257,13 +266,13 @@ function MyCardsTab({ accountAddress, config, nft, sc, fee, watcher, getTokenNam
                             <div className="px-4 pb-3 flex flex-col gap-2">
                                 <div className="flex items-center justify-between gap-2 flex-wrap">
                                     <div className="min-w-0">
-                                        <div className="text-sm font-semibold truncate">{card.name || `Card #${tokenId}`}</div>
+                                        <div className="text-sm font-semibold truncate">{card.name || t('explore.cardFallback', { tokenId })}</div>
                                         <div className="text-[0.7rem] text-fg-muted font-mono">#{tokenId.toString()}</div>
                                     </div>
                                     <CardStatusBadge status={status} />
                                 </div>
                                 <div className="text-xs text-fg-muted">
-                                    Held: <span className="font-mono text-fg-secondary">{balance.toString()}</span> · Top prize:{' '}
+                                    {t('mine.cardsHeld')}: <span className="font-mono text-fg-secondary">{balance.toString()}</span> · {t('mine.cardsTopPrize')}:{' '}
                                     <span className="font-mono text-fg-secondary">{fmt(topPrize(card.awards))} {coinName}</span>
                                 </div>
                                 <div className="flex items-center gap-2 flex-wrap mt-1">
@@ -273,13 +282,13 @@ function MyCardsTab({ accountAddress, config, nft, sc, fee, watcher, getTokenNam
                                         variant="primary"
                                         size="sm"
                                     >
-                                        <Sparkles size={12} /> Draw {balance > BigInt(MaxDrawQuantity) ? MaxDrawQuantity : balance.toString()}
+                                        <Sparkles size={12} /> {t('mine.drawN', { n: balance > BigInt(MaxDrawQuantity) ? MaxDrawQuantity : balance.toString() })}
                                     </WriteBtn>
                                     <Link
                                         href={`/launch/scratchcard/card/?tokenId=${tokenId.toString()}`}
                                         className="text-xs text-accent-cyan hover:underline inline-flex items-center gap-1"
                                     >
-                                        Open detail <ChevronRight size={12} />
+                                        {t('mine.openDetail')} <ChevronRight size={12} />
                                     </Link>
                                 </div>
                             </div>
@@ -293,7 +302,7 @@ function MyCardsTab({ accountAddress, config, nft, sc, fee, watcher, getTokenNam
 
 /* ============== My Tickets ============== */
 
-function MyTicketsTab({ accountAddress, nft, getTokenName, getTokenDecimals }) {
+function MyTicketsTab({ t, accountAddress, nft, getTokenName, getTokenDecimals }) {
     const [tickets, setTickets] = useState([]);
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState(null);
@@ -328,15 +337,15 @@ function MyTicketsTab({ accountAddress, nft, getTokenName, getTokenDecimals }) {
         return tickets;
     }, [tickets, filter]);
 
-    if (loading && tickets.length === 0) return <Card title="My Tickets"><div className="py-8 text-center text-fg-muted text-sm">Loading…</div></Card>;
-    if (error) return <Card title="My Tickets"><div className="py-3 px-3 text-xs text-warning bg-warning/10 border border-warning/30 rounded-md">{error}</div></Card>;
+    if (loading && tickets.length === 0) return <Card title={t('mine.tabTickets')}><div className="py-8 text-center text-fg-muted text-sm">{t('mine.loading')}</div></Card>;
+    if (error) return <Card title={t('mine.tabTickets')}><div className="py-3 px-3 text-xs text-warning bg-warning/10 border border-warning/30 rounded-md">{error}</div></Card>;
 
     return (
-        <Card title="My Tickets" subTitle={`${tickets.length} ticket${tickets.length === 1 ? '' : 's'}`} reload={refresh}>
+        <Card title={t('mine.tabTickets')} subTitle={t('mine.ticketsCount', { n: tickets.length })} reload={refresh}>
             <div className="mb-3 inline-flex items-center gap-1">
                 {[
-                    { v: 'all', label: 'All' },
-                    { v: 'winning', label: 'Winning only' },
+                    { v: 'all', label: t('mine.filterAll') },
+                    { v: 'winning', label: t('mine.filterWinning') },
                 ].map(({ v, label }) => (
                     <button
                         key={v}
@@ -356,38 +365,38 @@ function MyTicketsTab({ accountAddress, nft, getTokenName, getTokenDecimals }) {
             {filtered.length === 0 ? (
                 <div className="py-12 text-center">
                     <TicketIcon className="mx-auto mb-3 text-fg-muted" size={28} />
-                    <p className="text-sm text-fg-secondary">{filter === 'winning' ? 'No winning tickets yet.' : 'No tickets yet.'}</p>
+                    <p className="text-sm text-fg-secondary">{filter === 'winning' ? t('mine.ticketsEmptyWinning') : t('mine.ticketsEmptyAll')}</p>
                 </div>
             ) : (
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
-                    {filtered.map((t) => {
-                        const card = t.card;
-                        const bonus = BigInt(t.bonus ?? 0);
+                    {filtered.map((entry) => {
+                        const card = entry.card;
+                        const bonus = BigInt(entry.bonus ?? 0);
                         const decimals = getTokenDecimals(card.payToken) ?? 18;
                         const coinName = getTokenName(card.payToken) || (card.isEth ? 'ETH' : 'USD');
                         const fmt = (u) => formatAmount(BigInt(u ?? 0), decimals);
                         const isWinning = bonus > 0n;
                         return (
-                            <div key={t.tokenId.toString()} className={cn(
+                            <div key={entry.tokenId.toString()} className={cn(
                                 'rounded-lg border p-3 flex flex-col gap-2',
                                 isWinning ? 'border-success/40 bg-success/5' : 'border-border-subtle bg-bg-overlay/30',
                             )}>
                                 <div className="flex items-center justify-between gap-2 flex-wrap">
                                     <div className="min-w-0">
-                                        <div className="text-sm font-semibold truncate">{card.name || `Card #${card.tokenId}`}</div>
-                                        <div className="text-[0.7rem] text-fg-muted font-mono">ticket #{t.tokenId.toString()}</div>
+                                        <div className="text-sm font-semibold truncate">{card.name || t('explore.cardFallback', { tokenId: card.tokenId })}</div>
+                                        <div className="text-[0.7rem] text-fg-muted font-mono">{t('mine.ticketShort')} #{entry.tokenId.toString()}</div>
                                     </div>
                                     {isWinning ? (
-                                        <span className="text-[0.7rem] text-success font-mono uppercase tracking-wider">Winner</span>
+                                        <span className="text-[0.7rem] text-success font-mono uppercase tracking-wider">{t('common.winner')}</span>
                                     ) : (
-                                        <span className="text-[0.7rem] text-fg-muted font-mono uppercase tracking-wider">Empty</span>
+                                        <span className="text-[0.7rem] text-fg-muted font-mono uppercase tracking-wider">{t('common.empty')}</span>
                                     )}
                                 </div>
                                 <div className="h-20">
-                                    <ScratchOverlay label={isWinning ? 'Reveal prize' : 'Reveal'}>
+                                    <ScratchOverlay label={isWinning ? t('common.revealPrize') : t('common.reveal')}>
                                         <div className="w-full h-full rounded-md flex items-center justify-center">
                                             <span className={cn('font-mono text-2xl', isWinning ? 'text-success' : 'text-fg-muted')}>
-                                                {isWinning ? `${fmt(bonus)} ${coinName}` : 'No prize'}
+                                                {isWinning ? `${fmt(bonus)} ${coinName}` : t('mine.noPrize')}
                                             </span>
                                         </div>
                                     </ScratchOverlay>
@@ -403,7 +412,7 @@ function MyTicketsTab({ accountAddress, nft, getTokenName, getTokenDecimals }) {
 
 /* ============== Pending Payouts ============== */
 
-function PendingPayoutsTab({ accountAddress, sc, getTokenName, getTokenDecimals, setGlobalToast }) {
+function PendingPayoutsTab({ t, accountAddress, sc, getTokenName, getTokenDecimals, setGlobalToast }) {
     const [stable, setStable] = useState({ amount: 0n, coin: '' });
     const [eth, setEth] = useState({ amount: 0n, coin: '' });
     const [loading, setLoading] = useState(false);
@@ -434,11 +443,11 @@ function PendingPayoutsTab({ accountAddress, sc, getTokenName, getTokenDecimals,
         try {
             const [tx, status] = await sc.claimPayout(isEth);
             if (tx && status === 'success') {
-                setGlobalToast({ status: 'success', subTitle: 'Claim payout', message: 'Refund submitted' });
+                setGlobalToast({ status: 'success', subTitle: t('mine.claimPayoutSubTitle'), message: t('mine.claimRefundSuccess') });
                 refresh();
             }
         } catch (e) {
-            setGlobalToast({ status: 'error', subTitle: 'Claim payout', message: e?.shortMessage || e?.message || 'failed' });
+            setGlobalToast({ status: 'error', subTitle: t('mine.claimPayoutSubTitle'), message: e?.shortMessage || e?.message || t('mine.claimGenericFailure') });
         } finally {
             setBusy(false);
         }
@@ -447,29 +456,26 @@ function PendingPayoutsTab({ accountAddress, sc, getTokenName, getTokenDecimals,
     const totalNonzero = stable.amount > 0n || eth.amount > 0n;
 
     return (
-        <Card title="Pending payouts" reload={refresh}>
+        <Card title={t('mine.payouts.title')} reload={refresh}>
             <div className="text-xs text-fg-muted mb-4 leading-relaxed flex items-start gap-2">
                 <AlertCircle size={12} className="mt-0.5 shrink-0" />
-                <span>
-                    Push transfers from the contract (won bonus or claimed refund) sometimes fail when the
-                    recipient is a smart-account / multi-sig that can&apos;t auto-receive. The contract records
-                    the debt here for you to pull manually. EOAs almost never see anything in this list.
-                </span>
+                <span>{t('mine.payouts.notice')}</span>
             </div>
             {loading && !totalNonzero && (
-                <div className="py-6 text-center text-fg-muted text-sm">Loading…</div>
+                <div className="py-6 text-center text-fg-muted text-sm">{t('mine.loading')}</div>
             )}
             {!loading && !totalNonzero && (
                 <div className="py-8 text-center">
                     <Coins className="mx-auto mb-2 text-fg-muted" size={24} />
-                    <p className="text-sm text-fg-muted">No pending payouts.</p>
+                    <p className="text-sm text-fg-muted">{t('mine.payouts.empty')}</p>
                 </div>
             )}
             {totalNonzero && (
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                     {stable.amount > 0n && (
                         <PayoutRow
-                            label="Stablecoin"
+                            t={t}
+                            label={t('mine.payouts.stablecoin')}
                             amount={stable.amount}
                             coinAddr={stable.coin}
                             getTokenName={getTokenName}
@@ -480,7 +486,8 @@ function PendingPayoutsTab({ accountAddress, sc, getTokenName, getTokenDecimals,
                     )}
                     {eth.amount > 0n && (
                         <PayoutRow
-                            label="ETH side"
+                            t={t}
+                            label={t('mine.payouts.ethSide')}
                             amount={eth.amount}
                             coinAddr={eth.coin}
                             getTokenName={getTokenName}
@@ -495,7 +502,7 @@ function PendingPayoutsTab({ accountAddress, sc, getTokenName, getTokenDecimals,
     );
 }
 
-function PayoutRow({ label, amount, coinAddr, getTokenName, getTokenDecimals, onClaim, busy }) {
+function PayoutRow({ t, label, amount, coinAddr, getTokenName, getTokenDecimals, onClaim, busy }) {
     const coinName = getTokenName(coinAddr) || '—';
     const decimals = getTokenDecimals(coinAddr) ?? 18;
     const fmt = (u) => formatAmount(BigInt(u ?? 0), decimals);
@@ -507,7 +514,7 @@ function PayoutRow({ label, amount, coinAddr, getTokenName, getTokenDecimals, on
             </div>
             <div className="text-lg font-mono">{fmt(amount)} {coinName}</div>
             <WriteBtn action={onClaim} isLoading={busy} variant="primary" size="sm">
-                Claim
+                {t('common.claim')}
             </WriteBtn>
         </div>
     );

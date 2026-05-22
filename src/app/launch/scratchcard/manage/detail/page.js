@@ -2,6 +2,7 @@
 
 import { Suspense, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { useAccount } from 'wagmi';
+import { useTranslations } from 'next-intl';
 import { useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { ArrowLeft, Pause, Play, StopCircle, AlertTriangle } from 'lucide-react';
@@ -9,7 +10,6 @@ import { ArrowLeft, Pause, Play, StopCircle, AlertTriangle } from 'lucide-react'
 import Card from '@/launch/components/card';
 import Metric, { MetricList } from '@/launch/components/metric';
 import WriteBtn from '@/launch/components/writeBtn';
-import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/cn';
 
 import useAddress from '@/launch/hooks/address';
@@ -25,13 +25,19 @@ import { deriveCardStats } from '@/launch/scratchcard/lib/cardStats';
 
 export default function ScratchCardManageDetailPage() {
     return (
-        <Suspense fallback={<div className="py-12 text-center text-fg-muted text-sm">Loading…</div>}>
+        <Suspense fallback={<DetailFallback />}>
             <ScratchCardManageDetail />
         </Suspense>
     );
 }
 
+function DetailFallback() {
+    const t = useTranslations('ScratchCard.manage');
+    return <div className="py-12 text-center text-fg-muted text-sm">{t('detailLoading')}</div>;
+}
+
 function ScratchCardManageDetail() {
+    const t = useTranslations('ScratchCard');
     const searchParams = useSearchParams();
     const tokenIdStr = searchParams?.get('tokenId');
     const tokenId = useMemo(() => {
@@ -59,12 +65,12 @@ function ScratchCardManageDetail() {
             setOverview(ov);
         } catch (e) {
             console.error(e);
-            setError(e?.shortMessage || e?.message || 'Failed to load card');
+            setError(e?.shortMessage || e?.message || t('manage.detailLoadFailed'));
             setOverview(null);
         } finally {
             setLoading(false);
         }
-    }, [tokenId, ScratchCardContractAddress, getCardOverview]);
+    }, [tokenId, ScratchCardContractAddress, getCardOverview, t]);
 
     useEffect(() => { refresh(); /* eslint-disable-next-line */ }, [tokenId, ScratchCardContractAddress]);
 
@@ -86,7 +92,7 @@ function ScratchCardManageDetail() {
     const tiers = useMemo(() => {
         if (!card?.awards || !overview) return [];
         const q = card.quantity;
-        return card.awards.map((row, i) => {
+        return card.awards.map((row) => {
             const prize = BigInt(Array.isArray(row) ? row[0] : row.prize ?? 0);
             const count = BigInt(Array.isArray(row) ? row[1] : row.count ?? 0);
             const probability = q > 0n ? Number(count) / Number(q) : 0;
@@ -108,32 +114,32 @@ function ScratchCardManageDetail() {
     // ============ actions ============
     const wrap = (label, fn) => async () => {
         if (!isCreator) {
-            setGlobalToast({ status: 'error', subTitle: label, message: 'Only the creator can perform this action' });
+            setGlobalToast({ status: 'error', subTitle: label, message: t('manage.detailErrNotCreator') });
             return;
         }
         setActionLoading(true);
         try {
             const [tx] = await fn();
             if (tx) {
-                setGlobalToast({ status: 'success', subTitle: label, message: 'Transaction submitted' });
+                setGlobalToast({ status: 'success', subTitle: label, message: t('manage.detailToastSubmitted') });
                 await refresh();
             }
         } catch (e) {
             console.error(e);
-            setGlobalToast({ status: 'error', subTitle: label, message: e?.shortMessage || e?.message || 'failed' });
+            setGlobalToast({ status: 'error', subTitle: label, message: e?.shortMessage || e?.message || t('manage.detailToastFailed') });
         } finally {
             setActionLoading(false);
         }
     };
-    const onPause = wrap('Pause', () => pauseCard(tokenId));
-    const onUnpause = wrap('Unpause', () => unpauseCard(tokenId));
-    const onStop = wrap('Stop', () => stopCard(tokenId));
+    const onPause = wrap(t('manage.detailToastPause'), () => pauseCard(tokenId));
+    const onUnpause = wrap(t('manage.detailToastUnpause'), () => unpauseCard(tokenId));
+    const onStop = wrap(t('manage.detailToastStop'), () => stopCard(tokenId));
 
     const stopBlocker = (() => {
-        if (status === 'stopped') return 'Already stopped';
-        if (status === 'active') return 'Pause first before stopping';
-        if (sold > 0n) return `${sold.toString()} card${sold === 1n ? '' : 's'} still held — wait for buyers to draw or refund`;
-        if (pending > 0n) return `${pending.toString()} pending draw${pending === 1n ? '' : 's'} in flight`;
+        if (status === 'stopped') return t('manage.detailStopBlockerStopped');
+        if (status === 'active') return t('manage.detailStopBlockerActive');
+        if (sold > 0n) return t('manage.detailStopBlockerSold', { n: Number(sold) });
+        if (pending > 0n) return t('manage.detailStopBlockerPending', { n: Number(pending) });
         return null;
     })();
 
@@ -143,10 +149,8 @@ function ScratchCardManageDetail() {
     if (!ScratchCardContractAddress) {
         return (
             <div className="py-2">
-                <Card title="Card detail">
-                    <div className="py-8 text-center text-fg-secondary">
-                        ScratchCard contract not configured for this chain yet.
-                    </div>
+                <Card title={t('manage.detailFallbackTitle')}>
+                    <div className="py-8 text-center text-fg-secondary">{t('manage.detailContractNotConfigured')}</div>
                 </Card>
             </div>
         );
@@ -155,8 +159,8 @@ function ScratchCardManageDetail() {
     if (tokenId == null) {
         return (
             <div className="py-2">
-                <Card title="Card detail">
-                    <div className="py-8 text-center text-fg-secondary">Invalid card id.</div>
+                <Card title={t('manage.detailFallbackTitle')}>
+                    <div className="py-8 text-center text-fg-secondary">{t('manage.detailInvalidId')}</div>
                 </Card>
             </div>
         );
@@ -165,8 +169,8 @@ function ScratchCardManageDetail() {
     if (!isConnected) {
         return (
             <div className="py-2">
-                <Card title="Card detail">
-                    <div className="py-8 text-center text-fg-secondary">Connect your wallet first.</div>
+                <Card title={t('manage.detailFallbackTitle')}>
+                    <div className="py-8 text-center text-fg-secondary">{t('manage.detailConnectFirst')}</div>
                 </Card>
             </div>
         );
@@ -175,8 +179,8 @@ function ScratchCardManageDetail() {
     if (loading && !card) {
         return (
             <div className="py-2">
-                <Card title="Card detail">
-                    <div className="py-12 text-center text-fg-muted text-sm">Loading…</div>
+                <Card title={t('manage.detailFallbackTitle')}>
+                    <div className="py-12 text-center text-fg-muted text-sm">{t('manage.detailLoading')}</div>
                 </Card>
             </div>
         );
@@ -185,12 +189,12 @@ function ScratchCardManageDetail() {
     if (error || !card) {
         return (
             <div className="py-2">
-                <Card title="Card detail">
+                <Card title={t('manage.detailFallbackTitle')}>
                     <div className="py-8 text-center">
                         <AlertTriangle className="mx-auto mb-3 text-warning" size={28} />
-                        <p className="text-sm text-fg-secondary">{error || 'Card not found'}</p>
+                        <p className="text-sm text-fg-secondary">{error || t('manage.detailNotFound')}</p>
                         <Link href="/launch/scratchcard/manage" className="text-xs text-accent-cyan hover:underline mt-2 inline-block">
-                            ← Back to manage
+                            {t('manage.detailBackToManage')}
                         </Link>
                     </div>
                 </Card>
@@ -205,45 +209,45 @@ function ScratchCardManageDetail() {
                     href="/launch/scratchcard/manage"
                     className="inline-flex items-center gap-1.5 text-xs text-fg-muted hover:text-fg transition-colors"
                 >
-                    <ArrowLeft size={14} /> All my cards
+                    <ArrowLeft size={14} /> {t('manage.detailAllMyCards')}
                 </Link>
                 <CardStatusBadge status={status} />
             </div>
 
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
-                <Card title={card.name || `Card #${tokenId.toString()}`} subTitle={`#${tokenId.toString()}`}>
+                <Card title={card.name || t('explore.cardFallback', { tokenId })} subTitle={`#${tokenId.toString()}`}>
                     <CardArtwork card={card} coinName={coinName} formatAmount={formatTok} />
                 </Card>
 
-                <Card title="Stats" reload={refresh}>
+                <Card title={t('manage.detailStatsTitle')} reload={refresh}>
                     <MetricList>
-                        <Metric label="Status"><CardStatusBadge status={status} /></Metric>
-                        <Metric label="Creator">
+                        <Metric label={t('manage.detailMetricStatus')}><CardStatusBadge status={status} /></Metric>
+                        <Metric label={t('manage.detailMetricCreator')}>
                             <span className="font-mono text-xs">{shortAddr(card.creator)}</span>
                         </Metric>
-                        <Metric label="Created">
+                        <Metric label={t('manage.detailMetricCreated')}>
                             <span className="font-mono text-xs">{formatDate(card.createdAt)}</span>
                         </Metric>
-                        <Metric label="Pay token"><span>{coinName}</span></Metric>
-                        <Metric label="Price"><span className="font-mono">{formatTok(card.price)} {coinName}</span></Metric>
-                        <Metric label="Total quantity"><span className="font-mono">{card.quantity.toString()}</span></Metric>
-                        <Metric label="Sold (held)"><span className="font-mono">{sold.toString()}</span></Metric>
-                        <Metric label="Drawn"><span className="font-mono">{drawn.toString()}</span></Metric>
-                        <Metric label="Buyable"><span className="font-mono">{buyable.toString()}</span></Metric>
-                        <Metric label="Slot pool (draw-side)"><span className="font-mono">{remaining.toString()}</span></Metric>
-                        <Metric label="Pending draws">
+                        <Metric label={t('manage.detailMetricPayToken')}><span>{coinName}</span></Metric>
+                        <Metric label={t('manage.detailMetricPrice')}><span className="font-mono">{formatTok(card.price)} {coinName}</span></Metric>
+                        <Metric label={t('manage.detailMetricTotalQuantity')}><span className="font-mono">{card.quantity.toString()}</span></Metric>
+                        <Metric label={t('manage.detailMetricSold')}><span className="font-mono">{sold.toString()}</span></Metric>
+                        <Metric label={t('manage.detailMetricDrawn')}><span className="font-mono">{drawn.toString()}</span></Metric>
+                        <Metric label={t('manage.detailMetricBuyable')}><span className="font-mono">{buyable.toString()}</span></Metric>
+                        <Metric label={t('manage.detailMetricSlotPool')}><span className="font-mono">{remaining.toString()}</span></Metric>
+                        <Metric label={t('manage.detailMetricPending')}>
                             <span className={cn('font-mono', pending > 0n && 'text-warning')}>
                                 {pending.toString()}
                             </span>
                         </Metric>
-                        <Metric label="Prize pool">
+                        <Metric label={t('manage.detailMetricPrizePool')}>
                             <span className="font-mono">{formatTok(overview.prizePool)} {coinName}</span>
                         </Metric>
                     </MetricList>
                 </Card>
             </div>
 
-            <Card title="Awards remaining">
+            <Card title={t('manage.detailAwardsRemaining')}>
                 <ProbabilityTable
                     tiers={tiers}
                     emptyCount={emptyCount}
@@ -254,7 +258,7 @@ function ScratchCardManageDetail() {
             </Card>
 
             {isCreator && (
-                <Card title="Actions">
+                <Card title={t('manage.detailActionsTitle')}>
                     {card.description && (
                         <p className="text-sm text-fg-secondary mb-4">{card.description}</p>
                     )}
@@ -267,7 +271,7 @@ function ScratchCardManageDetail() {
                                 size="md"
                                 className="gap-2"
                             >
-                                <Pause size={14} /> Pause sales
+                                <Pause size={14} /> {t('manage.detailActionPauseSales')}
                             </WriteBtn>
                         )}
                         {status === 'paused' && (
@@ -279,7 +283,7 @@ function ScratchCardManageDetail() {
                                     size="md"
                                     className="gap-2"
                                 >
-                                    <Play size={14} /> Unpause sales
+                                    <Play size={14} /> {t('manage.detailActionUnpauseSales')}
                                 </WriteBtn>
                                 <WriteBtn
                                     action={onStop}
@@ -290,34 +294,30 @@ function ScratchCardManageDetail() {
                                     className={cn('gap-2', stopBlocker && 'opacity-50 cursor-not-allowed')}
                                     title={stopBlocker || ''}
                                 >
-                                    <StopCircle size={14} /> Stop & withdraw
+                                    <StopCircle size={14} /> {t('manage.detailActionStopWithdraw')}
                                 </WriteBtn>
                                 {stopBlocker && (
                                     <span className="text-xs text-fg-muted self-center">
-                                        Stop blocked: {stopBlocker}
+                                        {t('manage.detailStopBlockedPrefix')} {stopBlocker}
                                     </span>
                                 )}
                             </>
                         )}
                         {status === 'stopped' && (
-                            <span className="text-sm text-fg-muted">
-                                This card has been stopped. The remaining prize pool was returned to the creator.
-                            </span>
+                            <span className="text-sm text-fg-muted">{t('manage.detailStoppedNote')}</span>
                         )}
                     </div>
                     <div className="mt-4 text-[0.7rem] text-fg-muted leading-relaxed">
-                        Lifecycle is linear: <code>Active → Paused → Stopped</code>. Pause closes sales but
-                        keeps unsettled cards drawable. Stop is final and only available once all cards
-                        have been redeemed (no held supply, no pending draws).
+                        {t.rich('manage.detailLifecycleNote', {
+                            code: (chunks) => <code>{chunks}</code>,
+                        })}
                     </div>
                 </Card>
             )}
 
             {!isCreator && (
-                <Card title="Actions">
-                    <p className="text-sm text-fg-secondary">
-                        You are not the creator of this card; only the issuer can pause / stop it.
-                    </p>
+                <Card title={t('manage.detailActionsTitle')}>
+                    <p className="text-sm text-fg-secondary">{t('manage.detailNotCreator')}</p>
                 </Card>
             )}
         </div>

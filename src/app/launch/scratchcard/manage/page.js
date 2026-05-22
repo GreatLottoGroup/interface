@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import { useAccount } from 'wagmi';
+import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { ChevronRight, Layers } from 'lucide-react';
 
@@ -20,6 +21,7 @@ import { deriveCardStats } from '@/launch/scratchcard/lib/cardStats';
 const BATCH_SIZE = 32; // contract MAX_OVERVIEW_BATCH
 
 export default function ScratchCardManage() {
+    const t = useTranslations('ScratchCard');
     const { address: accountAddress, isConnected } = useAccount();
     const { ScratchCardContractAddress, ScratchCardNFTContractAddress, getTokenName, getTokenDecimals } = useAddress();
 
@@ -49,12 +51,12 @@ export default function ScratchCardManage() {
             setOverviews(results.flat());
         } catch (e) {
             console.error(e);
-            setError(e?.message || 'Failed to load cards');
+            setError(e?.message || t('manage.loadFailed'));
             setOverviews([]);
         } finally {
             setLoading(false);
         }
-    }, [accountAddress, ScratchCardContractAddress, ScratchCardNFTContractAddress, listCreatorCardIds, getCardOverviewBatch]);
+    }, [accountAddress, ScratchCardContractAddress, ScratchCardNFTContractAddress, listCreatorCardIds, getCardOverviewBatch, t]);
 
     // Refetch on account or chain change. We intentionally omit `refresh` from
     // deps because the underlying hook returns (listCreatorCardIds /
@@ -68,10 +70,8 @@ export default function ScratchCardManage() {
     if (!ScratchCardContractAddress) {
         return (
             <div className="py-2">
-                <Card title="Manage your ScratchCards">
-                    <div className="py-8 text-center text-fg-secondary">
-                        ScratchCard contract not configured for this chain yet.
-                    </div>
+                <Card title={t('manage.pageTitle')}>
+                    <div className="py-8 text-center text-fg-secondary">{t('manage.contractNotConfigured')}</div>
                 </Card>
             </div>
         );
@@ -80,10 +80,8 @@ export default function ScratchCardManage() {
     if (!isConnected) {
         return (
             <div className="py-2">
-                <Card title="Manage your ScratchCards">
-                    <div className="py-8 text-center text-fg-secondary">
-                        Connect your wallet to see cards you have issued.
-                    </div>
+                <Card title={t('manage.pageTitle')}>
+                    <div className="py-8 text-center text-fg-secondary">{t('manage.connectWallet')}</div>
                 </Card>
             </div>
         );
@@ -92,19 +90,21 @@ export default function ScratchCardManage() {
     return (
         <div className="py-2">
             <Card
-                title="Manage your ScratchCards"
-                subTitle={`${overviews.length} card${overviews.length === 1 ? '' : 's'} issued`}
+                title={t('manage.pageTitle')}
+                subTitle={t('manage.subtitleCount', { n: overviews.length })}
                 reload={refresh}
             >
                 {loading && overviews.length === 0 && (
-                    <div className="py-12 text-center text-fg-muted text-sm">Loading…</div>
+                    <div className="py-12 text-center text-fg-muted text-sm">{t('manage.loading')}</div>
                 )}
                 {!loading && overviews.length === 0 && !error && (
                     <div className="py-12 text-center">
                         <Layers className="mx-auto mb-3 text-fg-muted" size={28} />
-                        <p className="text-sm text-fg-secondary">You haven&apos;t issued any cards yet.</p>
+                        <p className="text-sm text-fg-secondary">{t('manage.emptyTitle')}</p>
                         <p className="text-xs text-fg-muted mt-1">
-                            Head to <Link href="/launch/scratchcard/issue" className="underline hover:text-fg">Issue</Link> to create your first card.
+                            {t.rich('manage.emptyHint', {
+                                link: (chunks) => (<Link href="/launch/scratchcard/issue" className="underline hover:text-fg">{chunks}</Link>),
+                            })}
                         </p>
                     </div>
                 )}
@@ -117,6 +117,7 @@ export default function ScratchCardManage() {
                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                         {overviews.map((ov, i) => (
                             <CardListItem
+                                t={t}
                                 key={ov.card.tokenId.toString() + ':' + i}
                                 overview={ov}
                                 getTokenName={getTokenName}
@@ -130,7 +131,7 @@ export default function ScratchCardManage() {
     );
 }
 
-function CardListItem({ overview, getTokenName, getTokenDecimals }) {
+function CardListItem({ t, overview, getTokenName, getTokenDecimals }) {
     const card = overview.card;
     const tokenId = card.tokenId;
     const coinName = getTokenName(card?.payToken) || (card.isEth ? 'ETH' : 'USD');
@@ -158,22 +159,22 @@ function CardListItem({ overview, getTokenName, getTokenDecimals }) {
             <div className="px-4 pb-3 flex flex-col gap-2">
                 <div className="flex items-center justify-between gap-2 flex-wrap">
                     <div className="min-w-0">
-                        <div className="text-sm font-semibold truncate">{card.name || `Card #${tokenId.toString()}`}</div>
+                        <div className="text-sm font-semibold truncate">{card.name || t('explore.cardFallback', { tokenId })}</div>
                         <div className="text-[0.7rem] text-fg-muted font-mono">#{tokenId.toString()}</div>
                     </div>
                     <CardStatusBadge status={status} />
                 </div>
                 <div className="grid grid-cols-2 gap-x-3 gap-y-1 text-xs">
-                    <Stat label="Price" value={`${formatTok(card.price)} ${coinName}`} />
-                    <Stat label="Total" value={card.quantity.toString()} />
-                    <Stat label="Sold (held)" value={sold.toString()} />
-                    <Stat label="Buyable" value={buyable.toString()} />
-                    <Stat label="Drawn" value={drawn.toString()} />
-                    <Stat label="Pending" value={pending.toString()} highlight={pending > 0n ? 'warning' : null} />
+                    <Stat label={t('manage.statPrice')}   value={`${formatTok(card.price)} ${coinName}`} />
+                    <Stat label={t('manage.statTotal')}   value={card.quantity.toString()} />
+                    <Stat label={t('manage.statSold')}    value={sold.toString()} />
+                    <Stat label={t('manage.statBuyable')} value={buyable.toString()} />
+                    <Stat label={t('manage.statDrawn')}   value={drawn.toString()} />
+                    <Stat label={t('manage.statPending')} value={pending.toString()} highlight={pending > 0n ? 'warning' : null} />
                 </div>
                 <div className="flex items-center justify-between mt-1">
                     <span className="text-xs text-fg-muted font-mono">
-                        Pool · {formatTok(overview.prizePool)} {coinName}
+                        {t('manage.statPool')} · {formatTok(overview.prizePool)} {coinName}
                     </span>
                     <ChevronRight size={14} className="text-fg-muted group-hover:text-accent-cyan transition-colors" />
                 </div>
