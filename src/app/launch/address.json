@@ -1,134 +1,134 @@
 {
-    "42161": {
-        "payToken": {
-            "USDT": "",
-            "USDC": ""
-        },
-        "contracts": {
-            "GreatLottoContractAddress": "",
-            "PrizePoolContractAddress": "",
-            "GuaranteePoolContractAddress": "",
-            "GreatCoinContractAddress": "",
-            "GreatEthContractAddress": "",
-            "GreatNftContractAddress": "",
-            "InvestmentCoinContractAddress": "",
-            "InvestmentEthContractAddress": "",
-            "InvestmentBenefitPoolContractAddress": "",
-            "DaoCoinContractAddress": "",
-            "DaoBenefitPoolContractAddress": "",
-            "SalesChannelContractAddress": "",
-            "ScratchCardContractAddress": "",
-            "ScratchCardNFTContractAddress": ""
-        },
-        "entropy": {
-            "entropyAddress": "",
-            "entropyProvider": ""
-        }
+  "8453": {
+    "payToken": {
+      "USDT": "",
+      "USDC": ""
     },
-    "421614": {
-        "payToken": {
-            "USDT": "",
-            "USDC": ""
-        },
-        "contracts": {
-            "GreatLottoContractAddress": "",
-            "PrizePoolContractAddress": "",
-            "GuaranteePoolContractAddress": "",
-            "GreatCoinContractAddress": "",
-            "GreatEthContractAddress": "",
-            "GreatNftContractAddress": "",
-            "InvestmentCoinContractAddress": "",
-            "InvestmentEthContractAddress": "",
-            "InvestmentBenefitPoolContractAddress": "",
-            "DaoCoinContractAddress": "",
-            "DaoBenefitPoolContractAddress": "",
-            "SalesChannelContractAddress": "",
-            "ScratchCardContractAddress": "",
-            "ScratchCardNFTContractAddress": ""
-        },
-        "entropy": {
-            "entropyAddress": "",
-            "entropyProvider": ""
-        }
+    "contracts": {
+      "GreatLottoContractAddress": "",
+      "PrizePoolContractAddress": "",
+      "GuaranteePoolContractAddress": "",
+      "GreatCoinContractAddress": "",
+      "GreatEthContractAddress": "",
+      "GreatNftContractAddress": "",
+      "InvestmentCoinContractAddress": "",
+      "InvestmentEthContractAddress": "",
+      "InvestmentBenefitPoolContractAddress": "",
+      "DaoCoinContractAddress": "",
+      "DaoBenefitPoolContractAddress": "",
+      "SalesChannelContractAddress": "",
+      "ScratchCardContractAddress": "",
+      "ScratchCardNFTContractAddress": ""
     },
-    "8453": {
-        "payToken": {
-            "USDT": "",
-            "USDC": ""
-        },
-        "contracts": {
-            "GreatLottoContractAddress": "",
-            "PrizePoolContractAddress": "",
-            "GuaranteePoolContractAddress": "",
-            "GreatCoinContractAddress": "",
-            "GreatEthContractAddress": "",
-            "GreatNftContractAddress": "",
-            "InvestmentCoinContractAddress": "",
-            "InvestmentEthContractAddress": "",
-            "InvestmentBenefitPoolContractAddress": "",
-            "DaoCoinContractAddress": "",
-            "DaoBenefitPoolContractAddress": "",
-            "SalesChannelContractAddress": "",
-            "ScratchCardContractAddress": "",
-            "ScratchCardNFTContractAddress": ""
-        },
-        "entropy": {
-            "entropyAddress": "",
-            "entropyProvider": ""
-        }
-    },
-    "84532": {
-        "payToken": {
-            "USDT": "",
-            "USDC": ""
-        },
-        "contracts": {
-            "GreatLottoContractAddress": "",
-            "PrizePoolContractAddress": "",
-            "GuaranteePoolContractAddress": "",
-            "GreatCoinContractAddress": "",
-            "GreatEthContractAddress": "",
-            "GreatNftContractAddress": "",
-            "InvestmentCoinContractAddress": "",
-            "InvestmentEthContractAddress": "",
-            "InvestmentBenefitPoolContractAddress": "",
-            "DaoCoinContractAddress": "",
-            "DaoBenefitPoolContractAddress": "",
-            "SalesChannelContractAddress": "",
-            "ScratchCardContractAddress": "",
-            "ScratchCardNFTContractAddress": ""
-        },
-        "entropy": {
-            "entropyAddress": "",
-            "entropyProvider": ""
-        }
-    },
-    "31337": {
-        "payToken": {
-            "USDT": "0xdAC17F958D2ee523a2206206994597C13D831ec7",
-            "USDC": "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48",
-            "DAI": "0x6B175474E89094C44Da98b954EedeAC495271d0F",
-            "WETH": "0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2"
-        },
-        "contracts": {
-            "GreatLottoContractAddress": "0x511930A41fae024714948b700764394CB759B72f",
-            "PrizePoolContractAddress": "0xC138B397Be84Ec53E2654eEf1D0D63355E459791",
-            "GuaranteePoolContractAddress": "0x85f93384BAd10d7751Fcc3bBD8F8710db3190700",
-            "GreatCoinContractAddress": "0xf334cC3649C999aA6E0ca85001db97c0aaC4A0f4",
-            "GreatEthContractAddress": "0x21432F2F86d056D1F4Ee99eC81758042C9588D03",
-            "GreatNftContractAddress": "0x06fAddefDE8Dd5d4C6FAACe68b400754d960cb75",
-            "InvestmentCoinContractAddress": "0xa73860deb1c33dE92Bf63B3f2075173F4D794dE0",
-            "InvestmentEthContractAddress": "0x7Af7475Abe02a2e9CD03B0dc50EA534F84194e09",
-            "InvestmentBenefitPoolContractAddress": "0x17975FB494576ae89D627F904Ec723B87c7C35c8",
-            "DaoCoinContractAddress": "0xb2961fd4214D19af644a7d80e02488e579444a6E",
-            "DaoBenefitPoolContractAddress": "0x1bA8781Ca57ce21Be27a0aE424097daC91C19175",
-            "SalesChannelContractAddress": "0x1C9f974DF781C6EB3764F21Fe961ba38305213df",
-            "ScratchCardContractAddress": "",
-            "ScratchCardNFTContractAddress": ""
-        },
-        "entropy": {
-            "entropyAddress": "",
-            "entropyProvider": ""
-        }
+    "entropy": {
+      "entropyAddress": "",
+      "entropyProvider": ""
     }
+  },
+  "31337": {
+    "payToken": {
+      "USDT": "0xdAC17F958D2ee523a2206206994597C13D831ec7",
+      "USDC": "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48",
+      "DAI": "0x6B175474E89094C44Da98b954EedeAC495271d0F",
+      "WETH": "0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2"
+    },
+    "contracts": {
+      "GreatLottoContractAddress": "0x534a1985F539f1cA0b141D3dFeDCe2D45a1b676b",
+      "PrizePoolContractAddress": "0xe41cD002d54A3Fb0B91D5F49D20fDe03981D7eFF",
+      "GuaranteePoolContractAddress": "0x85f93384BAd10d7751Fcc3bBD8F8710db3190700",
+      "GreatCoinContractAddress": "0x81089c448A769524555F4E4388d1FAd6468Be530",
+      "GreatEthContractAddress": "0x21432F2F86d056D1F4Ee99eC81758042C9588D03",
+      "GreatNftContractAddress": "0x2eaF478F66Cc912B1Ae06259C5abFeD84d361654",
+      "InvestmentCoinContractAddress": "0xA6F0B3D5C668D3A36a985A67cC3997De4815A3d3",
+      "InvestmentEthContractAddress": "0x7Af7475Abe02a2e9CD03B0dc50EA534F84194e09",
+      "InvestmentBenefitPoolContractAddress": "0xE05fDc1740D0D0341Ba80A1d8aE69fdAa7b6C83B",
+      "DaoCoinContractAddress": "0x4C7D20565687A308135a7B38eA0b26a5e292B4c4",
+      "DaoBenefitPoolContractAddress": "0xeF7a43b3d3C931f87C004b58aB83CDfb5d331FE7",
+      "SalesChannelContractAddress": "0x8f2675D2579337f25Ca52b17616D8a0F73EC30E8",
+      "ScratchCardContractAddress": "0x69588C2113E0637732b91293EA3A45a97a124119",
+      "ScratchCardNFTContractAddress": "0xa55f156E6d99DF5fF6842f13049BCEb5f7360582"
+    },
+    "entropy": {
+      "entropyAddress": "0x02b2E6435FAd77Af4ab6733Bd724C783448FF9e6",
+      "entropyProvider": "0x0000000000000000000000000000000000000001"
+    }
+  },
+  "42161": {
+    "payToken": {
+      "USDT": "",
+      "USDC": ""
+    },
+    "contracts": {
+      "GreatLottoContractAddress": "",
+      "PrizePoolContractAddress": "",
+      "GuaranteePoolContractAddress": "",
+      "GreatCoinContractAddress": "",
+      "GreatEthContractAddress": "",
+      "GreatNftContractAddress": "",
+      "InvestmentCoinContractAddress": "",
+      "InvestmentEthContractAddress": "",
+      "InvestmentBenefitPoolContractAddress": "",
+      "DaoCoinContractAddress": "",
+      "DaoBenefitPoolContractAddress": "",
+      "SalesChannelContractAddress": "",
+      "ScratchCardContractAddress": "",
+      "ScratchCardNFTContractAddress": ""
+    },
+    "entropy": {
+      "entropyAddress": "",
+      "entropyProvider": ""
+    }
+  },
+  "84532": {
+    "payToken": {
+      "USDT": "",
+      "USDC": ""
+    },
+    "contracts": {
+      "GreatLottoContractAddress": "",
+      "PrizePoolContractAddress": "",
+      "GuaranteePoolContractAddress": "",
+      "GreatCoinContractAddress": "",
+      "GreatEthContractAddress": "",
+      "GreatNftContractAddress": "",
+      "InvestmentCoinContractAddress": "",
+      "InvestmentEthContractAddress": "",
+      "InvestmentBenefitPoolContractAddress": "",
+      "DaoCoinContractAddress": "",
+      "DaoBenefitPoolContractAddress": "",
+      "SalesChannelContractAddress": "",
+      "ScratchCardContractAddress": "",
+      "ScratchCardNFTContractAddress": ""
+    },
+    "entropy": {
+      "entropyAddress": "",
+      "entropyProvider": ""
+    }
+  },
+  "421614": {
+    "payToken": {
+      "USDT": "",
+      "USDC": ""
+    },
+    "contracts": {
+      "GreatLottoContractAddress": "",
+      "PrizePoolContractAddress": "",
+      "GuaranteePoolContractAddress": "",
+      "GreatCoinContractAddress": "",
+      "GreatEthContractAddress": "",
+      "GreatNftContractAddress": "",
+      "InvestmentCoinContractAddress": "",
+      "InvestmentEthContractAddress": "",
+      "InvestmentBenefitPoolContractAddress": "",
+      "DaoCoinContractAddress": "",
+      "DaoBenefitPoolContractAddress": "",
+      "SalesChannelContractAddress": "",
+      "ScratchCardContractAddress": "",
+      "ScratchCardNFTContractAddress": ""
+    },
+    "entropy": {
+      "entropyAddress": "",
+      "entropyProvider": ""
+    }
+  }
 }
