@@ -905,11 +905,6 @@
             "type": "tuple"
           },
           {
-            "internalType": "bool",
-            "name": "isEth",
-            "type": "bool"
-          },
-          {
             "internalType": "address",
             "name": "creator",
             "type": "address"
@@ -958,11 +953,6 @@
             "internalType": "uint256[2][]",
             "name": "awards",
             "type": "uint256[2][]"
-          },
-          {
-            "internalType": "bool",
-            "name": "isEth",
-            "type": "bool"
           },
           {
             "internalType": "address",
@@ -1044,11 +1034,6 @@
             "internalType": "uint256[2][]",
             "name": "awards",
             "type": "uint256[2][]"
-          },
-          {
-            "internalType": "bool",
-            "name": "isEth",
-            "type": "bool"
           },
           {
             "internalType": "address",
@@ -1151,11 +1136,6 @@
                 "internalType": "uint256[2][]",
                 "name": "awards",
                 "type": "uint256[2][]"
-              },
-              {
-                "internalType": "bool",
-                "name": "isEth",
-                "type": "bool"
               },
               {
                 "internalType": "address",
@@ -1357,29 +1337,6 @@
       }
     ],
     "name": "mintTicket",
-    "outputs": [],
-    "stateMutability": "nonpayable",
-    "type": "function"
-  },
-  {
-    "inputs": [
-      {
-        "internalType": "address",
-        "name": "owner",
-        "type": "address"
-      },
-      {
-        "internalType": "uint256",
-        "name": "bonus",
-        "type": "uint256"
-      },
-      {
-        "internalType": "uint256",
-        "name": "cardTokenId",
-        "type": "uint256"
-      }
-    ],
-    "name": "mintTicketFromCard",
     "outputs": [],
     "stateMutability": "nonpayable",
     "type": "function"

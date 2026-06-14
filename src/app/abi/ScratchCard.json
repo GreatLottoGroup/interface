@@ -8,27 +8,12 @@
       },
       {
         "internalType": "address",
+        "name": "prizePoolAddress_",
+        "type": "address"
+      },
+      {
+        "internalType": "address",
         "name": "greatLottoCoinAddress_",
-        "type": "address"
-      },
-      {
-        "internalType": "address",
-        "name": "greatLottoEthAddress_",
-        "type": "address"
-      },
-      {
-        "internalType": "address",
-        "name": "daoCoinAddress_",
-        "type": "address"
-      },
-      {
-        "internalType": "address",
-        "name": "daoBenefitPoolAddress_",
-        "type": "address"
-      },
-      {
-        "internalType": "address",
-        "name": "salesChannelAddress_",
         "type": "address"
       },
       {
@@ -165,17 +150,6 @@
   {
     "inputs": [
       {
-        "internalType": "uint64",
-        "name": "sequenceNumber",
-        "type": "uint64"
-      }
-    ],
-    "name": "ErrorCallbackNotFailed",
-    "type": "error"
-  },
-  {
-    "inputs": [
-      {
         "internalType": "uint256",
         "name": "tokenId",
         "type": "uint256"
@@ -294,11 +268,11 @@
       },
       {
         "internalType": "uint256",
-        "name": "provided",
+        "name": "paid",
         "type": "uint256"
       }
     ],
-    "name": "ErrorInsufficientFee",
+    "name": "ErrorInsufficientEntropyFee",
     "type": "error"
   },
   {
@@ -324,6 +298,16 @@
     "type": "error"
   },
   {
+    "inputs": [],
+    "name": "ErrorInvalidCallbackGasLimit",
+    "type": "error"
+  },
+  {
+    "inputs": [],
+    "name": "ErrorInvalidEntropyTimeout",
+    "type": "error"
+  },
+  {
     "inputs": [
       {
         "internalType": "uint256",
@@ -336,7 +320,7 @@
   },
   {
     "inputs": [],
-    "name": "ErrorNoPendingPayout",
+    "name": "ErrorInvalidUserRandom",
     "type": "error"
   },
   {
@@ -356,30 +340,8 @@
     "type": "error"
   },
   {
-    "inputs": [
-      {
-        "internalType": "uint64",
-        "name": "sequenceNumber",
-        "type": "uint64"
-      },
-      {
-        "internalType": "address",
-        "name": "caller",
-        "type": "address"
-      }
-    ],
-    "name": "ErrorNotPendingOwner",
-    "type": "error"
-  },
-  {
-    "inputs": [
-      {
-        "internalType": "uint64",
-        "name": "sequenceNumber",
-        "type": "uint64"
-      }
-    ],
-    "name": "ErrorNotYetTimedOut",
+    "inputs": [],
+    "name": "ErrorNotRequester",
     "type": "error"
   },
   {
@@ -388,46 +350,18 @@
     "type": "error"
   },
   {
-    "inputs": [
-      {
-        "internalType": "uint256",
-        "name": "tokenId",
-        "type": "uint256"
-      },
-      {
-        "internalType": "uint256",
-        "name": "balance",
-        "type": "uint256"
-      },
-      {
-        "internalType": "uint256",
-        "name": "amount",
-        "type": "uint256"
-      }
-    ],
-    "name": "ErrorPrizePoolBalanceNotEnough",
+    "inputs": [],
+    "name": "ErrorRefundFailed",
     "type": "error"
   },
   {
-    "inputs": [
-      {
-        "internalType": "uint64",
-        "name": "newTimeout",
-        "type": "uint64"
-      }
-    ],
-    "name": "ErrorTimeoutOutOfRange",
+    "inputs": [],
+    "name": "ErrorRequestNotFound",
     "type": "error"
   },
   {
-    "inputs": [
-      {
-        "internalType": "uint64",
-        "name": "sequenceNumber",
-        "type": "uint64"
-      }
-    ],
-    "name": "ErrorUnknownSequence",
+    "inputs": [],
+    "name": "ErrorRetryNotAllowed",
     "type": "error"
   },
   {
@@ -447,54 +381,14 @@
     "type": "error"
   },
   {
-    "inputs": [],
-    "name": "ErrorZeroUserRandomNumber",
-    "type": "error"
-  },
-  {
-    "inputs": [
-      {
-        "internalType": "address",
-        "name": "token",
-        "type": "address"
-      }
-    ],
-    "name": "SafeERC20FailedOperation",
-    "type": "error"
-  },
-  {
-    "inputs": [
-      {
-        "internalType": "address",
-        "name": "",
-        "type": "address"
-      }
-    ],
-    "name": "SalesChannelInvalid",
-    "type": "error"
-  },
-  {
     "anonymous": false,
     "inputs": [
-      {
-        "indexed": true,
-        "internalType": "uint8",
-        "name": "rateType",
-        "type": "uint8"
-      },
       {
         "indexed": false,
-        "internalType": "uint16",
-        "name": "rate",
-        "type": "uint16"
-      }
-    ],
-    "name": "BenefitRateChanged",
-    "type": "event"
-  },
-  {
-    "anonymous": false,
-    "inputs": [
+        "internalType": "uint32",
+        "name": "oldLimit",
+        "type": "uint32"
+      },
       {
         "indexed": false,
         "internalType": "uint32",
@@ -509,7 +403,13 @@
     "anonymous": false,
     "inputs": [
       {
-        "indexed": true,
+        "indexed": false,
+        "internalType": "address",
+        "name": "oldProvider",
+        "type": "address"
+      },
+      {
+        "indexed": false,
         "internalType": "address",
         "name": "newProvider",
         "type": "address"
@@ -521,6 +421,12 @@
   {
     "anonymous": false,
     "inputs": [
+      {
+        "indexed": false,
+        "internalType": "uint64",
+        "name": "oldTimeout",
+        "type": "uint64"
+      },
       {
         "indexed": false,
         "internalType": "uint64",
@@ -536,30 +442,24 @@
     "inputs": [
       {
         "indexed": true,
-        "internalType": "address",
-        "name": "user",
-        "type": "address"
+        "internalType": "uint64",
+        "name": "sequenceNumber",
+        "type": "uint64"
       },
       {
         "indexed": true,
         "internalType": "address",
-        "name": "coin",
+        "name": "requester",
         "type": "address"
       },
       {
-        "indexed": false,
-        "internalType": "bool",
-        "name": "isEth",
-        "type": "bool"
-      },
-      {
-        "indexed": false,
+        "indexed": true,
         "internalType": "uint256",
-        "name": "amount",
+        "name": "tokenId",
         "type": "uint256"
       }
     ],
-    "name": "PayoutClaimed",
+    "name": "RequestFulfilled",
     "type": "event"
   },
   {
@@ -567,30 +467,73 @@
     "inputs": [
       {
         "indexed": true,
-        "internalType": "address",
-        "name": "user",
-        "type": "address"
+        "internalType": "uint64",
+        "name": "oldSequenceNumber",
+        "type": "uint64"
+      },
+      {
+        "indexed": true,
+        "internalType": "uint64",
+        "name": "newSequenceNumber",
+        "type": "uint64"
       },
       {
         "indexed": true,
         "internalType": "address",
-        "name": "coin",
+        "name": "requester",
         "type": "address"
       },
       {
         "indexed": false,
-        "internalType": "bool",
-        "name": "isEth",
-        "type": "bool"
+        "internalType": "uint128",
+        "name": "oldFee",
+        "type": "uint128"
       },
       {
         "indexed": false,
-        "internalType": "uint256",
-        "name": "amount",
-        "type": "uint256"
+        "internalType": "uint128",
+        "name": "newFee",
+        "type": "uint128"
       }
     ],
-    "name": "PayoutPending",
+    "name": "RequestRetried",
+    "type": "event"
+  },
+  {
+    "anonymous": false,
+    "inputs": [
+      {
+        "indexed": true,
+        "internalType": "uint64",
+        "name": "sequenceNumber",
+        "type": "uint64"
+      },
+      {
+        "indexed": true,
+        "internalType": "address",
+        "name": "requester",
+        "type": "address"
+      },
+      {
+        "indexed": true,
+        "internalType": "uint256",
+        "name": "tokenId",
+        "type": "uint256"
+      },
+      {
+        "indexed": false,
+        "internalType": "uint32",
+        "name": "itemCount",
+        "type": "uint32"
+      },
+      {
+        "indexed": false,
+        "internalType": "uint128",
+        "name": "paidFee",
+        "type": "uint128"
+      }
+    ],
+    "name": "RequestSubmitted",
     "type": "event"
   },
   {
@@ -698,37 +641,6 @@
     "inputs": [
       {
         "indexed": true,
-        "internalType": "uint64",
-        "name": "sequenceNumber",
-        "type": "uint64"
-      },
-      {
-        "indexed": true,
-        "internalType": "uint256",
-        "name": "tokenId",
-        "type": "uint256"
-      },
-      {
-        "indexed": true,
-        "internalType": "address",
-        "name": "owner",
-        "type": "address"
-      },
-      {
-        "indexed": false,
-        "internalType": "uint128",
-        "name": "paidFee",
-        "type": "uint128"
-      }
-    ],
-    "name": "ScratchCardDrawCallbackFailed",
-    "type": "event"
-  },
-  {
-    "anonymous": false,
-    "inputs": [
-      {
-        "indexed": true,
         "internalType": "uint256",
         "name": "tokenId",
         "type": "uint256"
@@ -753,37 +665,6 @@
       }
     ],
     "name": "ScratchCardDrawRequested",
-    "type": "event"
-  },
-  {
-    "anonymous": false,
-    "inputs": [
-      {
-        "indexed": true,
-        "internalType": "uint64",
-        "name": "sequenceNumber",
-        "type": "uint64"
-      },
-      {
-        "indexed": true,
-        "internalType": "uint256",
-        "name": "tokenId",
-        "type": "uint256"
-      },
-      {
-        "indexed": true,
-        "internalType": "address",
-        "name": "owner",
-        "type": "address"
-      },
-      {
-        "indexed": false,
-        "internalType": "uint128",
-        "name": "paidFee",
-        "type": "uint128"
-      }
-    ],
-    "name": "ScratchCardDrawTimedOut",
     "type": "event"
   },
   {
@@ -870,32 +751,6 @@
   },
   {
     "inputs": [],
-    "name": "DaoBenefitPoolAddress",
-    "outputs": [
-      {
-        "internalType": "address",
-        "name": "",
-        "type": "address"
-      }
-    ],
-    "stateMutability": "view",
-    "type": "function"
-  },
-  {
-    "inputs": [],
-    "name": "DaoCoinAddress",
-    "outputs": [
-      {
-        "internalType": "address",
-        "name": "",
-        "type": "address"
-      }
-    ],
-    "stateMutability": "view",
-    "type": "function"
-  },
-  {
-    "inputs": [],
     "name": "GreatLottoCoinAddress",
     "outputs": [
       {
@@ -909,12 +764,12 @@
   },
   {
     "inputs": [],
-    "name": "GreatLottoEthAddress",
+    "name": "MAX_CALLBACK_GAS",
     "outputs": [
       {
-        "internalType": "address",
+        "internalType": "uint32",
         "name": "",
-        "type": "address"
+        "type": "uint32"
       }
     ],
     "stateMutability": "view",
@@ -935,6 +790,19 @@
   },
   {
     "inputs": [],
+    "name": "MAX_ENTROPY_TIMEOUT",
+    "outputs": [
+      {
+        "internalType": "uint64",
+        "name": "",
+        "type": "uint64"
+      }
+    ],
+    "stateMutability": "view",
+    "type": "function"
+  },
+  {
+    "inputs": [],
     "name": "MAX_OVERVIEW_BATCH",
     "outputs": [
       {
@@ -948,12 +816,12 @@
   },
   {
     "inputs": [],
-    "name": "PARTNER_CONTRACT_ROLE",
+    "name": "MIN_CALLBACK_GAS",
     "outputs": [
       {
-        "internalType": "bytes32",
+        "internalType": "uint32",
         "name": "",
-        "type": "bytes32"
+        "type": "uint32"
       }
     ],
     "stateMutability": "view",
@@ -961,7 +829,20 @@
   },
   {
     "inputs": [],
-    "name": "SalesChannelAddress",
+    "name": "MIN_ENTROPY_TIMEOUT",
+    "outputs": [
+      {
+        "internalType": "uint64",
+        "name": "",
+        "type": "uint64"
+      }
+    ],
+    "stateMutability": "view",
+    "type": "function"
+  },
+  {
+    "inputs": [],
+    "name": "PrizePoolAddress",
     "outputs": [
       {
         "internalType": "address",
@@ -1004,34 +885,6 @@
       }
     ],
     "name": "_entropyCallback",
-    "outputs": [],
-    "stateMutability": "nonpayable",
-    "type": "function"
-  },
-  {
-    "inputs": [
-      {
-        "internalType": "uint256",
-        "name": "tokenId",
-        "type": "uint256"
-      },
-      {
-        "internalType": "address",
-        "name": "to",
-        "type": "address"
-      },
-      {
-        "internalType": "uint256",
-        "name": "amount",
-        "type": "uint256"
-      },
-      {
-        "internalType": "bool",
-        "name": "isEth",
-        "type": "bool"
-      }
-    ],
-    "name": "_payBonusExternal",
     "outputs": [],
     "stateMutability": "nonpayable",
     "type": "function"
@@ -1295,82 +1148,6 @@
   {
     "inputs": [
       {
-        "internalType": "uint8",
-        "name": "rateType",
-        "type": "uint8"
-      },
-      {
-        "internalType": "uint16",
-        "name": "rate",
-        "type": "uint16"
-      }
-    ],
-    "name": "changeBenefitRate",
-    "outputs": [
-      {
-        "internalType": "bool",
-        "name": "",
-        "type": "bool"
-      }
-    ],
-    "stateMutability": "nonpayable",
-    "type": "function"
-  },
-  {
-    "inputs": [],
-    "name": "channelBenefitRate",
-    "outputs": [
-      {
-        "internalType": "uint16",
-        "name": "",
-        "type": "uint16"
-      }
-    ],
-    "stateMutability": "view",
-    "type": "function"
-  },
-  {
-    "inputs": [
-      {
-        "internalType": "uint64",
-        "name": "sequenceNumber",
-        "type": "uint64"
-      }
-    ],
-    "name": "claimFailedDraw",
-    "outputs": [],
-    "stateMutability": "nonpayable",
-    "type": "function"
-  },
-  {
-    "inputs": [
-      {
-        "internalType": "bool",
-        "name": "isEth",
-        "type": "bool"
-      }
-    ],
-    "name": "claimPayout",
-    "outputs": [],
-    "stateMutability": "nonpayable",
-    "type": "function"
-  },
-  {
-    "inputs": [
-      {
-        "internalType": "uint64",
-        "name": "sequenceNumber",
-        "type": "uint64"
-      }
-    ],
-    "name": "claimTimedOutDraw",
-    "outputs": [],
-    "stateMutability": "nonpayable",
-    "type": "function"
-  },
-  {
-    "inputs": [
-      {
         "internalType": "uint256",
         "name": "tokenId",
         "type": "uint256"
@@ -1410,6 +1187,19 @@
         "internalType": "contract IEntropyV2",
         "name": "",
         "type": "address"
+      }
+    ],
+    "stateMutability": "view",
+    "type": "function"
+  },
+  {
+    "inputs": [],
+    "name": "entropyFee",
+    "outputs": [
+      {
+        "internalType": "uint256",
+        "name": "",
+        "type": "uint256"
       }
     ],
     "stateMutability": "view",
@@ -1484,11 +1274,6 @@
                 "internalType": "uint256[2][]",
                 "name": "awards",
                 "type": "uint256[2][]"
-              },
-              {
-                "internalType": "bool",
-                "name": "isEth",
-                "type": "bool"
               },
               {
                 "internalType": "address",
@@ -1599,11 +1384,6 @@
                 "type": "uint256[2][]"
               },
               {
-                "internalType": "bool",
-                "name": "isEth",
-                "type": "bool"
-              },
-              {
                 "internalType": "address",
                 "name": "creator",
                 "type": "address"
@@ -1683,17 +1463,49 @@
   {
     "inputs": [
       {
-        "internalType": "uint256",
-        "name": "tokenId",
-        "type": "uint256"
+        "internalType": "uint64",
+        "name": "sequenceNumber",
+        "type": "uint64"
       }
     ],
-    "name": "getPrizePool",
+    "name": "getRequest",
     "outputs": [
       {
-        "internalType": "uint256",
+        "components": [
+          {
+            "internalType": "uint256",
+            "name": "tokenId",
+            "type": "uint256"
+          },
+          {
+            "internalType": "address",
+            "name": "requester",
+            "type": "address"
+          },
+          {
+            "internalType": "uint64",
+            "name": "requestedAt",
+            "type": "uint64"
+          },
+          {
+            "internalType": "uint32",
+            "name": "itemCount",
+            "type": "uint32"
+          },
+          {
+            "internalType": "uint128",
+            "name": "paidFee",
+            "type": "uint128"
+          },
+          {
+            "internalType": "bool",
+            "name": "exists",
+            "type": "bool"
+          }
+        ],
+        "internalType": "struct IEntropyConsumerBase.Request",
         "name": "",
-        "type": "uint256"
+        "type": "tuple"
       }
     ],
     "stateMutability": "view",
@@ -1935,12 +1747,17 @@
           },
           {
             "internalType": "address",
-            "name": "owner",
+            "name": "requester",
             "type": "address"
           },
           {
+            "internalType": "uint64",
+            "name": "requestedAt",
+            "type": "uint64"
+          },
+          {
             "internalType": "uint32",
-            "name": "quantity",
+            "name": "itemCount",
             "type": "uint32"
           },
           {
@@ -1949,67 +1766,14 @@
             "type": "uint128"
           },
           {
-            "internalType": "uint64",
-            "name": "requestedAt",
-            "type": "uint64"
-          },
-          {
             "internalType": "bool",
             "name": "exists",
             "type": "bool"
           }
         ],
-        "internalType": "struct ScratchCard.PendingDraw",
+        "internalType": "struct IEntropyConsumerBase.Request",
         "name": "",
         "type": "tuple"
-      }
-    ],
-    "stateMutability": "view",
-    "type": "function"
-  },
-  {
-    "inputs": [
-      {
-        "internalType": "address",
-        "name": "",
-        "type": "address"
-      },
-      {
-        "internalType": "bool",
-        "name": "isEth",
-        "type": "bool"
-      }
-    ],
-    "name": "pendingPayoutCoinOf",
-    "outputs": [
-      {
-        "internalType": "address",
-        "name": "",
-        "type": "address"
-      }
-    ],
-    "stateMutability": "view",
-    "type": "function"
-  },
-  {
-    "inputs": [
-      {
-        "internalType": "address",
-        "name": "user",
-        "type": "address"
-      },
-      {
-        "internalType": "bool",
-        "name": "isEth",
-        "type": "bool"
-      }
-    ],
-    "name": "pendingPayoutOf",
-    "outputs": [
-      {
-        "internalType": "uint256",
-        "name": "",
-        "type": "uint256"
       }
     ],
     "stateMutability": "view",
@@ -2055,6 +1819,35 @@
   {
     "inputs": [
       {
+        "internalType": "uint64",
+        "name": "oldSequenceNumber",
+        "type": "uint64"
+      },
+      {
+        "internalType": "bytes32",
+        "name": "newUserRandomNumber",
+        "type": "bytes32"
+      },
+      {
+        "internalType": "uint256",
+        "name": "deadline",
+        "type": "uint256"
+      }
+    ],
+    "name": "retryRequest",
+    "outputs": [
+      {
+        "internalType": "uint64",
+        "name": "newSequenceNumber",
+        "type": "uint64"
+      }
+    ],
+    "stateMutability": "payable",
+    "type": "function"
+  },
+  {
+    "inputs": [
+      {
         "internalType": "bytes32",
         "name": "role",
         "type": "bytes32"
@@ -2068,19 +1861,6 @@
     "name": "revokeRole",
     "outputs": [],
     "stateMutability": "nonpayable",
-    "type": "function"
-  },
-  {
-    "inputs": [],
-    "name": "sellBenefitRate",
-    "outputs": [
-      {
-        "internalType": "uint16",
-        "name": "",
-        "type": "uint16"
-      }
-    ],
-    "stateMutability": "view",
     "type": "function"
   },
   {
