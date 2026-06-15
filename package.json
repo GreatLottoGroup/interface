@@ -11,7 +11,11 @@
     "test:run": "vitest run",
     "test:ui": "vitest --ui",
     "test:coverage": "vitest run --coverage",
-    "test:contract": "vitest run --config vitest.contract.config.js"
+    "test:contract": "vitest run --config vitest.contract.config.js",
+    "e2e": "playwright test",
+    "e2e:ui": "playwright test --ui",
+    "e2e:headed": "playwright test --headed",
+    "e2e:deploy": "node e2e/setup/deploy.js"
   },
   "dependencies": {
     "@emotion/cache": "^11.13.5",
@@ -41,6 +45,7 @@
     "wagmi": "^2.13.3"
   },
   "devDependencies": {
+    "@playwright/test": "^1.60.0",
     "@testing-library/jest-dom": "^6.6.3",
     "@testing-library/react": "^16.1.0",
     "@testing-library/user-event": "^14.5.2",

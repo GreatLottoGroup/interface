@@ -53,3 +53,9 @@ public/swe-worker*
 # foreign build / lock artifacts (project uses npm + hardhat, not pnpm/next)
 pnpm-lock.yaml
 pnpm-workspace.yaml
+
+# Playwright E2E
+/playwright-report/
+/test-results/
+/blob-report/
+/e2e/state/.anvil.pid

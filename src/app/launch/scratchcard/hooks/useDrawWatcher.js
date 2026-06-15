@@ -16,6 +16,13 @@ import ScratchCardABI from '@/abi/ScratchCard.json';
 
 export const STORAGE_PREFIX = 'scratchcard:pending:';
 
+// Product "drawn" event carrying the payout. The shared watcher pairs it to the fulfilled
+// seq by tx hash (both fire in the same Pyth-callback tx) so DrawProgress can show
+// result.bonus — the base RequestFulfilled event has no amount.
+const SCRATCHCARD_DRAWN_EVENT = (ScratchCardABI.abi || ScratchCardABI).find(
+    (x) => x.type === 'event' && x.name === 'ScratchCardDrawn',
+);
+
 export default function useDrawWatcher(opts = {}) {
     const { ScratchCardContractAddress, entropyAddress, entropyProvider } = useAddress();
     return sharedUseDrawWatcher({
@@ -26,6 +33,8 @@ export default function useDrawWatcher(opts = {}) {
         entropyAddress,
         entropyProvider,
         storagePrefix: STORAGE_PREFIX,
+        bonusEvent: SCRATCHCARD_DRAWN_EVENT,
+        bonusField: 'bonus',
         ...opts,
     });
 }

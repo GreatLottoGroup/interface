@@ -104,13 +104,15 @@ describe('AwardEditor — interaction', () => {
         expect(onChange).toHaveBeenCalledWith([{ prize: '20', count: '3' }])
     })
 
-    it('prize input strips non-numeric characters (allowing single decimal)', () => {
+    it('prize input strips to integer (whole tokens only — contract scales by decimals)', () => {
         const { onChange } = setup([{ prize: '', count: '' }])
         const prizeInput = screen.getByLabelText(/tier 1 prize/i)
         // Use fireEvent.change to set value directly; userEvent.type drives one
         // key at a time which doesn't accumulate when onChange is a non-stateful spy.
+        // Prize is integer-only now: a fractional entry would be silently floored at
+        // submit (issue/page.js toWhole), so the input drops the '.' and any letters.
         fireEvent.change(prizeInput, { target: { value: '12abc.5xyz' } })
-        expect(onChange).toHaveBeenCalledWith([{ prize: '12.5', count: '' }])
+        expect(onChange).toHaveBeenCalledWith([{ prize: '125', count: '' }])
     })
 
     it('count input strips non-digit characters (integer-only)', () => {

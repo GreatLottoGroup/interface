@@ -97,13 +97,14 @@ export default function ScratchCardIssue() {
 
     const { payExecute, isLoading: coinIsLoading, isPending: coinIsPending } = usePayCoin(payCoin, setPayCoin);
 
-    // pay-coin picker: only USDT/USDC for scratchcard (per plan §5.1 STEP 01)
-    const stableCoinList = useMemo(() => {
-        const stables = getCoinListByIsEth(false, CoinList);
-        return Object.fromEntries(
-            Object.entries(stables).filter(([k]) => ScratchCardPayCoins.includes(k)),
-        );
-    }, [CoinList]);
+    // pay-coin picker: scratchcard-allowed coins only. getCoinListByIsEth returns an ARRAY
+    // of coin names; CoinPicker also expects an array — so filter the names directly. (The
+    // previous Object.fromEntries/Object.entries wrapping keyed on array indices, producing
+    // an object that crashed CoinPicker's options.map.)
+    const stableCoinList = useMemo(
+        () => getCoinListByIsEth(false, CoinList).filter((name) => ScratchCardPayCoins.includes(name)),
+        [CoinList],
+    );
 
     const changeCoin = async (key) => {
         if (!key) {
@@ -202,19 +203,27 @@ export default function ScratchCardIssue() {
         }
         setActionLoading(true);
         try {
+            // The contract takes price & award prizes in WHOLE TOKEN units (it scales by
+            // 10**decimals internally via GreatLottoCoin.getAmount — see AwardUtils / PrizePool
+            // and the Foundry tests which issue with price=1, awards=[[10,1],[1,5]]). The form
+            // works in wei (priceUnits / awardsAsUnits) for display + stats, so convert back to
+            // whole tokens here. (Previously we sent wei, which the contract scaled a second
+            // time → ERC20InsufficientBalance from a ~10**decimals over-charge.)
+            const scale = 10n ** BigInt(decimals);
+            const toWhole = (wei) => BigInt(wei) / scale;
             const issueParam = {
                 name: name.trim(),
                 image: '',
                 description: description.trim(),
-                price: priceUnits,
+                price: toWhole(priceUnits),
                 quantity,
-                awards: normalizeAwards(awardsAsUnits),
+                awards: normalizeAwards(awardsAsUnits).map(([p, c]) => [toWhole(p), c]),
                 payToken: payCoin.address,
                 deadline: 0n, // overwritten by hook
             };
 
-            // ScratchCard prices are stored as token UNITS on-chain (decimals applied
-             // at issue time). Pass `asUnits: true` so payExecute doesn't double-parse.
+            // totalBonus is the wei amount actually pulled from the creator (== getAmount(sum of
+            // whole-token prizes) on-chain), so it stays in wei for the balance/allowance check.
             const tx = await payExecute(
                 () => issueScratchCard(issueParam),
                 () => issueScratchCardWithSign(issueParam, totalBonus),
@@ -286,10 +295,13 @@ export default function ScratchCardIssue() {
                         <label className="text-xs uppercase tracking-wider text-fg-muted">{t('labelPrice')}</label>
                         <input
                             type="text"
-                            inputMode="decimal"
+                            inputMode="numeric"
                             value={priceStr}
                             placeholder={t('placeholderPrice')}
-                            onChange={(e) => setPriceStr(e.target.value.replace(/[^0-9.]/g, ''))}
+                            // Whole tokens only — the contract stores price as an integer token
+                            // count (scaled by 10**decimals on-chain). Stripping '.' here prevents
+                            // a fractional entry being silently floored at submit (toWhole).
+                            onChange={(e) => setPriceStr(e.target.value.replace(/[^0-9]/g, ''))}
                             className={inputCls}
                         />
                         <span className="text-[0.7rem] text-fg-muted">{t('hintPricePerCard', { coin: payCoin?.name || '—' })}</span>

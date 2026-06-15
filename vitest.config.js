@@ -17,7 +17,7 @@ export default defineConfig({
     globals: true,
     setupFiles: ['./test/setup.js'],
     include: ['src/**/*.{test,spec}.{js,jsx}', 'test/**/*.{test,spec}.{js,jsx}'],
-    exclude: ['node_modules', '.next', 'out', 'test/contract/**'],
+    exclude: ['node_modules', '.next', 'out', 'test/contract/**', 'e2e/**'],
     coverage: {
       provider: 'v8',
       reporter: ['text', 'html', 'lcov'],

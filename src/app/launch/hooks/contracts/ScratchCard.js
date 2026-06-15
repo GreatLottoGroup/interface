@@ -39,6 +39,16 @@ export default function useScratchCard() {
     // cross-call into the NFT.
     const _abi = [...ScratchCardABI, ...ScratchCardNFTABI]
 
+    // Resolve a usable deadline. Pages pass `deadline: 0n` as a "backfill it" sentinel;
+    // `??` doesn't treat 0n as missing, so a literal 0 used to reach the contract and
+    // trigger DeadLineExpiredTransaction. Pick the first positive candidate, else fetch one.
+    const resolveDeadline = async (...cands) => {
+        for (const c of cands) {
+            try { if (c != null && BigInt(c) > 0n) return BigInt(c) } catch { /* not a number */ }
+        }
+        return getDeadline()
+    }
+
     // ============ Reads — single ============
 
     const getCardOverview = async (tokenId) =>
@@ -128,7 +138,7 @@ export default function useScratchCard() {
     // ============ Writes — Issue ============
 
     const issueScratchCard = async (issueParam) => {
-        const param = { ...issueParam, deadline: issueParam.deadline ?? (await getDeadline()) }
+        const param = { ...issueParam, deadline: await resolveDeadline(issueParam.deadline) }
         const [tx, status] = await write({
             account: accountAddress,
             address: ScratchCardContractAddress,
@@ -140,7 +150,7 @@ export default function useScratchCard() {
     }
 
     const issueScratchCardWithSign = async (issueParam, totalCost) => {
-        const deadline = issueParam.deadline ?? (await getDeadline())
+        const deadline = await resolveDeadline(issueParam.deadline)
         const sign = await permit.getSignMessage(
             issueParam.payToken,
             getApproveSpender(issueParam.payToken),
@@ -161,7 +171,7 @@ export default function useScratchCard() {
     // ============ Writes — Buy ============
 
     const buyScratchCard = async (buyParam) => {
-        const param = { ...buyParam, deadline: buyParam.deadline ?? (await getDeadline()) }
+        const param = { ...buyParam, deadline: await resolveDeadline(buyParam.deadline) }
         const [tx, status] = await write({
             account: accountAddress,
             address: ScratchCardContractAddress,
@@ -173,7 +183,7 @@ export default function useScratchCard() {
     }
 
     const buyScratchCardWithSign = async (buyParam, totalCost) => {
-        const deadline = buyParam.deadline ?? (await getDeadline())
+        const deadline = await resolveDeadline(buyParam.deadline)
         const sign = await permit.getSignMessage(
             buyParam.payToken,
             getApproveSpender(buyParam.payToken),
@@ -195,7 +205,7 @@ export default function useScratchCard() {
 
     const draw = async (tokenId, quantity, opts = {}) => {
         const userRandomNumber = opts.userRandomNumber ?? generateUserRandomNumber()
-        const deadline = opts.deadline ?? (await getDeadline())
+        const deadline = await resolveDeadline(opts.deadline)
         const fee = opts.fee ?? (await getEntropyFee())
         const value = opts.feeBudget ?? feeWithBuffer(fee)
 
@@ -212,7 +222,7 @@ export default function useScratchCard() {
 
     const buyAndDraw = async (buyParam, opts = {}) => {
         const userRandomNumber = opts.userRandomNumber ?? generateUserRandomNumber()
-        const deadline = opts.deadline ?? buyParam.deadline ?? (await getDeadline())
+        const deadline = await resolveDeadline(opts.deadline, buyParam.deadline)
         const fee = opts.fee ?? (await getEntropyFee())
         const value = opts.feeBudget ?? feeWithBuffer(fee)
 
@@ -229,7 +239,7 @@ export default function useScratchCard() {
 
     const buyAndDrawWithSign = async (buyParam, totalCost, opts = {}) => {
         const userRandomNumber = opts.userRandomNumber ?? generateUserRandomNumber()
-        const deadline = opts.deadline ?? buyParam.deadline ?? (await getDeadline())
+        const deadline = await resolveDeadline(opts.deadline, buyParam.deadline)
         const fee = opts.fee ?? (await getEntropyFee())
         const value = opts.feeBudget ?? feeWithBuffer(fee)
 

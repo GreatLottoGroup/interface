@@ -16,7 +16,8 @@ import useAddress from '@/launch/hooks/address';
 import useCoin from '@/launch/hooks/coin';
 import useScratchCard from '@/launch/hooks/contracts/ScratchCard';
 import useScratchCardNFT from '@/launch/hooks/contracts/ScratchCardNFT';
-import { formatAmount, MaxDrawQuantity, getTxUrl, getAddressUrl } from '@/launch/hooks/globalVars';
+import { formatAmount, MaxDrawQuantity, getTxUrl, getAddressUrl, getCoinListByIsEth, ScratchCardPayCoins } from '@/launch/hooks/globalVars';
+import CoinPicker from '@/launch/components/coinPicker';
 import { SetGlobalToastContext } from '@/launch/hooks/globalToastContext';
 
 import { getTransactionReceipt } from 'wagmi/actions';
@@ -123,42 +124,50 @@ function ScratchCardDetail() {
 
     const card = overview?.card;
     const status = card ? getCardStatus(card) : 'unknown';
-    const coinName = card ? (getTokenName(card.payToken) || (card.isEth ? 'ETH' : 'USD')) : '';
-    const decimals = card ? (getTokenDecimals(card.payToken) ?? STABLE_DECIMALS) : STABLE_DECIMALS;
+    // The buyer picks the pay coin (BuyParam.payToken is buyer-supplied; the Card struct does
+    // NOT carry a payToken — the issue-time token only funds the prize pool). So coin/decimals
+    // come from the selected payCoin, not the card.
+    const coinName = payCoin?.name || '';
+    const decimals = payCoin?.decimals ?? STABLE_DECIMALS;
+    // wei formatter — for on-chain wei amounts (allowance / balance / prizePool).
     const fmt = useCallback((units) => {
         if (units == null) return '—';
         try { return formatAmount(BigInt(units), decimals); } catch { return units.toString(); }
     }, [decimals]);
+    // whole-token formatter — card.price / awards / totalCost are stored as WHOLE TOKENS
+    // on-chain (the contract scales by 10**decimals internally), so scale up before formatting.
+    const fmtWhole = useCallback((whole) => {
+        if (whole == null) return '—';
+        try { return formatAmount(BigInt(whole) * (10n ** BigInt(decimals)), decimals); } catch { return String(whole); }
+    }, [decimals]);
 
     const { payExecute, updatePayCoin, isLoading: coinIsLoading, isPending: coinIsPending } = usePayCoin(payCoin, setPayCoin);
 
-    // Bind payCoin to the card's payToken once card loads, then fetch balance + allowance.
-    // The card determines the pay token (it's stored on-chain at issue time), so the buyer
-    // doesn't get to pick — they just need to approve / sign for that specific token.
-    useEffect(() => {
-        if (!card?.payToken || !accountAddress) {
-            setPayCoin({});
-            return;
-        }
-        const name = getTokenName(card.payToken);
-        if (!name || !CoinList[name]) {
-            setPayCoin({});
-            return;
-        }
-        let cancelled = false;
-        (async () => {
+    // Buyer-facing pay-coin picker (same allowed set as issue). The buyer chooses which coin to
+    // pay in; default to the first allowed coin once connected.
+    const buyCoinList = useMemo(
+        () => getCoinListByIsEth(false, CoinList).filter((name) => ScratchCardPayCoins.includes(name)),
+        [CoinList],
+    );
+    const changeCoin = async (key) => {
+        if (!key) { setPayCoin({}); return; }
+        const data = { ...CoinList[key], name: key };
+        if (data.address && accountAddress) {
             try {
-                const data = { ...CoinList[name], name };
-                data.allowance = await getAllowance(getApproveSpender(name), data.address);
+                data.allowance = await getAllowance(getApproveSpender(key), data.address);
                 data.balance = await getBalance(null, data.address);
-                if (!cancelled) setPayCoin(data);
-            } catch (e) {
-                if (!cancelled) setPayCoin({ ...CoinList[name], name });
-            }
-        })();
-        return () => { cancelled = true; };
+            } catch { /* keep name + address; balance/allowance fill on refresh */ }
+        }
+        setPayCoin(data);
+    };
+    useEffect(() => {
+        // Re-select on account / chain change so a stale (wrong-chain) token address is never
+        // carried over — mirrors the issue page's reset. A manual pick survives plain re-renders
+        // (deps are stable) but is intentionally reset when the chain or account changes.
+        if (!accountAddress) { setPayCoin({}); return; }
+        if (buyCoinList.length) changeCoin(buyCoinList[0]);
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [card?.payToken, accountAddress]);
+    }, [accountAddress, chainId, buyCoinList.length]);
 
     // ---- derived numbers ----
     const remaining   = overview?.remainingCards ?? 0n;
@@ -205,10 +214,13 @@ function ScratchCardDetail() {
     }, [watcher.watched, tokenId]);
 
     // ---- form validation ----
+    // totalCost is in WHOLE tokens (card.price is whole-token). totalCostWei is the actual
+    // amount pulled on-chain (contract scales via getAmount) — used for balance/allowance checks.
     const totalCost = useMemo(() => {
         if (!card) return 0n;
         return card.price * BigInt(Math.max(1, quantity));
     }, [card, quantity]);
+    const totalCostWei = useMemo(() => totalCost * (10n ** BigInt(decimals)), [totalCost, decimals]);
 
     // Two flavors: `disabledHard` (real blocker → red/yellow) vs `loadingSoft`
     // (transient → muted gray). Mixing them in the same yellow box made first
@@ -229,10 +241,10 @@ function ScratchCardDetail() {
     // `card.price` and `totalCost` are already in token units (decimals applied
     // at issue time), so payExecute is invoked with `asUnits: true`.
     const coinSnapshot = useMemo(() => ({
-        payToken: card?.payToken ?? null,
+        payToken: payCoin?.address ?? null,
         decimals,
         name: coinName,
-    }), [card?.payToken, decimals, coinName]);
+    }), [payCoin?.address, decimals, coinName]);
 
     const onBuy = async () => {
         if (buyDisabledReason) {
@@ -250,8 +262,8 @@ function ScratchCardDetail() {
             };
             const tx = await payExecute(
                 () => sc.buyScratchCard(buyParam),
-                () => sc.buyScratchCardWithSign(buyParam, totalCost),
-                totalCost,
+                () => sc.buyScratchCardWithSign(buyParam, totalCostWei),
+                totalCostWei,
                 { asUnits: true },
             );
             if (tx) {
@@ -290,8 +302,8 @@ function ScratchCardDetail() {
             };
             const result = await payExecute(
                 () => sc.buyAndDraw(buyParam, { fee: fee.fee, feeBudget: fee.withBuffer }),
-                () => sc.buyAndDrawWithSign(buyParam, totalCost, { fee: fee.fee, feeBudget: fee.withBuffer }),
-                totalCost,
+                () => sc.buyAndDrawWithSign(buyParam, totalCostWei, { fee: fee.fee, feeBudget: fee.withBuffer }),
+                totalCostWei,
                 { asUnits: true },
             );
             const tx = Array.isArray(result) ? result[0] : result;
@@ -443,7 +455,7 @@ function ScratchCardDetail() {
 
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
                 <Card title={card.name || t('explore.cardFallback', { tokenId })} subTitle={`#${tokenId.toString()}`}>
-                    <CardArtwork card={card} coinName={coinName} formatAmount={fmt} />
+                    <CardArtwork card={card} coinName={coinName} formatAmount={fmtWhole} />
                     {card.description && (
                         <p className="text-sm text-fg-secondary mt-3">{card.description}</p>
                     )}
@@ -468,6 +480,13 @@ function ScratchCardDetail() {
                     )}
 
                     <div className="flex items-center gap-3 mb-3">
+                        <span className="text-xs uppercase tracking-wider text-fg-muted w-20 shrink-0">{t('card.metricPayToken')}</span>
+                        <div className="flex-1 max-w-[200px]">
+                            <CoinPicker value={payCoin?.name || ''} options={buyCoinList} onChange={changeCoin} sheetTitle={t('card.metricPayToken')} />
+                        </div>
+                    </div>
+
+                    <div className="flex items-center gap-3 mb-3">
                         <span className="text-xs uppercase tracking-wider text-fg-muted w-20 shrink-0">{t('card.quantity')}</span>
                         <QuantityStepper value={quantity} onChange={setQuantity} max={Math.max(1, maxBuy)} />
                         <span className="text-xs text-fg-muted">{t('card.maxPerBuyAndDraw', { n: MaxDrawQuantity })}</span>
@@ -475,8 +494,8 @@ function ScratchCardDetail() {
 
                     <MetricList className="mb-4">
                         <Metric label={t('card.metricPayToken')}><span className="font-mono">{coinName || '—'}</span></Metric>
-                        <Metric label={t('card.metricUnitPrice')}><span className="font-mono">{fmt(card.price)} {coinName}</span></Metric>
-                        <Metric label={t('card.metricTotal')}><span className="font-mono">{fmt(totalCost)} {coinName}</span></Metric>
+                        <Metric label={t('card.metricUnitPrice')}><span className="font-mono">{fmtWhole(card.price)} {coinName}</span></Metric>
+                        <Metric label={t('card.metricTotal')}><span className="font-mono">{fmtWhole(totalCost)} {coinName}</span></Metric>
                         <Metric label={t('card.metricAllowance')}><span className="font-mono text-fg-muted">{payCoin?.allowance != null ? fmt(payCoin.allowance) : '—'}</span></Metric>
                         <Metric label={t('card.metricBalance')}><span className="font-mono text-fg-muted">{payCoin?.balance != null ? fmt(payCoin.balance) : '—'}</span></Metric>
                     </MetricList>
@@ -572,7 +591,7 @@ function ScratchCardDetail() {
                     emptyCount={emptyCount}
                     cardsRemaining={remaining}
                     awardRemaining={overview.awardRemaining}
-                    formatAmount={fmt}
+                    formatAmount={fmtWhole}
                 />
                 <div className="text-[0.7rem] text-fg-muted mt-3 leading-relaxed">
                     {t.rich('card.probabilityNote', {
@@ -592,6 +611,7 @@ function ScratchCardDetail() {
                         onForget={watcher.forget}
                         busy={isBusy || recoverBusy}
                         txExplorer={txExplorer}
+                        formatBonus={fmtWhole}
                     />
                 </Card>
             )}

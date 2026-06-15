@@ -75,10 +75,13 @@ export default function AwardEditor({ rows, onChange, quantity, coinName = '' })
                                     <td className="px-3 py-2">
                                         <input
                                             type="text"
-                                            inputMode="decimal"
+                                            inputMode="numeric"
                                             placeholder="e.g. 1000"
                                             value={row.prize}
-                                            onChange={(e) => setRow(i, { prize: digitsOnly(e.target.value) })}
+                                            // Whole tokens only — the contract stores award prizes as integer
+                                            // token counts (scaled on-chain), so a fractional prize would be
+                                            // silently floored at submit. Keep prize integer-only like count.
+                                            onChange={(e) => setRow(i, { prize: digitsOnly(e.target.value, true) })}
                                             className={inputCls}
                                             aria-label={`Tier ${i + 1} prize`}
                                         />

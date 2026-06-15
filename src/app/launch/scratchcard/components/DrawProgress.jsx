@@ -46,9 +46,9 @@ export default function DrawProgress({
     const meta = STATE_STYLES[status] ?? STATE_STYLES.unknown;
     const stateKey = STATE_KEYS[status] ?? 'unknown';
     const title = t(`drawProgress.${stateKey}.title`);
-    const body = stateKey === 'requested'
-        ? t('drawProgress.pending.body', { elapsed })
-        : t(`drawProgress.${stateKey}.body`);
+    // Always pass {elapsed}; messages that don't use it just ignore the value. (The i18n
+    // bundle keys the requested state as `pending.*`, so STATE_KEYS maps requested → pending.)
+    const body = t(`drawProgress.${stateKey}.body`, { elapsed });
 
     const coinName = entry?.coinName || '';
     const decimals = entry?.decimals;
@@ -149,9 +149,10 @@ export default function DrawProgress({
     );
 }
 
-/** Map watcher status → ScratchCard.drawProgress.* JSON sub-key. */
+/** Map watcher status → ScratchCard.drawProgress.* JSON sub-key.
+ *  'requested' has no own message bundle — it reuses 'pending.*' ("Awaiting Pyth callback"). */
 const STATE_KEYS = {
-    'requested':   'requested',
+    'requested':   'pending',
     'drawn':       'drawn',
     'recoverable': 'recoverable',
     'unknown':     'unknown',

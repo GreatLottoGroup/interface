@@ -33,6 +33,17 @@ export default function useGreatLotto() {
 
     const _abi = [...GreatLottoABI, ...GreatLottoCoinABI]
 
+    // Resolve a usable deadline. Callers (issue.js etc.) pass `deadline: 0n` as a
+    // "backfill it" sentinel; nullish-coalescing (`??`) does NOT treat 0n as missing,
+    // so a literal 0 used to slip through and trigger DeadLineExpiredTransaction. Pick
+    // the first positive candidate, else fetch a fresh deadline.
+    const resolveDeadline = async (...cands) => {
+        for (const c of cands) {
+            try { if (c != null && BigInt(c) > 0n) return BigInt(c) } catch { /* not a number */ }
+        }
+        return getDeadline()
+    }
+
     // ============ Reads ============
 
     /** quoteTicket(NumberParam{numbers, multiple}) → (totalCount, totalPrice). pure. */
@@ -63,7 +74,7 @@ export default function useGreatLotto() {
     // ============ Writes — issue (buy only) ============
 
     const issueTicket = async (issueParam) => {
-        const param = { ...issueParam, deadline: issueParam.deadline ?? (await getDeadline()) }
+        const param = { ...issueParam, deadline: await resolveDeadline(issueParam.deadline) }
         const [tx, status] = await write({
             account: accountAddress,
             address: GreatLottoContractAddress,
@@ -75,7 +86,7 @@ export default function useGreatLotto() {
     }
 
     const issueTicketWithSign = async (issueParam, totalCost) => {
-        const deadline = issueParam.deadline ?? (await getDeadline())
+        const deadline = await resolveDeadline(issueParam.deadline)
         const sign = await permit.getSignMessage(
             issueParam.token,
             getApproveSpender(issueParam.token),
@@ -97,7 +108,7 @@ export default function useGreatLotto() {
 
     const issueTicketAndDraw = async (issueParam, opts = {}) => {
         const userRandomNumber = opts.userRandomNumber ?? generateUserRandomNumber()
-        const deadline = opts.deadline ?? issueParam.deadline ?? (await getDeadline())
+        const deadline = await resolveDeadline(opts.deadline, issueParam.deadline)
         const fee = opts.fee ?? (await getEntropyFee())
         const value = opts.feeBudget ?? feeWithBuffer(fee)
         const [tx, status] = await write({
@@ -113,7 +124,7 @@ export default function useGreatLotto() {
 
     const issueTicketAndDrawWithSign = async (issueParam, totalCost, opts = {}) => {
         const userRandomNumber = opts.userRandomNumber ?? generateUserRandomNumber()
-        const deadline = opts.deadline ?? issueParam.deadline ?? (await getDeadline())
+        const deadline = await resolveDeadline(opts.deadline, issueParam.deadline)
         const fee = opts.fee ?? (await getEntropyFee())
         const value = opts.feeBudget ?? feeWithBuffer(fee)
         const sign = await permit.getSignMessage(

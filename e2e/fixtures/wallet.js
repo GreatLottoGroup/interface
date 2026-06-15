@@ -1,0 +1,112 @@
+// Playwright fixture that injects a headless EIP-1193 wallet backed by anvil.
+//
+// Why this shape:
+//  - anvil's dev account #0 is unlocked, so forwarding eth_sendTransaction to the node
+//    makes it sign + broadcast — no real MetaMask / private key handling in the browser.
+//  - RPC is forwarded through a Node-side exposeFunction, NOT fetched from the browser:
+//    `next dev` serves HTTPS, and a browser fetch to http://127.0.0.1:8545 is blocked as
+//    mixed content. The Node side has no such restriction.
+//  - The wallet is announced over EIP-6963 (and left on window.ethereum) so ConnectKit/wagmi
+//    discover it.
+//  - window.__E2E_ADDRESSES__ overrides the static address book for chain 31337 (see
+//    src/app/launch/hooks/address.js), wiring the UI to this run's deployed contracts + GLC.
+import { test as base, expect } from '@playwright/test'
+import { readFileSync } from 'node:fs'
+import { ANVIL_RPC, TEST_ACCOUNT } from '../setup/chain.js'
+import { ADDRESSES_PATH } from '../setup/deploy.js'
+
+const addresses = JSON.parse(readFileSync(ADDRESSES_PATH, 'utf8'))
+
+export const test = base.extend({
+  context: async ({ context }, use) => {
+    await context.exposeFunction('__anvilRpc', async (payload) => {
+      const res = await fetch(ANVIL_RPC, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify(payload),
+      })
+      const json = await res.json()
+      if (process.env.E2E_DEBUG && (payload.method === 'eth_sendTransaction' || payload.method === 'eth_estimateGas' || json.error)) {
+        console.log(`[rpc] ${payload.method}`, json.error ? `ERROR ${JSON.stringify(json.error)}` : `ok ${typeof json.result === 'string' ? json.result.slice(0, 14) : ''}`)
+      }
+      return json
+    })
+
+    await context.addInitScript(
+      ({ account, override }) => {
+        let id = 0
+        const listeners = {}
+        const provider = {
+          isMetaMask: true,
+          isConnected: () => true,
+          request: async ({ method, params }) => {
+            switch (method) {
+              case 'eth_requestAccounts':
+              case 'eth_accounts':
+                return [account]
+              case 'eth_chainId':
+                return '0x7a69' // 31337
+              case 'net_version':
+                return '31337'
+              case 'wallet_switchEthereumChain':
+              case 'wallet_addEthereumChain':
+                return null
+            }
+            const r = await window.__anvilRpc({ jsonrpc: '2.0', id: ++id, method, params: params || [] })
+            if (r.error) throw Object.assign(new Error(r.error.message), { code: r.error.code })
+            return r.result
+          },
+          on(event, cb) {
+            ;(listeners[event] ||= []).push(cb)
+            return provider
+          },
+          removeListener(event, cb) {
+            listeners[event] = (listeners[event] || []).filter((f) => f !== cb)
+            return provider
+          },
+        }
+        window.ethereum = provider
+
+        // EIP-6963 discovery
+        const info = {
+          uuid: '00000000-0000-0000-0000-0000000000e2',
+          name: 'E2E Wallet',
+          icon: 'data:image/svg+xml;base64,PHN2Zy8+',
+          rdns: 'dev.greatlotto.e2e',
+        }
+        const announce = () =>
+          window.dispatchEvent(
+            new CustomEvent('eip6963:announceProvider', { detail: Object.freeze({ info, provider }) }),
+          )
+        window.addEventListener('eip6963:requestProvider', announce)
+        announce()
+
+        // Override the static address book for 31337 with this run's deployment.
+        window.__E2E_ADDRESSES__ = override
+      },
+      {
+        account: TEST_ACCOUNT,
+        override: {
+          [addresses.chainId]: {
+            payToken: addresses.payToken,
+            contracts: addresses.contracts,
+            entropy: addresses.entropy,
+          },
+        },
+      },
+    )
+
+    await use(context)
+  },
+  page: async ({ page }, use) => {
+    // Opt-in browser log forwarding for debugging selector / revert issues.
+    if (process.env.E2E_DEBUG) {
+      page.on('console', (m) => console.log(`[browser:${m.type()}]`, m.text()))
+      page.on('pageerror', (e) => console.log('[pageerror]', e.message))
+    }
+    await use(page)
+  },
+})
+
+export { expect }
+export { addresses }

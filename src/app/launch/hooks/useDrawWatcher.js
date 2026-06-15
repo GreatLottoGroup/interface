@@ -46,6 +46,11 @@ export default function useDrawWatcher({
     timeoutFn = 'entropyTimeout',
     entropyAddress, entropyProvider,
     storagePrefix,
+    // Optional product-specific "drawn" event carrying the payout amount. The base
+    // RequestFulfilled event has no bonus; when a product passes its Drawn event +
+    // the amount field name, we pair it to the fulfilled seq by transaction hash
+    // (both are emitted in the same Pyth-callback tx) and expose result.bonus.
+    bonusEvent, bonusField,
     pollMs = DEFAULT_POLL_MS, enabled = true,
 } = {}) {
     const config = useConfig()
@@ -107,13 +112,13 @@ export default function useDrawWatcher({
                 timeoutS,
                 readRequest: (seq) => readContract(config, { address: contractAddress, abi, functionName: requestFn, args: [BigInt(seq)] }),
                 readPythStatus: (entry) => readPythCallbackStatus({ config, entropyAddress, entropyProvider: entry.entropyProvider || entropyProvider, seq: entry.seq }),
-                findFulfilledSeqs: (resolved) => findFulfilledSeqs({ config, chainId, contractAddress, resolved }),
+                findFulfilledSeqs: (resolved) => findFulfilledSeqs({ config, chainId, contractAddress, resolved, bonusEvent, bonusField }),
             })
             if (aliveRef.current && updates) setStatuses((prev) => ({ ...prev, ...updates }))
         } finally {
             pollingRef.current = false
         }
-    }, [active, config, contractAddress, abi, requestFn, entropyAddress, entropyProvider, chainId, timeoutS])
+    }, [active, config, contractAddress, abi, requestFn, entropyAddress, entropyProvider, chainId, timeoutS, bonusEvent, bonusField])
 
     // Interval poll. Fire immediately on mount / chain change.
     useEffect(() => {
@@ -156,9 +161,14 @@ async function readPythCallbackStatus({ config, entropyAddress, entropyProvider,
     }
 }
 
-/** Find which resolved seqs have a RequestFulfilled event (drawn confirmation). */
-async function findFulfilledSeqs({ config, chainId, contractAddress, resolved }) {
-    if (resolved.length === 0) return new Set()
+/**
+ * Find which resolved seqs have a RequestFulfilled event (drawn confirmation).
+ * Returns a Map<seqStr, { txHash, bonus? }>. When `bonusEvent`/`bonusField` are given,
+ * the product Drawn event in the SAME tx as RequestFulfilled is paired in to expose the
+ * payout amount (the base event has no bonus, and the product event has no indexed seq).
+ */
+async function findFulfilledSeqs({ config, chainId, contractAddress, resolved, bonusEvent, bonusField }) {
+    if (resolved.length === 0) return new Map()
     let fromBlock
     for (const e of resolved) {
         if (e.blockNumber == null) continue
@@ -168,7 +178,7 @@ async function findFulfilledSeqs({ config, chainId, contractAddress, resolved })
     try {
         // wagmi/actions has no getLogs; use the viem public client directly.
         const client = getPublicClient(config, { chainId })
-        if (!client) return new Set()
+        if (!client) return new Map()
         const logs = await client.getLogs({
             address: contractAddress,
             event: evtRequestFulfilled,
@@ -176,14 +186,38 @@ async function findFulfilledSeqs({ config, chainId, contractAddress, resolved })
             fromBlock: fromBlock ?? 'earliest',
             toBlock: 'latest',
         })
-        const set = new Set()
+        const seqToTx = new Map()
         for (const log of logs) {
             const s = log.args?.sequenceNumber?.toString?.()
-            if (s) set.add(s)
+            if (s) seqToTx.set(s, log.transactionHash)
         }
-        return set
+
+        // Optional: index the product Drawn event's amount by tx hash.
+        let txToBonus = null
+        if (bonusEvent && bonusField && seqToTx.size > 0) {
+            try {
+                const bonusLogs = await client.getLogs({
+                    address: contractAddress, event: bonusEvent,
+                    fromBlock: fromBlock ?? 'earliest', toBlock: 'latest',
+                })
+                txToBonus = new Map()
+                for (const bl of bonusLogs) {
+                    const v = bl.args?.[bonusField]
+                    if (v == null || !bl.transactionHash) continue
+                    // A tx may emit more than one Drawn (defensive) — sum them.
+                    txToBonus.set(bl.transactionHash, (txToBonus.get(bl.transactionHash) ?? 0n) + BigInt(v))
+                }
+            } catch { txToBonus = null }
+        }
+
+        const out = new Map()
+        for (const [s, txHash] of seqToTx) {
+            const bonus = txToBonus ? txToBonus.get(txHash) : undefined
+            out.set(s, bonus != null ? { txHash, bonus: bonus.toString() } : { txHash })
+        }
+        return out
     } catch {
-        return new Set()
+        return new Map()
     }
 }
 
@@ -233,9 +267,15 @@ export async function classifyEntries({ entries, timeoutS, now, readRequest, rea
         const fulfilled = await findFulfilledSeqs(resolved.map((r) => r.e))
         for (const r of resolved) {
             const s = r.e.seq
-            updates[s] = fulfilled.has(s)
-                ? { status: 'drawn', fine: 'drawn', tokenId: r.e.tokenId }
-                : { status: 'unknown', fine: 'unknown', tokenId: r.e.tokenId }
+            if (fulfilled.has(s)) {
+                // `.get?.` tolerates a plain Set injected by tests (drawn-only, no bonus).
+                const bonus = fulfilled.get?.(s)?.bonus
+                updates[s] = bonus != null
+                    ? { status: 'drawn', fine: 'drawn', tokenId: r.e.tokenId, bonus }
+                    : { status: 'drawn', fine: 'drawn', tokenId: r.e.tokenId }
+            } else {
+                updates[s] = { status: 'unknown', fine: 'unknown', tokenId: r.e.tokenId }
+            }
         }
     }
 

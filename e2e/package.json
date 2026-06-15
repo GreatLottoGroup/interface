@@ -1,0 +1,4 @@
+{
+  "//": "Local ESM marker so e2e/* scripts run as ES modules under the CJS interface package. Not published.",
+  "type": "module"
+}

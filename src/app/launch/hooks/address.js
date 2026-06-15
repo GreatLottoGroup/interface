@@ -20,7 +20,20 @@ export default function useAddress() {
 
     const chainId = useChainId()
 
-    const addressPackage = AddressPackages[chainId] ?? EMPTY_PACKAGE
+    const staticPackage = AddressPackages[chainId] ?? EMPTY_PACKAGE
+    // E2E-only override: tests inject window.__E2E_ADDRESSES__ to point the UI at a freshly
+    // deployed local chain. Undefined in production builds, so behavior is unchanged there.
+    const e2eOverride =
+        (typeof globalThis !== 'undefined' && globalThis.__E2E_ADDRESSES__ && globalThis.__E2E_ADDRESSES__[chainId]) || null
+    const addressPackage = e2eOverride
+        ? {
+              ...staticPackage,
+              ...e2eOverride,
+              payToken: { ...staticPackage.payToken, ...e2eOverride.payToken },
+              contracts: { ...staticPackage.contracts, ...e2eOverride.contracts },
+              entropy: { ...staticPackage.entropy, ...e2eOverride.entropy },
+          }
+        : staticPackage
     const entropy = addressPackage.entropy ?? EMPTY_PACKAGE.entropy
 
     const _coinList = {
