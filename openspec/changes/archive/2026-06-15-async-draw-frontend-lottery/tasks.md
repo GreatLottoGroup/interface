@@ -7,7 +7,7 @@
 ## 2. 去服务端 + 全局清理
 
 - [x] 2.1 删 `hooks/targetBlock.js`；`.env*` 删 `NEXT_PUBLIC_SERVER_URL`
-- [ ] 2.2 `globalVars.js`：删 `ServerUrl/IssueInterval/BlockPeriods/getBlockTime`（保留 `PerBlockTime`，deadline 用）；`CoinList` 收窄 USDT/USDC/GLC
+- [x] 2.2 `globalVars.js`：删 `ServerUrl/IssueInterval/BlockPeriods/getBlockTime`（保留 `PerBlockTime`，deadline 用）；`CoinList` 收窄到 **GLC + USDC**（用户决策：USDT/DAI + GLETH/WETH ETH 轨全清；`ScratchCardPayCoins → ['USDC']`；同时删 `GreatEthDecimals`/`InvestmentMinDepositAssetsByEth` 残留）
 - [x] 2.3 `address.json`：删 `payToken.DAI/WETH`、`GreatEth/InvestmentEth/GuaranteePool` 地址键（payToken 收窄为 USDC；同步补 `ScratchCardPrizePoolContractAddress` 全链 + 填入各测试网/主网 Pyth entropy 地址；address.test.jsx 3 处过期断言已对齐）
 
 ## 3. 购票页 `/issue`
@@ -33,12 +33,12 @@
 
 ## 7. i18n
 
-- [ ] 7.1 `messages/*.json`(7 语言)：`lottery.draw.*` 重写、`lottery.issue.*` 删 periods/targetBlock 键、`management.reward.*` 删；新增即开/恢复文案全语言补齐
+- [ ] 7.1 `messages/*.json`(7 语言)：`lottery.draw.*` 重写、`lottery.issue.*` 删 periods/targetBlock 键、`management.reward.*` 删；新增即开/恢复文案全语言补齐 — **暂缓（用户决策），移交协调文档「待办（部署期/收尾）」**
 
 ## 8. 测试与验收
 
 - [x] 8.1 hook 单测：`issueTicketAndDraw` value 拼装、`requestDraw`/`retryRequest` 含 userRandom、`claimDebt`/`claimPayout`、池子读数
-- [ ] 8.2 组件测：issue 立即开奖开关分支、mine 按 drawState 渲染、PayCoin 不暴露 DAI/WETH/GLETH
+- [x] 8.2 组件测：PayCoin 不暴露 DAI/WETH/GLETH（`payCoin.test.jsx`，断言 `getCoinListByIsEth(false, CoinList)` 仅 GLC+USDC、`(true)→[]`）。**issue 立即开奖分支 / mine 按 drawState 渲染的「组件渲染」测试暂缓** — 需 import JSX-in-`.js` 组件，当前 vitest 配置无法转换（强行改 esbuild loader 会级联打到 `.tsx`/`.jsx`，属应单独审慎决定的工作区级测试配置变更）；其底层合约调用拼装已由 `GreatLotto.test.jsx` 覆盖。移交协调文档「待办」。
 - [x] 8.3 全站 `grep` 无 `ServerUrl`/`targetBlock`/`getTicketsByTargetNumber`/ETH 轨道残留
 - [x] 8.4 `pnpm test:run` 全套绿
 - [x] 8.5 `npx openspec validate async-draw-frontend-lottery --strict`

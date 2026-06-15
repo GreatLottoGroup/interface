@@ -4,34 +4,27 @@ import { useState, useEffect } from 'react'
 import { useAccount } from 'wagmi'
 
 import Card from '@/launch/components/card'
-import { glc, gleth, address, rate } from '@/launch/components/coinShow'
+import { glc, address, rate } from '@/launch/components/coinShow'
 import { cn } from '@/lib/cn'
 
-export default function BeneficiaryList({ poolBalance, poolBalanceByEth, isEth, useGovCoin, finalBenefitAddress }) {
+// Single-track GLC — the ETH (GLETH) beneficiary column has been removed.
+export default function BeneficiaryList({ poolBalance, useGovCoin, finalBenefitAddress }) {
 
     const { address: accountAddress } = useAccount();
 
-    const [benefitList,      setBenefitList]      = useState([]);
-    const [benefitListByEth, setBenefitListByEth] = useState([]);
+    const [benefitList, setBenefitList] = useState([]);
 
     const { getBeneficiaryListData } = useGovCoin();
 
     const refreshBenefitList = async () => {
         const list = await getBeneficiaryListData(poolBalance, finalBenefitAddress);
         setBenefitList(list);
-
-        if (poolBalanceByEth && poolBalanceByEth > 0n) {
-            const listByEth = await getBeneficiaryListData(poolBalance, finalBenefitAddress);
-            setBenefitListByEth(listByEth);
-        }
     };
 
     useEffect(() => {
         refreshBenefitList();
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [accountAddress, poolBalance]);
-
-    const showEth = poolBalanceByEth && poolBalanceByEth > 0n;
 
     return (
         <Card title="Beneficiary List" reload={refreshBenefitList}>
@@ -42,15 +35,12 @@ export default function BeneficiaryList({ poolBalance, poolBalanceByEth, isEth, 
                             <th className="text-left text-xs font-medium text-fg-muted uppercase tracking-wider px-2 py-2">Address</th>
                             <th className="text-left text-xs font-medium text-fg-muted uppercase tracking-wider px-2 py-2">Rate</th>
                             <th className="text-left text-xs font-medium text-fg-muted uppercase tracking-wider px-2 py-2">Amount</th>
-                            {showEth && (
-                                <th className="text-left text-xs font-medium text-fg-muted uppercase tracking-wider px-2 py-2">Amount (Eth)</th>
-                            )}
                         </tr>
                     </thead>
                     <tbody>
                         {benefitList.length === 0 && (
                             <tr>
-                                <td colSpan={showEth ? 4 : 3} className="px-2 py-4 text-center text-fg-muted">No beneficiaries</td>
+                                <td colSpan={3} className="px-2 py-4 text-center text-fg-muted">No beneficiaries</td>
                             </tr>
                         )}
                         {benefitList.map((item, i) => (
@@ -67,11 +57,8 @@ export default function BeneficiaryList({ poolBalance, poolBalanceByEth, isEth, 
                                     ) : rate(Number(item.rate) / 10 ** 8)}
                                 </td>
                                 <td className="px-2 py-2">
-                                    {isEth ? gleth(item.amount) : glc(item.amount)}
+                                    {glc(item.amount)}
                                 </td>
-                                {showEth && (
-                                    <td className="px-2 py-2">{gleth(benefitListByEth[i]?.amount)}</td>
-                                )}
                             </tr>
                         ))}
                     </tbody>

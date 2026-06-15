@@ -11,7 +11,7 @@ import { SetGlobalToastContext } from '@/launch/hooks/globalToastContext';
 
 import Card from '@/launch/components/card';
 import Metric, { MetricList } from '@/launch/components/metric';
-import { coinShow, glc, gleth } from '@/launch/components/coinShow';
+import { coinShow, glc } from '@/launch/components/coinShow';
 import { Button } from '@/components/ui/button';
 
 function BalanceRow({ name, balance }) {
@@ -33,7 +33,7 @@ export default function BalancePage() {
     const setGlobalToast = useContext(SetGlobalToastContext);
 
     const [walletBalances, setWalletBalances] = useState({});
-    const [daoPool, setDaoPool] = useState({ erc20: 0n, eth: 0n });
+    const [daoPool, setDaoPool] = useState({ erc20: 0n });
     const mountedRef = useRef(true);
 
     const tokenNames = Object.keys(CoinList).filter((n) => CoinList[n].address);
@@ -50,9 +50,8 @@ export default function BalancePage() {
 
             if (addressPackage?.contracts?.DaoBenefitPoolContractAddress) {
                 const erc20 = await getPoolBalance(false).catch(() => 0n);
-                const eth = await getPoolBalance(true).catch(() => 0n);
                 if (!mountedRef.current) return;
-                setDaoPool({ erc20, eth });
+                setDaoPool({ erc20 });
             }
         } catch (e) {
             if (!mountedRef.current) return;
@@ -93,11 +92,6 @@ export default function BalancePage() {
                         <Metric label="DAO benefit pool · GLC">
                             <span className="font-mono text-sm tabular-nums text-fg">
                                 {glc(daoPool.erc20, true)}
-                            </span>
-                        </Metric>
-                        <Metric label="DAO benefit pool · GLETH">
-                            <span className="font-mono text-sm tabular-nums text-fg">
-                                {gleth(daoPool.eth, true)}
                             </span>
                         </Metric>
                     </MetricList>

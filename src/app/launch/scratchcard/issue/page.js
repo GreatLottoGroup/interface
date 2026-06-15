@@ -25,7 +25,7 @@ import CardArtwork from '@/launch/scratchcard/components/CardArtwork';
 
 import { calcStats, validateAwards, normalizeAwards, getTotalBonus } from '@/launch/scratchcard/lib/awards';
 
-const STABLE_DECIMALS = 6; // USDT/USDC default
+const STABLE_DECIMALS = 6; // USDC default
 
 function StepHeader({ index, title, subtitle, right, stepLabel = 'STEP' }) {
     return (
@@ -84,7 +84,7 @@ export default function ScratchCardIssue() {
     const { address: accountAddress } = useAccount();
     const chainId = useChainId();
     const config = useConfig();
-    const { ScratchCardContractAddress, CoinList, getApproveSpender, getIsEthCoin } = useAddress();
+    const { ScratchCardContractAddress, CoinList, getApproveSpender } = useAddress();
     const { getAllowance, getBalance } = useCoin();
     const setGlobalToast = useContext(SetGlobalToastContext);
 

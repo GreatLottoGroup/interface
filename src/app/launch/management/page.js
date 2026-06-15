@@ -14,10 +14,7 @@ export default function Management() {
                 <div className="flex flex-col gap-4">
                     <DaoManagement />
                     <NftManagement />
-                    <GreatCoin title="GreatLotto Coin Recover" isEth={false}>
-                        <CoinManagement />
-                    </GreatCoin>
-                    <GreatCoin title="GreatLotto Eth Coin Recover" isEth={true}>
+                    <GreatCoin title="GreatLotto Coin Recover">
                         <CoinManagement />
                     </GreatCoin>
                 </div>

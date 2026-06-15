@@ -3,7 +3,7 @@
 import { useState, useEffect, useRef, useContext } from 'react'
 import { useAccount } from 'wagmi'
 
-import { InvestmentMinDepositAssets, InvestmentMinDepositAssetsByEth } from '@/launch/hooks/globalVars'
+import { InvestmentMinDepositAssets } from '@/launch/hooks/globalVars'
 import usePrizePool from '@/launch/hooks/contracts/PrizePool'
 import useInvestmentCoinBase from '@/launch/hooks/contracts/base/InvestmentCoinBase'
 import useAddress from '@/launch/hooks/address'
@@ -15,7 +15,7 @@ import Select from '@/components/ui/select'
 import { SetGlobalToastContext } from '@/launch/hooks/globalToastContext'
 
 import { PayCoin, usePayCoin } from '@/launch/lottery/issue/components/payCoin'
-import { glic, usd, glieth, eth } from '@/launch/components/coinShow'
+import { glic, usd } from '@/launch/components/coinShow'
 import { cn } from '@/lib/cn'
 
 const inputCls = cn(
@@ -25,12 +25,13 @@ const inputCls = cn(
     'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-cyan'
 );
 
-export default function Deposit({ isEth, setCurrentBlock }) {
+// Single-track GLC investment — the ETH investment vault has been removed.
+export default function Deposit({ setCurrentBlock }) {
     const { address: accountAddress } = useAccount();
     const setGlobalToast = useContext(SetGlobalToastContext);
 
-    const { InvestmentCoinContractAddress, InvestmentEthContractAddress } = useAddress();
-    const coinAddr = isEth ? InvestmentEthContractAddress : InvestmentCoinContractAddress;
+    const { InvestmentCoinContractAddress } = useAddress();
+    const coinAddr = InvestmentCoinContractAddress;
 
     const [prizeByAssets, setPrizeByAssets] = useState(0);
     const [prizeByShare,  setPrizeByShare]  = useState(0);
@@ -81,7 +82,7 @@ export default function Deposit({ isEth, setCurrentBlock }) {
     };
 
     const depositExecute = async () => {
-        const _min = isEth ? InvestmentMinDepositAssetsByEth : InvestmentMinDepositAssets;
+        const _min = InvestmentMinDepositAssets;
         let depositTx;
         if (depositAssets >= _min && depositAssets <= Number(maxAssets) && payCoin?.name) {
             depositTx = await payExecute(
@@ -105,13 +106,13 @@ export default function Deposit({ isEth, setCurrentBlock }) {
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [accountAddress]);
 
-    const fmtAssets = (v) => isEth ? eth(v, true) : usd(v, true);
-    const fmtShares = (v) => isEth ? glieth(v, true) : glic(v, true);
-    const denomShares = isEth ? 'GLIETH' : 'GLIC';
-    const denomAssets = isEth ? 'ETH' : 'USD';
+    const fmtAssets = (v) => usd(v, true);
+    const fmtShares = (v) => glic(v, true);
+    const denomShares = 'GLIC';
+    const denomAssets = 'USD';
 
     return (
-        <Card title={'Deposit · ' + (isEth ? 'Eth Coin' : 'Standard Coin')} reload={initData}>
+        <Card title="Deposit · Standard Coin" reload={initData}>
             <div className="flex flex-col gap-4">
                 <MetricList>
                     <Metric label="Max Deposit">
@@ -127,7 +128,7 @@ export default function Deposit({ isEth, setCurrentBlock }) {
                     </Metric>
                 </MetricList>
 
-                <PayCoin payCoin={payCoin} setPayCoin={setPayCoin} isEth={isEth} setCurrentBlock={setCurrentBlock} />
+                <PayCoin payCoin={payCoin} setPayCoin={setPayCoin} setCurrentBlock={setCurrentBlock} />
 
                 <div className="flex flex-col gap-2">
                     <span className="text-xs uppercase tracking-wider text-fg-muted">Deposit amount</span>

@@ -20,18 +20,16 @@ import useInvestmentBenefitPool from '@/launch/hooks/contracts/InvestmentBenefit
 function InvestmentColumn({ currentBlock, setCurrentBlock, poolBalance, setPoolBalance, daoBenefitPoolAddr }) {
     return (
         <div className="flex flex-col gap-4">
-            <MyInvestmentCoin isEth={false} currentBlock={currentBlock} />
+            <MyInvestmentCoin currentBlock={currentBlock} />
             <BenefitPool
                 poolBalance={poolBalance}
                 setPoolBalance={setPoolBalance}
-                isEth={false}
                 useBenefitPool={useInvestmentBenefitPool}
             />
-            <Deposit isEth={false} setCurrentBlock={setCurrentBlock} />
-            <Redeem isEth={false} setCurrentBlock={setCurrentBlock} />
+            <Deposit setCurrentBlock={setCurrentBlock} />
+            <Redeem setCurrentBlock={setCurrentBlock} />
             <BeneficiaryList
                 poolBalance={poolBalance}
-                isEth={false}
                 useGovCoin={useInvestmentCoin}
                 finalBenefitAddress={daoBenefitPoolAddr}
                 currentBlock={currentBlock}

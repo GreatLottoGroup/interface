@@ -11,8 +11,7 @@ import useDaoCoin from '@/launch/hooks/contracts/DaoCoin'
 import useDaoBenefitPool from '@/launch/hooks/contracts/DaoBenefitPool'
 
 export default function Dao() {
-    const [poolBalance,      setPoolBalance]      = useState(0n);
-    const [poolBalanceByEth, setPoolBalanceByEth] = useState(0n);
+    const [poolBalance, setPoolBalance] = useState(0n);
 
     return (
         <div className="py-2 flex flex-col gap-4">
@@ -21,19 +20,11 @@ export default function Dao() {
                 <BenefitPool
                     poolBalance={poolBalance}
                     setPoolBalance={setPoolBalance}
-                    isEth={false}
-                    useBenefitPool={useDaoBenefitPool}
-                />
-                <BenefitPool
-                    poolBalance={poolBalanceByEth}
-                    setPoolBalance={setPoolBalanceByEth}
-                    isEth={true}
                     useBenefitPool={useDaoBenefitPool}
                 />
             </div>
             <BeneficiaryList
                 poolBalance={poolBalance}
-                poolBalanceByEth={poolBalanceByEth}
                 useGovCoin={useDaoCoin}
                 finalBenefitAddress={FinalBenefitAddress}
             />

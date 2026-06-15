@@ -10,11 +10,12 @@ import useEstimateCost from '@/launch/hooks/estimateCost'
 import Card from '@/launch/components/card'
 import WriteBtn from '@/launch/components/writeBtn'
 import Metric, { MetricList } from '@/launch/components/metric'
-import { glc, gleth, eth, usd, rate } from '@/launch/components/coinShow'
+import { glc, usd, rate } from '@/launch/components/coinShow'
 
-export default function BenefitPool({ poolBalance, setPoolBalance, isEth, useBenefitPool }) {
+// Single-track GLC benefit pool — the ETH (GLETH) pool has been removed.
+export default function BenefitPool({ poolBalance, setPoolBalance, useBenefitPool }) {
 
-    const minBenefitBalance = isEth ? parseAmount(10) : parseAmount(10000);
+    const minBenefitBalance = parseAmount(10000);
 
     const { address: accountAddress } = useAccount();
     const {
@@ -28,15 +29,15 @@ export default function BenefitPool({ poolBalance, setPoolBalance, isEth, useBen
     const [gasCost,        setGasCost]        = useState(0);
 
     const refreshExecutorReward = async () => {
-        const [reward]              = await getExecutorReward(isEth);
-        const [cost, , _gasCost]    = await getExecutorCost(isEth);
+        const [reward]              = await getExecutorReward(false);
+        const [cost, , _gasCost]    = await getExecutorCost(false);
         setExecutorReward(reward);
         setExecutorCost(cost);
         setGasCost(_gasCost);
     };
 
     const refreshPoolBalance = async () => {
-        const balance = await getPoolBalance(isEth);
+        const balance = await getPoolBalance(false);
         setPoolBalance(balance);
         if (balance >= minBenefitBalance) {
             await refreshExecutorReward();
@@ -45,7 +46,7 @@ export default function BenefitPool({ poolBalance, setPoolBalance, isEth, useBen
     };
 
     const executeShareBenefit = async () => {
-        const tx = await executeBenefit(isEth, gasCost);
+        const tx = await executeBenefit(false, gasCost);
         if (tx) refreshPoolBalance();
     };
 
@@ -57,20 +58,20 @@ export default function BenefitPool({ poolBalance, setPoolBalance, isEth, useBen
     const isExecutable = poolBalance && poolBalance >= minBenefitBalance;
 
     return (
-        <Card title={'Benefit Pool · ' + (isEth ? 'Eth Coin' : 'Standard Coin')} reload={refreshPoolBalance}>
+        <Card title="Benefit Pool · Standard Coin" reload={refreshPoolBalance}>
             <div className="flex flex-col gap-3">
                 <MetricList>
                     <Metric label="Balance">
-                        {isEth ? gleth(poolBalance) : glc(poolBalance)}
+                        {glc(poolBalance)}
                     </Metric>
                     {isExecutable && (
                         <>
                             <Metric label="Executor Cost ≈">
-                                {isEth ? eth(executorCost) : usd(executorCost)}
+                                {usd(executorCost)}
                             </Metric>
                             <Metric label="Executor Reward ≈">
                                 <span className="inline-flex items-center gap-2">
-                                    {isEth ? gleth(executorReward) : glc(executorReward)}
+                                    {glc(executorReward)}
                                     <span className="text-xs">{rate('+ ' + getRewardGap(executorReward, executorCost))}</span>
                                 </span>
                             </Metric>

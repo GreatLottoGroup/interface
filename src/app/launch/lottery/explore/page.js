@@ -11,7 +11,7 @@ export default function Explore() {
                 <PrizePool />
             </div>
             <div className="flex flex-col gap-4">
-                <GreatCoin isEth={false} />
+                <GreatCoin />
             </div>
         </div>
     );

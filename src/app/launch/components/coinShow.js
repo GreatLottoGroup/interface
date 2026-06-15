@@ -83,16 +83,10 @@ const _coinShow = (value, isFormat, fixed, coinName, tint, coinIcon, coinAddr, i
 };
 
 const usd     = (value, isFormat) => amount(value, isFormat, '$');
-const eth     = (value, isFormat) => _coinShow(value, isFormat, 5, 'ETH', 'dark');
-const dai     = (value, isFormat, coinAddr) => _coinShow(value, isFormat, 2, 'DAI',    'warning', null, coinAddr);
-const usdt    = (value, isFormat, coinAddr) => _coinShow(value, isFormat, 2, 'USDT',   'success', null, coinAddr);
 const usdc    = (value, isFormat, coinAddr) => _coinShow(value, isFormat, 2, 'USDC',   'primary', null, coinAddr);
-const weth    = (value, isFormat, coinAddr) => _coinShow(value, isFormat, 5, 'WETH',   'danger',  null, coinAddr);
 const glc     = (value, isFormat, coinAddr) => _coinShow(value, isFormat, 2, 'GLC',    'info',    null, coinAddr);
-const gleth   = (value, isFormat, coinAddr) => _coinShow(value, isFormat, 5, 'GLETH',  'info',    null, coinAddr);
 const gldc    = (value, isFormat, coinAddr) => _coinShow(value, isFormat, 2, 'GLDC',   'warning',  null, coinAddr);
 const glic    = (value, isFormat, coinAddr) => _coinShow(value, isFormat, 2, 'GLIC',   'warning',  null, coinAddr);
-const glieth  = (value, isFormat, coinAddr) => _coinShow(value, isFormat, 5, 'GLIETH', 'warning',  null, coinAddr);
 
 const amount = (value, isFormat, coinName, info) => {
     if (coinName) {
@@ -106,11 +100,7 @@ const gwei = (value) => amount(formatAmount(value, 9), true, 'Gwei');
 
 const coinShow = (coinName, value, isFormat, coinAddr) => {
     switch (coinName) {
-        case 'DAI':    return dai(value, isFormat, coinAddr);
         case 'USDC':   return usdc(value, isFormat, coinAddr);
-        case 'USDT':   return usdt(value, isFormat, coinAddr);
-        case 'WETH':   return weth(value, isFormat, coinAddr);
-        case 'GLETH':  return gleth(value, isFormat, coinAddr);
         case 'GLC':    return glc(value, isFormat, coinAddr);
         default:       return amount(value, isFormat, coinName);
     }
@@ -141,8 +131,8 @@ const coinIcon = (coinName) => {
 };
 
 export {
-    dai, usdt, usdc, glc, gldc, glic, glieth,
-    usd, eth, gwei, weth, gleth,
+    usdc, glc, gldc, glic,
+    usd, gwei,
     amount, rate, coinShow, address,
     coinIcon,
 };

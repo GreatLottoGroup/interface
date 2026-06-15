@@ -41,7 +41,7 @@ export default function MyCoinBase({ children }) {
 
         const cList = {};
         for (const coin of coinList) {
-            if (coin !== 'GLC' && coin !== 'GLETH') {
+            if (coin !== 'GLC') {
                 cList[coin] = await getBalance(coinAddr, CoinList[coin].address);
             }
         }

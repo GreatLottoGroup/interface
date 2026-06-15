@@ -11,7 +11,6 @@ const RedCount = 1;
 const PricePerCount = 1n;
 
 const GreatCoinDecimals = 18
-const GreatEthDecimals = 18
 const DaoCoinDecimals = 18
 const InvestmentCoinDecimals = 18
 
@@ -19,7 +18,6 @@ const DaoCoinMaxSupply = 10n ** 8n * 10n ** 18n
 const InvestmentCoinMaxSupply = 10n ** 8n * 10n ** 18n
 
 const InvestmentMinDepositAssets = 10000
-const InvestmentMinDepositAssetsByEth = 10
 const InvestmentMinRedeemShares = 10000
 
 const ExecutorRewardSaveRate = 1n
@@ -37,7 +35,7 @@ const chains = {
 // ScratchCard 相关常量
 const MaxAwardLevels = 32           // 与合约 AwardUtils.MAX_AWARD_TIERS 对齐
 const MaxDrawQuantity = 10          // 与合约 ScratchCard.MAX_DRAW_QUANTITY 对齐
-const ScratchCardPayCoins = ['USDT', 'USDC']  // MVP 仅支持稳定币
+const ScratchCardPayCoins = ['USDC']  // 仅支持 USDC（USDT/DAI/ETH 轨已下线）
 const EntropyFeeBufferRate = 1.2    // entropy fee 显示缓冲倍数
 const CardArtAspectRatio = '5:3'    // 卡面长宽比（SVG viewBox）
 
@@ -79,37 +77,20 @@ const OwnerAddress = process.env.NEXT_PUBLIC_OWNER_ADDRESS
 const FinalBenefitAddress = process.env.NEXT_PUBLIC_BENEFIT_ADDRESS
 
 
+// 全局只支持 GLC + USDC（USDT/DAI 稳定币与 GLETH/WETH ETH 轨已从共享层下线）。
 const CoinList = {
     'GLC': {
         decimals: GreatCoinDecimals,
         isPermit: true
     },
-    'GLETH': {
-        decimals: GreatEthDecimals,
-        isPermit: true,
-        isEth: true
-    },
-    'DAI': {
-        decimals: 18,
-        isPermit: true,
-        icon: '/MCDDai_32.webp'
-    },
     'USDC': {
         decimals: 6,
         isPermit: true,
         icon: '/centre-usdc_28.webp'
-    },
-    'USDT': {
-        decimals: 6,
-        icon: '/tethernew_32.webp'
-    },
-    'WETH': {
-        decimals: 18,
-        isEth: true,
-        icon: '/weth_28.webp'
     }
 }
 
+// 保留 helper：无 isEth 币后 (true)→[]、(false)→['GLC','USDC']，调用方自然退化为单轨。
 const getCoinListByIsEth = (isEthCoin, _CoinList) => {
     let list = [];
     for (const key in _CoinList) {
@@ -231,7 +212,6 @@ export  {
     InvestmentCoinMaxSupply,
 
     InvestmentMinDepositAssets,
-    InvestmentMinDepositAssetsByEth,
     InvestmentMinRedeemShares,
 
     errorHandle,

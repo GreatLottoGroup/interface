@@ -8,13 +8,14 @@ import useInvestmentCoinBase from '@/launch/hooks/contracts/base/InvestmentCoinB
 
 import Card from '@/launch/components/card'
 import Metric, { MetricList } from '@/launch/components/metric'
-import { glic, glieth, rate } from '@/launch/components/coinShow'
+import { glic, rate } from '@/launch/components/coinShow'
 
-export default function MyInvestmentCoin({ isEth, children }) {
+// Single-track GLC investment — the ETH investment vault has been removed.
+export default function MyInvestmentCoin({ children }) {
 
     const { address: accountAddress } = useAccount();
-    const { InvestmentCoinContractAddress, InvestmentEthContractAddress } = useAddress();
-    const coinAddr = isEth ? InvestmentEthContractAddress : InvestmentCoinContractAddress;
+    const { InvestmentCoinContractAddress } = useAddress();
+    const coinAddr = InvestmentCoinContractAddress;
 
     const [coinBalance, setCoinBalance] = useState(0);
     const [benefitRate, setBenefitRate] = useState(0);
@@ -32,10 +33,10 @@ export default function MyInvestmentCoin({ isEth, children }) {
     }, [accountAddress]);
 
     return (
-        <Card title={'My Investment ' + (isEth ? 'Eth Coin' : 'Coin')} reload={initData}>
+        <Card title="My Investment Coin" reload={initData}>
             <MetricList>
                 <Metric label="Balance">
-                    {isEth ? glieth(coinBalance) : glic(coinBalance)}
+                    {glic(coinBalance)}
                 </Metric>
                 <Metric label="Benefit Rate">
                     {benefitRate ? rate(Number(benefitRate) / 10 ** 8) : (

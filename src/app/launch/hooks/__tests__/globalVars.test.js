@@ -52,7 +52,7 @@ describe('formatAmount / parseAmount', () => {
     expect(formatAmount(10n ** 18n)).toBe('1')
     expect(GreatCoinDecimals).toBe(18)
   })
-  it('formatAmount 显式 USDT decimals=6', () => {
+  it('formatAmount 显式 USDC decimals=6', () => {
     expect(formatAmount(1_000_000n, 6)).toBe('1')
   })
   it('formatAmount 0 / undefined 返回 "0"', () => {
@@ -63,7 +63,7 @@ describe('formatAmount / parseAmount', () => {
   it('parseAmount 默认 GLC decimals=18', () => {
     expect(parseAmount('1')).toBe(10n ** 18n)
   })
-  it('parseAmount USDT decimals=6', () => {
+  it('parseAmount USDC decimals=6', () => {
     expect(parseAmount('1', 6)).toBe(1_000_000n)
   })
   it('parseAmount 0 / undefined 返回 0n', () => {
@@ -107,29 +107,26 @@ describe('errorHandle (viem 错误归一化)', () => {
 })
 
 describe('CoinList / getCoinListByIsEth', () => {
-  it('GLC / DAI / USDC 标记为 permit', () => {
+  it('CoinList 全局只收窄到 GLC + USDC（USDT/DAI/GLETH/WETH 已下线）', () => {
+    expect(Object.keys(CoinList).sort()).toEqual(['GLC', 'USDC'])
+  })
+  it('GLC / USDC 均标记为 permit', () => {
     expect(CoinList.GLC.isPermit).toBe(true)
-    expect(CoinList.DAI.isPermit).toBe(true)
     expect(CoinList.USDC.isPermit).toBe(true)
   })
-  it('USDT 不支持 permit', () => {
-    expect(CoinList.USDT.isPermit).toBeFalsy()
+  it('USDC decimals=6', () => {
+    expect(CoinList.USDC.decimals).toBe(6)
   })
-  it('GLETH / WETH 标记为 isEth', () => {
-    expect(CoinList.GLETH.isEth).toBe(true)
-    expect(CoinList.WETH.isEth).toBe(true)
+  it('已无 ETH 系币：getCoinListByIsEth(true) 返回空', () => {
+    expect(getCoinListByIsEth(true, CoinList)).toEqual([])
   })
-  it('getCoinListByIsEth(true) 仅返回 ETH 系', () => {
-    const list = getCoinListByIsEth(true, CoinList)
-    expect(list).toEqual(expect.arrayContaining(['GLETH', 'WETH']))
-    expect(list).not.toContain('USDT')
-    expect(list).not.toContain('GLC')
-  })
-  it('getCoinListByIsEth(false) 仅返回非 ETH 系', () => {
+  it('getCoinListByIsEth(false) 返回 GLC + USDC', () => {
     const list = getCoinListByIsEth(false, CoinList)
-    expect(list).toEqual(expect.arrayContaining(['GLC', 'DAI', 'USDC', 'USDT']))
+    expect(list).toEqual(expect.arrayContaining(['GLC', 'USDC']))
     expect(list).not.toContain('GLETH')
     expect(list).not.toContain('WETH')
+    expect(list).not.toContain('USDT')
+    expect(list).not.toContain('DAI')
   })
 })
 

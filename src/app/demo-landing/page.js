@@ -145,7 +145,7 @@ export default function DemoLandingPage() {
                             <div className="gll-flow-num" />
                             <h3 className="gll-flow-title">On-chain commit</h3>
                             <p className="gll-flow-desc">
-                                One transaction with USDT, USDC, DAI, WETH or GLC. EIP-2612
+                                One transaction with USDC or GLC. EIP-2612
                                 permit when supported — no double approval.
                             </p>
                         </div>

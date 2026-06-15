@@ -12,10 +12,8 @@ import { cn } from '@/lib/cn'
 
 const ROWS = [
     { name: 'GreatLottoCoin',  addrKey: 'GreatCoinContractAddress',           callerKey: 'PrizePoolContractAddress' },
-    { name: 'GreatLottoEth',   addrKey: 'GreatEthContractAddress',            callerKey: 'PrizePoolContractAddress' },
     { name: 'GuaranteePool',   addrKey: 'GuaranteePoolContractAddress',       callerKey: 'PrizePoolContractAddress' },
     { name: 'InvestmentCoin',  addrKey: 'InvestmentCoinContractAddress',      callerKey: 'PrizePoolContractAddress' },
-    { name: 'InvestmentEth',   addrKey: 'InvestmentEthContractAddress',       callerKey: 'PrizePoolContractAddress' },
     { name: 'DaoCoin',         addrKey: 'DaoCoinContractAddress',             callerKey: 'PrizePoolContractAddress' },
     { name: 'PrizePool',       addrKey: 'PrizePoolContractAddress',           callerKey: 'GreatLottoContractAddress' },
     { name: 'GreatLottoNFT',   addrKey: 'GreatNftContractAddress',            callerKey: 'GreatLottoContractAddress' },
