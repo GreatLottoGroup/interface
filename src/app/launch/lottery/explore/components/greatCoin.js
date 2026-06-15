@@ -2,7 +2,7 @@
 
 import { useState, useEffect, Children, cloneElement, isValidElement } from 'react'
 import { useConfig } from 'wagmi'
-import { getBalance } from '@wagmi/core'
+import { getBalance } from 'wagmi/actions'
 
 import { GreatCoinDecimals, getCoinListByIsEth } from '@/launch/hooks/globalVars'
 import useAddress from '@/launch/hooks/address'

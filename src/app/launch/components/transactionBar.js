@@ -2,7 +2,7 @@
 
 import { useContext, useState } from 'react';
 import { useConfig } from 'wagmi'
-import { watchChainId } from '@wagmi/core'
+import { watchChainId } from 'wagmi/actions'
 import { ChainIcon } from 'connectkit';
 import { RefreshCw, Trash2, Loader2, ExternalLink } from 'lucide-react';
 

@@ -1,7 +1,7 @@
 
 
 import { useAccount, useConfig } from 'wagmi'
-import { readContract } from '@wagmi/core'
+import { readContract } from 'wagmi/actions'
 
 import { DaoCoinMaxSupply } from '@/launch/hooks/globalVars'
 import useAddress from "@/launch/hooks/address"

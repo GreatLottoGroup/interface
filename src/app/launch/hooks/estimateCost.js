@@ -1,7 +1,7 @@
 
 
 import { useAccount, useConfig } from 'wagmi'
-import { getPublicClient, readContract } from '@wagmi/core'
+import { getPublicClient, readContract } from 'wagmi/actions'
 import  useWrite  from '@/launch/hooks/write';
 import { errorHandle } from '@/launch/hooks/globalVars'
 import ExecutorRewardABI from '@/abi/ExecutorReward.json'

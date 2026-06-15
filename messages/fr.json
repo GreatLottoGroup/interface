@@ -6,5 +6,19 @@
     "dark-mode": "Mode sombre"
   },
   "Home": {},
-  "App": {}
+  "App": {},
+  "ScratchCard": {
+    "drawProgress": {
+      "recoverable": {
+        "title": "Action requise",
+        "body": "Le tirage est bloqué (expiré ou rappel échoué). Essayez d'abord la révélation manuelle (gaz uniquement) ; si elle échoue, relancez (nouveaux frais)."
+      }
+    },
+    "common": {
+      "manualReveal": "Révélation manuelle (gaz seul)",
+      "reDraw": "Relancer (nouveaux frais)",
+      "confirmReveal": "Avez-vous déjà essayé la révélation manuelle ? Relancer abandonne la requête actuelle et facture de nouveaux frais d'entropie.",
+      "cancel": "Annuler"
+    }
+  }
 }

@@ -199,7 +199,11 @@
       "claimFailedRefund": "Claim failed refund",
       "dismiss": "Dismiss",
       "feeNonRefundable": "Entropy fee is non-refundable",
-      "loadingPayToken": "Loading pay token…"
+      "loadingPayToken": "Loading pay token…",
+      "manualReveal": "Manual reveal (gas only)",
+      "reDraw": "Re-draw (new fee)",
+      "confirmReveal": "Have you already tried manual reveal? Re-drawing abandons the current request and charges a new entropy fee.",
+      "cancel": "Cancel"
     },
     "drawState": {
       "pending": "Awaiting Pyth callback",
@@ -243,6 +247,10 @@
       "unknown": {
         "title": "Working…",
         "body": "Resolving terminal state. If this persists, try claim-failed; the contract reverts if the callback was actually successful."
+      },
+      "recoverable": {
+        "title": "Action needed",
+        "body": "The draw is stuck (timed out or callback failed). Try manual reveal first (gas only); if that fails, re-draw (new fee)."
       }
     },
     "explore": {

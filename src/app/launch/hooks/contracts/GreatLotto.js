@@ -1,180 +1,188 @@
 import { useAccount, useConfig } from 'wagmi'
-import { readContract } from '@wagmi/core'
+import { readContract } from 'wagmi/actions'
 
-import  useWrite  from '@/launch/hooks/write';
-import  usePermit  from '@/launch/hooks/permit'
+import useWrite from '@/launch/hooks/write'
+import usePermit from '@/launch/hooks/permit'
 
-import { parseAmount, IssueInterval } from '@/launch/hooks/globalVars'
-import useAddress from "@/launch/hooks/address"
+import useAddress from '@/launch/hooks/address'
 import useDeadline from '@/launch/hooks/deadline'
+import { generateUserRandomNumber } from '@/launch/lib/userRandom'
 
 import GreatLottoABI from '@/abi/GreatLotto.json'
 import GreatLottoCoinABI from '@/abi/GreatLottoCoin.json'
 
-import useEstimateCost from '@/launch/hooks/estimateCost'
-
+/**
+ * Reads + writes for the instant-draw GreatLotto.sol (Pyth Entropy V2 async draw).
+ *
+ * Two-phase draw aligned to EntropyConsumerBase:
+ *   - request: requestDraw(tokenId, userRandom) / issueTicketAndDraw(param, userRandom)
+ *     emit LottoDrawRequested(tokenId, sequenceNumber, requester)
+ *   - callback: provider fulfils → LottoDrawFulfilled(...). Recovery (retryRequest /
+ *     manual reveal) is handled by the shared useDrawActions, not here.
+ *
+ * IssueParam = { numbers, multiple, token, channelId, deadline } (no targetBlock/periods).
+ */
 export default function useGreatLotto() {
-
-    const config = useConfig();
+    const config = useConfig()
     const { address: accountAddress } = useAccount()
-    const { GreatLottoContractAddress, getTokenDecimals, getApproveSpender, getIsEthCoin } = useAddress()
-    const { getDeadline } = useDeadline();
+    const { GreatLottoContractAddress, getApproveSpender } = useAddress()
+    const { getDeadline } = useDeadline()
 
-    const { write, error, isLoading, isSuccess, isPending, isConfirm} = useWrite()
-    const permit = usePermit();
+    const { write, error, isLoading, isSuccess, isPending, isConfirm } = useWrite()
+    const permit = usePermit()
 
-    const { getExecutorReward, getExecutorCost } = useEstimateCost()
+    const _abi = [...GreatLottoABI, ...GreatLottoCoinABI]
 
-    const checkDraw = async (blockNumber) => {
-        let data = await readContract(config, {
-            address: GreatLottoContractAddress,
-            abi: GreatLottoABI,
-            functionName: 'checkDraw',
-            args: [blockNumber]
-        })
-        return data;
-    }
+    // ============ Reads ============
 
-    const quoteTicket = async (numbers, multiple, periods, isEth) => {
-        let data = await readContract(config, {
+    /** quoteTicket(NumberParam{numbers, multiple}) → (totalCount, totalPrice). pure. */
+    const quoteTicket = async (numbers, multiple) =>
+        readContract(config, {
             address: GreatLottoContractAddress,
             abi: GreatLottoABI,
             functionName: 'quoteTicket',
-            args: [{numbers, multiple, periods}, isEth]
+            args: [{ numbers, multiple }],
         })
-        return data;
-    }
 
-    const issueTicket = async (numbers, multiple, periods, token, targetBlockNumber, channelId) => {
-        let issueParam = {
-            numbers,
-            multiple,
-            periods,
-            interval: IssueInterval,
-            token,
-            targetBlockNumber,
-            channelId,
-            deadline: await getDeadline()
-        }
-        let [tx, ] = await write({
+    /** Current Pyth entropy fee (wei). No args (callbackGasLimit is global admin state). */
+    const getEntropyFee = async () =>
+        readContract(config, {
+            address: GreatLottoContractAddress,
+            abi: GreatLottoABI,
+            functionName: 'getEntropyFee',
+        })
+
+    const getDebt = async (tokenId) =>
+        readContract(config, {
+            address: GreatLottoContractAddress,
+            abi: GreatLottoABI,
+            functionName: 'getDebt',
+            args: [tokenId],
+        })
+
+    // ============ Writes — issue (buy only) ============
+
+    const issueTicket = async (issueParam) => {
+        const param = { ...issueParam, deadline: issueParam.deadline ?? (await getDeadline()) }
+        const [tx, status] = await write({
             account: accountAddress,
             address: GreatLottoContractAddress,
-            abi: [...GreatLottoABI, ...GreatLottoCoinABI],
+            abi: _abi,
             functionName: 'issueTicket',
-            args: [issueParam],
+            args: [param],
         })
-
-        return tx;
+        return [tx, status]
     }
-    
-    const issueTicketWithSign = async (numbers, multiple, periods, token, targetBlockNumber, channelId) => {
 
-        let deadline = await getDeadline();
-        let isEth = getIsEthCoin(token);
-
-        let [, amount] = await quoteTicket(numbers, multiple, periods, isEth);
-
-        if(!isEth){
-            amount = parseAmount(amount, getTokenDecimals(token));
-        }
-
-        let sign = await permit.getSignMessage(token, getApproveSpender(token), amount, deadline)
-
-        if(!sign){
-            return false;
-        }
-
-        let issueParam = {
-            numbers: numbers,
-            multiple,
-            periods,
-            interval: IssueInterval,
-            token,
-            targetBlockNumber,
-            channelId,
-            deadline
-        };
-        let [tx, ] = await write({
+    const issueTicketWithSign = async (issueParam, totalCost) => {
+        const deadline = issueParam.deadline ?? (await getDeadline())
+        const sign = await permit.getSignMessage(
+            issueParam.token,
+            getApproveSpender(issueParam.token),
+            totalCost,
+            deadline,
+        )
+        if (!sign) return false
+        const [tx, status] = await write({
             account: accountAddress,
             address: GreatLottoContractAddress,
-            abi: [...GreatLottoABI, ...GreatLottoCoinABI],
+            abi: _abi,
             functionName: 'issueTicketWithSign',
-            args: [issueParam, sign.v, sign.r, sign.s],
+            args: [{ ...issueParam, deadline }, sign.v, sign.r, sign.s],
         })
-
-        return tx;
-
+        return [tx, status]
     }
 
-    const draw = async (blockNumber, gas) => {
+    // ============ Writes — issue + immediate draw ============
 
-        let [tx, status] = await write({
+    const issueTicketAndDraw = async (issueParam, opts = {}) => {
+        const userRandomNumber = opts.userRandomNumber ?? generateUserRandomNumber()
+        const deadline = opts.deadline ?? issueParam.deadline ?? (await getDeadline())
+        const fee = opts.fee ?? (await getEntropyFee())
+        const value = opts.feeBudget ?? feeWithBuffer(fee)
+        const [tx, status] = await write({
             account: accountAddress,
             address: GreatLottoContractAddress,
-            abi: GreatLottoABI,
-            functionName: 'draw',
-            args: [blockNumber, await getDeadline()],
-            // 增加 20%
-            gas: gas + gas / 5n
+            abi: _abi,
+            functionName: 'issueTicketAndDraw',
+            args: [{ ...issueParam, deadline }, userRandomNumber],
+            value,
         })
-
-        return [tx, status];
+        return [tx, status, { userRandomNumber, fee, value }]
     }
 
-    const rollupCollection = async (blockNumbers, gas) => {
-        
-        if(!blockNumbers || blockNumbers.length == 0){
-            return false;
-        }
-        
-        let [tx, status] = await write({
+    const issueTicketAndDrawWithSign = async (issueParam, totalCost, opts = {}) => {
+        const userRandomNumber = opts.userRandomNumber ?? generateUserRandomNumber()
+        const deadline = opts.deadline ?? issueParam.deadline ?? (await getDeadline())
+        const fee = opts.fee ?? (await getEntropyFee())
+        const value = opts.feeBudget ?? feeWithBuffer(fee)
+        const sign = await permit.getSignMessage(
+            issueParam.token,
+            getApproveSpender(issueParam.token),
+            totalCost,
+            deadline,
+        )
+        if (!sign) return false
+        const [tx, status] = await write({
             account: accountAddress,
             address: GreatLottoContractAddress,
-            abi: GreatLottoABI,
-            functionName: 'rollupCollection',
-            args: [blockNumbers, await getDeadline()],
-            // 增加 20%
-            gas: gas + gas / 5n
+            abi: _abi,
+            functionName: 'issueTicketAndDrawWithSign',
+            args: [{ ...issueParam, deadline }, sign.v, sign.r, sign.s, userRandomNumber],
+            value,
         })
-
-        return [tx, status];
+        return [tx, status, { userRandomNumber, fee, value }]
     }
 
-    const getDrawReward = async (blockNumber, isEth) => {
-        return await getExecutorReward(GreatLottoContractAddress, GreatLottoABI, 'draw', [blockNumber, await getDeadline()], isEth);
+    // ============ Writes — draw an already-held ticket ============
+
+    const requestDraw = async (tokenId, opts = {}) => {
+        const userRandomNumber = opts.userRandomNumber ?? generateUserRandomNumber()
+        const fee = opts.fee ?? (await getEntropyFee())
+        const value = opts.feeBudget ?? feeWithBuffer(fee)
+        const [tx, status] = await write({
+            account: accountAddress,
+            address: GreatLottoContractAddress,
+            abi: _abi,
+            functionName: 'requestDraw',
+            args: [tokenId, userRandomNumber],
+            value,
+        })
+        return [tx, status, { userRandomNumber, fee, value }]
     }
 
-    const getRollupReward = async (blockNumbers, isEth) => {
-        return await getExecutorReward(GreatLottoContractAddress, GreatLottoABI, 'rollupCollection', [blockNumbers, await getDeadline()], isEth);
-    }
-    const getDrawCost = async (blockNumber, isEth) => {
-        return await getExecutorCost(GreatLottoContractAddress, GreatLottoABI, 'draw', [blockNumber, await getDeadline()], isEth);
-    }
-
-    const getRollupCost = async (blockNumbers, isEth) => {
-        return await getExecutorCost(GreatLottoContractAddress, GreatLottoABI, 'rollupCollection', [blockNumbers, await getDeadline()], isEth);
+    const claimDebt = async (tokenId) => {
+        const [tx, status] = await write({
+            account: accountAddress,
+            address: GreatLottoContractAddress,
+            abi: _abi,
+            functionName: 'claimDebt',
+            args: [tokenId],
+        })
+        return [tx, status]
     }
 
     return {
         quoteTicket,
+        getEntropyFee,
+        getDebt,
         issueTicket,
         issueTicketWithSign,
-
-        draw,
-        checkDraw,
-        rollupCollection,
-        getDrawReward,
-        getRollupReward,
-        getDrawCost,
-        getRollupCost,
+        issueTicketAndDraw,
+        issueTicketAndDrawWithSign,
+        requestDraw,
+        claimDebt,
 
         error: error || permit.error,
         isLoading: isLoading || permit.isLoading,
         isSuccess: isSuccess || permit.isSuccess,
         isPending,
-        isConfirm
-        
+        isConfirm,
     }
+}
 
-
+/** 1.3× entropy fee buffer (provider fluctuation + callback OOG headroom). */
+function feeWithBuffer(fee) {
+    if (typeof fee !== 'bigint') return fee
+    return fee + (fee * 3n) / 10n
 }

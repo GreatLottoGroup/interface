@@ -7,9 +7,7 @@ import {
   formatAmount,
   parseAmount,
   isOwner,
-  getBlockTime,
   errorHandle,
-  BlockPeriods,
   PerBlockTime,
   GreatCoinDecimals,
   CoinList,
@@ -90,26 +88,6 @@ describe('isOwner', () => {
   })
 })
 
-describe('getBlockTime', () => {
-  it('在窗口内（blockNumber >= current - 30）返回毫秒时间戳', () => {
-    const currentBlock = { number: 100n, timestamp: 1_700_000_000n }
-    // 未来 5 个区块 → +60s
-    expect(getBlockTime(105n, currentBlock)).toBe(Number(1_700_000_060n) * 1000)
-  })
-  it('窗口外返回 0', () => {
-    const currentBlock = { number: 100n, timestamp: 1_700_000_000n }
-    // 早于窗口 (100 - 30 = 70)
-    expect(getBlockTime(50n, currentBlock)).toBe(0)
-  })
-  it('blockNumber 为 0 返回 0（防御）', () => {
-    expect(getBlockTime(0n, { number: 100n, timestamp: 1n })).toBe(0)
-  })
-  it('支持 number 入参', () => {
-    const currentBlock = { number: 100n, timestamp: 1_700_000_000n }
-    expect(getBlockTime(100, currentBlock)).toBe(Number(1_700_000_000n) * 1000)
-  })
-})
-
 describe('errorHandle (viem 错误归一化)', () => {
   it('普通 Error 原样返回', () => {
     const err = new Error('plain')
@@ -157,7 +135,6 @@ describe('CoinList / getCoinListByIsEth', () => {
 
 describe('链端常量哨兵', () => {
   it('与合约约定的常量未被意外修改', () => {
-    expect(BlockPeriods).toBe(30n)
     expect(PerBlockTime).toBe(12n)
     expect(GreatCoinDecimals).toBe(18)
   })

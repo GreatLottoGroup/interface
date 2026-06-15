@@ -2,7 +2,7 @@
 
 import { useState } from 'react'
 import { useConfig  } from 'wagmi'
-import { simulateContract, writeContract, signTypedData, waitForTransactionReceipt, getTransactionReceipt } from '@wagmi/core'
+import { simulateContract, writeContract, signTypedData, waitForTransactionReceipt, getTransactionReceipt } from 'wagmi/actions'
 import { parseSignature } from 'viem'
 import { dateFormatLocalWithoutZone} from '@/launch/hooks/dateFormat'
 import { useContext } from 'react';

@@ -1,5 +1,5 @@
 import { useAccount, useConfig } from 'wagmi'
-import { readContract } from '@wagmi/core'
+import { readContract } from 'wagmi/actions'
 
 import useWrite from '@/launch/hooks/write'
 import useAddress from '@/launch/hooks/address'

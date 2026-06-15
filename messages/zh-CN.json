@@ -6,5 +6,19 @@
     "dark-mode": "深色模式"
   },
   "Home": {},
-  "App": {}
+  "App": {},
+  "ScratchCard": {
+    "drawProgress": {
+      "recoverable": {
+        "title": "需要处理",
+        "body": "开奖卡住了（超时或回调失败）。先试手动揭示（仅花 gas）；不行再重新抽奖（付新 fee）。"
+      }
+    },
+    "common": {
+      "manualReveal": "手动揭示（仅 gas）",
+      "reDraw": "重新抽奖（付新 fee）",
+      "confirmReveal": "你已经尝试过手动揭示了吗？重新抽奖会作废当前请求并收取新的 entropy fee。",
+      "cancel": "取消"
+    }
+  }
 }

@@ -1,6 +1,6 @@
 
 import { useAccount, useConfig } from 'wagmi'
-import { readContract } from '@wagmi/core'
+import { readContract } from 'wagmi/actions'
 import CallableABI from '@/abi/Callable.json'
 
 import useWrite from '@/launch/hooks/write'

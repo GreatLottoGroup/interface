@@ -1,7 +1,7 @@
 
 
 import { useAccount, useConfig } from 'wagmi'
-import { readContract } from '@wagmi/core'
+import { readContract } from 'wagmi/actions'
 
 import useAddress from "@/launch/hooks/address"
 
@@ -82,24 +82,53 @@ export default function useGreatLottoNft() {
         return tx;
     }
 
-    const getTicketsByTargetNumber = async (blockNumber) => {
-        let data = await readContract(config, {
+    const getDrawState = async (token) =>
+        readContract(config, {
             address: GreatNftContractAddress,
             abi: GreatNftABI,
-            functionName: 'getTicketsByTargetNumber',
-            args: [blockNumber]
+            functionName: 'getDrawState',
+            args: [token],
         })
-        return data;
-    } 
+
+    /**
+     * List the owner's tickets, preferring the C3 batch view
+     * `getTicketsByOwner(owner, offset, limit)` (limit ≤ 32). When the deployed
+     * ABI doesn't yet expose it (GreatLottoCore C3 not synced), fall back to
+     * per-token enumeration. The fallback is removed once the ABI is re-synced
+     * (no permanent double path — coordination doc tracks the sync).
+     */
+    const listTicketsByOwner = async (owner, offset = 0n, limit = 32n) => {
+        const who = owner || accountAddress
+        try {
+            return await readContract(config, {
+                address: GreatNftContractAddress,
+                abi: GreatNftABI,
+                functionName: 'getTicketsByOwner',
+                args: [who, offset, limit],
+            })
+        } catch {
+            // Fallback: balanceOf + tokenOfOwnerByIndex + getTicket
+            const bal = Number(await getNftBalance(who))
+            const start = Number(offset)
+            const end = Math.min(bal, start + Number(limit))
+            const out = []
+            for (let i = start; i < end; i++) {
+                const id = await getNftToken(BigInt(i), who)
+                out.push(await getNftTicket(id))
+            }
+            return out
+        }
+    }
 
     return {
-        getNftBalance, 
+        getNftBalance,
         getNftToken,
-        getNftTicket, 
+        getNftTicket,
+        getDrawState,
+        listTicketsByOwner,
         getNftSVG,
         getNFTSVGAddress,
         changeNFTSVGAddress,
-        getTicketsByTargetNumber,
 
         error,
         isLoading,

@@ -1,40 +1,59 @@
 'use client';
 
 import { useContext, useState } from 'react';
-import { useConfig } from 'wagmi'
-import { getBlockNumber } from '@wagmi/core'
-import { ArrowRight } from 'lucide-react';
+import { useAccount, useChainId, useConfig } from 'wagmi'
+import { ArrowRight, Sparkles } from 'lucide-react';
 
 import useGreatLotto from '@/launch/hooks/contracts/GreatLotto'
+import useAddress from '@/launch/hooks/address'
+import useEntropyFee from '@/launch/hooks/useEntropyFee'
 import { usePayCoin } from './payCoin'
 import { sumCount } from './ball';
 import WriteBtn from '@/launch/components/writeBtn'
 import { SetGlobalToastContext } from '@/launch/hooks/globalToastContext'
+import { addPending } from '@/launch/lib/pendingDraws'
+import { persistPendingFromReceipt } from '@/launch/lib/drawReceipt'
 
-const nearestBlockCount = 400n;
+import GreatLottoABI from '@/abi/GreatLotto.json'
 
+const LOTTERY_PREFIX = 'lottery:pending:'
+
+/**
+ * Issue a ticket, optionally requesting an immediate Pyth draw in the same tx.
+ *  - drawImmediately: issueTicketAndDraw(IssueParam, userRandom) [+ entropy fee]
+ *  - else:            issueTicket(IssueParam)
+ * Stablecoin-only (USDT/USDC/GLC); no target-block / periods.
+ */
 export default function Issue({
     numberList,
     setNumberList,
     multiple,
-    periods,
-    lotteryBlockNumber,
     payCoin,
     setPayCoin,
-    setCurrentBlock,
     channel,
-    isEth,
+    drawImmediately,
 }) {
-
-    const config = useConfig();
+    const config = useConfig()
+    const { address: accountAddress } = useAccount()
+    const chainId = useChainId()
+    const { GreatLottoContractAddress, entropyProvider } = useAddress()
 
     const {
         quoteTicket,
         issueTicket,
         issueTicketWithSign,
+        issueTicketAndDraw,
+        issueTicketAndDrawWithSign,
         isLoading: issueIsLoading,
         isPending: issueIsPending,
     } = useGreatLotto();
+
+    const { fee } = useEntropyFee({
+        contractAddress: GreatLottoContractAddress,
+        abi: GreatLottoABI,
+        feeFn: 'getEntropyFee',
+        enabled: !!GreatLottoContractAddress && drawImmediately,
+    });
 
     const {
         payExecute,
@@ -45,63 +64,89 @@ export default function Issue({
     const setGlobalToast = useContext(SetGlobalToastContext);
     const [actionLoading, setActionLoading] = useState(false);
 
-    const checkData = (curbn) => {
+    const checkData = () => {
         if (numberList.length < 1) return 'Please pick at least one combination';
-        if (multiple > 100 || multiple < 1 || periods > 100 || periods < 1) {
-            return 'Multiple & periods are out of range';
-        }
-        if (lotteryBlockNumber < curbn + nearestBlockCount) {
-            return 'Lottery block is too close: ' + lotteryBlockNumber.toString();
-        }
-        if (!payCoin?.name) return 'Please select a pay coin';
+        if (multiple > 100 || multiple < 1) return 'Multiple is out of range (1–100)';
+        if (!payCoin?.name || !payCoin?.address) return 'Please select a pay coin';
         return null;
     };
 
     const issueTicketExecute = async () => {
         setActionLoading(true);
         try {
-            const curBlockNumber = await getBlockNumber(config);
-            const checkErr = checkData(curBlockNumber);
+            const checkErr = checkData();
             if (checkErr) {
                 setGlobalToast({ status: 'error', subTitle: 'Issue', message: checkErr });
                 return;
             }
 
-            const [totalCount, totalPrize] = await quoteTicket(numberList, multiple, periods, isEth);
+            const [totalCount, totalPrize] = await quoteTicket(numberList, multiple);
             if (sumCount(numberList) !== totalCount) {
-                setGlobalToast({
-                    status: 'error',
-                    subTitle: 'Issue',
-                    message: 'Count mismatch: ' + totalCount,
-                });
+                setGlobalToast({ status: 'error', subTitle: 'Issue', message: 'Count mismatch: ' + totalCount });
                 return;
             }
 
-            const txIssue = await payExecute(
-                () => issueTicket(numberList, multiple, periods, payCoin.address, lotteryBlockNumber, channel),
-                () => issueTicketWithSign(numberList, multiple, periods, payCoin.address, lotteryBlockNumber, channel),
-                totalPrize
-            );
+            const issueParam = {
+                numbers: numberList,
+                multiple,
+                token: payCoin.address,
+                channelId: channel,
+                deadline: 0n, // hook backfills via getDeadline
+            };
 
-            if (txIssue) {
-                setNumberList([]);
-                setCurrentBlock();
+            if (drawImmediately) {
+                const result = await payExecute(
+                    () => issueTicketAndDraw(issueParam, { fee }),
+                    () => issueTicketAndDrawWithSign(issueParam, totalPrize, { fee }),
+                    totalPrize,
+                );
+                const tx = Array.isArray(result) ? result[0] : result;
+                const status = Array.isArray(result) ? result[1] : null;
+                const meta = Array.isArray(result) ? result[2] : null;
+                if (tx && status === 'success') {
+                    // Track the pending draw so /mine can watch it through to fulfilment.
+                    await persistPendingFromReceipt({
+                        config,
+                        txHash: tx,
+                        abi: GreatLottoABI, eventName: 'LottoDrawRequested',
+                        addPending: (entry) => addPending(LOTTERY_PREFIX, chainId, accountAddress, entry),
+                        kind: 'issueAndDraw',
+                        userRandomNumber: meta?.userRandomNumber, entropyProvider,
+                        paidFeeWei: meta?.value,
+                        coin: { payToken: payCoin.address, decimals: payCoin.decimals, name: payCoin.name },
+                    }).catch(() => {});
+                    setNumberList([]);
+                    setGlobalToast({ status: 'success', subTitle: 'Issue & Draw', message: 'Draw requested · waiting for Pyth callback' });
+                }
+            } else {
+                const tx = await payExecute(
+                    () => issueTicket(issueParam),
+                    () => issueTicketWithSign(issueParam, totalPrize),
+                    totalPrize,
+                );
+                if (tx) {
+                    setNumberList([]);
+                    setGlobalToast({ status: 'success', subTitle: 'Issue', message: 'Ticket issued' });
+                }
             }
         } finally {
             setActionLoading(false);
         }
     };
 
+    const busy = actionLoading || issueIsLoading || coinIsLoading || issueIsPending || coinIsPending;
+
     return (
         <div className="flex justify-stretch md:justify-end">
             <WriteBtn
                 action={issueTicketExecute}
-                isLoading={actionLoading || issueIsLoading || coinIsLoading || issueIsPending || coinIsPending}
+                isLoading={busy}
                 variant="primary"
                 size="lg"
                 className="w-full md:w-auto md:min-w-[240px] md:px-8"
             >
-                <span>Issue Ticket</span>
+                {drawImmediately ? <Sparkles size={18} /> : null}
+                <span>{drawImmediately ? 'Issue & Draw' : 'Issue Ticket'}</span>
                 <ArrowRight size={18} />
             </WriteBtn>
         </div>

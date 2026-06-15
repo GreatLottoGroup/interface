@@ -1,7 +1,7 @@
 
 import { isAddressEqual } from 'viem'
 import { useAccount, useConfig } from 'wagmi'
-import { readContract, getChainId } from '@wagmi/core'
+import { readContract, getChainId } from 'wagmi/actions'
 
 import useWrite from './write';
 

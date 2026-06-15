@@ -11,14 +11,15 @@ import useGreatLottoCoinBase from '@/launch/hooks/contracts/base/GreatLottoCoinB
 import Card from '@/launch/components/card'
 import WriteBtn from '@/launch/components/writeBtn'
 import CoinPicker from '@/launch/components/coinPicker'
-import { glc, gleth } from '@/launch/components/coinShow'
+import { glc } from '@/launch/components/coinShow'
 import { SetGlobalToastContext } from '@/launch/hooks/globalToastContext'
 import { cn } from '@/lib/cn'
 
-export default function MyCoinBase({ isEth, children }) {
+// Single-track GLC (ETH/GLETH coin track removed from the lottery).
+export default function MyCoinBase({ children }) {
 
     const { address: accountAddress } = useAccount();
-    const { GreatCoinContractAddress, GreatEthContractAddress, CoinList } = useAddress();
+    const { GreatCoinContractAddress, CoinList } = useAddress();
     const setGlobalToast = useContext(SetGlobalToastContext);
 
     const [coinBalance, setCoinBalance] = useState(0);
@@ -28,9 +29,9 @@ export default function MyCoinBase({ isEth, children }) {
     const { getBalance } = useCoin();
     const withdrawAmountEl = useRef(null);
 
-    const coinAddr = isEth ? GreatEthContractAddress : GreatCoinContractAddress;
-    const coinList = getCoinListByIsEth(isEth, CoinList);
-    const title = isEth ? 'My GreatLotto Eth Coin' : 'My GreatLotto Coin';
+    const coinAddr = GreatCoinContractAddress;
+    const coinList = getCoinListByIsEth(false, CoinList);
+    const title = 'My GreatLotto Coin';
 
     const { withdraw, isLoading, isPending } = useGreatLottoCoinBase(coinAddr);
 
@@ -88,7 +89,7 @@ export default function MyCoinBase({ isEth, children }) {
             <div className="flex flex-col gap-4">
                 <div className="flex items-center gap-2 flex-wrap">
                     <span className="text-xs uppercase tracking-wider text-fg-muted">Balance</span>
-                    <span>{isEth ? gleth(coinBalance) : glc(coinBalance)}</span>
+                    <span>{glc(coinBalance)}</span>
                 </div>
 
                 <div className="flex flex-col gap-2">

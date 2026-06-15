@@ -1,4 +1,4 @@
-import { getTransactionReceipt } from '@wagmi/core';
+import { getTransactionReceipt } from 'wagmi/actions';
 import { decodeEventLog } from 'viem';
 
 import ScratchCardABI from '@/abi/ScratchCard.json';

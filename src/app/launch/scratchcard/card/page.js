@@ -19,7 +19,14 @@ import useScratchCardNFT from '@/launch/hooks/contracts/ScratchCardNFT';
 import { formatAmount, MaxDrawQuantity, getTxUrl, getAddressUrl } from '@/launch/hooks/globalVars';
 import { SetGlobalToastContext } from '@/launch/hooks/globalToastContext';
 
-import { persistPendingFromReceipt } from '@/launch/scratchcard/lib/drawReceipt';
+import { getTransactionReceipt } from 'wagmi/actions';
+import { decodeEventLog } from 'viem';
+
+import useDrawActions from '@/launch/hooks/useDrawActions';
+import { persistPendingFromReceipt } from '@/launch/lib/drawReceipt';
+
+import ScratchCardABI from '@/abi/ScratchCard.json';
+import ScratchCardNFTABI from '@/abi/ScratchCardNFT.json';
 
 import CardArtwork from '@/launch/scratchcard/components/CardArtwork';
 import CardStatusBadge, { getCardStatus } from '@/launch/scratchcard/components/CardStatusBadge';
@@ -58,7 +65,10 @@ function ScratchCardDetail() {
     const config = useConfig();
     const chainId = config.state.chainId;
     const { address: accountAddress, isConnected } = useAccount();
-    const { ScratchCardContractAddress, getTokenName, getTokenDecimals, CoinList, getApproveSpender } = useAddress();
+    const {
+        ScratchCardContractAddress, ScratchCardPrizePoolContractAddress, PrizePoolContractAddress,
+        entropyAddress, entropyProvider, getTokenName, getTokenDecimals, CoinList, getApproveSpender,
+    } = useAddress();
     const setGlobalToast = useContext(SetGlobalToastContext);
 
     const { getAllowance, getBalance } = useCoin();
@@ -66,6 +76,14 @@ function ScratchCardDetail() {
     const nft = useScratchCardNFT();
     const fee = useEntropyFee({ enabled: !!ScratchCardContractAddress });
     const watcher = useDrawWatcher({ enabled: !!ScratchCardContractAddress });
+    const actions = useDrawActions({
+        contractAddress: ScratchCardContractAddress,
+        abi: [...ScratchCardABI, ...ScratchCardNFTABI],
+        entropyAddress, entropyProvider,
+        payoutAddress: ScratchCardPrizePoolContractAddress || PrizePoolContractAddress,
+        feeFn: 'getEntropyFee',
+    });
+    const [recoverBusy, setRecoverBusy] = useState(false);
 
     const [overview, setOverview] = useState(null);
     const [loading, setLoading] = useState(false);
@@ -278,9 +296,13 @@ function ScratchCardDetail() {
             );
             const tx = Array.isArray(result) ? result[0] : result;
             const status = Array.isArray(result) ? result[1] : null;
+            const meta = Array.isArray(result) ? result[2] : null;
             if (tx && status === 'success') {
                 await persistPendingFromReceipt({
-                    config, txHash: tx, addPending: watcher.addPending, kind: 'buyAndDraw',
+                    config, txHash: tx,
+                    abi: ScratchCardABI, eventName: 'ScratchCardDrawRequested',
+                    addPending: watcher.addPending, kind: 'buyAndDraw',
+                    userRandomNumber: meta?.userRandomNumber, entropyProvider,
                     paidFeeWei: fee.withBuffer,
                     fallbackTokenId: tokenId, fallbackQuantity: quantity,
                     coin: coinSnapshot,
@@ -309,9 +331,13 @@ function ScratchCardDetail() {
             const result = await sc.draw(tokenId, BigInt(drawQty), { fee: fee.fee, feeBudget: fee.withBuffer });
             const tx = Array.isArray(result) ? result[0] : result;
             const status = Array.isArray(result) ? result[1] : null;
+            const meta = Array.isArray(result) ? result[2] : null;
             if (tx && status === 'success') {
                 await persistPendingFromReceipt({
-                    config, txHash: tx, addPending: watcher.addPending, kind: 'draw',
+                    config, txHash: tx,
+                    abi: ScratchCardABI, eventName: 'ScratchCardDrawRequested',
+                    addPending: watcher.addPending, kind: 'draw',
+                    userRandomNumber: meta?.userRandomNumber, entropyProvider,
                     paidFeeWei: fee.withBuffer,
                     fallbackTokenId: tokenId, fallbackQuantity: drawQty,
                     coin: coinSnapshot,
@@ -327,32 +353,57 @@ function ScratchCardDetail() {
         }
     };
 
-    // ---- claim handlers passed to PendingDrawList ----
-    // Only forget the entry from localStorage when the tx CONFIRMED successfully —
-    // otherwise the user loses the pending row (and the pending entry on-chain
-    // still exists, so they need it to retry).
-    const onClaimTimedOut = async (seq) => {
+    // ---- recovery handlers passed to PendingDrawList ----
+    // Manual reveal (gas only) must be attempted before re-draw; only forget the
+    // local entry once a tx CONFIRMS successfully.
+    const onReveal = async (entry) => {
+        setRecoverBusy(true);
         try {
-            const [tx, status] = await sc.claimTimedOutDraw(BigInt(seq));
+            const [tx, status] = await actions.reveal(entry);
             if (tx && status === 'success') {
-                setGlobalToast({ status: 'success', subTitle: t('card.claimRefundSubTitle'), message: t('card.claimRefundSuccess') });
-                watcher.forget(seq);
+                setGlobalToast({ status: 'success', subTitle: t('card.drawToastSubTitle'), message: t('card.drawRequested') });
+                watcher.forget(entry.seq);
                 await refresh();
             }
         } catch (e) {
-            setGlobalToast({ status: 'error', subTitle: t('card.claimRefundSubTitle'), message: e?.shortMessage || e?.message || t('card.claimGenericFailure') });
+            setGlobalToast({ status: 'error', subTitle: t('card.drawToastSubTitle'), message: e?.shortMessage || e?.message || t('card.claimGenericFailure') });
+        } finally {
+            setRecoverBusy(false);
         }
     };
-    const onClaimFailed = async (seq) => {
+    const onRetry = async (entry) => {
+        setRecoverBusy(true);
         try {
-            const [tx, status] = await sc.claimFailedDraw(BigInt(seq));
+            const [tx, status, meta] = await actions.retry(entry.seq);
             if (tx && status === 'success') {
-                setGlobalToast({ status: 'success', subTitle: t('card.claimFailedSubTitle'), message: t('card.claimRefundSuccess') });
-                watcher.forget(seq);
+                let newSeq;
+                try {
+                    const receipt = await getTransactionReceipt(config, { hash: tx });
+                    for (const log of receipt.logs) {
+                        try {
+                            const dec = decodeEventLog({ abi: ScratchCardABI, data: log.data, topics: log.topics, eventName: 'RequestRetried', strict: false });
+                            if (dec?.eventName === 'RequestRetried' && dec.args?.newSequenceNumber != null) {
+                                newSeq = dec.args.newSequenceNumber.toString();
+                                break;
+                            }
+                        } catch { /* not this event */ }
+                    }
+                } catch { /* best-effort */ }
+                watcher.forget(entry.seq);
+                if (newSeq) {
+                    watcher.addPending({
+                        ...entry, seq: newSeq, requestedAt: Math.floor(Date.now() / 1000),
+                        userRandomNumber: meta?.newUserRandomNumber ?? entry.userRandomNumber,
+                        entropyProvider: entry.entropyProvider ?? entropyProvider, kind: 'retry',
+                    });
+                }
+                setGlobalToast({ status: 'success', subTitle: t('card.drawToastSubTitle'), message: t('card.drawRequested') });
                 await refresh();
             }
         } catch (e) {
-            setGlobalToast({ status: 'error', subTitle: t('card.claimFailedSubTitle'), message: e?.shortMessage || e?.message || t('card.claimGenericFailure') });
+            setGlobalToast({ status: 'error', subTitle: t('card.drawToastSubTitle'), message: e?.shortMessage || e?.message || t('card.claimGenericFailure') });
+        } finally {
+            setRecoverBusy(false);
         }
     };
 
@@ -536,10 +587,10 @@ function ScratchCardDetail() {
                 <Card title={t('card.yourInflightDraws')}>
                     <PendingDrawList
                         entries={pendingForThisCard}
-                        onClaimTimedOut={onClaimTimedOut}
-                        onClaimFailed={onClaimFailed}
+                        onReveal={onReveal}
+                        onRetry={onRetry}
                         onForget={watcher.forget}
-                        busy={isBusy}
+                        busy={isBusy || recoverBusy}
                         txExplorer={txExplorer}
                     />
                 </Card>

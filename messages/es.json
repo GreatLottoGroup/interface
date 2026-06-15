@@ -6,5 +6,19 @@
     "dark-mode": "Modo oscuro"
   },
   "Home": {},
-  "App": {}
+  "App": {},
+  "ScratchCard": {
+    "drawProgress": {
+      "recoverable": {
+        "title": "Acción necesaria",
+        "body": "El sorteo está bloqueado (tiempo agotado o callback fallido). Prueba primero la revelación manual (solo gas); si falla, vuelve a sortear (nueva tarifa)."
+      }
+    },
+    "common": {
+      "manualReveal": "Revelación manual (solo gas)",
+      "reDraw": "Volver a sortear (nueva tarifa)",
+      "confirmReveal": "¿Ya intentaste la revelación manual? Volver a sortear abandona la solicitud actual y cobra una nueva tarifa de entropía.",
+      "cancel": "Cancelar"
+    }
+  }
 }

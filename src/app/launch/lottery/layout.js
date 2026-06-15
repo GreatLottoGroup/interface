@@ -8,7 +8,6 @@ const subNav = [
     { title: 'Issue',      name: 'issue',      href: '/launch/lottery/issue' },
     { title: 'Explore',    name: 'explore',    href: '/launch/lottery/explore' },
     { title: 'Mine',       name: 'mine',       href: '/launch/lottery/mine' },
-    { title: 'Draw',       name: 'draw',       href: '/launch/lottery/draw' },
     { title: 'Investment', name: 'investment', href: '/launch/lottery/investment' },
 ];
 

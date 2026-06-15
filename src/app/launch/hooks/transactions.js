@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useAccount, useConfig } from 'wagmi'
-import { waitForTransactionReceipt, getTransactionReceipt } from '@wagmi/core'
+import { waitForTransactionReceipt, getTransactionReceipt } from 'wagmi/actions'
 import { errorHandle } from '@/launch/hooks/globalVars'
 
 const maxTrans = 10;

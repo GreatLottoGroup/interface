@@ -1,7 +1,7 @@
 
 import { useState, useEffect } from 'react'
 import { useBlockNumber, useConfig } from 'wagmi'
-import { getBlock } from '@wagmi/core'
+import { getBlock } from 'wagmi/actions'
 
 
 export default function useCurrentBlock() {

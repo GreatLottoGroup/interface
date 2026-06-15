@@ -1,438 +1,259 @@
 'use client';
 
-import { useState, useEffect, useContext } from 'react'
-import { useConfig, useAccount } from 'wagmi'
-import { Ticket as TicketIcon, ExternalLink, Loader2 } from 'lucide-react'
+import { useState, useEffect, useCallback } from 'react'
+import { useAccount, useChainId, useConfig } from 'wagmi'
+import { getTransactionReceipt } from 'wagmi/actions'
+import { decodeEventLog, formatUnits } from 'viem'
+import { Ticket as TicketIcon, Loader2, Sparkles, RotateCw, ExternalLink } from 'lucide-react'
 
-import { drawTicketList } from '@/launch/hooks/drawNumbers'
-import { dateFormatLocal } from '@/launch/hooks/dateFormat'
-import { BlockPeriods, IssueInterval, getBlockTime, getNftMarketplaceUrl } from '@/launch/hooks/globalVars'
 import useAddress from '@/launch/hooks/address'
+import useGreatLotto from '@/launch/hooks/contracts/GreatLotto'
 import useGreatLottoNft from '@/launch/hooks/contracts/GreatLottoNft'
-import useCurrentBlock from '@/launch/hooks/currentBlock'
-import { useTargetBlock } from '@/launch/hooks/targetBlock'
-import { usePageNav, PageNav } from '@/launch/hooks/pageNav'
+import usePrizePool from '@/launch/hooks/contracts/PrizePool'
+import useDrawWatcher from '@/launch/hooks/useDrawWatcher'
+import useDrawActions from '@/launch/hooks/useDrawActions'
+import useEntropyFee from '@/launch/hooks/useEntropyFee'
+import { persistPendingFromReceipt } from '@/launch/lib/drawReceipt'
+import { getTxUrl } from '@/launch/hooks/globalVars'
 
-import { Ball } from '@/launch/components/balls'
 import Card from '@/launch/components/card'
-import List from '@/launch/components/list'
-import BlockStatus from '@/launch/components/blockStatus'
-import { coinShow, glc, gleth, amount, address } from '@/launch/components/coinShow'
+import WriteBtn from '@/launch/components/writeBtn'
+import DrawStateBadge from '@/launch/components/DrawStateBadge'
 
-import ResponsiveModal from '@/components/ui/responsiveModal'
-import { IsMobileContext } from '@/hooks/mediaQueryContext'
-import { cn } from '@/lib/cn'
+import GreatLottoABI from '@/abi/GreatLotto.json'
+import PrizePoolABI from '@/abi/PrizePool.json'
 
-// ===================================================================
-// Helpers
-// ===================================================================
+const LOTTERY_PREFIX = 'lottery:pending:'
+const GLC_DECIMALS = 18
 
-const getOpenSeaUrl = (chainId, nftAddr, tokenId) => getNftMarketplaceUrl(chainId, nftAddr, tokenId);
-
-const isBallDraw = (targetBlocks, num, isBlue) => {
-    for (const tb of targetBlocks) {
-        if (isBlue) {
-            if (tb.drawNumber.slice(0, 6).indexOf(num) > -1) return true;
-        } else {
-            if (tb.drawNumber[6] === num) return true;
-        }
-    }
-    return false;
-};
-
-const isBallDrawFromNumsList = (numsList, num, isBlue) => {
-    for (const ns of numsList) {
-        if (isBlue) {
-            if (ns[0].indexOf(num) > -1 || ns[1].indexOf(num) > -1) return true;
-        } else {
-            if (ns[2].indexOf(num) > -1) return true;
-        }
-    }
-    return false;
-};
-
-// ===================================================================
-// Ticket detail modal content
-// ===================================================================
-
-function TicketDetailContent({ item, svgString, NFTSVGAddress, GreatNftContractAddress, openSeaUrl, isMobile, getTokenName }) {
-    return (
-        <div className="flex flex-col gap-4">
-            <div className="flex flex-col gap-1 text-sm text-fg-secondary">
-                <div className="flex flex-wrap gap-2">
-                    <span className="text-fg-muted">GreatLottoNFT:</span>
-                    {address(GreatNftContractAddress)}
-                </div>
-                <div className="flex flex-wrap gap-2">
-                    <span className="text-fg-muted">GreatLottoNFTSVG:</span>
-                    {address(NFTSVGAddress)}
-                </div>
-            </div>
-
-            <div className={cn(
-                'flex gap-4',
-                isMobile ? 'flex-col items-stretch' : 'flex-row items-start'
-            )}>
-                <div className="flex-1 grid place-items-center min-h-[200px] rounded-md bg-white/[0.025] p-2">
-                    {svgString ? (
-                        openSeaUrl ? (
-                            <a
-                                href={openSeaUrl}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="block group"
-                            >
-                                <div
-                                    className="text-center group-hover:opacity-80 transition-opacity"
-                                    dangerouslySetInnerHTML={{ __html: svgString }}
-                                />
-                                <div className="mt-2 inline-flex items-center gap-1 text-xs text-fg-muted">
-                                    <span>Open in OpenSea</span>
-                                    <ExternalLink size={12} />
-                                </div>
-                            </a>
-                        ) : (
-                            <div
-                                className="text-center"
-                                dangerouslySetInnerHTML={{ __html: svgString }}
-                            />
-                        )
-                    ) : (
-                        <Loader2 size={22} className="animate-spin text-fg-muted" />
-                    )}
-                </div>
-
-                <div className={cn(
-                    'flex flex-col gap-1.5 text-sm',
-                    isMobile ? 'flex-row flex-wrap gap-x-4 gap-y-2' : ''
-                )}>
-                    <DataRow label="TokenId">{amount(item.tokenId, true)}</DataRow>
-                    <DataRow label="Multiple">{amount(item.multiple, true)}</DataRow>
-                    <DataRow label="Periods">{amount(item.periods, true)}</DataRow>
-                    <DataRow label="Target Block">{amount(item.targetBlockNumber, true)}</DataRow>
-                    <DataRow label="Counts">{amount(item.count, true)}</DataRow>
-                    <DataRow label="Price">{coinShow(getTokenName(item.payToken), item.amount, !item.isEth)}</DataRow>
-                    <DataRow label="Channel">{amount(item.channelId, true)}</DataRow>
-                </div>
-            </div>
-        </div>
-    );
-}
-
-function DataRow({ label, children }) {
-    return (
-        <div className="inline-flex items-center gap-2 whitespace-nowrap">
-            <span className="text-fg-muted text-xs uppercase tracking-wider">{label}:</span>
-            {children}
-        </div>
-    );
-}
-
-// ===================================================================
-// Draw detail modal content
-// ===================================================================
-
-function DrawDetailContent({ item, currentBlock, isMobile, getDrawStatus, getWinNumbers, getDrawDetail }) {
-    return (
-        <div className="overflow-x-auto">
-            <table className="w-full text-sm">
-                <thead>
-                    <tr className="border-b border-border-subtle">
-                        <th className="text-left text-xs font-medium text-fg-muted uppercase tracking-wider px-2 py-2">Target Block</th>
-                        <th className="text-left text-xs font-medium text-fg-muted uppercase tracking-wider px-2 py-2">Winning Numbers</th>
-                        {!isMobile && (
-                            <>
-                                <th className="text-left text-xs font-medium text-fg-muted uppercase tracking-wider px-2 py-2">Status</th>
-                                <th className="text-left text-xs font-medium text-fg-muted uppercase tracking-wider px-2 py-2">Award</th>
-                            </>
-                        )}
-                    </tr>
-                </thead>
-                <tbody>
-                    {currentBlock?.number && item.targetBlocks.map((block, i) => (
-                        <tr key={i} className="border-b border-white/[0.04] last:border-b-0 hover:bg-bg-overlay">
-                            <td className="px-2 py-3 align-top">
-                                <div className="flex flex-col gap-1.5">
-                                    {amount(block.blockNumber, true)}
-                                    {isMobile && <BlockStatus status={getDrawStatus(block)} hasDetail={false} />}
-                                    {isMobile && <div>{getDrawDetail(item.numbers, block, item.isEth)}</div>}
-                                </div>
-                            </td>
-                            <td className="px-2 py-3 align-top">
-                                <div className="flex flex-wrap items-center gap-0.5">
-                                    {getWinNumbers(item.numbers, block)}
-                                </div>
-                            </td>
-                            {!isMobile && (
-                                <td className="px-2 py-3 align-top">
-                                    <BlockStatus status={getDrawStatus(block)} hasDetail={false} />
-                                </td>
-                            )}
-                            {!isMobile && (
-                                <td className="px-2 py-3 align-top">
-                                    {getDrawDetail(item.numbers, block, item.isEth)}
-                                </td>
-                            )}
-                        </tr>
-                    ))}
-                </tbody>
-            </table>
-        </div>
-    );
-}
-
-// ===================================================================
-// Main
-// ===================================================================
+// DrawState enum (IGreatLottoNFT): 0 None, 1 Requested, 2 Drawn
+const STATE = { NONE: 0, REQUESTED: 1, DRAWN: 2 }
 
 export default function Tickets() {
+    const config = useConfig()
+    const chainId = useChainId()
+    const { address: account, isConnected } = useAccount()
+    const {
+        GreatLottoContractAddress, PrizePoolContractAddress,
+        entropyAddress, entropyProvider,
+    } = useAddress()
 
-    const config = useConfig();
-    const chainId = config.state.chainId;
-    const { address: accountAddress } = useAccount();
+    const lotto = useGreatLotto()
+    const nft = useGreatLottoNft()
+    const pool = usePrizePool()
+    const fee = useEntropyFee({ contractAddress: GreatLottoContractAddress, abi: GreatLottoABI, feeFn: 'getEntropyFee', enabled: !!GreatLottoContractAddress })
+    const watcher = useDrawWatcher({
+        contractAddress: GreatLottoContractAddress, abi: GreatLottoABI,
+        requestFn: 'getRequest', timeoutFn: 'entropyTimeout',
+        entropyAddress, entropyProvider, storagePrefix: LOTTERY_PREFIX,
+        enabled: !!GreatLottoContractAddress,
+    })
+    const actions = useDrawActions({
+        contractAddress: GreatLottoContractAddress, abi: GreatLottoABI,
+        entropyAddress, entropyProvider,
+        payoutAddress: PrizePoolContractAddress, payoutAbi: PrizePoolABI,
+        feeFn: 'getEntropyFee',
+    })
 
-    const { currentBlock, setCurrentBlock } = useCurrentBlock();
-    const { getTokenName, GreatNftContractAddress } = useAddress();
-    const { getNftSVG, getNFTSVGAddress } = useGreatLottoNft();
-    const { getPageNavInfo, pageCurrent, pageCount, setPageCurrent, pageSize } = usePageNav();
-    const { getBlockListByNumbersFromServer, getTicketsByOwnerFromServer } = useTargetBlock();
-    const isMobile = useContext(IsMobileContext);
+    const [tickets, setTickets] = useState([])
+    const [debtByToken, setDebtByToken] = useState({})
+    const [loading, setLoading] = useState(false)
+    const [busy, setBusy] = useState(false)
+    const [pendingPayout, setPendingPayout] = useState(0n)
 
-    const [nftList, setNftList] = useState([]);
-    const [ticketSVGs, setTicketSVGs] = useState({});
-    const [openTicket, setOpenTicket] = useState(null);   // tokenId being shown
-    const [openStatus,  setOpenStatus]  = useState(null);
-    const [isLoading, setIsLoading] = useState(false);
-    const [NFTSVGAddress, setNFTSVGAddress] = useState();
+    const statusFor = (seq) => watcher.watched.find((w) => w.seq === String(seq))
 
-    const refreshNftList = async (page) => {
-        page = page || pageCurrent;
-        const { result, count } = await getTicketsByOwnerFromServer(accountAddress, page, pageSize);
-        getPageNavInfo(count);
-
-        const blockNumbers = [];
-        for (const t of result) {
-            for (let j = 0; j < t.periods; j++) {
-                const bn = BigInt(t.targetBlockNumber) + IssueInterval * BigInt(j);
-                if (blockNumbers.indexOf(bn) === -1) blockNumbers.push(bn);
-            }
-        }
-        const targetBlocks = await getBlockListByNumbersFromServer(blockNumbers);
-        const tbMap = {};
-        for (const b of targetBlocks) tbMap[b.blockNumber] = b;
-
-        const list = result.map((t) => {
-            const _targetBlocks = [];
-            for (let j = 0; j < t.periods; j++) {
-                const bn = BigInt(t.targetBlockNumber) + IssueInterval * BigInt(j);
-                _targetBlocks.push(tbMap[bn]);
-            }
-            return { ...t, targetBlocks: _targetBlocks };
-        });
-
-        setNftList(list);
-        return list;
-    };
-
-    const initNftList = async () => {
-        setIsLoading(true);
+    const refresh = useCallback(async () => {
+        if (!isConnected || !GreatLottoContractAddress) return
+        setLoading(true)
         try {
-            await refreshNftList();
-            setNFTSVGAddress(await getNFTSVGAddress());
+            const list = await nft.listTicketsByOwner(account)
+            const arr = Array.isArray(list) ? list : []
+            setTickets(arr)
+            // debts for drawn tickets
+            const debts = {}
+            await Promise.all(arr.filter((t) => Number(t.drawState) === STATE.DRAWN).map(async (t) => {
+                try { debts[t.tokenId?.toString?.()] = BigInt((await pool.getDebt(t.tokenId)) ?? 0) } catch { /* ignore */ }
+            }))
+            setDebtByToken(debts)
+            try { setPendingPayout(BigInt((await pool.pendingPayoutOf(account)) ?? 0)) } catch { /* ignore */ }
+        } catch (e) {
+            console.error('load tickets failed', e)
+            setTickets([])
         } finally {
-            setIsLoading(false);
+            setLoading(false)
         }
-    };
+    }, [isConnected, GreatLottoContractAddress, account, nft, pool])
 
-    const ensureTicketSvg = async (tokenId) => {
-        const key = tokenId.toString();
-        if (ticketSVGs[key]) return;
-        const svg = await getNftSVG(tokenId);
-        setTicketSVGs((prev) => ({ ...prev, [key]: svg }));
-    };
+    useEffect(() => { refresh() }, [refresh])
 
-    const getDrawStatus = (block) => {
-        if (!currentBlock?.number) return;
-        if (block.blockNumber >= Number(currentBlock.number - BlockPeriods)) return 'waitingDraw';
-        if (block.isDraw) return 'drawn';
-        if (block.isRollup) return 'rolled';
-        if (block.blockNumber >= Number(currentBlock.number - 256n)) return 'waitingDraw';
-        return 'waitingRollup';
-    };
+    const txExplorer = (hash) => getTxUrl(chainId, hash)
 
-    const getWinNumbers = (numsList, block) => {
-        if (block.blockNumber >= currentBlock.number - BlockPeriods) {
-            const time = getBlockTime(block.blockNumber, currentBlock);
-            return time ? amount(dateFormatLocal(time), true) : '-';
-        }
-        let drawNumber = block.drawNumber;
-        drawNumber = [...drawNumber.slice(0, 6).sort((a, b) => a - b), drawNumber[6]];
-        return drawNumber.map((num, i) => (
-            <Ball
-                key={i}
-                number={num}
-                type={i < 6 ? 'brave' : 'red'}
-                isDraw={isBallDrawFromNumsList(numsList, num, i < 6)}
-            />
-        ));
-    };
+    const onRequestDraw = async (tokenId) => {
+        setBusy(true)
+        try {
+            const [tx, status, meta] = await lotto.requestDraw(tokenId, { fee: fee.fee, feeBudget: fee.withBuffer })
+            if (tx && status === 'success') {
+                await persistPendingFromReceipt({
+                    config, txHash: tx, abi: GreatLottoABI, eventName: 'LottoDrawRequested',
+                    addPending: watcher.addPending, kind: 'requestDraw',
+                    userRandomNumber: meta?.userRandomNumber, entropyProvider,
+                    paidFeeWei: meta?.value, fallbackTokenId: tokenId,
+                    coin: { decimals: GLC_DECIMALS, name: 'GLC' },
+                }).catch(() => {})
+                await refresh()
+            }
+        } finally { setBusy(false) }
+    }
 
-    const getDrawDetail = (numsList, block, isEth) => {
-        if (block.blockNumber >= currentBlock.number - BlockPeriods) return '-';
-        const drawNumber = block.drawNumber;
-        const [bonus, topBonus] = drawTicketList(numsList, drawNumber, isEth);
+    const onReveal = async (entry) => {
+        setBusy(true)
+        try { const [tx, status] = await actions.reveal(entry); if (tx && status === 'success') { watcher.forget(entry.seq); await refresh() } }
+        finally { setBusy(false) }
+    }
 
-        if (bonus === 0n && topBonus === 0n) {
-            return (
-                <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs border bg-danger/10 text-danger border-danger/40">
-                    Losing Lottery
-                </span>
-            );
-        }
-        return (
-            <div className="flex flex-col gap-1 text-sm">
-                <div>Normal: {isEth ? gleth(bonus) : glc(bonus)}</div>
-                <div>Top Bonus: {amount(topBonus, true)}</div>
-            </div>
-        );
-    };
+    const onRetry = async (entry) => {
+        setBusy(true)
+        try {
+            const [tx, status, meta] = await actions.retry(entry.seq)
+            if (tx && status === 'success') {
+                let newSeq
+                try {
+                    const receipt = await getTransactionReceipt(config, { hash: tx })
+                    for (const log of receipt.logs) {
+                        try {
+                            const dec = decodeEventLog({ abi: GreatLottoABI, data: log.data, topics: log.topics, eventName: 'RequestRetried', strict: false })
+                            if (dec?.eventName === 'RequestRetried' && dec.args?.newSequenceNumber != null) { newSeq = dec.args.newSequenceNumber.toString(); break }
+                        } catch { /* not this event */ }
+                    }
+                } catch { /* best-effort */ }
+                watcher.forget(entry.seq)
+                if (newSeq) watcher.addPending({ ...entry, seq: newSeq, requestedAt: Math.floor(Date.now() / 1000), userRandomNumber: meta?.newUserRandomNumber ?? entry.userRandomNumber, entropyProvider: entry.entropyProvider ?? entropyProvider, kind: 'retry' })
+                await refresh()
+            }
+        } finally { setBusy(false) }
+    }
 
-    useEffect(() => {
-        initNftList();
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [accountAddress, pageCurrent]);
+    const onClaimDebt = async (tokenId) => {
+        setBusy(true)
+        try { const [tx, status] = await lotto.claimDebt(tokenId); if (tx && status === 'success') await refresh() }
+        finally { setBusy(false) }
+    }
+
+    const onClaimPayout = async () => {
+        setBusy(true)
+        try { const [tx, status] = await pool.claimPayout(); if (tx && status === 'success') await refresh() }
+        finally { setBusy(false) }
+    }
+
+    if (!isConnected) return <Card title="My Tickets"><div className="py-8 text-center text-fg-muted text-sm">Connect your wallet to view tickets.</div></Card>
+    if (!GreatLottoContractAddress) return <Card title="My Tickets"><div className="py-8 text-center text-fg-muted text-sm">Lottery contract not configured on this network.</div></Card>
 
     return (
-        <Card
-            title="My Tickets"
-            subTitle={currentBlock.number?.toString()}
-            reload={async () => { setCurrentBlock(); await initNftList(); }}
-        >
-            <List list={nftList} isLoading={isLoading}>
-                <div className="flex flex-col gap-2">
-                    {nftList.map((item) => {
-                        const tokenIdStr = item.tokenId.toString();
-                        return (
-                            <div
-                                key={tokenIdStr}
-                                className={cn(
-                                    'flex flex-col md:flex-row md:items-start gap-3 md:gap-4',
-                                    'p-3 md:p-4 rounded-md',
-                                    'border border-border-subtle bg-white/[0.02] hover:bg-bg-overlay transition-colors'
-                                )}
-                            >
-                                {/* TokenId chip */}
-                                <button
-                                    type="button"
-                                    onClick={() => { ensureTicketSvg(item.tokenId); setOpenTicket(tokenIdStr); }}
-                                    className={cn(
-                                        'inline-flex items-center gap-1.5 px-2.5 py-1 self-start',
-                                        'rounded-full text-xs font-mono',
-                                        'border border-border-subtle bg-bg-base',
-                                        'hover:border-accent-cyan hover:text-accent-cyan transition-colors'
-                                    )}
-                                >
-                                    <TicketIcon size={12} />
-                                    <span>TokenId: {tokenIdStr}</span>
-                                </button>
-
-                                {/* Number combinations */}
-                                <div className="flex-1 min-w-0 flex flex-col gap-2">
-                                    {item.numbers.map((ball, bi) => (
-                                        <div
-                                            key={bi}
-                                            className="flex flex-wrap items-center gap-0.5"
-                                        >
-                                            {ball[0].map((num, i) => (
-                                                <Ball
-                                                    number={num}
-                                                    key={`b-${i}`}
-                                                    type="brave"
-                                                    isDraw={isBallDraw(item.targetBlocks, num, true)}
-                                                />
-                                            ))}
-                                            {ball[1].map((num, i) => (
-                                                <Ball
-                                                    number={num}
-                                                    key={`u-${i}`}
-                                                    type="blue"
-                                                    isDraw={isBallDraw(item.targetBlocks, num, true)}
-                                                />
-                                            ))}
-                                            {ball[2].map((num, i) => (
-                                                <Ball
-                                                    number={num}
-                                                    key={`r-${i}`}
-                                                    type="red"
-                                                    isDraw={isBallDraw(item.targetBlocks, num, false)}
-                                                />
-                                            ))}
-                                        </div>
-                                    ))}
-                                </div>
-
-                                {/* Status badge */}
-                                <div className="self-start">
-                                    <BlockStatus
-                                        status={getDrawStatus(item.targetBlocks[0])}
-                                        hasDetail={true}
-                                        toggleDetailShow={() => setOpenStatus(tokenIdStr)}
-                                    />
-                                </div>
-                            </div>
-                        );
-                    })}
+        <Card title="My Tickets" reload={refresh}>
+            {pendingPayout > 0n && (
+                <div className="mb-4 rounded-md border border-warning/40 bg-warning/5 p-3 flex items-center justify-between gap-3 flex-wrap">
+                    <span className="text-sm text-warning">Pending payout: <span className="font-mono">{formatUnits(pendingPayout, GLC_DECIMALS)} GLC</span></span>
+                    <WriteBtn action={onClaimPayout} isLoading={busy} variant="primary" size="sm">Claim Payout</WriteBtn>
                 </div>
+            )}
 
-                <div className="mt-4">
-                    <PageNav pageCount={pageCount} pageCurrent={pageCurrent} setPageCurrent={setPageCurrent} />
+            {loading && tickets.length === 0 && <div className="py-8 text-center text-fg-muted text-sm"><Loader2 className="inline animate-spin mr-2" size={16} />Loading…</div>}
+            {!loading && tickets.length === 0 && (
+                <div className="py-12 text-center">
+                    <TicketIcon className="mx-auto mb-3 text-fg-muted" size={28} />
+                    <p className="text-sm text-fg-secondary">You don&apos;t hold any tickets yet.</p>
                 </div>
-            </List>
+            )}
 
-            {/* Ticket detail modal */}
-            <ResponsiveModal
-                open={!!openTicket}
-                onOpenChange={(v) => !v && setOpenTicket(null)}
-                title="Ticket Detail"
-            >
-                {openTicket && (() => {
-                    const item = nftList.find((x) => x.tokenId.toString() === openTicket);
-                    if (!item) return null;
-                    return (
-                        <TicketDetailContent
-                            item={item}
-                            svgString={ticketSVGs[openTicket]}
-                            NFTSVGAddress={NFTSVGAddress}
-                            GreatNftContractAddress={GreatNftContractAddress}
-                            openSeaUrl={getOpenSeaUrl(chainId, GreatNftContractAddress, openTicket)}
-                            isMobile={isMobile}
-                            getTokenName={getTokenName}
-                        />
-                    );
-                })()}
-            </ResponsiveModal>
-
-            {/* Draw detail modal */}
-            <ResponsiveModal
-                open={!!openStatus}
-                onOpenChange={(v) => !v && setOpenStatus(null)}
-                title={openStatus ? `Draw Status · TokenId ${openStatus}` : ''}
-            >
-                {openStatus && (() => {
-                    const item = nftList.find((x) => x.tokenId.toString() === openStatus);
-                    if (!item) return null;
-                    return (
-                        <DrawDetailContent
-                            item={item}
-                            currentBlock={currentBlock}
-                            isMobile={isMobile}
-                            getDrawStatus={getDrawStatus}
-                            getWinNumbers={getWinNumbers}
-                            getDrawDetail={getDrawDetail}
-                        />
-                    );
-                })()}
-            </ResponsiveModal>
+            <div className="flex flex-col gap-3">
+                {tickets.map((tk) => (
+                    <TicketRow
+                        key={tk.tokenId?.toString?.() ?? String(tk.tokenId)}
+                        ticket={tk}
+                        debt={debtByToken[tk.tokenId?.toString?.()] ?? 0n}
+                        feeStr={fee.fee != null ? formatUnits(fee.fee, 18) : null}
+                        watchEntry={statusFor(tk.sequenceNumber)}
+                        busy={busy}
+                        onRequestDraw={onRequestDraw}
+                        onReveal={onReveal}
+                        onRetry={onRetry}
+                        onClaimDebt={onClaimDebt}
+                        txExplorer={txExplorer}
+                    />
+                ))}
+            </div>
         </Card>
-    );
+    )
+}
+
+function TicketRow({ ticket, debt, feeStr, watchEntry, busy, onRequestDraw, onReveal, onRetry, onClaimDebt, txExplorer }) {
+    const [confirming, setConfirming] = useState(false)
+    const tokenId = ticket.tokenId
+    const drawState = Number(ticket.drawState ?? 0)
+    const coarse = drawState === STATE.DRAWN ? 'drawn'
+        : drawState === STATE.REQUESTED ? (watchEntry?.status ?? 'requested')
+            : 'none'
+
+    return (
+        <div className="rounded-md border border-border-subtle bg-white/[0.02] p-3 flex flex-col gap-2">
+            <div className="flex items-center gap-2 flex-wrap">
+                <span className="font-mono text-sm text-fg">#{tokenId?.toString?.()}</span>
+                {coarse !== 'none' && <DrawStateBadge status={coarse} />}
+                {drawState === STATE.NONE && <span className="text-[0.7rem] uppercase tracking-wider text-fg-muted">Not drawn</span>}
+                <span className="text-[0.7rem] text-fg-muted">· multiple {Number(ticket.multiple ?? 1)}</span>
+            </div>
+
+            {drawState === STATE.DRAWN && (
+                <div className="text-xs text-fg-secondary">
+                    Numbers: <span className="font-mono">{Array.from(ticket.drawNumber ?? []).map((n) => Number(n)).join(' ')}</span>
+                    {BigInt(ticket.normalAward ?? 0) > 0n && <> · Award <span className="font-mono text-success">{formatUnits(BigInt(ticket.normalAward), GLC_DECIMALS)} GLC</span></>}
+                    {BigInt(ticket.topBonusAmount ?? 0) > 0n && <> · Top bonus <span className="font-mono text-accent-cyan">{formatUnits(BigInt(ticket.topBonusAmount), GLC_DECIMALS)} GLC</span></>}
+                    {debt > 0n && <> · Unpaid <span className="font-mono text-warning">{formatUnits(debt, GLC_DECIMALS)} GLC</span></>}
+                </div>
+            )}
+
+            <div className="flex items-center gap-2 flex-wrap">
+                {drawState === STATE.NONE && (
+                    <WriteBtn action={() => onRequestDraw(tokenId)} isLoading={busy} variant="primary" size="sm">
+                        <Sparkles size={13} className="mr-1" /> Request Draw{feeStr ? ` · fee ~${Number(feeStr).toFixed(5)}` : ''}
+                    </WriteBtn>
+                )}
+
+                {coarse === 'requested' && (
+                    <span className="text-xs text-fg-muted inline-flex items-center gap-1"><Loader2 size={12} className="animate-spin" /> Waiting for Pyth callback…</span>
+                )}
+
+                {coarse === 'recoverable' && watchEntry && (
+                    <>
+                        <WriteBtn action={() => onReveal(watchEntry)} isLoading={busy} disabled={busy} variant="primary" size="sm">
+                            <Sparkles size={13} className="mr-1" /> Manual reveal (gas only)
+                        </WriteBtn>
+                        {!confirming && (
+                            <button type="button" disabled={busy} className="inline-flex items-center gap-1 text-xs text-warning hover:text-warning/80 underline disabled:opacity-50" onClick={() => setConfirming(true)}>
+                                <RotateCw size={12} /> Re-draw (new fee)
+                            </button>
+                        )}
+                        {confirming && (
+                            <span className="inline-flex items-center gap-2 text-xs flex-wrap">
+                                <span className="text-warning">Tried manual reveal first? Re-drawing abandons the current request and charges a new entropy fee.</span>
+                                <WriteBtn action={() => { setConfirming(false); onRetry(watchEntry) }} isLoading={busy} disabled={busy} variant="secondary" size="sm">Re-draw</WriteBtn>
+                                <button type="button" className="text-fg-muted underline" onClick={() => setConfirming(false)}>Cancel</button>
+                            </span>
+                        )}
+                    </>
+                )}
+
+                {drawState === STATE.DRAWN && debt > 0n && (
+                    <WriteBtn action={() => onClaimDebt(tokenId)} isLoading={busy} variant="primary" size="sm">Claim Debt</WriteBtn>
+                )}
+
+                {watchEntry?.txHash && coarse === 'requested' && txExplorer && (
+                    <a href={txExplorer(watchEntry.txHash)} target="_blank" rel="noreferrer noopener" className="inline-flex items-center gap-1 text-xs text-fg-muted hover:text-fg-secondary">
+                        request tx <ExternalLink size={11} />
+                    </a>
+                )}
+            </div>
+        </div>
+    )
 }

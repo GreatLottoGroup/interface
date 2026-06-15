@@ -15,8 +15,8 @@ import DrawProgress from './DrawProgress';
  *
  * @param {object} props
  * @param {Array} props.entries - shaped output from useDrawWatcher.watched
- * @param {(seq: string) => Promise<any>} props.onClaimTimedOut
- * @param {(seq: string) => Promise<any>} props.onClaimFailed
+ * @param {(entry: object) => Promise<any>} props.onReveal - manual reveal recovery (recoverable)
+ * @param {(entry: object) => Promise<any>} props.onRetry - retryRequest (recoverable, after confirm)
  * @param {(seq: string) => void} props.onForget
  * @param {boolean} [props.busy]
  * @param {(amt: bigint) => string} [props.formatBonus] - override per-entry decimals
@@ -25,8 +25,8 @@ import DrawProgress from './DrawProgress';
  */
 export default function PendingDrawList({
     entries,
-    onClaimTimedOut,
-    onClaimFailed,
+    onReveal,
+    onRetry,
     onForget,
     busy,
     formatBonus,
@@ -49,8 +49,8 @@ export default function PendingDrawList({
                 <DrawProgress
                     key={`${e.seq}`}
                     entry={e}
-                    onClaimTimedOut={onClaimTimedOut}
-                    onClaimFailed={onClaimFailed}
+                    onReveal={onReveal}
+                    onRetry={onRetry}
                     onForget={onForget}
                     busy={busy}
                     formatBonus={formatBonus}

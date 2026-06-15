@@ -1,21 +1,17 @@
 'use client';
 
 import { useState, useEffect } from 'react'
-import { RefreshCw } from 'lucide-react'
+import { Sparkles } from 'lucide-react'
 
-import { Multiple, Periods } from './components/multiple'
+import { Multiple } from './components/multiple'
 import { BallSelect, BallGroup, sumCount } from './components/ball'
-import BlockNumberSelect from './components/blockNumber'
 import { PayCoin } from './components/payCoin'
 import Issue from './components/issue'
 import Channel from './components/channel'
-import TotalShow from './components/totalShow'
 
-import useCurrentBlock from '@/launch/hooks/currentBlock'
 import useDaoCoin from '@/launch/hooks/contracts/DaoCoin'
-import { PricePerCount, PricePerCountEth, formatAmount, parseAmount } from '@/launch/hooks/globalVars'
-import { amount, usd, eth, gldc } from '@/launch/components/coinShow'
-import { Button } from '@/components/ui/button'
+import { PricePerCount } from '@/launch/hooks/globalVars'
+import { amount, usd, gldc } from '@/launch/components/coinShow'
 import { cn } from '@/lib/cn'
 
 function StepHeader({ index, title, subtitle, right }) {
@@ -30,9 +26,7 @@ function StepHeader({ index, title, subtitle, right }) {
                         {title}
                     </span>
                 </div>
-                {subtitle && (
-                    <p className="mt-1.5 text-sm text-fg-secondary">{subtitle}</p>
-                )}
+                {subtitle && <p className="mt-1.5 text-sm text-fg-secondary">{subtitle}</p>}
             </div>
             {right}
         </div>
@@ -41,16 +35,11 @@ function StepHeader({ index, title, subtitle, right }) {
 
 function Section({ children, className }) {
     return (
-        <section
-            className={cn(
-                'rounded-lg border border-border-subtle',
-                'bg-gradient-to-b from-white/[0.03] to-white/[0.01]',
-                'backdrop-blur-sm',
-                'p-4 md:p-6',
-                'mb-5',
-                className
-            )}
-        >
+        <section className={cn(
+            'rounded-lg border border-border-subtle',
+            'bg-gradient-to-b from-white/[0.03] to-white/[0.01] backdrop-blur-sm',
+            'p-4 md:p-6 mb-5', className,
+        )}>
             {children}
         </section>
     );
@@ -67,32 +56,22 @@ function StatCard({ label, value, sub }) {
 }
 
 export default function IssueTicket() {
-
     const [numberList, setNumberList] = useState([]);
-    const [multiple,   setMultiple]   = useState(1);
-    const [periods,    setPeriods]    = useState(1);
-    const [lotteryBlockNumber, setLotteryBlockNumber] = useState(0);
-    const [payCoin,    setPayCoin]    = useState({});
-    const [channel,    setChannel]    = useState(0);
-    const [isEth,      setIsEth]      = useState(false);
-    const [daoReward,  setDaoReward]  = useState(0);
+    const [multiple, setMultiple] = useState(1);
+    const [payCoin, setPayCoin] = useState({});
+    const [channel, setChannel] = useState(0);
+    const [drawImmediately, setDrawImmediately] = useState(true);
+    const [daoReward, setDaoReward] = useState(0);
 
-    const { currentBlock, setCurrentBlock } = useCurrentBlock();
     const { getMintShares } = useDaoCoin();
 
-    const sumTotalCount = () => sumCount(numberList) * BigInt(multiple * periods);
-    const getPricePerCount = () => isEth ? formatAmount(PricePerCountEth) * 1 : Number(PricePerCount);
-    const sumTotalPrice = () => {
-        const price = isEth ? PricePerCountEth : PricePerCount;
-        return sumTotalCount() * price;
-    };
+    const sumTotalCount = () => sumCount(numberList) * BigInt(multiple);
+    const sumTotalPrice = () => sumTotalCount() * PricePerCount; // stablecoin units
 
     const refreshDaoReward = async () => {
-        let price = sumTotalPrice();
-        if (!isEth) price = parseAmount(sumTotalPrice());
+        const price = sumTotalPrice();
         if (price > 0) {
-            const reward = await getMintShares(price, isEth);
-            setDaoReward(reward);
+            try { setDaoReward(await getMintShares(price, false)); } catch { setDaoReward(0); }
         } else {
             setDaoReward(0);
         }
@@ -101,115 +80,60 @@ export default function IssueTicket() {
     useEffect(() => {
         refreshDaoReward();
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [numberList, multiple, periods, isEth]);
+    }, [numberList, multiple]);
 
     return (
         <div className="py-2">
-            {/* ============ STEP 01 · pick numbers ============ */}
+            {/* STEP 01 · pick numbers */}
             <Section>
-                <StepHeader
-                    index={1}
-                    title="Pick numbers"
-                    subtitle="Choose 6+ blue and 1+ red. Click a blue ball again to make it brave."
-                />
+                <StepHeader index={1} title="Pick numbers" subtitle="Choose 6+ blue and 1+ red. Click a blue ball again to make it brave." />
                 <BallSelect numberList={numberList} setNumberList={setNumberList} />
                 {numberList.length > 0 && (
-                    <div className="mt-5">
-                        <BallGroup numberList={numberList} setNumberList={setNumberList} />
-                    </div>
+                    <div className="mt-5"><BallGroup numberList={numberList} setNumberList={setNumberList} /></div>
                 )}
             </Section>
 
-            {/* ============ STEP 02 · configure draw ============ */}
+            {/* STEP 02 · multiple */}
             <Section>
-                <StepHeader
-                    index={2}
-                    title="Configure draw"
-                    right={
-                        <div className="flex items-center gap-2 text-xs text-fg-muted">
-                            <span className="uppercase tracking-wider">Current block</span>
-                            <span className="font-mono text-fg">{currentBlock?.number?.toString() || '—'}</span>
-                            <button
-                                type="button"
-                                onClick={() => setCurrentBlock()}
-                                aria-label="Reload current block"
-                                className="h-7 w-7 grid place-items-center rounded text-fg-secondary hover:text-fg hover:bg-bg-overlay"
-                            >
-                                <RefreshCw size={13} />
-                            </button>
-                        </div>
-                    }
-                />
-
+                <StepHeader index={2} title="Set multiple" />
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                    <BlockNumberSelect
-                        setLotteryBlockNumber={setLotteryBlockNumber}
-                        lotteryBlockNumber={lotteryBlockNumber}
-                        currentBlock={currentBlock}
-                    />
-                    <Periods periods={periods} setPeriods={setPeriods} />
                     <Multiple multiple={multiple} setMultiple={setMultiple} />
                 </div>
-
-                {/* Inline summary stats */}
                 <div className="mt-5 grid grid-cols-1 md:grid-cols-3 gap-3">
-                    <StatCard
-                        label="Sum count"
-                        value={amount(sumTotalCount(), true)}
-                        sub={`${sumCount(numberList).toString()} balls × ${periods} periods × ${multiple} multiple`}
-                    />
-                    <StatCard
-                        label="Sum price"
-                        value={isEth ? eth(sumTotalPrice()) : usd(sumTotalPrice(), true)}
-                        sub={`${sumTotalCount().toString()} × ${getPricePerCount()} per count`}
-                    />
-                    <StatCard
-                        label="DAO reward"
-                        value={gldc(daoReward)}
-                    />
+                    <StatCard label="Sum count" value={amount(sumTotalCount(), true)} sub={`${sumCount(numberList).toString()} balls × ${multiple} multiple`} />
+                    <StatCard label="Sum price" value={usd(sumTotalPrice(), true)} sub={`${sumTotalCount().toString()} × ${Number(PricePerCount)} per count`} />
+                    <StatCard label="DAO reward" value={gldc(daoReward)} />
                 </div>
-
-                {/* Draw schedule */}
-                {periods > 0 && lotteryBlockNumber > 0 && (
-                    <details className="mt-4 group">
-                        <summary className="cursor-pointer text-xs uppercase tracking-wider text-fg-muted hover:text-fg select-none">
-                            <span className="group-open:hidden">Show draw schedule ▾</span>
-                            <span className="hidden group-open:inline">Hide draw schedule ▴</span>
-                        </summary>
-                        <TotalShow
-                            lotteryBlockNumber={lotteryBlockNumber}
-                            periods={periods}
-                            currentBlock={currentBlock}
-                            isEth={isEth}
-                        />
-                    </details>
-                )}
             </Section>
 
-            {/* ============ STEP 03 · pay & confirm ============ */}
+            {/* STEP 03 · pay & confirm */}
             <Section>
                 <StepHeader index={3} title="Pay & confirm" />
-                <PayCoin
-                    payCoin={payCoin}
-                    setPayCoin={setPayCoin}
-                    setCurrentBlock={setCurrentBlock}
-                    isEth={isEth}
-                    setIsEth={setIsEth}
-                />
+                <PayCoin payCoin={payCoin} setPayCoin={setPayCoin} isEth={false} />
 
                 <div className="mt-5 flex flex-col gap-3">
                     <Channel channel={channel} setChannel={setChannel} />
+
+                    <label className="flex items-center gap-2.5 cursor-pointer select-none rounded-md border border-border-subtle bg-white/[0.02] p-3">
+                        <input
+                            type="checkbox"
+                            checked={drawImmediately}
+                            onChange={(e) => setDrawImmediately(e.target.checked)}
+                            className="h-4 w-4 accent-accent-cyan"
+                        />
+                        <Sparkles size={14} className="text-accent-cyan" />
+                        <span className="text-sm text-fg">Draw immediately after issue</span>
+                        <span className="text-xs text-fg-muted">(pays a Pyth entropy fee; overpaid fee auto-refunds)</span>
+                    </label>
+
                     <Issue
                         numberList={numberList}
                         setNumberList={setNumberList}
                         multiple={multiple}
-                        periods={periods}
-                        lotteryBlockNumber={lotteryBlockNumber}
                         payCoin={payCoin}
                         setPayCoin={setPayCoin}
-                        setCurrentBlock={setCurrentBlock}
                         channel={channel}
-                        isEth={isEth}
+                        drawImmediately={drawImmediately}
                     />
                 </div>
             </Section>

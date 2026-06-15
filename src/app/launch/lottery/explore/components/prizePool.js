@@ -1,52 +1,44 @@
 'use client';
 
 import { useState, useEffect } from 'react'
+import { formatUnits } from 'viem'
 
-import useCoin from '@/launch/hooks/coin'
 import usePrizePool from '@/launch/hooks/contracts/PrizePool'
-import useAddress from '@/launch/hooks/address'
 import Card from '@/launch/components/card'
 import Metric, { MetricList } from '@/launch/components/metric'
-import { usd, eth } from '@/launch/components/coinShow'
 
-export default function PrizePool({ isEth }) {
+const GLC_DECIMALS = 18
+const fmt = (v) => `${Number(formatUnits(BigInt(v ?? 0), GLC_DECIMALS)).toLocaleString()} GLC`
 
-    const { getBalance } = useCoin();
-    const { getRollupBalance } = usePrizePool();
+/**
+ * Instant-draw prize pools (single-track GLC): normal pool, rolling (jackpot)
+ * pool, and aggregate outstanding debt. Block-pool / ETH concepts removed.
+ */
+export default function PrizePool() {
+    const { getNormalPoolBalance, getRollingPoolBalance, getTotalDebt } = usePrizePool()
 
-    const [prizePoolBalance,     setPrizePoolBalance]     = useState(0);
-    const [guaranteePoolBalance, setGuaranteePoolBalance] = useState(0);
-    const [rollupPoolBalance,    setRollupPoolBalance]    = useState(0);
-
-    const {
-        PrizePoolContractAddress,
-        GreatCoinContractAddress,
-        GreatEthContractAddress,
-        GuaranteePoolContractAddress,
-    } = useAddress();
-
-    const coinAddr = isEth ? GreatEthContractAddress : GreatCoinContractAddress;
+    const [normal, setNormal] = useState(0n)
+    const [rolling, setRolling] = useState(0n)
+    const [totalDebt, setTotalDebt] = useState(0n)
 
     const initInfo = async () => {
-        setPrizePoolBalance(await getBalance(PrizePoolContractAddress, coinAddr));
-        setGuaranteePoolBalance(await getBalance(GuaranteePoolContractAddress, coinAddr));
-        setRollupPoolBalance(await getRollupBalance(isEth));
-    };
+        try { setNormal(BigInt((await getNormalPoolBalance()) ?? 0)) } catch { /* ignore */ }
+        try { setRolling(BigInt((await getRollingPoolBalance()) ?? 0)) } catch { /* ignore */ }
+        try { setTotalDebt(BigInt((await getTotalDebt()) ?? 0)) } catch { /* ignore */ }
+    }
 
     useEffect(() => {
-        initInfo();
+        initInfo()
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, []);
-
-    const fmt = (v) => isEth ? eth(v) : usd(v);
+    }, [])
 
     return (
-        <Card title={'Prize Pool · ' + (isEth ? 'Eth' : 'Standard')} reload={initInfo}>
+        <Card title="Prize Pool" reload={initInfo}>
             <MetricList>
-                <Metric label="Prize Pool">{fmt(prizePoolBalance)}</Metric>
-                <Metric label="Guarantee Pool">{fmt(guaranteePoolBalance)}</Metric>
-                <Metric label="Rollup Pool">{fmt(rollupPoolBalance)}</Metric>
+                <Metric label="Normal Pool">{fmt(normal)}</Metric>
+                <Metric label="Rolling Pool">{fmt(rolling)}</Metric>
+                <Metric label="Total Debt">{fmt(totalDebt)}</Metric>
             </MetricList>
         </Card>
-    );
+    )
 }

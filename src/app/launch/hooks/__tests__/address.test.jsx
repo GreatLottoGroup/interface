@@ -50,17 +50,17 @@ describe('useAddress (按 chainId 解析合约/代币地址)', () => {
     expect(result.current.getIsEthCoin('USDT')).toBe(false)
   })
 
-  it('getTokenDecimals: USDT=6 / GLC=18', () => {
+  it('getTokenDecimals: USDC=6 / GLC=18', () => {
     const { result } = renderHookWithProviders(() => useAddress(), { chainId: 31337 })
-    const usdt = addressJson['31337'].payToken.USDT
-    expect(result.current.getTokenDecimals(usdt)).toBe(6)
+    const usdc = addressJson['31337'].payToken.USDC
+    expect(result.current.getTokenDecimals(usdc)).toBe(6)
     const glc = addressJson['31337'].contracts.GreatCoinContractAddress
     expect(result.current.getTokenDecimals(glc)).toBe(18)
   })
 
-  it('hardhat 上 DAI 的 isPermit 仍为 true', () => {
+  it('hardhat 上 USDC 的 isPermit 仍为 true', () => {
     const { result } = renderHookWithProviders(() => useAddress(), { chainId: 31337 })
-    expect(result.current.CoinList.DAI.isPermit).toBe(true)
+    expect(result.current.CoinList.USDC.isPermit).toBe(true)
   })
 
   it('未配置的 chainId（如 1）走 EMPTY_PACKAGE，hook 不抛错', () => {
@@ -72,12 +72,12 @@ describe('useAddress (按 chainId 解析合约/代币地址)', () => {
     expect(result.current.payToken).toEqual({})
   })
 
-  it('arbitrumSepolia 桶（地址全空）下导出 entropy / ScratchCard 字段为空字符串', () => {
+  it('arbitrumSepolia 桶：合约未部署仍为空，entropy 已按部署配置填入', () => {
     const { result } = renderHookWithProviders(() => useAddress(), { chainId: 421614 })
     expect(result.current.ScratchCardContractAddress).toBe('')
     expect(result.current.ScratchCardNFTContractAddress).toBe('')
-    expect(result.current.entropyAddress).toBe('')
-    expect(result.current.entropyProvider).toBe('')
+    expect(result.current.entropyAddress).toBe(addressJson['421614'].entropy.entropyAddress)
+    expect(result.current.entropyProvider).toBe(addressJson['421614'].entropy.entropyProvider)
   })
 
   it('空地址桶下 getApproveSpender / getTokenName / getIsEthCoin 不抛错', () => {
@@ -89,9 +89,9 @@ describe('useAddress (按 chainId 解析合约/代币地址)', () => {
     expect(result.current.getIsEthCoin('GLETH')).toBe(true)
   })
 
-  it('hardhat 桶导出新增的 ScratchCard 字段（M1 阶段为空字符串占位）', () => {
+  it('hardhat 桶导出 ScratchCard 字段（本地已部署，应为有效地址）', () => {
     const { result } = renderHookWithProviders(() => useAddress(), { chainId: 31337 })
-    expect(result.current.ScratchCardContractAddress).toBe('')
-    expect(result.current.ScratchCardNFTContractAddress).toBe('')
+    expect(result.current.ScratchCardContractAddress).toMatch(/^0x[0-9a-fA-F]{40}$/)
+    expect(result.current.ScratchCardNFTContractAddress).toMatch(/^0x[0-9a-fA-F]{40}$/)
   })
 })

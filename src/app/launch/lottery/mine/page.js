@@ -5,7 +5,6 @@ import Link from 'next/link'
 import { Ticket, Wallet, Trophy, Coins, Megaphone } from 'lucide-react'
 
 import MyCoinBase from './components/myCoinBase'
-import WrapEthCoin from './components/wrapEthCoin'
 import Tickets from './components/tickets'
 import MyDaoCoin from '@/launch/dao/components/myDao'
 import MyInvestmentCoin from '@/launch/lottery/investment/components/myInvestment'
@@ -25,12 +24,10 @@ const TABS = [
 const linkCls = 'inline-flex items-center gap-1 text-xs text-accent-cyan hover:underline';
 
 function CoinsContent() {
+    // Single-track GLC — ETH/GLETH wrap track removed.
     return (
         <div className="flex flex-col gap-4">
-            <MyCoinBase isEth={false} />
-            <MyCoinBase isEth={true}>
-                <WrapEthCoin />
-            </MyCoinBase>
+            <MyCoinBase />
         </div>
     );
 }

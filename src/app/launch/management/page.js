@@ -5,7 +5,6 @@ import CoinManagement from './components/coinM'
 import GreatCoin from '@/launch/lottery/explore/components/greatCoin'
 import NftManagement from './components/nftM'
 import ChannelList from '@/launch/channel/components/channelList'
-import RewardManagement from './components/rewardM'
 import GovCoinManagement from './components/govCoinM'
 
 export default function Management() {
@@ -23,7 +22,6 @@ export default function Management() {
                     </GreatCoin>
                 </div>
                 <div className="flex flex-col gap-4">
-                    <RewardManagement />
                     <GovCoinManagement />
                 </div>
             </div>

@@ -1,5 +1,5 @@
 import { useAccount, useConfig } from 'wagmi'
-import { readContract } from '@wagmi/core'
+import { readContract } from 'wagmi/actions'
 import { formatAmount, parseAmount, InvestmentCoinMaxSupply } from '@/launch/hooks/globalVars'
 import InvestmentCoinBaseABI from '@/abi/InvestmentCoinBase.json'
 import useWrite  from '@/launch/hooks/write';

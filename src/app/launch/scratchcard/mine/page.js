@@ -10,11 +10,20 @@ import Card from '@/launch/components/card';
 import WriteBtn from '@/launch/components/writeBtn';
 import { cn } from '@/lib/cn';
 
+import { getTransactionReceipt } from 'wagmi/actions';
+import { decodeEventLog } from 'viem';
+
 import useAddress from '@/launch/hooks/address';
 import useScratchCard from '@/launch/hooks/contracts/ScratchCard';
 import useScratchCardNFT from '@/launch/hooks/contracts/ScratchCardNFT';
+import useScratchCardPrizePool from '@/launch/hooks/contracts/ScratchCardPrizePool';
+import useDrawActions from '@/launch/hooks/useDrawActions';
 import { formatAmount, MaxDrawQuantity, getTxUrl } from '@/launch/hooks/globalVars';
 import { SetGlobalToastContext } from '@/launch/hooks/globalToastContext';
+
+import ScratchCardABI from '@/abi/ScratchCard.json';
+import ScratchCardNFTABI from '@/abi/ScratchCardNFT.json';
+import ScratchCardPrizePoolABI from '@/abi/ScratchCardPrizePool.json';
 
 import CardArtwork from '@/launch/scratchcard/components/CardArtwork';
 import CardStatusBadge, { getCardStatus } from '@/launch/scratchcard/components/CardStatusBadge';
@@ -24,7 +33,7 @@ import ScratchOverlay from '@/launch/scratchcard/components/ScratchOverlay';
 import useDrawWatcher from '@/launch/scratchcard/hooks/useDrawWatcher';
 import useEntropyFee from '@/launch/scratchcard/hooks/useEntropyFee';
 
-import { persistPendingFromReceipt } from '@/launch/scratchcard/lib/drawReceipt';
+import { persistPendingFromReceipt } from '@/launch/lib/drawReceipt';
 import { chunkedAll } from '@/launch/scratchcard/lib/rpcChunk';
 
 const RPC_CONCURRENCY = 20;
@@ -41,15 +50,86 @@ export default function ScratchCardMine() {
     const { address: accountAddress, isConnected } = useAccount();
     const chainId = useChainId();
     const config = useConfig();
-    const { ScratchCardContractAddress, getTokenName, getTokenDecimals } = useAddress();
+    const {
+        ScratchCardContractAddress, ScratchCardPrizePoolContractAddress, PrizePoolContractAddress,
+        entropyAddress, entropyProvider, getTokenName, getTokenDecimals,
+    } = useAddress();
     const setGlobalToast = useContext(SetGlobalToastContext);
 
     const sc = useScratchCard();
     const nft = useScratchCardNFT();
+    const scPool = useScratchCardPrizePool();
     const fee = useEntropyFee({ enabled: !!ScratchCardContractAddress });
     const watcher = useDrawWatcher({ enabled: !!ScratchCardContractAddress });
+    const actions = useDrawActions({
+        contractAddress: ScratchCardContractAddress,
+        abi: [...ScratchCardABI, ...ScratchCardNFTABI],
+        entropyAddress, entropyProvider,
+        payoutAddress: ScratchCardPrizePoolContractAddress || PrizePoolContractAddress,
+        payoutAbi: ScratchCardPrizePoolABI,
+        feeFn: 'getEntropyFee',
+    });
 
     const [tab, setTab] = useState('cards');
+    const [recoverBusy, setRecoverBusy] = useState(false);
+
+    // Manual reveal recovery (gas only) — must be attempted before retry.
+    const onReveal = useCallback(async (entry) => {
+        setRecoverBusy(true);
+        try {
+            const [tx, status] = await actions.reveal(entry);
+            if (tx && status === 'success') {
+                setGlobalToast({ status: 'success', subTitle: t('mine.inflightTitle'), message: t('mine.drawSuccess') });
+                watcher.forget(entry.seq);
+                watcher.reload();
+            }
+        } catch (e) {
+            setGlobalToast({ status: 'error', subTitle: t('mine.inflightTitle'), message: e?.shortMessage || e?.message || t('mine.claimGenericFailure') });
+        } finally {
+            setRecoverBusy(false);
+        }
+    }, [actions, watcher, setGlobalToast, t]);
+
+    // Re-draw via retryRequest — abandons the old sequence, pays a new entropy fee.
+    const onRetry = useCallback(async (entry) => {
+        setRecoverBusy(true);
+        try {
+            const [tx, status, meta] = await actions.retry(entry.seq);
+            if (tx && status === 'success') {
+                // Re-track under the new sequenceNumber decoded from RequestRetried.
+                let newSeq;
+                try {
+                    const receipt = await getTransactionReceipt(config, { hash: tx });
+                    for (const log of receipt.logs) {
+                        try {
+                            const dec = decodeEventLog({ abi: ScratchCardABI, data: log.data, topics: log.topics, eventName: 'RequestRetried', strict: false });
+                            if (dec?.eventName === 'RequestRetried' && dec.args?.newSequenceNumber != null) {
+                                newSeq = dec.args.newSequenceNumber.toString();
+                                break;
+                            }
+                        } catch { /* not this event */ }
+                    }
+                } catch { /* receipt decode best-effort */ }
+                watcher.forget(entry.seq);
+                if (newSeq) {
+                    watcher.addPending({
+                        ...entry,
+                        seq: newSeq,
+                        requestedAt: Math.floor(Date.now() / 1000),
+                        userRandomNumber: meta?.newUserRandomNumber ?? entry.userRandomNumber,
+                        entropyProvider: entry.entropyProvider ?? entropyProvider,
+                        kind: 'retry',
+                    });
+                }
+                setGlobalToast({ status: 'success', subTitle: t('mine.inflightTitle'), message: t('mine.drawSuccess') });
+                watcher.reload();
+            }
+        } catch (e) {
+            setGlobalToast({ status: 'error', subTitle: t('mine.inflightTitle'), message: e?.shortMessage || e?.message || t('mine.claimGenericFailure') });
+        } finally {
+            setRecoverBusy(false);
+        }
+    }, [actions, watcher, config, entropyProvider, setGlobalToast, t]);
 
     if (!ScratchCardContractAddress) {
         return (
@@ -104,6 +184,7 @@ export default function ScratchCardMine() {
                     sc={sc}
                     fee={fee}
                     watcher={watcher}
+                    entropyProvider={entropyProvider}
                     getTokenName={getTokenName}
                     getTokenDecimals={getTokenDecimals}
                     setGlobalToast={setGlobalToast}
@@ -122,25 +203,10 @@ export default function ScratchCardMine() {
                 <Card title={t('mine.inflightTitle')} reload={watcher.reload}>
                     <PendingDrawList
                         entries={watcher.watched}
-                        onClaimTimedOut={async (seq) => {
-                            try {
-                                const [tx, status] = await sc.claimTimedOutDraw(BigInt(seq));
-                                if (tx && status === 'success') {
-                                    setGlobalToast({ status: 'success', subTitle: t('mine.claimRefundSubTitle'), message: t('mine.claimRefundSuccess') });
-                                    watcher.forget(seq);
-                                }
-                            } catch (e) { setGlobalToast({ status: 'error', subTitle: t('mine.claimRefundSubTitle'), message: e?.shortMessage || e?.message || t('mine.claimGenericFailure') }); }
-                        }}
-                        onClaimFailed={async (seq) => {
-                            try {
-                                const [tx, status] = await sc.claimFailedDraw(BigInt(seq));
-                                if (tx && status === 'success') {
-                                    setGlobalToast({ status: 'success', subTitle: t('mine.claimFailedSubTitle'), message: t('mine.claimRefundSuccess') });
-                                    watcher.forget(seq);
-                                }
-                            } catch (e) { setGlobalToast({ status: 'error', subTitle: t('mine.claimFailedSubTitle'), message: e?.shortMessage || e?.message || t('mine.claimGenericFailure') }); }
-                        }}
+                        onReveal={onReveal}
+                        onRetry={onRetry}
                         onForget={watcher.forget}
+                        busy={recoverBusy}
                         txExplorer={txExplorer}
                         showEmpty
                     />
@@ -150,9 +216,7 @@ export default function ScratchCardMine() {
                 <PendingPayoutsTab
                     t={t}
                     accountAddress={accountAddress}
-                    sc={sc}
-                    getTokenName={getTokenName}
-                    getTokenDecimals={getTokenDecimals}
+                    scPool={scPool}
                     setGlobalToast={setGlobalToast}
                 />
             )}
@@ -162,7 +226,7 @@ export default function ScratchCardMine() {
 
 /* ============== My Cards ============== */
 
-function MyCardsTab({ t, accountAddress, config, nft, sc, fee, watcher, getTokenName, getTokenDecimals, setGlobalToast }) {
+function MyCardsTab({ t, accountAddress, config, nft, sc, fee, watcher, entropyProvider, getTokenName, getTokenDecimals, setGlobalToast }) {
     const [groups, setGroups] = useState([]);
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState(null);
@@ -214,11 +278,15 @@ function MyCardsTab({ t, accountAddress, config, nft, sc, fee, watcher, getToken
             const result = await sc.draw(tokenId, qty, { fee: fee.fee, feeBudget: fee.withBuffer });
             const tx = Array.isArray(result) ? result[0] : result;
             const status = Array.isArray(result) ? result[1] : null;
+            const meta = Array.isArray(result) ? result[2] : null;
             if (tx && status === 'success') {
                 const coinName = getTokenName(card.payToken) || (card.isEth ? 'ETH' : 'USD');
                 const decimals = getTokenDecimals(card.payToken) ?? 18;
                 await persistPendingFromReceipt({
-                    config, txHash: tx, addPending: watcher.addPending, kind: 'draw',
+                    config, txHash: tx,
+                    abi: ScratchCardABI, eventName: 'ScratchCardDrawRequested',
+                    addPending: watcher.addPending, kind: 'draw',
+                    userRandomNumber: meta?.userRandomNumber, entropyProvider,
                     paidFeeWei: fee.withBuffer, fallbackTokenId: tokenId, fallbackQuantity: Number(qty),
                     coin: { payToken: card.payToken, decimals, name: coinName },
                 });
@@ -412,36 +480,31 @@ function MyTicketsTab({ t, accountAddress, nft, getTokenName, getTokenDecimals }
 
 /* ============== Pending Payouts ============== */
 
-function PendingPayoutsTab({ t, accountAddress, sc, getTokenName, getTokenDecimals, setGlobalToast }) {
-    const [stable, setStable] = useState({ amount: 0n, coin: '' });
-    const [eth, setEth] = useState({ amount: 0n, coin: '' });
+function PendingPayoutsTab({ t, accountAddress, scPool, setGlobalToast }) {
+    // Single-currency GLC on the separate PrizePool — no isEth, no coin lookup.
+    const [amount, setAmount] = useState(0n);
     const [loading, setLoading] = useState(false);
     const [busy, setBusy] = useState(false);
 
     const refresh = useCallback(async () => {
+        if (!accountAddress) return;
         setLoading(true);
         try {
-            const [s, sCoin, e, eCoin] = await Promise.all([
-                sc.pendingPayoutOf(accountAddress, false),
-                sc.pendingPayoutCoinOf(accountAddress, false),
-                sc.pendingPayoutOf(accountAddress, true),
-                sc.pendingPayoutCoinOf(accountAddress, true),
-            ]);
-            setStable({ amount: BigInt(s ?? 0), coin: sCoin });
-            setEth({ amount: BigInt(e ?? 0), coin: eCoin });
+            const a = await scPool.pendingPayoutOf(accountAddress);
+            setAmount(BigInt(a ?? 0));
         } catch (err) {
             console.error(err);
         } finally {
             setLoading(false);
         }
-    }, [accountAddress, sc]);
+    }, [accountAddress, scPool]);
 
     useEffect(() => { refresh(); }, [refresh]);
 
-    const claim = async (isEth) => {
+    const claim = async () => {
         setBusy(true);
         try {
-            const [tx, status] = await sc.claimPayout(isEth);
+            const [tx, status] = await scPool.claimPayout();
             if (tx && status === 'success') {
                 setGlobalToast({ status: 'success', subTitle: t('mine.claimPayoutSubTitle'), message: t('mine.claimRefundSuccess') });
                 refresh();
@@ -453,7 +516,7 @@ function PendingPayoutsTab({ t, accountAddress, sc, getTokenName, getTokenDecima
         }
     };
 
-    const totalNonzero = stable.amount > 0n || eth.amount > 0n;
+    const hasPayout = amount > 0n;
 
     return (
         <Card title={t('mine.payouts.title')} reload={refresh}>
@@ -461,62 +524,28 @@ function PendingPayoutsTab({ t, accountAddress, sc, getTokenName, getTokenDecima
                 <AlertCircle size={12} className="mt-0.5 shrink-0" />
                 <span>{t('mine.payouts.notice')}</span>
             </div>
-            {loading && !totalNonzero && (
+            {loading && !hasPayout && (
                 <div className="py-6 text-center text-fg-muted text-sm">{t('mine.loading')}</div>
             )}
-            {!loading && !totalNonzero && (
+            {!loading && !hasPayout && (
                 <div className="py-8 text-center">
                     <Coins className="mx-auto mb-2 text-fg-muted" size={24} />
                     <p className="text-sm text-fg-muted">{t('mine.payouts.empty')}</p>
                 </div>
             )}
-            {totalNonzero && (
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                    {stable.amount > 0n && (
-                        <PayoutRow
-                            t={t}
-                            label={t('mine.payouts.stablecoin')}
-                            amount={stable.amount}
-                            coinAddr={stable.coin}
-                            getTokenName={getTokenName}
-                            getTokenDecimals={getTokenDecimals}
-                            onClaim={() => claim(false)}
-                            busy={busy}
-                        />
-                    )}
-                    {eth.amount > 0n && (
-                        <PayoutRow
-                            t={t}
-                            label={t('mine.payouts.ethSide')}
-                            amount={eth.amount}
-                            coinAddr={eth.coin}
-                            getTokenName={getTokenName}
-                            getTokenDecimals={getTokenDecimals}
-                            onClaim={() => claim(true)}
-                            busy={busy}
-                        />
-                    )}
+            {hasPayout && (
+                <div className="rounded-md border border-warning/40 bg-warning/5 p-3 flex flex-col gap-2 max-w-sm">
+                    <div className="flex items-center justify-between gap-2">
+                        <span className="text-xs uppercase tracking-wider text-warning">{t('mine.payouts.stablecoin')}</span>
+                        <span className="text-[0.7rem] text-fg-muted font-mono">GLC</span>
+                    </div>
+                    <div className="text-lg font-mono">{formatAmount(amount, 18)} GLC</div>
+                    <WriteBtn action={claim} isLoading={busy} variant="primary" size="sm">
+                        {t('common.claim')}
+                    </WriteBtn>
                 </div>
             )}
         </Card>
-    );
-}
-
-function PayoutRow({ t, label, amount, coinAddr, getTokenName, getTokenDecimals, onClaim, busy }) {
-    const coinName = getTokenName(coinAddr) || '—';
-    const decimals = getTokenDecimals(coinAddr) ?? 18;
-    const fmt = (u) => formatAmount(BigInt(u ?? 0), decimals);
-    return (
-        <div className="rounded-md border border-warning/40 bg-warning/5 p-3 flex flex-col gap-2">
-            <div className="flex items-center justify-between gap-2">
-                <span className="text-xs uppercase tracking-wider text-warning">{label}</span>
-                <span className="text-[0.7rem] text-fg-muted font-mono">{coinName}</span>
-            </div>
-            <div className="text-lg font-mono">{fmt(amount)} {coinName}</div>
-            <WriteBtn action={onClaim} isLoading={busy} variant="primary" size="sm">
-                {t('common.claim')}
-            </WriteBtn>
-        </div>
     );
 }
 

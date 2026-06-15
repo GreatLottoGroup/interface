@@ -59,9 +59,7 @@ function Stepper({ label, value, setValue, min = 1, max = 100 }) {
     );
 }
 
-export function Periods({ periods, setPeriods }) {
-    return <Stepper label="Periods" value={periods} setValue={setPeriods} />;
-}
+// Periods removed — instant-draw lottery has no target-block periods.
 
 export function Multiple({ multiple, setMultiple }) {
     return <Stepper label="Multiple" value={multiple} setValue={setMultiple} />;

@@ -1,5 +1,5 @@
 import { useAccount, useConfig } from 'wagmi'
-import { readContract } from '@wagmi/core'
+import { readContract } from 'wagmi/actions'
 
 import useWrite from '@/launch/hooks/write'
 import usePermit from '@/launch/hooks/permit'
@@ -18,7 +18,11 @@ import { generateUserRandomNumber } from '@/launch/scratchcard/lib/userRandom'
  *   - draw / buyAndDraw: user transaction emits ScratchCardDrawRequested(seq...)
  *   - Pyth Provider callback emits ScratchCardDrawn(...) some seconds later.
  *
- * Refund paths (claimTimedOutDraw / claimFailedDraw) DO NOT refund Entropy fee.
+ * Recovery (retryRequest) and payout fallback (claimPayout) are NOT here:
+ *   - retryRequest is the inherited base call, wrapped by the shared useDrawActions.
+ *   - claimPayout / pendingPayoutOf live on the separate PrizePool — see
+ *     hooks/contracts/ScratchCardPrizePool.js. The contract dropped the old
+ *     claimTimedOutDraw / claimFailedDraw refund path (replace-refund-with-retry).
  */
 export default function useScratchCard() {
     const config = useConfig()
@@ -95,21 +99,9 @@ export default function useScratchCard() {
             args: [sequenceNumber],
         })
 
-    const pendingPayoutOf = async (user, isEth) =>
-        readContract(config, {
-            address: ScratchCardContractAddress,
-            abi: ScratchCardABI,
-            functionName: 'pendingPayoutOf',
-            args: [user ?? accountAddress, isEth],
-        })
-
-    const pendingPayoutCoinOf = async (user, isEth) =>
-        readContract(config, {
-            address: ScratchCardContractAddress,
-            abi: ScratchCardABI,
-            functionName: 'pendingPayoutCoinOf',
-            args: [user ?? accountAddress, isEth],
-        })
+    // NOTE: pendingPayoutOf / pendingPayoutCoinOf / claimPayout moved to the
+    // separate PrizePool (single-currency GLC, no isEth) — see
+    // hooks/contracts/ScratchCardPrizePool.js.
 
     // entropy fee for the next draw — fluctuates with provider config
     const getEntropyFee = async () =>
@@ -259,40 +251,10 @@ export default function useScratchCard() {
         return [tx, status, { userRandomNumber, fee, value }]
     }
 
-    // ============ Writes — refund / payout ============
-
-    const claimTimedOutDraw = async (sequenceNumber) => {
-        const [tx, status] = await write({
-            account: accountAddress,
-            address: ScratchCardContractAddress,
-            abi: ScratchCardABI,
-            functionName: 'claimTimedOutDraw',
-            args: [sequenceNumber],
-        })
-        return [tx, status]
-    }
-
-    const claimFailedDraw = async (sequenceNumber) => {
-        const [tx, status] = await write({
-            account: accountAddress,
-            address: ScratchCardContractAddress,
-            abi: ScratchCardABI,
-            functionName: 'claimFailedDraw',
-            args: [sequenceNumber],
-        })
-        return [tx, status]
-    }
-
-    const claimPayout = async (isEth) => {
-        const [tx, status] = await write({
-            account: accountAddress,
-            address: ScratchCardContractAddress,
-            abi: ScratchCardABI,
-            functionName: 'claimPayout',
-            args: [isEth],
-        })
-        return [tx, status]
-    }
+    // ============ Recovery & payout ============
+    // retryRequest (base) → shared useDrawActions.retry
+    // claimPayout (separate PrizePool) → useScratchCardPrizePool.claimPayout
+    // The contract-removed claimTimedOutDraw / claimFailedDraw are intentionally gone.
 
     // ============ Writes — Stop (creator-only) ============
 
@@ -317,8 +279,6 @@ export default function useScratchCard() {
         pendingCount,
         awardRemaining,
         pendingDraw,
-        pendingPayoutOf,
-        pendingPayoutCoinOf,
         getEntropyFee,
         callbackGasLimit,
         entropyTimeout,
@@ -331,9 +291,6 @@ export default function useScratchCard() {
         draw,
         buyAndDraw,
         buyAndDrawWithSign,
-        claimTimedOutDraw,
-        claimFailedDraw,
-        claimPayout,
         stopCard,
 
         // state

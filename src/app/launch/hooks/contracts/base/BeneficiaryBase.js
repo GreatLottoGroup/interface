@@ -1,7 +1,7 @@
 
 
 import { useAccount, useConfig } from 'wagmi'
-import { readContract } from '@wagmi/core'
+import { readContract } from 'wagmi/actions'
 import { erc20Abi } from 'viem' 
 
 import BeneficiaryBaseABI from '@/abi/BeneficiaryBase'

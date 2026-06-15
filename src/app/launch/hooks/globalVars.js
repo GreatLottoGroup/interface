@@ -1,7 +1,6 @@
 
 import { isAddressEqual, formatUnits, parseUnits, BaseError, ContractFunctionRevertedError, ContractFunctionExecutionError, CallExecutionError  } from 'viem'  
 
-const BlockPeriods = 30n;
 const PerBlockTime = 12n;
 
 const BlueMax = 46;
@@ -10,9 +9,6 @@ const RedMax = 16;
 const RedCount = 1;
 
 const PricePerCount = 1n;
-const PricePerCountEth = 10n ** 15n;
-
-const IssueInterval = 300n;
 
 const GreatCoinDecimals = 18
 const GreatEthDecimals = 18
@@ -82,7 +78,6 @@ const getNftMarketplaceUrl = (chainId, nftAddr, tokenId) => {
 const OwnerAddress = process.env.NEXT_PUBLIC_OWNER_ADDRESS
 const FinalBenefitAddress = process.env.NEXT_PUBLIC_BENEFIT_ADDRESS
 
-const ServerUrl = process.env.NEXT_PUBLIC_SERVER_URL
 
 const CoinList = {
     'GLC': {
@@ -202,22 +197,10 @@ const _errorHandle = (err, errType) => {
     }
 }
 
-const getBlockTime = (blockNumber, currentBlock) => {
-    blockNumber = BigInt(blockNumber);
-    if(blockNumber && currentBlock?.number && blockNumber >= currentBlock.number - BlockPeriods){
-        return Number((blockNumber - currentBlock.number) * PerBlockTime + currentBlock.timestamp) * 1000
-    }else{
-        return 0
-    }
-}
-
 export  {
     chains,
 
-    BlockPeriods,
     PerBlockTime,
-
-    IssueInterval,
 
     BlueMax,
     BlueCount,
@@ -225,7 +208,6 @@ export  {
     RedCount,
 
     PricePerCount,
-    PricePerCountEth,
 
     CoinList,
     getCoinListByIsEth,
@@ -255,10 +237,6 @@ export  {
     errorHandle,
 
     ExecutorRewardSaveRate,
-
-    ServerUrl,
-
-    getBlockTime,
 
     BottomNavHeight,
 

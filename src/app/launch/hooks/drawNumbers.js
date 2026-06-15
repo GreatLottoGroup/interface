@@ -1,6 +1,6 @@
 
 import { useConfig } from 'wagmi'
-import { getBlock } from '@wagmi/core'
+import { getBlock } from 'wagmi/actions'
 import { encodePacked, keccak256 } from 'viem'
 
 import { BlueCount, BlueMax, RedMax, C  } from './globalVars'

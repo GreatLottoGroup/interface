@@ -1,33 +1,31 @@
 'use client';
 
-import { useSyncExternalStore } from 'react';
+import { useState, useSyncExternalStore } from 'react';
 import { useTranslations } from 'next-intl';
-import { CheckCircle2, Clock, AlertTriangle, XCircle, Loader2, ExternalLink } from 'lucide-react';
+import { CheckCircle2, Clock, AlertTriangle, Loader2, ExternalLink, Sparkles, RotateCw } from 'lucide-react';
 import { formatUnits } from 'viem';
 
 import { cn } from '@/lib/cn';
 import WriteBtn from '@/launch/components/writeBtn';
+import DrawStateBadge from '@/launch/components/DrawStateBadge';
 
 /**
- * Visualize the async draw state machine for a single sequenceNumber.
+ * Visualize the async draw state machine for a single sequenceNumber, aligned to
+ * EntropyConsumerBase (no refund states):
+ *   - 'requested'   : tx confirmed; waiting for Pyth callback
+ *   - 'recoverable' : timed out or callback failed → manual reveal (gas only) then re-draw (new fee)
+ *   - 'drawn'       : success — bonus + tickets minted (terminal)
+ *   - 'unknown'     : transient race window between request flip and RequestFulfilled
  *
- * States from useDrawWatcher (`status` field):
- *   - 'pending'             : tx confirmed; waiting for Pyth callback
- *   - 'failed-claimable'    : Pyth callbackStatus == CALLBACK_FAILED, refund available
- *   - 'timed-out-claimable' : past entropyTimeout; claimTimedOutDraw available
- *   - 'timed-out-claimed'   : timeout refund already claimed (terminal)
- *   - 'failed-claimed'      : failure refund already claimed (terminal)
- *   - 'drawn'               : success — bonus + tickets minted (terminal)
- *   - 'unknown'             : transient race window between pendingDraw flip and event
- *
- * Bonus formatting uses the entry-local `decimals` / `coinName` snapshot taken
- * at request time (see `persistPendingFromReceipt` in lib/drawReceipt.js). The
- * caller can override with `formatBonus` for non-token displays.
+ * Recovery ordering hazard: manual reveal MUST be attempted before re-draw —
+ * once retryRequest runs, the old sequence's request is deleted and a reveal on
+ * it is silently swallowed. The two actions are mutually exclusive while a write
+ * is in flight, and re-draw requires an explicit confirm.
  */
 export default function DrawProgress({
     entry,
-    onClaimTimedOut,
-    onClaimFailed,
+    onReveal,
+    onRetry,
     onForget,
     busy,
     formatBonus,
@@ -37,10 +35,8 @@ export default function DrawProgress({
     const rawStatus = entry?.status ?? 'unknown';
     const status = STATE_KEYS[rawStatus] ? rawStatus : 'unknown';
     const result = entry?.result ?? {};
+    const [confirming, setConfirming] = useState(false);
 
-    // M8: dev-warn when watcher emits a status DrawProgress doesn't know
-    // about — silent fallback to 'unknown' otherwise hides state-machine
-    // drift between useDrawWatcher and DrawProgress.
     if (process.env.NODE_ENV !== 'production' && rawStatus !== status && rawStatus !== 'unknown') {
         // eslint-disable-next-line no-console
         console.warn(`[DrawProgress] unrecognized entry.status="${rawStatus}", falling back to "unknown". Update STATE_KEYS / STATE_STYLES if the watcher added a new state.`);
@@ -50,7 +46,7 @@ export default function DrawProgress({
     const meta = STATE_STYLES[status] ?? STATE_STYLES.unknown;
     const stateKey = STATE_KEYS[status] ?? 'unknown';
     const title = t(`drawProgress.${stateKey}.title`);
-    const body = stateKey === 'pending'
+    const body = stateKey === 'requested'
         ? t('drawProgress.pending.body', { elapsed })
         : t(`drawProgress.${stateKey}.body`);
 
@@ -63,23 +59,18 @@ export default function DrawProgress({
     };
 
     return (
-        <div className={cn(
-            'rounded-md border p-3 flex flex-col gap-2 text-sm',
-            meta.boxClass,
-        )}>
+        <div className={cn('rounded-md border p-3 flex flex-col gap-2 text-sm', meta.boxClass)}>
             <div className="flex items-start gap-3 flex-wrap">
                 <span className={cn('mt-0.5', meta.iconClass)}>
-                    {status === 'pending' && <Loader2 size={16} className="animate-spin" />}
+                    {status === 'requested' && <Loader2 size={16} className="animate-spin" />}
                     {status === 'drawn' && <CheckCircle2 size={16} />}
-                    {status === 'failed-claimable' && <AlertTriangle size={16} />}
-                    {status === 'timed-out-claimable' && <AlertTriangle size={16} />}
-                    {status === 'timed-out-claimed' && <XCircle size={16} />}
-                    {status === 'failed-claimed' && <XCircle size={16} />}
+                    {status === 'recoverable' && <AlertTriangle size={16} />}
                     {status === 'unknown' && <Clock size={16} />}
                 </span>
                 <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2 flex-wrap">
                         <span className={cn('font-semibold', meta.titleClass)}>{title}</span>
+                        <DrawStateBadge status={status} />
                         <span className="text-[0.7rem] text-fg-muted font-mono">{t('drawProgress.seq')} #{entry?.seq}</span>
                         <span className="text-[0.7rem] text-fg-muted">·</span>
                         <span className="text-[0.7rem] text-fg-muted font-mono">{t('drawProgress.card')} #{entry?.tokenId}</span>
@@ -95,8 +86,7 @@ export default function DrawProgress({
                         <div className="text-sm mt-1.5">
                             {t('drawProgress.bonus')}{' '}
                             <span className="font-mono text-success">
-                                {renderBonus(result.bonus)}
-                                {coinName ? ` ${coinName}` : ''}
+                                {renderBonus(result.bonus)}{coinName ? ` ${coinName}` : ''}
                             </span>
                         </div>
                     )}
@@ -104,17 +94,38 @@ export default function DrawProgress({
             </div>
 
             <div className="flex items-center gap-2 flex-wrap">
-                {status === 'timed-out-claimable' && onClaimTimedOut && (
-                    <WriteBtn action={() => onClaimTimedOut(entry.seq)} isLoading={busy} variant="secondary" size="sm">
-                        {t('common.claimTimeoutRefund')}
-                    </WriteBtn>
+                {status === 'recoverable' && (
+                    <>
+                        {onReveal && (
+                            <WriteBtn action={() => onReveal(entry)} isLoading={busy} disabled={busy} variant="primary" size="sm">
+                                <Sparkles size={13} className="mr-1" />
+                                {t('common.manualReveal')}
+                            </WriteBtn>
+                        )}
+                        {onRetry && !confirming && (
+                            <button
+                                type="button"
+                                disabled={busy}
+                                className="inline-flex items-center gap-1 text-xs text-warning hover:text-warning/80 underline disabled:opacity-50"
+                                onClick={() => setConfirming(true)}
+                            >
+                                <RotateCw size={12} /> {t('common.reDraw')}
+                            </button>
+                        )}
+                        {onRetry && confirming && (
+                            <div className="flex items-center gap-2 flex-wrap text-xs">
+                                <span className="text-warning">{t('common.confirmReveal')}</span>
+                                <WriteBtn action={() => { setConfirming(false); onRetry(entry); }} isLoading={busy} disabled={busy} variant="secondary" size="sm">
+                                    {t('common.reDraw')}
+                                </WriteBtn>
+                                <button type="button" className="text-fg-muted underline" onClick={() => setConfirming(false)}>
+                                    {t('common.cancel')}
+                                </button>
+                            </div>
+                        )}
+                    </>
                 )}
-                {status === 'failed-claimable' && onClaimFailed && (
-                    <WriteBtn action={() => onClaimFailed(entry.seq)} isLoading={busy} variant="secondary" size="sm">
-                        {t('common.claimFailedRefund')}
-                    </WriteBtn>
-                )}
-                {status === 'pending' && entry?.txHash && txExplorer && (
+                {status === 'requested' && entry?.txHash && txExplorer && (
                     <a
                         href={txExplorer(entry.txHash)}
                         target="_blank"
@@ -124,7 +135,7 @@ export default function DrawProgress({
                         {t('drawProgress.requestTx')} <ExternalLink size={11} />
                     </a>
                 )}
-                {(status === 'drawn' || status === 'timed-out-claimed' || status === 'failed-claimed') && onForget && (
+                {(status === 'drawn' || status === 'unknown') && onForget && (
                     <button
                         type="button"
                         className="text-xs text-fg-muted hover:text-fg-secondary underline"
@@ -138,34 +149,22 @@ export default function DrawProgress({
     );
 }
 
-/** Map watcher status → ScratchCard.drawProgress.* JSON sub-key (camelCase). */
+/** Map watcher status → ScratchCard.drawProgress.* JSON sub-key. */
 const STATE_KEYS = {
-    'pending':             'pending',
-    'drawn':               'drawn',
-    'failed-claimable':    'failedClaimable',
-    'timed-out-claimable': 'timedOutClaimable',
-    'timed-out-claimed':   'timedOutClaimed',
-    'failed-claimed':      'failedClaimed',
-    'unknown':             'unknown',
+    'requested':   'requested',
+    'drawn':       'drawn',
+    'recoverable': 'recoverable',
+    'unknown':     'unknown',
 };
 
-/** Visual styling per state — kept separate from text so translators don't see classNames. */
 const STATE_STYLES = {
-    'pending':             { boxClass: 'border-accent-cyan/30 bg-accent-cyan/5', iconClass: 'text-accent-cyan', titleClass: 'text-fg' },
-    'drawn':               { boxClass: 'border-success/40 bg-success/5',         iconClass: 'text-success',     titleClass: 'text-success' },
-    'failed-claimable':    { boxClass: 'border-danger/40 bg-danger/5',           iconClass: 'text-danger',      titleClass: 'text-danger' },
-    'timed-out-claimable': { boxClass: 'border-warning/40 bg-warning/5',         iconClass: 'text-warning',     titleClass: 'text-warning' },
-    'timed-out-claimed':   { boxClass: 'border-fg-muted/30 bg-bg-overlay/40',    iconClass: 'text-fg-muted',    titleClass: 'text-fg-muted' },
-    'failed-claimed':      { boxClass: 'border-fg-muted/30 bg-bg-overlay/40',    iconClass: 'text-fg-muted',    titleClass: 'text-fg-muted' },
-    'unknown':             { boxClass: 'border-border-subtle bg-bg-overlay/40',  iconClass: 'text-fg-muted',    titleClass: 'text-fg-secondary' },
+    'requested':   { boxClass: 'border-accent-cyan/30 bg-accent-cyan/5', iconClass: 'text-accent-cyan', titleClass: 'text-fg' },
+    'drawn':       { boxClass: 'border-success/40 bg-success/5',         iconClass: 'text-success',     titleClass: 'text-success' },
+    'recoverable': { boxClass: 'border-danger/40 bg-danger/5',           iconClass: 'text-danger',      titleClass: 'text-danger' },
+    'unknown':     { boxClass: 'border-border-subtle bg-bg-overlay/40',  iconClass: 'text-fg-muted',    titleClass: 'text-fg-secondary' },
 };
 
-/**
- * Module-scoped 1-Hz tick shared by every DrawProgress instance.
- * m12 fix: previously each instance ran its own setInterval. With a list of
- * 50 in-flight draws that's 50 intervals; now there's exactly one, and all
- * instances re-render in lock-step.
- */
+// Module-scoped 1-Hz tick shared by every DrawProgress instance.
 const tickSubscribers = new Set();
 let tickInterval = null;
 let tickNow = Math.floor(Date.now() / 1000);
