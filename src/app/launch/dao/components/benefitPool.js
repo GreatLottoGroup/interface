@@ -29,15 +29,15 @@ export default function BenefitPool({ poolBalance, setPoolBalance, useBenefitPoo
     const [gasCost,        setGasCost]        = useState(0);
 
     const refreshExecutorReward = async () => {
-        const [reward]              = await getExecutorReward(false);
-        const [cost, , _gasCost]    = await getExecutorCost(false);
+        const [reward]              = await getExecutorReward();
+        const [cost, , _gasCost]    = await getExecutorCost();
         setExecutorReward(reward);
         setExecutorCost(cost);
         setGasCost(_gasCost);
     };
 
     const refreshPoolBalance = async () => {
-        const balance = await getPoolBalance(false);
+        const balance = await getPoolBalance();
         setPoolBalance(balance);
         if (balance >= minBenefitBalance) {
             await refreshExecutorReward();
@@ -46,7 +46,7 @@ export default function BenefitPool({ poolBalance, setPoolBalance, useBenefitPoo
     };
 
     const executeShareBenefit = async () => {
-        const tx = await executeBenefit(false, gasCost);
+        const tx = await executeBenefit(gasCost);
         if (tx) refreshPoolBalance();
     };
 

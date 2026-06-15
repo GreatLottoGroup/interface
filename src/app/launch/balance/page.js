@@ -49,7 +49,7 @@ export default function BalancePage() {
             setWalletBalances(next);
 
             if (addressPackage?.contracts?.DaoBenefitPoolContractAddress) {
-                const erc20 = await getPoolBalance(false).catch(() => 0n);
+                const erc20 = await getPoolBalance().catch(() => 0n);
                 if (!mountedRef.current) return;
                 setDaoPool({ erc20 });
             }

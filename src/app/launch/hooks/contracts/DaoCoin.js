@@ -32,32 +32,30 @@ export default function useDaoCoin() {
         return tx;
     }
 
-    const getMintShares = async (assets, isEth) => {
+    // 合约 mintToUser 内: shares = assets * 10**decimals() / coinPrice（decimals=18）。
+    // 合约不再提供 shares 预览函数，故读 coinPrice 后在客户端复刻同一公式。
+    const getMintShares = async (assets) => {
+        let price = await getInitialPrice();
+        if (!price || price === 0n) return 0n;
+        return BigInt(assets) * 10n ** 18n / price;
+    }
+
+    const getInitialPrice = async () => {
         let data = await readContract(config, {
             address: DaoCoinContractAddress,
             abi: DaoCoinABI,
-            functionName: 'getMintShares',
-            args: [assets, isEth]
+            functionName: 'coinPrice'
         })
         return data;
     }
 
-    const getInitialPrice = async (isEth) => {
-        let data = await readContract(config, {
-            address: DaoCoinContractAddress,
-            abi: DaoCoinABI,
-            functionName: isEth ? 'initialPriceEth' : 'initialPrice'
-        })
-        return data;
-    }
-
-    const changeInitialPrice = async (price, isEth) => {
+    const changeInitialPrice = async (price) => {
         let [tx, ] = await write({
             account: accountAddress,
             address: DaoCoinContractAddress,
             abi: DaoCoinABI,
-            functionName: 'changeInitialPrice',
-            args: [price, isEth],
+            functionName: 'changePrice',
+            args: [price],
         })
         return tx;
     }

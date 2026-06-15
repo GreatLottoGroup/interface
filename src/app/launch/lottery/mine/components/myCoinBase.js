@@ -3,7 +3,7 @@
 import { useState, useEffect, useRef, useContext, Children, cloneElement, isValidElement } from 'react'
 import { useAccount } from 'wagmi'
 
-import { formatAmount, parseAmount, getCoinListByIsEth } from '@/launch/hooks/globalVars'
+import { formatAmount, parseAmount } from '@/launch/hooks/globalVars'
 import useAddress from '@/launch/hooks/address'
 import useCoin from '@/launch/hooks/coin'
 import useGreatLottoCoinBase from '@/launch/hooks/contracts/base/GreatLottoCoinBase'
@@ -30,7 +30,7 @@ export default function MyCoinBase({ children }) {
     const withdrawAmountEl = useRef(null);
 
     const coinAddr = GreatCoinContractAddress;
-    const coinList = getCoinListByIsEth(false, CoinList);
+    const coinList = Object.keys(CoinList);
     const title = 'My GreatLotto Coin';
 
     const { withdraw, isLoading, isPending } = useGreatLottoCoinBase(coinAddr);

@@ -61,7 +61,7 @@ export default function useEstimateCost() {
         return gasPrice > _gasPrice ? gasPrice : _gasPrice;
     }
 
-    const getExecutorReward = async (address, abi, functionName, args, isEth) => {
+    const getExecutorReward = async (address, abi, functionName, args) => {
         let [result, ] = await simulate({
             account: accountAddress,
             address: address,
@@ -83,11 +83,9 @@ export default function useEstimateCost() {
         if(_result){
             console.log('gasUsed: ', gasUsed, gasGap, gasUsed + gasGap)
             reward = (gasUsed + gasGap) * gasPrice;
-            if(!isEth){
-                let rewardPrice = await getExecutorRewardPrice(address);
-                console.log('rewardPrice: ', rewardPrice);
-                reward = reward * rewardPrice;
-            }
+            let rewardPrice = await getExecutorRewardPrice(address);
+            console.log('rewardPrice: ', rewardPrice);
+            reward = reward * rewardPrice;
             console.log('ExecutorReward: ', reward, gasPrice)
         }
 
@@ -95,7 +93,7 @@ export default function useEstimateCost() {
 
     }
 
-    const getExecutorCost = async(address, abi, functionName, args, isEth) => {
+    const getExecutorCost = async(address, abi, functionName, args) => {
         let gasPrice = await getGasPrice();
         let gasCost = 0n;
 
@@ -106,11 +104,9 @@ export default function useEstimateCost() {
         }
         console.log('gasCost: ', gasCost)
         let reward = gasCost * gasPrice;
-        if(!isEth){
-            let rewardPrice = (await getEthPrice())?.ethusd;
-            console.log('rewardPrice: ', rewardPrice);
-            reward = reward * BigInt(parseInt(Number(rewardPrice) * 10**10)) / 10n ** 10n;
-        }
+        let rewardPrice = (await getEthPrice())?.ethusd;
+        console.log('rewardPrice: ', rewardPrice);
+        reward = reward * BigInt(parseInt(Number(rewardPrice) * 10**10)) / 10n ** 10n;
         console.log('ExecutorCost: ', reward, gasPrice)
         return [reward, gasPrice, gasCost];
 

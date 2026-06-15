@@ -11,7 +11,7 @@ import { cn } from '@/lib/cn';
 import useAddress from '@/launch/hooks/address';
 import useCoin from '@/launch/hooks/coin';
 import useScratchCard from '@/launch/hooks/contracts/ScratchCard';
-import { ScratchCardPayCoins, parseAmount, formatAmount, getCoinListByIsEth } from '@/launch/hooks/globalVars';
+import { ScratchCardPayCoins, parseAmount, formatAmount } from '@/launch/hooks/globalVars';
 import { SetGlobalToastContext } from '@/launch/hooks/globalToastContext';
 
 import CoinPicker from '@/launch/components/coinPicker';
@@ -97,12 +97,11 @@ export default function ScratchCardIssue() {
 
     const { payExecute, isLoading: coinIsLoading, isPending: coinIsPending } = usePayCoin(payCoin, setPayCoin);
 
-    // pay-coin picker: scratchcard-allowed coins only. getCoinListByIsEth returns an ARRAY
-    // of coin names; CoinPicker also expects an array — so filter the names directly. (The
-    // previous Object.fromEntries/Object.entries wrapping keyed on array indices, producing
-    // an object that crashed CoinPicker's options.map.)
+    // pay-coin picker: scratchcard-allowed coins only. CoinPicker expects an array of coin
+    // names — filter the CoinList keys directly. (The previous Object.fromEntries/Object.entries
+    // wrapping keyed on array indices, producing an object that crashed CoinPicker's options.map.)
     const stableCoinList = useMemo(
-        () => getCoinListByIsEth(false, CoinList).filter((name) => ScratchCardPayCoins.includes(name)),
+        () => Object.keys(CoinList).filter((name) => ScratchCardPayCoins.includes(name)),
         [CoinList],
     );
 

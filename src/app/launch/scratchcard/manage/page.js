@@ -134,7 +134,7 @@ export default function ScratchCardManage() {
 function CardListItem({ t, overview, getTokenName, getTokenDecimals }) {
     const card = overview.card;
     const tokenId = card.tokenId;
-    const coinName = getTokenName(card?.payToken) || (card.isEth ? 'ETH' : 'USD');
+    const coinName = getTokenName(card?.payToken) || 'USD';
     const decimals = getTokenDecimals(card?.payToken) ?? 18;
     const formatTok = (units) => {
         if (units == null) return '—';

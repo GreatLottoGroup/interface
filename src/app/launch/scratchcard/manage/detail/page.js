@@ -78,7 +78,7 @@ function ScratchCardManageDetail() {
     const status = card ? getCardStatus(card) : 'unknown';
     const isCreator = card?.creator && accountAddress && card.creator.toLowerCase() === accountAddress.toLowerCase();
 
-    const coinName = card ? (getTokenName(card.payToken) || (card.isEth ? 'ETH' : 'USD')) : '';
+    const coinName = card ? (getTokenName(card.payToken) || 'USD') : '';
     const decimals = card ? (getTokenDecimals(card.payToken) ?? 18) : 18;
     const formatTok = useCallback((units) => {
         if (units == null) return '—';

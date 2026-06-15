@@ -280,7 +280,7 @@ function MyCardsTab({ t, accountAddress, config, nft, sc, fee, watcher, entropyP
             const status = Array.isArray(result) ? result[1] : null;
             const meta = Array.isArray(result) ? result[2] : null;
             if (tx && status === 'success') {
-                const coinName = getTokenName(card.payToken) || (card.isEth ? 'ETH' : 'USD');
+                const coinName = getTokenName(card.payToken) || 'USD';
                 const decimals = getTokenDecimals(card.payToken) ?? 18;
                 await persistPendingFromReceipt({
                     config, txHash: tx,
@@ -325,7 +325,7 @@ function MyCardsTab({ t, accountAddress, config, nft, sc, fee, watcher, entropyP
                 {groups.map(({ tokenId, ov, balance }) => {
                     const card = ov.card;
                     const status = getCardStatus(card);
-                    const coinName = getTokenName(card.payToken) || (card.isEth ? 'ETH' : 'USD');
+                    const coinName = getTokenName(card.payToken) || 'USD';
                     const decimals = getTokenDecimals(card.payToken) ?? 18;
                     const fmt = (u) => formatAmount(BigInt(u ?? 0), decimals);
                     return (
@@ -441,7 +441,7 @@ function MyTicketsTab({ t, accountAddress, nft, getTokenName, getTokenDecimals }
                         const card = entry.card;
                         const bonus = BigInt(entry.bonus ?? 0);
                         const decimals = getTokenDecimals(card.payToken) ?? 18;
-                        const coinName = getTokenName(card.payToken) || (card.isEth ? 'ETH' : 'USD');
+                        const coinName = getTokenName(card.payToken) || 'USD';
                         const fmt = (u) => formatAmount(BigInt(u ?? 0), decimals);
                         const isWinning = bonus > 0n;
                         return (

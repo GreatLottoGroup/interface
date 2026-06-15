@@ -18,6 +18,9 @@ pnpm test                                    # Vitest（watch 模式）
 pnpm test:run                                # Vitest 单次跑
 pnpm test:coverage                           # 覆盖率报告（v8）
 pnpm test:contract                           # 合约集成测试（需本机 anvil）
+pnpm e2e                                     # Playwright 端到端（自动起 anvil + HTTP dev server:3100）
+pnpm e2e:ui                                  # Playwright 可视化排查
+pnpm e2e:deploy                              # 手动重生成 E2E 链快照
 ```
 
 > 包管理器：仓库使用 **pnpm**（`pnpm-lock.yaml` / `pnpm-workspace.yaml`）。首次安装与依赖变更请用 `pnpm install`。
@@ -26,7 +29,7 @@ pnpm test:contract                           # 合约集成测试（需本机 an
 
 **项目不做 TS 化。** `tsconfig.json` 保留只是为 Next.js 的 `paths` 别名服务，`strict: false` + `ignoreBuildErrors: true` 是有意保留的设定，不要当成"待还的债"。新写文件默认 `.js` / `.jsx`；不要建议 TS 迁移。运行时测试（`vitest`）就是 source of truth。
 
-## 测试体系（3 层）
+## 测试体系（4 层）
 
 | 层 | 位置 | 跑法 |
 |---|---|---|
@@ -34,12 +37,14 @@ pnpm test:contract                           # 合约集成测试（需本机 an
 | 1 单元（纯函数） | `src/app/**/__tests__/*.test.js` | `pnpm test:run` |
 | 2 组件 / Hook | 同上，使用 `test/renderWithProviders.jsx`（wagmi mock connector） | `pnpm test:run` |
 | 3 合约集成 | `test/contract/*.test.js` + `vitest.contract.config.js` | `pnpm test:contract` |
+| 4 E2E（真浏览器） | `e2e/*.spec.js` + `playwright.config.js` | `pnpm e2e` |
 
 要点：
 
 - **第 1、2 层共用** `vitest.config.js`（jsdom 环境）和 `test/setup.js`（注入 `NEXT_PUBLIC_*` 测试常量，polyfill `matchMedia` / `IntersectionObserver`）。
 - **第 2 层** 通过 `renderWithProviders(ui, { chainId, account })` 包装 `WagmiProvider + QueryClientProvider`，连接器用 `wagmi/connectors` 的 `mock`。多链相关测试传 `chainId` 即可，不要直接 import 真实的 `getDefaultConfig`。
 - **第 3 层** 用 `test/contract/anvilFixture.js` 启停 anvil（默认端口 8546，避开生产 8545）。所有用例以 `describe.skipIf(!isAnvilAvailable())` 包裹，未装 foundry 时自动 skip。详见 [test/contract/README.md](test/contract/README.md)。
+- **第 4 层（E2E）** Playwright 真浏览器，覆盖彩票 / 刮刮卡两条核心流程的 happy-path（连钱包 → 购买/创建 → Pyth 回调 → 看到中奖）。`globalSetup` 自动起本地 anvil 31337（三仓 ignition 部署 + GLC mintFor + approve，快照存 `e2e/state/`，合约指纹不匹配自动重部署），`webServer` 自动起 HTTP dev server（端口 **3100**，非 HTTPS——避开混合内容拦截）。注入式无头钱包（EIP-1193/6963，wagmi 自动重连），RPC 经 `exposeFunction` 转 Node 侧 viem，`MockEntropy.mockReveal` 触发开奖回调。首次需 `pnpm exec playwright install chromium`。方案见 [doc/e2e-core-flows-plan.md](doc/e2e-core-flows-plan.md)，命令见 [README](README.md)。
 - 常见陷阱：`launch/hooks/globalVars.js` 在 import 时即读取 `process.env.NEXT_PUBLIC_OWNER_ADDRESS`，所以这些环境变量必须在 `test/setup.js` 顶部、任何业务模块 import 之前赋值。
 
 ## 整体架构

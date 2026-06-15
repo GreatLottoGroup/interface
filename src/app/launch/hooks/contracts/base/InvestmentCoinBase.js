@@ -99,24 +99,14 @@ export default function useInvestmentCoinBase(coinAddr) {
         return formatAmount(data);
     }
 
+    // InvestmentCoin 的价格是合约常量 COIN_PRICE（无 setter，不可变）。
     const getInitialPrice = async () => {
         let data = await readContract(config, {
             address: coinAddr,
             abi: InvestmentCoinBaseABI,
-            functionName: 'initialPrice'
+            functionName: 'COIN_PRICE'
         })
         return data;
-    }
-
-    const changeInitialPrice = async (price) => {
-        let [tx, ] = await write({
-            account: accountAddress,
-            address: coinAddr,
-            abi: InvestmentCoinBaseABI,
-            functionName: 'changeInitialPrice',
-            args: [price],
-        })
-        return tx;
     }
 
     return {
@@ -131,9 +121,8 @@ export default function useInvestmentCoinBase(coinAddr) {
         previewWithdraw,
         
         getInitialPrice,
-        changeInitialPrice,
 
-        ...beneficiaryBase, 
+        ...beneficiaryBase,
 
         ...coin,
 

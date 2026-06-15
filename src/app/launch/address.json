@@ -1,27 +1,4 @@
 {
-  "31337": {
-    "payToken": {
-      "USDC": "0xaf88d065e77c8cC2239327C5EDb3A432268e5831"
-    },
-    "contracts": {
-      "GreatLottoContractAddress": "0xA1f59A6290afA74d2c63daDcBCbE398b8Fc65a6f",
-      "PrizePoolContractAddress": "0xa99290034F78c3eD2131017dc8dE999324BDdD3D",
-      "GreatCoinContractAddress": "0x5F1eE6cD1B25d9AB55F126fadC78eEdd54D3d023",
-      "GreatNftContractAddress": "0x4e5CDda227babfe7FDD4Aa4Dda36A9420bB6B563",
-      "InvestmentCoinContractAddress": "0x13E38946bD1A0C95E29915b488874004eC593213",
-      "InvestmentBenefitPoolContractAddress": "0x872cF89Bb53129EcCee55eCB8B7A5C967D72E492",
-      "DaoCoinContractAddress": "0xd529EAeD7D883ee88cd3adc46bE297a9aac2bd00",
-      "DaoBenefitPoolContractAddress": "0xdA09682119fdAC099eBa39A8f8b70222D0e6d16B",
-      "SalesChannelContractAddress": "0xD4DC00039859d4C651af76CB5693cC5455ee1d43",
-      "ScratchCardContractAddress": "0x33FDd8a0771Bb1fa3A02383Ea160F9c766A500C8",
-      "ScratchCardNFTContractAddress": "0x2036fE2813c6ec847e9325f4342BCe1Ea5593eF7",
-      "ScratchCardPrizePoolContractAddress": "0xe41cD002d54A3Fb0B91D5F49D20fDe03981D7eFF"
-    },
-    "entropy": {
-      "entropyAddress": "0xcabfCDd3bbFdDCE89d75Cd93C6438A48aEE17E09",
-      "entropyProvider": "0x0000000000000000000000000000000000000001"
-    }
-  },
   "8453": {
     "payToken": {
       "USDC": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913"
@@ -41,8 +18,31 @@
       "ScratchCardPrizePoolContractAddress": ""
     },
     "entropy": {
-        "entropyAddress": "0x6e7d74fa7d5c90fef9f0512987605a6d546181bb",
-        "entropyProvider": "0x52DeaA1c84233F7bb8C8A45baeDE41091c616506"
+      "entropyAddress": "0x6e7d74fa7d5c90fef9f0512987605a6d546181bb",
+      "entropyProvider": "0x52DeaA1c84233F7bb8C8A45baeDE41091c616506"
+    }
+  },
+  "31337": {
+    "payToken": {
+      "USDC": "0xaf88d065e77c8cC2239327C5EDb3A432268e5831"
+    },
+    "contracts": {
+      "GreatLottoContractAddress": "0x534a1985F539f1cA0b141D3dFeDCe2D45a1b676b",
+      "PrizePoolContractAddress": "0xe41cD002d54A3Fb0B91D5F49D20fDe03981D7eFF",
+      "GreatCoinContractAddress": "0x81089c448A769524555F4E4388d1FAd6468Be530",
+      "GreatNftContractAddress": "0x2eaF478F66Cc912B1Ae06259C5abFeD84d361654",
+      "InvestmentCoinContractAddress": "0xA6F0B3D5C668D3A36a985A67cC3997De4815A3d3",
+      "InvestmentBenefitPoolContractAddress": "0xE05fDc1740D0D0341Ba80A1d8aE69fdAa7b6C83B",
+      "DaoCoinContractAddress": "0x4C7D20565687A308135a7B38eA0b26a5e292B4c4",
+      "DaoBenefitPoolContractAddress": "0xeF7a43b3d3C931f87C004b58aB83CDfb5d331FE7",
+      "SalesChannelContractAddress": "0x8f2675D2579337f25Ca52b17616D8a0F73EC30E8",
+      "ScratchCardContractAddress": "0x69588C2113E0637732b91293EA3A45a97a124119",
+      "ScratchCardNFTContractAddress": "0xa55f156E6d99DF5fF6842f13049BCEb5f7360582",
+      "ScratchCardPrizePoolContractAddress": "0xe41cD002d54A3Fb0B91D5F49D20fDe03981D7eFF"
+    },
+    "entropy": {
+      "entropyAddress": "0x02b2E6435FAd77Af4ab6733Bd724C783448FF9e6",
+      "entropyProvider": "0x0000000000000000000000000000000000000001"
     }
   },
   "42161": {
@@ -64,8 +64,8 @@
       "ScratchCardPrizePoolContractAddress": ""
     },
     "entropy": {
-        "entropyAddress": "0x7698e925ffc29655576d0b361d75af579e20adac",
-        "entropyProvider": "0x52DeaA1c84233F7bb8C8A45baeDE41091c616506"
+      "entropyAddress": "0x7698e925ffc29655576d0b361d75af579e20adac",
+      "entropyProvider": "0x52DeaA1c84233F7bb8C8A45baeDE41091c616506"
     }
   },
   "84532": {
@@ -87,8 +87,8 @@
       "ScratchCardPrizePoolContractAddress": ""
     },
     "entropy": {
-        "entropyAddress": "0x41c9e39574f40ad34c79f1c99b66a45efb830d4c",
-        "entropyProvider": "0x6CC14824Ea2918f5De5C2f75A9Da968ad4BD6344"
+      "entropyAddress": "0x41c9e39574f40ad34c79f1c99b66a45efb830d4c",
+      "entropyProvider": "0x6CC14824Ea2918f5De5C2f75A9Da968ad4BD6344"
     }
   },
   "421614": {
@@ -110,8 +110,8 @@
       "ScratchCardPrizePoolContractAddress": ""
     },
     "entropy": {
-        "entropyAddress": "0x549ebba8036ab746611b4ffa1423eb0a4df61440",
-        "entropyProvider": "0x6CC14824Ea2918f5De5C2f75A9Da968ad4BD6344"
+      "entropyAddress": "0x549ebba8036ab746611b4ffa1423eb0a4df61440",
+      "entropyProvider": "0x6CC14824Ea2918f5De5C2f75A9Da968ad4BD6344"
     }
   }
 }

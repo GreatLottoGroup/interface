@@ -93,17 +93,6 @@ const CoinList = {
     }
 }
 
-// 保留 helper：无 isEth 币后 (true)→[]、(false)→['GLC','USDC']，调用方自然退化为单轨。
-const getCoinListByIsEth = (isEthCoin, _CoinList) => {
-    let list = [];
-    for (const key in _CoinList) {
-        if(!!_CoinList[key].isEth == isEthCoin){
-            list.push(key);
-        }
-    }
-    return list;
-}
-
 var F = function(n){
 	if(n < 1n){return 1n;}
 	var result = 1n;
@@ -194,7 +183,6 @@ export  {
     PricePerCount,
 
     CoinList,
-    getCoinListByIsEth,
 
     GreatCoinDecimals,
     DaoCoinDecimals,

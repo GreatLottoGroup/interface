@@ -24,29 +24,29 @@ const sectionTitleCls = 'text-[0.78rem] font-semibold uppercase tracking-[0.18em
 export default function GovCoinManagement() {
 
     const { getInitialPrice: getInitialPriceDao, changeInitialPrice: changeInitialPriceDao, isLoading: isLoadingDao, isPending: isPendingDao } = useDaoCoin();
-    const { getInitialPrice: getInitialPriceICoin, changeInitialPrice: changeInitialPriceICoin, isLoading: isLoadingICoin, isPending: isPendingICoin } = useInvestmentCoin();
+    // InvestmentCoin 价格是合约常量（无 setter）——只读展示。
+    const { getInitialPrice: getInitialPriceICoin } = useInvestmentCoin();
 
     const [initialPriceDao,    setInitialPriceDao]    = useState(0);
     const [initialPriceICoin,  setInitialPriceICoin]  = useState(0);
 
     const initialPriceDaoEl    = useRef(null);
-    const initialPriceICoinEl  = useRef(null);
 
     const setGlobalToast = useContext(SetGlobalToastContext);
 
     const initData = async () => {
-        setInitialPriceDao(await getInitialPriceDao(false));
+        setInitialPriceDao(await getInitialPriceDao());
         setInitialPriceICoin(await getInitialPriceICoin());
     };
 
-    const changeInitialPrice = async (func, el, isEth) => {
+    const changeInitialPrice = async (func, el) => {
         let amt = el.current.value;
         amt = parseAmount(amt);
         if (amt <= 0n) {
             setGlobalToast({ status: 'error', subTitle: 'changeInitialPrice', message: 'Please enter the correct value' });
             return;
         }
-        const tx = await func(amt, isEth);
+        const tx = await func(amt);
         if (tx) {
             el.current.value = '';
             initData();
@@ -58,18 +58,21 @@ export default function GovCoinManagement() {
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
 
+    // onChange 缺省时为只读行（如 InvestmentCoin，价格是合约常量）。
     const PriceRow = ({ label, value, elRef, onChange, isLoading }) => (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-2 items-start py-1.5">
             <div className="flex items-center gap-2 flex-wrap">
                 <span className="text-xs uppercase tracking-wider text-fg-muted shrink-0">{label}</span>
                 <span>{usd(value)}</span>
             </div>
-            <div className="grid grid-cols-[minmax(0,1fr)_auto] gap-2">
-                <input ref={elRef} type="number" placeholder="Initial Price..." className={inputCls} />
-                <WriteBtn action={onChange} isLoading={isLoading} variant="secondary" size="md" className="whitespace-nowrap">
-                    Change
-                </WriteBtn>
-            </div>
+            {onChange && (
+                <div className="grid grid-cols-[minmax(0,1fr)_auto] gap-2">
+                    <input ref={elRef} type="number" placeholder="Initial Price..." className={inputCls} />
+                    <WriteBtn action={onChange} isLoading={isLoading} variant="secondary" size="md" className="whitespace-nowrap">
+                        Change
+                    </WriteBtn>
+                </div>
+            )}
         </div>
     );
 
@@ -81,21 +84,16 @@ export default function GovCoinManagement() {
                     <PriceRow
                         label="Initial Price"
                         value={initialPriceDao}
-                        isEth={false}
                         elRef={initialPriceDaoEl}
-                        onChange={() => changeInitialPrice(changeInitialPriceDao, initialPriceDaoEl, false)}
+                        onChange={() => changeInitialPrice(changeInitialPriceDao, initialPriceDaoEl)}
                         isLoading={isLoadingDao || isPendingDao}
                     />
                 </div>
 
                 <h4 className={sectionTitleCls}>Investment Coin</h4>
                 <PriceRow
-                    label="Initial Price"
+                    label="Initial Price (fixed)"
                     value={initialPriceICoin}
-                    isEth={false}
-                    elRef={initialPriceICoinEl}
-                    onChange={() => changeInitialPrice(changeInitialPriceICoin, initialPriceICoinEl, false)}
-                    isLoading={isLoadingICoin || isPendingICoin}
                 />
             </div>
         </Card>

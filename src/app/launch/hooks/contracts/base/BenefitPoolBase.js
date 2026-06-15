@@ -13,7 +13,7 @@ import BenefitPoolBaseABI from '@/abi/BenefitPoolBase.json'
 export default function useBenefitPoolBase(poolAddress) {
 
     const { address: accountAddress } = useAccount()
-    const { GreatCoinContractAddress, GreatEthContractAddress } = useAddress();
+    const { GreatCoinContractAddress } = useAddress();
     const { getDeadline } = useDeadline();
 
     const { write, error, isLoading, isSuccess, isPending, isConfirm} = useWrite()
@@ -22,14 +22,14 @@ export default function useBenefitPoolBase(poolAddress) {
 
     const { getExecutorReward: _getExecutorReward, getExecutorCost: _getExecutorCost } = useEstimateCost()
 
-    const executeBenefit = async (isEth, gas) => {
+    const executeBenefit = async (gas) => {
         gas = BigInt(gas);
         let [tx, ] = await write({
             account: accountAddress,
             address: poolAddress,
             abi: BenefitPoolBaseABI,
             functionName: 'executeBenefit',
-            args: [isEth, await getDeadline()],
+            args: [await getDeadline()],
             // 增加 20%
             gas: gas + gas / 5n
 
@@ -37,16 +37,16 @@ export default function useBenefitPoolBase(poolAddress) {
         return tx;
     }
 
-    const getExecutorReward = async (isEth) => {
-        return await _getExecutorReward(poolAddress, BenefitPoolBaseABI, 'executeBenefit', [isEth, await getDeadline()], isEth);
-    }
-    
-    const getExecutorCost = async (isEth) => {
-        return await _getExecutorCost(poolAddress, BenefitPoolBaseABI, 'executeBenefit', [isEth, await getDeadline()], isEth);
+    const getExecutorReward = async () => {
+        return await _getExecutorReward(poolAddress, BenefitPoolBaseABI, 'executeBenefit', [await getDeadline()]);
     }
 
-    const getPoolBalance = async (isEth) => {
-        let balance = await getBalance(poolAddress, isEth ? GreatEthContractAddress : GreatCoinContractAddress)
+    const getExecutorCost = async () => {
+        return await _getExecutorCost(poolAddress, BenefitPoolBaseABI, 'executeBenefit', [await getDeadline()]);
+    }
+
+    const getPoolBalance = async () => {
+        let balance = await getBalance(poolAddress, GreatCoinContractAddress)
         return balance;
     }
 

@@ -71,7 +71,7 @@ export default function IssueTicket() {
     const refreshDaoReward = async () => {
         const price = sumTotalPrice();
         if (price > 0) {
-            try { setDaoReward(await getMintShares(price, false)); } catch { setDaoReward(0); }
+            try { setDaoReward(await getMintShares(price)); } catch { setDaoReward(0); }
         } else {
             setDaoReward(0);
         }
@@ -109,7 +109,7 @@ export default function IssueTicket() {
             {/* STEP 03 · pay & confirm */}
             <Section>
                 <StepHeader index={3} title="Pay & confirm" />
-                <PayCoin payCoin={payCoin} setPayCoin={setPayCoin} isEth={false} />
+                <PayCoin payCoin={payCoin} setPayCoin={setPayCoin} />
 
                 <div className="mt-5 flex flex-col gap-3">
                     <Channel channel={channel} setChannel={setChannel} />

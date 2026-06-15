@@ -12,7 +12,6 @@ const DRAW_BACK_GROUP_Q = 3;
 //              0+0 0+1  1+0  1+1   2+0 2+1   3+0 3+1    4+0  4+1     5+0   5+1       6+0     6+1
 var drawMap = [[0n, 2n], [0n, 2n], [0n, 5n], [2n, 50n], [50n, 500n], [500n, 50000n], [500000n, 888n]];
 let rewardBase = 10n**18n;
-let rewardBaseEth = 10n**15n;
 
 
 export function useDrawNumbers() {
@@ -72,18 +71,18 @@ export function useDrawNumbers() {
 }
 
 // Draw
-export function drawTicketList(numList, drawNums, isEth){
+export function drawTicketList(numList, drawNums){
     var bonus = 0n;
     var topBonus = 0n;
     for(var i = 0; i < numList.length; i++){
-        var [b, tb] = drawTicket(numList[i], drawNums, isEth);
+        var [b, tb] = drawTicket(numList[i], drawNums);
         bonus += b;
         topBonus += tb;
     }
     return [bonus, topBonus];
 }
 
-function drawTicket(nums, drawNums, isEth){
+function drawTicket(nums, drawNums){
     var drawCount = drawTicketCount(nums, drawNums);
     //console.log(drawCount);
     var bonus = 0n;
@@ -93,11 +92,7 @@ function drawTicket(nums, drawNums, isEth){
         if(v == 888n){
             topBonus += BigInt(drawCount[i][2]);
         }else if(v > 0n){
-            if(isEth){
-                v = v * rewardBaseEth;
-            }else{
-                v = v * rewardBase;
-            }
+            v = v * rewardBase;
             bonus += BigInt(drawCount[i][2]) * v;
         }
     }

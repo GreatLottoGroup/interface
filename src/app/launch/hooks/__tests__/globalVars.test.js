@@ -11,7 +11,6 @@ import {
   PerBlockTime,
   GreatCoinDecimals,
   CoinList,
-  getCoinListByIsEth,
 } from '../globalVars'
 
 describe('F(n) 阶乘', () => {
@@ -106,7 +105,7 @@ describe('errorHandle (viem 错误归一化)', () => {
   })
 })
 
-describe('CoinList / getCoinListByIsEth', () => {
+describe('CoinList', () => {
   it('CoinList 全局只收窄到 GLC + USDC（USDT/DAI/GLETH/WETH 已下线）', () => {
     expect(Object.keys(CoinList).sort()).toEqual(['GLC', 'USDC'])
   })
@@ -117,16 +116,10 @@ describe('CoinList / getCoinListByIsEth', () => {
   it('USDC decimals=6', () => {
     expect(CoinList.USDC.decimals).toBe(6)
   })
-  it('已无 ETH 系币：getCoinListByIsEth(true) 返回空', () => {
-    expect(getCoinListByIsEth(true, CoinList)).toEqual([])
-  })
-  it('getCoinListByIsEth(false) 返回 GLC + USDC', () => {
-    const list = getCoinListByIsEth(false, CoinList)
-    expect(list).toEqual(expect.arrayContaining(['GLC', 'USDC']))
-    expect(list).not.toContain('GLETH')
-    expect(list).not.toContain('WETH')
-    expect(list).not.toContain('USDT')
-    expect(list).not.toContain('DAI')
+  it('已无 ETH 系币：CoinList 不含任何 ETH 轨代币', () => {
+    for (const dropped of ['GLETH', 'WETH', 'USDT', 'DAI']) {
+      expect(Object.keys(CoinList)).not.toContain(dropped)
+    }
   })
 })
 

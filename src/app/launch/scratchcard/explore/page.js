@@ -80,7 +80,7 @@ export default function ScratchCardExplore() {
     const enriched = useMemo(() => overviews.map((ov) => {
         const card = ov.card;
         const status = getCardStatus(card);
-        const coinName = getTokenName(card.payToken) || (card.isEth ? 'ETH' : 'USD');
+        const coinName = getTokenName(card.payToken) || 'USD';
         const decimals = getTokenDecimals(card.payToken) ?? 18;
         const totalAwardCount = (card.awards ?? []).reduce((acc, row) => acc + BigInt(Array.isArray(row) ? row[1] : row.count ?? 0), 0n);
         const winRate = card.quantity > 0n ? Number(totalAwardCount) / Number(card.quantity) : 0;

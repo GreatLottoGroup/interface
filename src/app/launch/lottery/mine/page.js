@@ -44,7 +44,7 @@ function InvestmentContent() {
     // Single-track GLC investment — the ETH investment vault has been removed.
     return (
         <div className="flex flex-col gap-4">
-            <MyInvestmentCoin isEth={false}>
+            <MyInvestmentCoin>
                 <Link href="/launch/investment" className={linkCls}>Investment View →</Link>
             </MyInvestmentCoin>
         </div>

@@ -201,22 +201,31 @@ export function renderWithProviders(ui, { account, chainId = 31337 } = {}) {
 
 ## 第 4 层：E2E 冒烟 —— Playwright
 
-钱包交互的 E2E 有两条路，**起步推荐第二条**：
+> ✅ **已落地（2026-06-15）**。最终走的不是 wagmi mock connector，而是**注入式无头钱包 + 本地 anvil 真实合约**——既 CI 友好又能跑真实链上读写与 Pyth 回调。完整方案见 [e2e-core-flows-plan.md](./e2e-core-flows-plan.md)，运行命令见 [README — 端到端测试](../README.md)。
 
-| 方案 | 适合场景 | 代价 |
-|---|---|---|
-| Synpress / Headless MetaMask | 真实端到端，覆盖 ConnectKit 弹窗 | 慢、CI 不稳定 |
-| Playwright + wagmi mock connector | 覆盖 90% 流程，CI 友好 | 不能验证 ConnectKit 弹窗本身 |
+### 怎么跑
 
-### 冒烟用例（最多 5 条）
+```bash
+pnpm exec playwright install chromium   # 仅首次
+pnpm e2e        # 自动起 anvil + HTTP dev server(:3100)，跑完自动清理
+pnpm e2e:ui     # 可视化排查
+pnpm e2e:deploy # 手动重生成链快照
+```
 
-1. 首页加载 → 点击 Launch App → 进入 `/launch/issue`。
-2. 模拟连接钱包 → 顶部出现地址按钮。
-3. issue 页面：选号 → 提交 → 出现 pending 交易条。
-4. mine 页面：能看到刚才的票。
-5. 切换语言 / 暗色模式：UI 跟随变化、`localStorage` 持久化。
+### 架构（实际落地）
 
-> 不追求覆盖率，只防止"白屏级"事故。
+- **链**：本地 anvil 31337，三仓 ignition 部署（infra → core → scratchcard，确定性地址）+ `mintFor` GLC + 预 approve 两个 PrizePool。
+- **快照优先**：状态存 `e2e/state/{anvil-state,addresses,manifest}.json`；`manifest` 指纹命中则 `anvil_loadState` 秒级加载，否则自动重部署并刷新——**改任一仓合约重跑即自动重部署**。
+- **钱包**：注入 `window.ethereum`（EIP-1193 + EIP-6963），wagmi/ConnectKit 自动重连；RPC 经 Playwright `exposeFunction` 转 Node 侧 viem。
+- **dev server 走 HTTP**（非 `--experimental-https`）：避开 HTTPS 页面 fetch http anvil 的混合内容拦截。
+- **开奖回调**：从 request 事件解析 `sequenceNumber`，调 `MockEntropy.mockReveal(...)` 触发。
+
+### 已覆盖用例（2 条核心流程）
+
+1. **彩票**：connect → 选号/选币 → 立即开奖购买 → `mockReveal` → `/launch/lottery/mine` 断言 drawn + 中奖额。
+2. **刮刮卡**：connect → 创建卡（awards）→ buyAndDraw → `mockReveal` → 刮层揭示 + 断言 `Bonus:`。
+
+> E2E 实际抓出并修复了 4 个单测/组件测试（mock 了合约）发现不了的真实生产 bug（deadline `?? 0n` 透传、币种选择器崩溃、金额单位 wei vs 整数枚、买家页绑不存在的 `card.payToken`），见方案文档「E2E 发现并修复的真实生产 bug」。
 
 ---
 

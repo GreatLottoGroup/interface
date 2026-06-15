@@ -16,7 +16,7 @@ import useAddress from '@/launch/hooks/address';
 import useCoin from '@/launch/hooks/coin';
 import useScratchCard from '@/launch/hooks/contracts/ScratchCard';
 import useScratchCardNFT from '@/launch/hooks/contracts/ScratchCardNFT';
-import { formatAmount, MaxDrawQuantity, getTxUrl, getAddressUrl, getCoinListByIsEth, ScratchCardPayCoins } from '@/launch/hooks/globalVars';
+import { formatAmount, MaxDrawQuantity, getTxUrl, getAddressUrl, ScratchCardPayCoins } from '@/launch/hooks/globalVars';
 import CoinPicker from '@/launch/components/coinPicker';
 import { SetGlobalToastContext } from '@/launch/hooks/globalToastContext';
 
@@ -146,7 +146,7 @@ function ScratchCardDetail() {
     // Buyer-facing pay-coin picker (same allowed set as issue). The buyer chooses which coin to
     // pay in; default to the first allowed coin once connected.
     const buyCoinList = useMemo(
-        () => getCoinListByIsEth(false, CoinList).filter((name) => ScratchCardPayCoins.includes(name)),
+        () => Object.keys(CoinList).filter((name) => ScratchCardPayCoins.includes(name)),
         [CoinList],
     );
     const changeCoin = async (key) => {

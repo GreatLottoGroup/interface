@@ -2,7 +2,7 @@
 
 import { useState, useEffect, Children, cloneElement, isValidElement } from 'react'
 
-import { GreatCoinDecimals, getCoinListByIsEth } from '@/launch/hooks/globalVars'
+import { GreatCoinDecimals } from '@/launch/hooks/globalVars'
 import useAddress from '@/launch/hooks/address'
 import useCoin from '@/launch/hooks/coin'
 import Card from '@/launch/components/card'
@@ -14,7 +14,7 @@ export default function GreatCoin({ children, title }) {
 
     const { GreatCoinContractAddress, CoinList } = useAddress();
     const coinAddr = GreatCoinContractAddress;
-    const coinList = getCoinListByIsEth(false, CoinList);
+    const coinList = Object.keys(CoinList);
 
     const [coinTotal,             setCoinTotal]             = useState(0n);
     const [baseCoinBalance,       setBaseCoinBalance]       = useState([]);

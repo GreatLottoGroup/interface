@@ -5,7 +5,7 @@ import { useAccount } from 'wagmi'
 
 import useCoin from '@/launch/hooks/coin'
 import useAddress from '@/launch/hooks/address'
-import { parseAmount, getCoinListByIsEth } from '@/launch/hooks/globalVars'
+import { parseAmount } from '@/launch/hooks/globalVars'
 import { coinShow } from '@/launch/components/coinShow'
 import CoinPicker from '@/launch/components/coinPicker'
 import WriteBtn from '@/launch/components/writeBtn'
@@ -87,7 +87,7 @@ export function PayCoin({ payCoin, setPayCoin, setCurrentBlock }) {
     const [coinList, setCoinList] = useState([]);
     const [isSelectLoading, setIsSelectLoading] = useState(false);
 
-    const refreshCoinList = () => setCoinList(getCoinListByIsEth(false, CoinList));
+    const refreshCoinList = () => setCoinList(Object.keys(CoinList));
 
     const changeCoin = async (coin) => {
         setIsSelectLoading(true);
