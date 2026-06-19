@@ -1283,6 +1283,11 @@
                 "internalType": "uint256",
                 "name": "createdAt",
                 "type": "uint256"
+              },
+              {
+                "internalType": "uint16",
+                "name": "hue",
+                "type": "uint16"
               }
             ],
             "internalType": "struct IScratchCardNFT.Card",
@@ -1391,6 +1396,11 @@
                 "internalType": "uint256",
                 "name": "createdAt",
                 "type": "uint256"
+              },
+              {
+                "internalType": "uint16",
+                "name": "hue",
+                "type": "uint16"
               }
             ],
             "internalType": "struct IScratchCardNFT.Card",
@@ -1594,6 +1604,11 @@
             "internalType": "uint256",
             "name": "deadline",
             "type": "uint256"
+          },
+          {
+            "internalType": "uint16",
+            "name": "hue",
+            "type": "uint16"
           }
         ],
         "internalType": "struct IScratchCard.IssueParam",
@@ -1655,6 +1670,11 @@
             "internalType": "uint256",
             "name": "deadline",
             "type": "uint256"
+          },
+          {
+            "internalType": "uint16",
+            "name": "hue",
+            "type": "uint16"
           }
         ],
         "internalType": "struct IScratchCard.IssueParam",

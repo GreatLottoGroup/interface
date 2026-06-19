@@ -27,6 +27,17 @@ import { calcStats, validateAwards, normalizeAwards, getTotalBonus } from '@/lau
 
 const STABLE_DECIMALS = 6; // USDC default
 
+// 推荐主题 hue（与合约 ColorPalette / doc 视觉定稿一致）。0=自动派生不在此列。
+const THEME_HUES = [
+    { key: 'gold', hue: 46 },
+    { key: 'coral', hue: 18 },
+    { key: 'aqua', hue: 175 },
+    { key: 'emerald', hue: 152 },
+    { key: 'azure', hue: 215 },
+    { key: 'violet', hue: 258 },
+    { key: 'magenta', hue: 318 },
+];
+
 function StepHeader({ index, title, subtitle, right, stepLabel = 'STEP' }) {
     return (
         <div className="mb-4 flex items-start justify-between gap-3 flex-wrap">
@@ -79,6 +90,7 @@ export default function ScratchCardIssue() {
     const [quantityStr, setQuantityStr] = useState('');
     const [awardRows, setAwardRows] = useState([{ prize: '', count: '' }]);
     const [payCoin, setPayCoin] = useState({});
+    const [hue, setHue] = useState(0); // 卡面主色相；0 = 自动（按 keccak256(tokenId,name) 派生）
     const [actionLoading, setActionLoading] = useState(false);
 
     const { address: accountAddress } = useAccount();
@@ -170,7 +182,8 @@ export default function ScratchCardIssue() {
         awards: normalizeAwards(awardsAsUnits),
         payToken: payCoin?.address ?? '',
         tokenId: 0n,
-    }), [name, description, priceUnits, quantity, awardsAsUnits, payCoin]);
+        hue,
+    }), [name, description, priceUnits, quantity, awardsAsUnits, payCoin, hue]);
 
     // ============ submit ============
     // Hard errors block submission; warnings are advisory (e.g. lottery-style
@@ -219,6 +232,7 @@ export default function ScratchCardIssue() {
                 awards: normalizeAwards(awardsAsUnits).map(([p, c]) => [toWhole(p), c]),
                 payToken: payCoin.address,
                 deadline: 0n, // overwritten by hook
+                hue, // 卡面主色相（0=自动派生）
             };
 
             // totalBonus is the wei amount actually pulled from the creator (== getAmount(sum of
@@ -328,6 +342,36 @@ export default function ScratchCardIssue() {
                         className={cn(inputCls, 'min-h-[60px] resize-y')}
                     />
                     <span className="text-[0.7rem] text-fg-muted">{description.length}/200</span>
+                </div>
+                {/* 卡面主色相：7 个推荐主题 hue + 自动（0=按 keccak256(tokenId,name) 派生避脏带） */}
+                <div className="mt-4 flex flex-col gap-1.5">
+                    <label className="text-xs uppercase tracking-wider text-fg-muted">{t('labelHue')}</label>
+                    <div className="flex flex-wrap items-center gap-2">
+                        <button
+                            type="button"
+                            onClick={() => setHue(0)}
+                            className={cn(
+                                'h-8 px-3 rounded-md text-xs font-medium border transition-colors',
+                                hue === 0 ? 'border-accent-cyan text-fg' : 'border-border text-fg-muted hover:text-fg',
+                            )}
+                        >
+                            {t('hueAuto')}
+                        </button>
+                        {THEME_HUES.map((h) => (
+                            <button
+                                key={h.hue}
+                                type="button"
+                                title={`${h.key} · hue ${h.hue}`}
+                                onClick={() => setHue(h.hue)}
+                                className={cn(
+                                    'h-8 w-8 rounded-md border-2 transition-transform',
+                                    hue === h.hue ? 'border-accent-cyan scale-110' : 'border-transparent',
+                                )}
+                                style={{ background: `hsl(${h.hue} 65% 52%)` }}
+                            />
+                        ))}
+                    </div>
+                    <span className="text-[0.7rem] text-fg-muted">{t('hintHue')}</span>
                 </div>
             </Section>
 
