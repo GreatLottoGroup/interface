@@ -46,6 +46,70 @@ export default function useSalesChannel() {
         return data;
     }
 
+    // 分页批量读取渠道（按 chnId 升序，单页最大 20）
+    const getChannelsPaged = async (startId, count) => {
+        let data = await readContract(config, {
+            address: SalesChannelContractAddress,
+            abi: SalesChannelABI,
+            functionName: 'getChannelsPaged',
+            args: [startId, count]
+        })
+        return data;
+    }
+
+    // 某渠道当前待提取分润
+    const pendingOf = async (chnId) => {
+        let data = await readContract(config, {
+            address: SalesChannelContractAddress,
+            abi: SalesChannelABI,
+            functionName: 'pendingOf',
+            args: [chnId]
+        })
+        return data;
+    }
+
+    // 某渠道历史累计入账分润（含已提）
+    const accruedOf = async (chnId) => {
+        let data = await readContract(config, {
+            address: SalesChannelContractAddress,
+            abi: SalesChannelABI,
+            functionName: 'accruedOf',
+            args: [chnId]
+        })
+        return data;
+    }
+
+    // 某渠道历史累计已提分润
+    const withdrawnOf = async (chnId) => {
+        let data = await readContract(config, {
+            address: SalesChannelContractAddress,
+            abi: SalesChannelABI,
+            functionName: 'withdrawnOf',
+            args: [chnId]
+        })
+        return data;
+    }
+
+    // 平台全局累计入账分润总额
+    const totalAccrued = async () => {
+        let data = await readContract(config, {
+            address: SalesChannelContractAddress,
+            abi: SalesChannelABI,
+            functionName: 'totalAccrued'
+        })
+        return data;
+    }
+
+    // 平台全局累计已提分润总额
+    const totalWithdrawn = async () => {
+        let data = await readContract(config, {
+            address: SalesChannelContractAddress,
+            abi: SalesChannelABI,
+            functionName: 'totalWithdrawn'
+        })
+        return data;
+    }
+
     const registerChannel = async (name) => {
         
         let [tx, ] = await write({
@@ -71,38 +135,18 @@ export default function useSalesChannel() {
 
         return tx;
     }   
-    const disableChannel = async (id) => {
-        
+    // 渠道方自提累计分润（提到调用方自己，无参）
+    const withdraw = async () => {
+
         let [tx, ] = await write({
             account: accountAddress,
             address: SalesChannelContractAddress,
             abi: SalesChannelABI,
-            functionName: 'disableChannel',
-            args: [id],
+            functionName: 'withdraw',
+            args: [],
         })
 
         return tx;
-    }
-
-    const enableChannel = async (id) => {
-        
-        let [tx, ] = await write({
-            account: accountAddress,
-            address: SalesChannelContractAddress,
-            abi: SalesChannelABI,
-            functionName: 'enableChannel',
-            args: [id],
-        })
-
-        return tx;
-    }
-
-    const statusEl = (status) => {
-        const cls = 'inline-flex items-center px-2 py-0.5 rounded-full text-xs font-bold border';
-        if (status) {
-            return <span className={`${cls} bg-success/10 text-success border-success/40`}>Working</span>;
-        }
-        return <span className={`${cls} bg-danger/10 text-danger border-danger/40`}>Disabled</span>;
     }
 
     return {
@@ -110,11 +154,15 @@ export default function useSalesChannel() {
         getChannelByAddr,
         getChannelById,
         getChannelCount,
+        getChannelsPaged,
         registerChannel,
         changeChannelName,
-        disableChannel,
-        enableChannel,
-        statusEl,
+        withdraw,
+        pendingOf,
+        accruedOf,
+        withdrawnOf,
+        totalAccrued,
+        totalWithdrawn,
 
         error,
         isLoading,
@@ -122,7 +170,7 @@ export default function useSalesChannel() {
 
         isPending,
         isConfirm,
-        
+
     }
 
 

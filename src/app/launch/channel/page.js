@@ -9,7 +9,7 @@ export default function SalesChannel() {
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
                 <MyChannel />
             </div>
-            <ChannelList hasActions={false} />
+            <ChannelList />
         </div>
     );
 }

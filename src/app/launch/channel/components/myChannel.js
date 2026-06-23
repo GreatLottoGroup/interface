@@ -7,6 +7,7 @@ import useSalesChannel from '@/launch/hooks/contracts/SalesChannel'
 import Card from '@/launch/components/card'
 import WriteBtn from '@/launch/components/writeBtn'
 import Metric, { MetricList } from '@/launch/components/metric'
+import { GreatCoinDecimals, formatAmount } from '@/launch/hooks/globalVars'
 import { cn } from '@/lib/cn'
 
 const inputCls = cn(
@@ -24,17 +25,28 @@ export default function MyChannel() {
     const channelNameEl = useRef(null);
 
     const {
-        getChannelByAddr, statusEl,
+        getChannelByAddr,
         registerChannel, changeChannelName,
+        withdraw, pendingOf, accruedOf, withdrawnOf,
         isLoading, isPending,
     } = useSalesChannel();
 
     const refreshMyChannel = async () => {
-        const [status, chnId, name] = await getChannelByAddr();
+        const [chnId, name] = await getChannelByAddr();
         if (chnId > 0) {
-            setChannelData({ chnId, status, name });
+            const [pending, accrued, withdrawn] = await Promise.all([
+                pendingOf(chnId), accruedOf(chnId), withdrawnOf(chnId),
+            ]);
+            setChannelData({ chnId, name, pending, accrued, withdrawn });
         } else {
             setChannelData({});
+        }
+    };
+
+    const withdrawExecute = async () => {
+        const tx = await withdraw();
+        if (tx) {
+            await refreshMyChannel();
         }
     };
 
@@ -64,7 +76,7 @@ export default function MyChannel() {
     }, [accountAddress]);
 
     const isRegistered  = !!channelData?.chnId;
-    const showForm      = isRegistered ? channelData?.status : true;
+    const hasPending    = isRegistered && channelData?.pending > 0n;
 
     return (
         <Card title="My Sales Channel" reload={refreshMyChannel}>
@@ -77,12 +89,32 @@ export default function MyChannel() {
                         <Metric label="Channel Name">
                             <span className="text-sm">{channelData.name}</span>
                         </Metric>
-                        <Metric label="Status">{statusEl(channelData.status)}</Metric>
+                        <Metric label="Pending Earnings">
+                            <span className="font-mono text-sm">{formatAmount(channelData.pending, GreatCoinDecimals)}</span>
+                        </Metric>
+                        <Metric label="Total Earned">
+                            <span className="font-mono text-sm">{formatAmount(channelData.accrued, GreatCoinDecimals)}</span>
+                        </Metric>
+                        <Metric label="Total Withdrawn">
+                            <span className="font-mono text-sm">{formatAmount(channelData.withdrawn, GreatCoinDecimals)}</span>
+                        </Metric>
                     </MetricList>
                 )}
 
-                {showForm && (
-                    <div className="flex flex-col gap-2">
+                {isRegistered && (
+                    <WriteBtn
+                        action={withdrawExecute}
+                        isLoading={isLoading || isPending}
+                        disabled={!hasPending}
+                        variant="primary"
+                        size="md"
+                        className="w-full whitespace-nowrap"
+                    >
+                        Withdraw Earnings
+                    </WriteBtn>
+                )}
+
+                <div className="flex flex-col gap-2">
                         <span className="text-xs uppercase tracking-wider text-fg-muted">
                             {isRegistered ? 'Change channel name' : 'Register a new channel'}
                         </span>
@@ -104,7 +136,6 @@ export default function MyChannel() {
                             </WriteBtn>
                         </div>
                     </div>
-                )}
             </div>
         </Card>
     );
