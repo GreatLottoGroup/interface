@@ -35,13 +35,17 @@ export default function useScratchCardNFT() {
         })
     }
 
+    // getTicket 现返回两个值 [ticket, card]（ticket 只含 tokenId/bonus/cardTokenId 引用，
+    // card 为经 cardTokenId 现取的源 Card）。展平成 { ...ticket, card } 以保持消费方
+    // （mine/page.js 读 entry.card / entry.bonus / entry.tokenId）的访问形状不变。
     const getTicket = async (tokenId) => {
-        return await readContract(config, {
+        const [ticket, card] = await readContract(config, {
             address: ScratchCardNFTContractAddress,
             abi: ScratchCardNFTABI,
             functionName: 'getTicket',
             args: [tokenId],
         })
+        return { ...ticket, card }
     }
 
     const isCardId = async (tokenId) =>
