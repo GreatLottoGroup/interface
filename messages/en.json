@@ -1,9 +1,7 @@
 {
   "Setting": {
     "global-settings": "Global Settings",
-    "select-language": "Select language",
-    "language": "Language",
-    "dark-mode": "Dark Mode"
+    "select-language": "Select language"
   },
   "Home": {},
   "App": {},
@@ -135,10 +133,6 @@
       "eyebrow": "Sales channels",
       "title": "Sell tickets and cards, earn on-chain",
       "lead": "Anyone can become a channel — a community, a dApp, a Telegram bot — and earn a fee on every lottery ticket or scratchcard sold through them. No paperwork. One contract call.",
-      "bullet1": "Permissionless registration via <code>SalesChannel</code>",
-      "bullet2": "Configurable referral split, encoded in the channel ID",
-      "bullet3": "Settled per ticket, withdrawable any time",
-      "bullet4": "Fully traceable on Etherscan — no hidden flow",
       "cta": "Become a channel",
       "codeLabel": "SalesChannel.sol · register"
     },
@@ -162,96 +156,35 @@
   "ScratchCard": {
     "common": {
       "all": "All",
-      "card": "Card",
-      "cards": "Cards",
-      "ticket": "Ticket",
-      "tickets": "Tickets",
-      "issuer": "Issuer",
-      "buyer": "Buyer",
       "active": "Active",
       "paused": "Paused",
       "stopped": "Stopped",
-      "pending": "Pending",
-      "drawn": "Drawn",
       "winner": "Winner",
       "empty": "Empty",
-      "noPrize": "No prize",
-      "topPrize": "TOP PRIZE",
-      "scratchHere": "SCRATCH HERE",
-      "scratchToReveal": "Scratch to reveal",
       "revealPrize": "Reveal prize",
       "reveal": "Reveal",
-      "soldOut": "Sold out",
-      "remaining": "Remaining",
-      "sold": "Sold",
-      "price": "Price",
-      "prizePool": "Prize pool",
-      "liveRtp": "Live RTP",
-      "winRate": "Win rate",
-      "draw": "Draw",
-      "buy": "Buy",
-      "buyAndDraw": "Buy & Draw",
-      "buyOnly": "Buy only",
-      "drawHeld": "Draw {n} held",
       "claim": "Claim",
-      "claimRefund": "Claim refund",
-      "claimTimeoutRefund": "Claim timeout refund",
-      "claimFailedRefund": "Claim failed refund",
       "dismiss": "Dismiss",
-      "feeNonRefundable": "Entropy fee is non-refundable",
-      "loadingPayToken": "Loading pay token…",
       "manualReveal": "Manual reveal (gas only)",
       "reDraw": "Re-draw (new fee)",
       "confirmReveal": "Have you already tried manual reveal? Re-drawing abandons the current request and charges a new entropy fee.",
       "cancel": "Cancel"
     },
-    "drawState": {
-      "pending": "Awaiting Pyth callback",
-      "drawn": "Drawn",
-      "timedOutClaimable": "Timed out — claim refund",
-      "timedOutClaimed": "Refunded (timeout)",
-      "failedClaimable": "Callback failed — claim refund",
-      "failedClaimed": "Refunded (failure)",
-      "unknown": "Resolving…"
-    },
+    "drawState": {},
     "drawProgress": {
       "seq": "seq",
       "card": "card",
       "qty": "qty",
       "bonus": "Bonus:",
       "requestTx": "request tx",
-      "pending": {
-        "title": "Awaiting Pyth callback",
-        "body": "Tx confirmed. Pyth Entropy is generating randomness… (~10–30s typical, {elapsed} elapsed)"
-      },
-      "drawn": {
-        "title": "Drawn",
-        "body": "Callback received and tickets minted."
-      },
-      "failedClaimable": {
-        "title": "Pyth callback failed",
-        "body": "Pyth Entropy reported the callback failed (likely OOG). Claim a refund of the card price (entropy fee is not refundable)."
-      },
-      "timedOutClaimable": {
-        "title": "Timed out",
-        "body": "No callback within entropyTimeout. Claim a refund of the card price (entropy fee is not refundable)."
-      },
-      "timedOutClaimed": {
-        "title": "Timed out · claimed",
-        "body": "Refund already settled."
-      },
-      "failedClaimed": {
-        "title": "Callback failed · claimed",
-        "body": "Refund already settled. Pyth callback was reported as failed."
-      },
-      "unknown": {
-        "title": "Working…",
-        "body": "Resolving terminal state. If this persists, try claim-failed; the contract reverts if the callback was actually successful."
-      },
-      "recoverable": {
-        "title": "Action needed",
-        "body": "The draw is stuck (timed out or callback failed). Try manual reveal first (gas only); if that fails, re-draw (new fee)."
-      }
+      "pending": {},
+      "drawn": {},
+      "failedClaimable": {},
+      "timedOutClaimable": {},
+      "timedOutClaimed": {},
+      "failedClaimed": {},
+      "unknown": {},
+      "recoverable": {}
     },
     "explore": {
       "pageTitle": "Explore ScratchCards",
@@ -317,9 +250,6 @@
       "drawRequested": "Request sent. Waiting for Pyth callback…",
       "feeNotLoaded": "Entropy fee not loaded yet",
       "qtyExceedsMax": "Quantity must be ≤ {n} for buyAndDraw",
-      "claimRefundSubTitle": "Claim refund",
-      "claimRefundSuccess": "Refund submitted",
-      "claimFailedSubTitle": "Claim failed",
       "claimGenericFailure": "failed",
       "statsTitle": "Stats",
       "statusLabel": "Status",
@@ -340,8 +270,6 @@
       "connectWallet": "Connect your wallet to view your cards.",
       "tabCards": "My Cards",
       "tabTickets": "My Tickets",
-      "tabInflight": "In-flight Draws",
-      "tabPayouts": "Pending Payouts",
       "loading": "Loading…",
       "filterAll": "All",
       "filterWinning": "Winning only",
@@ -350,21 +278,17 @@
       "ticketShort": "ticket",
       "noPrize": "No prize",
       "cardsCount": "{n, plural, =0 {no kinds} one {# kind} other {# kinds}}",
-      "cardsLoadFailed": "Failed to load cards",
       "cardsEmptyTitle": "No unburned cards.",
       "cardsEmptyHint": "Buy some at <link>Explore</link>.",
       "cardsHeld": "Held",
       "cardsTopPrize": "Top prize",
       "ticketsCount": "{n, plural, =0 {no tickets} one {# ticket} other {# tickets}}",
-      "ticketsLoadFailed": "Failed to load tickets",
       "ticketsEmptyAll": "No tickets yet.",
       "ticketsEmptyWinning": "No winning tickets yet.",
       "drawToastSubTitle": "Draw",
       "drawFeeNotLoaded": "Entropy fee not loaded yet",
       "drawSuccess": "Request sent. Track progress in the In-flight Draws tab.",
-      "claimRefundSubTitle": "Claim refund",
       "claimRefundSuccess": "Refund submitted",
-      "claimFailedSubTitle": "Claim failed",
       "claimPayoutSubTitle": "Claim payout",
       "claimGenericFailure": "failed",
       "inflightTitle": "In-flight draws",
@@ -372,12 +296,10 @@
         "title": "Pending payouts",
         "notice": "Push transfers from the contract (won bonus or claimed refund) sometimes fail when the recipient is a smart-account / multi-sig that can't auto-receive. The contract records the debt here for you to pull manually. EOAs almost never see anything in this list.",
         "empty": "No pending payouts.",
-        "stablecoin": "Stablecoin",
-        "ethSide": "ETH side"
+        "stablecoin": "Stablecoin"
       }
     },
     "issue": {
-      "pageTitle": "Issue a ScratchCard",
       "stepLabel": "STEP",
       "step01Title": "Basic info",
       "step01Subtitle": "Card name, description and stable-coin denomination.",
@@ -481,18 +403,194 @@
       "statBuyable": "Buyable",
       "statDrawn": "Drawn",
       "statPending": "Pending",
-      "statPool": "Pool",
-      "actionPause": "Pause",
-      "actionUnpause": "Unpause",
-      "actionStop": "Stop",
-      "actionDetails": "Details",
-      "stopRequiresPaused": "Stop requires the card to be paused first."
+      "statPool": "Pool"
     },
     "cardArt": {
       "untitled": "Untitled",
       "scratchHere": "SCRATCH HERE",
       "topPrize": "TOP PRIZE",
       "ariaLabel": "Scratch card: {name}"
+    }
+  },
+  "Vault": {
+    "overview": {
+      "title": "Vault Overview",
+      "totalAssets": "Total Assets (GLC)",
+      "totalShares": "Total Shares (GLSV)",
+      "myShares": "My Shares",
+      "myValue": "My Value (GLC)"
+    },
+    "deposit": {
+      "title": "Deposit",
+      "remainingShares": "Remaining mintable shares",
+      "remainingAssets": "Remaining depositable GLC",
+      "capFull": "Vault is at the 100M share cap — deposits open only after someone redeems.",
+      "amountPlaceholder": "GLC amount",
+      "max": "Max",
+      "overCap": "Exceeds remaining depositable GLC.",
+      "button": "Deposit",
+      "toastSubject": "Vault",
+      "toastSuccess": "Deposit submitted"
+    },
+    "redeem": {
+      "title": "Redeem",
+      "myShares": "My shares",
+      "sharesPlaceholder": "GLSV shares",
+      "max": "Max",
+      "overShares": "Exceeds your shares.",
+      "youReceive": "You receive ≈",
+      "button": "Redeem",
+      "toastSubject": "Vault",
+      "toastSuccess": "Redeem submitted"
+    },
+    "note": "Sales profit flows into the vault and raises each share’s value automatically — no manual claim. Vault is minted full at 100M shares; deposits require someone to redeem first."
+  },
+  "Investment": {
+    "deposit": {
+      "title": "Open a Position",
+      "contractPool": "Contract Pool",
+      "totalPoolRemaining": "Total Pool Remaining",
+      "amountPlaceholder": "{coin} amount",
+      "coinFallback": "Token",
+      "openButton": "Open Position",
+      "submitting": "Submitting…",
+      "riskTitle": "Risk Notice",
+      "risk1": "No principal protection: your principal may be partially or fully consumed by prize-pool payouts.",
+      "risk2": "Profit share is 68%, net profit capped at 130% of principal (benefitCap).",
+      "risk3": "On exit (Redeem) you can only reclaim this position’s remaining pool (poolRemaining).",
+      "toastSubject": "Investment",
+      "toastSuccess": "Position opened"
+    },
+    "gallery": {
+      "title": "My Positions",
+      "alive": "Alive",
+      "frozen": "Frozen",
+      "roi": "ROI",
+      "loading": "Loading positions…",
+      "connect": "Connect a wallet to view your positions.",
+      "empty": "No positions yet. Open one above to get started."
+    },
+    "detail": {
+      "back": "← Back to positions",
+      "loadingArtwork": "Loading artwork…",
+      "loading": "Loading…",
+      "positionId": "Position ID",
+      "status": "Status",
+      "alive": "ALIVE",
+      "frozen": "FROZEN",
+      "principal": "Principal",
+      "poolRemaining": "Pool Remaining",
+      "accruedBenefit": "Accrued Benefit",
+      "paidCap": "Paid / Cap",
+      "holdingDays": "Holding Days",
+      "roi": "ROI",
+      "claimButton": "Claim Benefit",
+      "redeemButton": "Redeem",
+      "toastSubject": "Investment",
+      "toastClaimed": "Benefit claimed",
+      "toastRedeemed": "Position redeemed"
+    }
+  },
+  "Channel": {
+    "myChannel": {
+      "title": "My Sales Channel",
+      "channelId": "Channel Id",
+      "channelName": "Channel Name",
+      "pending": "Pending Earnings",
+      "accrued": "Total Earned",
+      "withdrawn": "Total Withdrawn",
+      "withdrawButton": "Withdraw Earnings",
+      "changeNameLabel": "Change channel name",
+      "registerLabel": "Register a new channel",
+      "namePlaceholder": "Channel name",
+      "changeNameButton": "Change Name",
+      "registerButton": "Register My Channel",
+      "toastSubject": "Channel",
+      "toastWithdrawn": "Earnings withdrawn",
+      "toastNameRequired": "Please enter a channel name",
+      "toastRegistered": "Channel registered",
+      "toastNameUpdated": "Channel name updated"
+    },
+    "list": {
+      "title": "Sales Channel List",
+      "totalAccrued": "Total Accrued",
+      "totalWithdrawn": "Total Withdrawn",
+      "globalPending": "Global Pending",
+      "channels": "Channels",
+      "colId": "Id",
+      "colName": "Name",
+      "colAddress": "Address",
+      "empty": "No channels yet",
+      "prev": "Prev",
+      "next": "Next"
+    }
+  },
+  "Management": {
+    "ownerOnly": {
+      "title": "Owner only",
+      "message": "Please switch to the administrator account to access management."
+    },
+    "coinRecover": {
+      "cardTitle": "GreatLotto Coin Recover",
+      "recover": "Recover",
+      "noRecover": "No Recover Needed",
+      "surplus": "Recoverable surplus"
+    },
+    "benefitRate": {
+      "title": "Sell Benefit Rate",
+      "lottoLabel": "GreatLotto PrizePool",
+      "scLabel": "ScratchCard PrizePool",
+      "placeholder": "New rate (‰, ≤ 50)...",
+      "setButton": "Set Rate"
+    },
+    "nftSvg": {
+      "title": "NFT SVG Renderers",
+      "scLabel": "ScratchCard NFT",
+      "lottoLabel": "GreatLotto NFT",
+      "positionLabel": "Investment Position",
+      "placeholder": "New SVG address...",
+      "changeButton": "Change"
+    },
+    "entropy": {
+      "scTitle": "ScratchCard Entropy",
+      "lottoTitle": "GreatLotto Entropy",
+      "provider": "Provider",
+      "gas": "Callback Gas Limit",
+      "timeout": "Entropy Timeout (s)",
+      "providerPlaceholder": "New provider address...",
+      "setProvider": "Set Provider",
+      "gasPlaceholder": "Callback gas limit ({min}–{max})...",
+      "setGas": "Set Gas",
+      "timeoutPlaceholder": "Timeout seconds ({min}–{max})...",
+      "setTimeout": "Set Timeout",
+      "boundError": "Value out of range — must be between {min} and {max}."
+    },
+    "vault": {
+      "title": "Sales Vault Top-Up",
+      "totalShares": "Total Shares",
+      "totalAssets": "Total Assets",
+      "receiverPlaceholder": "Receiver address...",
+      "sharesPlaceholder": "Shares...",
+      "adminMint": "Admin Mint"
+    },
+    "partnerRole": {
+      "title": "PARTNER Role Wiring",
+      "caveat": "grantRole only accepts CONTRACT addresses (not EOA). Pick the target contract to grant ON, then enter the partner contract address.",
+      "accountPlaceholder": "Partner contract address...",
+      "target": "Target",
+      "grant": "Grant Role",
+      "revoke": "Revoke Role"
+    },
+    "testCoin": {
+      "mintTitle": "Mint Test {coin}",
+      "burnTitle": "Burn Test {coin}",
+      "toAddressPlaceholder": "To address...",
+      "amountPlaceholder": "Amount...",
+      "mint": "Mint",
+      "burn": "Burn",
+      "mintSubject": "mint",
+      "burnSubject": "burn",
+      "invalidInput": "Please enter the correct value & address"
     }
   }
 }

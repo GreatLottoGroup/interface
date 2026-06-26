@@ -1,52 +1,27 @@
 'use client';
 
 import { useContext, useState } from 'react'
-import Link from 'next/link'
-import { Ticket, Wallet, Trophy, Coins, Megaphone } from 'lucide-react'
+import { Ticket, Wallet, Megaphone } from 'lucide-react'
 
 import MyCoinBase from './components/myCoinBase'
 import Tickets from './components/tickets'
-import MyDaoCoin from '@/launch/dao/components/myDao'
-import MyInvestmentCoin from '@/launch/lottery/investment/components/myInvestment'
 import MyChannelCoin from '@/launch/channel/components/myChannel'
 
 import { IsMobileContext } from '@/hooks/mediaQueryContext';
 import { cn } from '@/lib/cn'
 
+// 阶段 D（vault）/ F（仓位 NFT）重建 My Investment 标签；DAO 机制移除后 My DAO 标签彻底删除。
 const TABS = [
-    { key: 'tickets',    label: 'My Tickets',    Icon: Ticket  },
-    { key: 'coins',      label: 'My Coins',      Icon: Wallet  },
-    { key: 'dao',        label: 'My DAO',        Icon: Trophy  },
-    { key: 'investment', label: 'My Investment', Icon: Coins   },
-    { key: 'channel',    label: 'My Channel',    Icon: Megaphone },
+    { key: 'tickets', label: 'My Tickets', Icon: Ticket   },
+    { key: 'coins',   label: 'My Coins',   Icon: Wallet   },
+    { key: 'channel', label: 'My Channel', Icon: Megaphone },
 ];
-
-const linkCls = 'inline-flex items-center gap-1 text-xs text-accent-cyan hover:underline';
 
 function CoinsContent() {
     // Single-track GLC — ETH/GLETH wrap track removed.
     return (
         <div className="flex flex-col gap-4">
             <MyCoinBase />
-        </div>
-    );
-}
-
-function DaoContent() {
-    return (
-        <MyDaoCoin>
-            <Link href="/launch/dao" className={linkCls}>DAO View →</Link>
-        </MyDaoCoin>
-    );
-}
-
-function InvestmentContent() {
-    // Single-track GLC investment — the ETH investment vault has been removed.
-    return (
-        <div className="flex flex-col gap-4">
-            <MyInvestmentCoin>
-                <Link href="/launch/investment" className={linkCls}>Investment View →</Link>
-            </MyInvestmentCoin>
         </div>
     );
 }
@@ -87,11 +62,9 @@ export default function Mine() {
                     </div>
                 </div>
 
-                {tab === 'tickets'    && <Tickets />}
-                {tab === 'coins'      && <CoinsContent />}
-                {tab === 'dao'        && <DaoContent />}
-                {tab === 'investment' && <InvestmentContent />}
-                {tab === 'channel'    && <ChannelContent />}
+                {tab === 'tickets' && <Tickets />}
+                {tab === 'coins'   && <CoinsContent />}
+                {tab === 'channel' && <ChannelContent />}
             </div>
         );
     }
@@ -103,8 +76,6 @@ export default function Mine() {
                     <CoinsContent />
                 </div>
                 <div className="flex flex-col gap-4">
-                    <InvestmentContent />
-                    <DaoContent />
                     <ChannelContent />
                 </div>
             </div>

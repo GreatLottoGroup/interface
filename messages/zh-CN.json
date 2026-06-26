@@ -1,24 +1,596 @@
 {
   "Setting": {
     "global-settings": "全局设置",
-    "select-language": "选择语言",
-    "language": "语言",
-    "dark-mode": "深色模式"
+    "select-language": "选择语言"
   },
   "Home": {},
   "App": {},
-  "ScratchCard": {
-    "drawProgress": {
-      "recoverable": {
-        "title": "需要处理",
-        "body": "开奖卡住了（超时或回调失败）。先试手动揭示（仅花 gas）；不行再重新抽奖（付新 fee）。"
+  "Landing": {
+    "nav": {
+      "games": "游戏",
+      "how": "运作方式",
+      "tokenomics": "代币经济",
+      "channels": "渠道",
+      "stats": "数据"
+    },
+    "header": {
+      "launchApp": "启动应用"
+    },
+    "hero": {
+      "badge": "GREATLOTTO 协议 · 现已上线",
+      "titleA": "两款游戏。",
+      "titleB": "一套链上协议。",
+      "subtitle": "无需信任的彩票与刮刮卡。每一次开奖都可验证，每一份奖金自动结算——没有庄家，没有托管方，只有代码、数学与 Ethereum。",
+      "ctaLottery": "试玩彩票",
+      "ctaScratch": "试玩刮刮卡",
+      "deployedOn": "部署于",
+      "stats": {
+        "livePool": "实时奖池",
+        "issuesDrawn": "已开奖期数",
+        "ticketsSold": "已售彩票",
+        "investors": "投资者"
+      },
+      "chains": {
+        "ethereum": "Ethereum",
+        "base": "Base",
+        "arbitrum": "Arbitrum"
       }
     },
+    "games": {
+      "eyebrow": "两种玩法",
+      "title": "选号，或刮卡赢奖",
+      "lead": "两款各具特色的游戏，共享同一套最小化信任协议。相同的链上支付、相同的投资池、相同的 DAO——不同的玩法与赢法。",
+      "lottery": {
+        "eyebrow": "彩票",
+        "title": "选 5+2，由区块驱动开奖。",
+        "desc": "选 5 个红球（1–35）和 2 个蓝球（1–12）。开奖以预先承诺的未来区块哈希为种子——确定、公开、不可伪造。",
+        "bullet1": "多期循环，按区块高度排期",
+        "bullet2": "支持 permit 的支付方式（USDT / USDC / DAI / WETH / GLC）",
+        "bullet3": "奖金自动结算；投资者共享未领奖池",
+        "cta": "浏览开放期次"
+      },
+      "scratch": {
+        "eyebrow": "刮刮卡",
+        "title": "发行你的卡片，刮开揭示。",
+        "desc": "任何人都能发行带自定义奖级的卡片。购买者在链上刮开并揭示结果，随机数来自 Pyth Entropy V2。",
+        "bullet1": "无需许可的发行，支持自定义奖级（≤32 档）",
+        "bullet2": "Base + Arbitrum 上的 Pyth Entropy V2 随机数",
+        "bullet3": "异步开奖，含超时 / 失败退款路径",
+        "cta": "浏览卡片"
+      },
+      "trust": {
+        "eyebrow": "为何要上链",
+        "title": "信任来自设计，而非承诺",
+        "lead": "两款游戏均端到端运行在 Ethereum 智能合约上。人人可验证，无人可篡改。",
+        "verifiable": {
+          "title": "可验证的随机数",
+          "desc": "彩票开奖使用未来区块承诺。刮刮卡使用 Pyth Entropy V2，采用两阶段 request → callback。两者皆确定且不可伪造。",
+          "link": "查看随机数逻辑"
+        },
+        "noncustodial": {
+          "title": "非托管奖池",
+          "desc": "彩票与卡片收入直接汇入 <code>PrizePool</code> / <code>GuaranteePool</code> 合约。资金仅由代码释放——绝不由我们持有。",
+          "link": "查看 PrizePool"
+        },
+        "open": {
+          "title": "开放的合约",
+          "desc": "源码已在 Etherscan / Basescan / Arbiscan 验证。已审计。可分叉。协议属于持有它、玩它的人。",
+          "link": "阅读合约"
+        }
+      }
+    },
+    "how": {
+      "eyebrow": "运作方式",
+      "title": "从轻轻一点到奖金到账——全程链上",
+      "lead": "两款游戏共享同样的四步流程。链上负责计算；你只管看结果。",
+      "step": "步骤",
+      "step1": {
+        "title": "选择玩法",
+        "desc": "选彩票号码（5+2），或浏览并购买带自定义奖级的刮刮卡。"
+      },
+      "step2": {
+        "title": "链上提交",
+        "desc": "一笔交易，使用 USDT、USDC、DAI、WETH 或 GLC。支持时采用 EIP-2612 permit——无需二次授权。"
+      },
+      "step3": {
+        "title": "可证明的开奖",
+        "desc": "彩票：确定性的未来区块哈希种子。刮刮卡：Pyth Entropy V2 回调。两者皆可在链上验证。"
+      },
+      "step4": {
+        "title": "自动结算",
+        "desc": "中奖者一键领取。投资与 DAO 持有者自动分得一份。渠道赚取推荐费。"
+      }
+    },
+    "tokenomics": {
+      "eyebrow": "代币经济",
+      "title": "三种代币，一个经济体",
+      "lead": "玩家、投资者与治理者各自拥有与其角色匹配的代币——各自捕获协议的不同份额。",
+      "labels": {
+        "supply": "供应量",
+        "decimals": "精度",
+        "tvl": "奖池 TVL",
+        "holders": "持有者",
+        "voters": "投票者",
+        "proposals": "提案"
+      },
+      "glc": {
+        "symbol": "GLC · ERC-20",
+        "title": "Great Coin",
+        "desc": "用于支付彩票和刮刮卡，领取奖金。协议的原生结算代币，完全链上。"
+      },
+      "inv": {
+        "symbol": "INV · ERC-20",
+        "title": "Investment Coin",
+        "desc": "质押进协议的奖池——彩票与刮刮卡皆可。共享未领奖金与收益。可与更广泛的 DeFi 体系组合。"
+      },
+      "dao": {
+        "symbol": "DAO · ERC-20",
+        "title": "DAO Coin",
+        "desc": "治理两款游戏的各项参数。从每一期、每一张卡片赚取分润池分红。一币一票，完全链上。"
+      }
+    },
+    "channels": {
+      "eyebrow": "销售渠道",
+      "title": "销售彩票与卡片，在链上赚取收益",
+      "lead": "任何人都能成为渠道——社区、dApp、Telegram 机器人——并对经其售出的每一张彩票或刮刮卡赚取手续费。无需文书。一次合约调用即可。",
+      "cta": "成为渠道",
+      "codeLabel": "SalesChannel.sol · register"
+    },
+    "stats": {
+      "eyebrow": "实时协议数据",
+      "title": "数字，链上，此刻",
+      "lead": "所有数值均自合约实时流出。无后端。",
+      "totalDistributed": "累计派发",
+      "issuesDrawn": "已开奖期数",
+      "uniqueWinners": "独立中奖人数",
+      "activeInvestors": "活跃投资者"
+    },
+    "footerCta": {
+      "title": "准备好在链上开玩了吗？",
+      "subtitle": "连接钱包。选好号码——或刮一张卡。剩下的交给链。",
+      "lottery": "试玩彩票",
+      "scratch": "试玩刮刮卡",
+      "whitepaper": "白皮书"
+    }
+  },
+  "ScratchCard": {
     "common": {
+      "all": "全部",
+      "active": "进行中",
+      "paused": "已暂停",
+      "stopped": "已停止",
+      "winner": "中奖",
+      "empty": "空奖",
+      "revealPrize": "揭示奖金",
+      "reveal": "揭示",
+      "claim": "领取",
+      "dismiss": "关闭",
       "manualReveal": "手动揭示（仅 gas）",
       "reDraw": "重新抽奖（付新 fee）",
       "confirmReveal": "你已经尝试过手动揭示了吗？重新抽奖会作废当前请求并收取新的 entropy fee。",
       "cancel": "取消"
+    },
+    "drawState": {},
+    "drawProgress": {
+      "seq": "seq",
+      "card": "card",
+      "qty": "qty",
+      "bonus": "奖金：",
+      "requestTx": "请求 tx",
+      "pending": {},
+      "drawn": {},
+      "failedClaimable": {},
+      "timedOutClaimable": {},
+      "timedOutClaimed": {},
+      "failedClaimed": {},
+      "unknown": {},
+      "recoverable": {}
+    },
+    "explore": {
+      "pageTitle": "探索刮刮卡",
+      "subtitleCount": "{total} 中的 {shown}",
+      "contractNotConfigured": "刮刮卡合约尚未在此链上配置。",
+      "filterAllCoins": "全部币种",
+      "sortNewest": "最新",
+      "sortPriceAsc": "价格 ↑",
+      "sortPriceDesc": "价格 ↓",
+      "sortTopPrize": "最高奖",
+      "sortWinRate": "总体中奖率",
+      "viewGrid": "网格",
+      "viewList": "列表",
+      "loading": "加载中…",
+      "noMatch": "没有符合当前筛选条件的卡片。",
+      "emptyTitle": "此链上尚未发行任何刮刮卡。",
+      "emptyHint": "成为第一个——前往<link>发行</link>。",
+      "headerCard": "卡片",
+      "headerPrice": "价格",
+      "headerTopPrize": "最高奖",
+      "headerRemaining": "剩余",
+      "headerWinRate": "中奖率",
+      "headerStatus": "状态",
+      "tableOpen": "打开",
+      "cardFallback": "卡片 #{tokenId}",
+      "statPrice": "价格",
+      "statTopPrize": "最高奖",
+      "statRemaining": "剩余",
+      "statWinRate": "中奖率",
+      "statPool": "奖池"
+    },
+    "card": {
+      "pageTitleFallback": "卡片详情",
+      "loading": "加载中…",
+      "browseAllCards": "浏览全部卡片",
+      "backToExplore": "← 返回探索",
+      "cardNotFound": "未找到卡片",
+      "failedToLoad": "卡片加载失败",
+      "invalidId": "无效的卡片 id。",
+      "contractNotConfigured": "刮刮卡合约尚未在此链上配置。",
+      "buyTitle": "购买",
+      "notForSale": "该卡片当前为{status}状态，无法新购。",
+      "youHold": "你持有此种类的 {n, plural, one {<b>#</b> 张未刮卡片} other {<b>#</b> 张未刮卡片}}。",
+      "openInMine": "在「我的」中打开 →",
+      "quantity": "数量",
+      "maxPerBuyAndDraw": "购买并开奖每次最多 {n} 张",
+      "metricPayToken": "支付代币",
+      "metricUnitPrice": "单价",
+      "metricTotal": "合计",
+      "metricAllowance": "授权额度",
+      "metricBalance": "余额",
+      "buyAndDrawCta": "购买并开奖",
+      "buyOnlyCta": "仅购买 · 稍后开奖",
+      "drawHeldCta": "{n, plural, one {开 # 张持有卡片} other {开 # 张持有卡片}}",
+      "buyDisabledConnect": "连接你的钱包",
+      "buyDisabledNotActive": "该卡片当前不可购买",
+      "buyDisabledLowRemaining": "仅剩 {n} 张卡片",
+      "loadingPayToken": "正在加载支付代币…",
+      "buyToastSubTitle": "购买",
+      "buyAndDrawToastSubTitle": "购买并开奖",
+      "drawToastSubTitle": "开奖",
+      "buySuccess": "卡片已购买。",
+      "drawRequested": "请求已发送。正在等待 Pyth 回调…",
+      "feeNotLoaded": "Entropy fee 尚未加载",
+      "qtyExceedsMax": "购买并开奖的数量必须 ≤ {n}",
+      "claimGenericFailure": "失败",
+      "statsTitle": "数据",
+      "statusLabel": "状态",
+      "creator": "创建者",
+      "created": "创建于",
+      "totalQuantity": "总数量",
+      "sold": "已售（持有）",
+      "remaining": "剩余",
+      "pendingDraws": "待开奖",
+      "prizePool": "奖池",
+      "liveRtp": "实时 RTP",
+      "awardsTitle": "奖级与概率",
+      "probabilityNote": "<b>实时</b>概率来自合约的无放回抽样记账（<code>awardRemaining</code> ÷ <code>remainingCards</code>）。它在每次开奖后都会变化——若较小奖项仍在，早早中得最高奖实际上会<em>抬高</em>后续卡片的期望值。",
+      "yourInflightDraws": "你进行中的开奖"
+    },
+    "mine": {
+      "pageTitle": "我的刮刮卡",
+      "connectWallet": "连接钱包以查看你的卡片。",
+      "tabCards": "我的卡片",
+      "tabTickets": "我的奖票",
+      "loading": "加载中…",
+      "filterAll": "全部",
+      "filterWinning": "仅中奖",
+      "drawN": "开奖 {n}",
+      "openDetail": "查看详情",
+      "ticketShort": "奖票",
+      "noPrize": "未中奖",
+      "cardsCount": "{n, plural, =0 {无种类} one {# 个种类} other {# 个种类}}",
+      "cardsEmptyTitle": "没有未刮卡片。",
+      "cardsEmptyHint": "前往<link>探索</link>购买。",
+      "cardsHeld": "持有",
+      "cardsTopPrize": "最高奖",
+      "ticketsCount": "{n, plural, =0 {无奖票} one {# 张奖票} other {# 张奖票}}",
+      "ticketsEmptyAll": "暂无奖票。",
+      "ticketsEmptyWinning": "暂无中奖奖票。",
+      "drawToastSubTitle": "开奖",
+      "drawFeeNotLoaded": "Entropy fee 尚未加载",
+      "drawSuccess": "请求已发送。在「进行中的开奖」标签页跟踪进度。",
+      "claimRefundSuccess": "退款已提交",
+      "claimPayoutSubTitle": "领取款项",
+      "claimGenericFailure": "失败",
+      "inflightTitle": "进行中的开奖",
+      "payouts": {
+        "title": "待领款项",
+        "notice": "当收款方是无法自动接收的智能账户 / 多签时，合约的推送转账（中奖奖金或已领退款）有时会失败。合约会在此记录欠款供你手动领取。EOA 账户几乎不会在此列表看到任何内容。",
+        "empty": "无待领款项。",
+        "stablecoin": "稳定币"
+      }
+    },
+    "issue": {
+      "stepLabel": "步骤",
+      "step01Title": "基本信息",
+      "step01Subtitle": "卡片名称、描述与稳定币计价。",
+      "step02Title": "奖级",
+      "step02Subtitle": "最多 32 个中奖档位。空奖数量由系统推导（数量 − sum(counts)）。",
+      "step03Title": "概率与利润预览",
+      "step03Subtitle": "由 奖级 × 数量 × 价格 实时计算，无链上调用。",
+      "step04Title": "卡面设计",
+      "step04Subtitle": "由卡片元数据自动生成。确定性——相同输入始终渲染相同卡面。",
+      "step05Title": "确认并发行",
+      "step05Subtitle": "核对成本并提交链上交易。",
+      "labelCardName": "卡片名称",
+      "labelPayToken": "支付代币",
+      "labelPrice": "每张售价",
+      "labelQuantity": "总数量",
+      "labelDescription": "描述",
+      "labelHue": "卡片颜色",
+      "hueAuto": "自动",
+      "hintHue": "选一个主题色，或选「自动」从卡片名称派生唯一颜色。",
+      "placeholderName": "Lucky Star",
+      "placeholderPrice": "1.00",
+      "placeholderQty": "1000",
+      "placeholderDesc": "可选——规则、主题、背景故事。",
+      "hintPricePerCard": "每张 {coin}",
+      "hintTotalCards": "拟发行的卡片总数",
+      "coinPickerTitle": "选择支付币种（仅限稳定币）",
+      "previewMissing": "填写价格、数量及至少一个奖级以查看预览。",
+      "designNoteA": "MVP 仅支持自动生成的图样。卡面 SVG 由 <code>name + description + payToken + chainId + tokenId</code> 在本地渲染。任何图像相关内容都不会被上传或存储在链上。",
+      "designNoteB": "每张卡片真实的 <code>tokenId</code> 在发行时分配，因此此处预览使用 <code>0</code> 作为占位符。",
+      "summaryUpfront": "预付成本（奖池）",
+      "summaryUpfrontSub": "发行人在发行交易时支付",
+      "summaryQuantity": "总数量",
+      "summaryQuantitySub": "拟创建的卡片数",
+      "summaryTiers": "奖级",
+      "submitCta": "发行刮刮卡",
+      "toastSubTitle": "发行",
+      "toastSuccess": "卡片已发行。正在跳转…",
+      "errCardNameRequired": "卡片名称必填",
+      "errCardNameTooLong": "卡片名称不得超过 32 个字符",
+      "errDescTooLong": "描述不得超过 200 个字符",
+      "errPriceZero": "价格必须 > 0",
+      "errQuantityZero": "数量必须 > 0",
+      "errPayCoinMissing": "请选择支付币种（USDT 或 USDC）",
+      "warnNoMargin": "奖池 ≥ 收入——无利润空间（允许但不常见）",
+      "contractNotConfigured": "刮刮卡合约尚未在此链上配置。",
+      "switchNetwork": "请切换到受支持的网络，或等待部署完成。"
+    },
+    "manage": {
+      "detailFallbackTitle": "卡片详情",
+      "detailLoading": "加载中…",
+      "detailLoadFailed": "卡片加载失败",
+      "detailContractNotConfigured": "刮刮卡合约尚未在此链上配置。",
+      "detailInvalidId": "无效的卡片 id。",
+      "detailConnectFirst": "请先连接你的钱包。",
+      "detailNotFound": "未找到卡片",
+      "detailBackToManage": "← 返回管理",
+      "detailAllMyCards": "我的全部卡片",
+      "detailStatsTitle": "数据",
+      "detailMetricStatus": "状态",
+      "detailMetricCreator": "创建者",
+      "detailMetricCreated": "创建于",
+      "detailMetricPayToken": "支付代币",
+      "detailMetricPrice": "价格",
+      "detailMetricTotalQuantity": "总数量",
+      "detailMetricSold": "已售（持有）",
+      "detailMetricDrawn": "已开奖",
+      "detailMetricBuyable": "可购买",
+      "detailMetricSlotPool": "槽位池（开奖侧）",
+      "detailMetricPending": "待开奖",
+      "detailMetricPrizePool": "奖池",
+      "detailAwardsRemaining": "剩余奖级",
+      "detailActionsTitle": "操作",
+      "detailActionPauseSales": "暂停销售",
+      "detailActionUnpauseSales": "恢复销售",
+      "detailActionStopWithdraw": "停止并提取",
+      "detailStopBlockedPrefix": "停止被阻止：",
+      "detailStoppedNote": "该卡片已停止。剩余奖池已退回创建者。",
+      "detailLifecycleNote": "生命周期是线性的：<code>Active → Paused → Stopped</code>。暂停会关闭销售但保留未结算卡片可开奖。停止是终态，仅在所有卡片均已兑付后可用（无持有库存、无待开奖）。",
+      "detailNotCreator": "你不是该卡片的创建者；只有发行人才能暂停 / 停止它。",
+      "detailToastPause": "暂停",
+      "detailToastUnpause": "恢复",
+      "detailToastStop": "停止",
+      "detailErrNotCreator": "仅创建者可执行此操作",
+      "detailToastSubmitted": "交易已提交",
+      "detailToastFailed": "失败",
+      "detailStopBlockerStopped": "已停止",
+      "detailStopBlockerActive": "停止前需先暂停",
+      "detailStopBlockerSold": "{n, plural, one {仍有 # 张卡片被持有——等待购买者开奖或退款} other {仍有 # 张卡片被持有——等待购买者开奖或退款}}",
+      "detailStopBlockerPending": "{n, plural, one {# 笔开奖进行中} other {# 笔开奖进行中}}",
+      "pageTitle": "管理你的刮刮卡",
+      "subtitleCount": "{n, plural, =0 {未发行卡片} one {已发行 # 张卡片} other {已发行 # 张卡片}}",
+      "loading": "加载中…",
+      "loadFailed": "卡片加载失败",
+      "connectWallet": "连接钱包以查看你已发行的卡片。",
+      "contractNotConfigured": "刮刮卡合约尚未在此链上配置。",
+      "emptyTitle": "你还没有发行任何卡片。",
+      "emptyHint": "前往<link>发行</link>创建你的第一张卡片。",
+      "statPrice": "价格",
+      "statTotal": "总数",
+      "statSold": "已售（持有）",
+      "statBuyable": "可购买",
+      "statDrawn": "已开奖",
+      "statPending": "待开奖",
+      "statPool": "奖池"
+    },
+    "cardArt": {
+      "untitled": "未命名",
+      "scratchHere": "刮开此处",
+      "topPrize": "最高奖",
+      "ariaLabel": "刮刮卡：{name}"
+    }
+  },
+  "Vault": {
+    "overview": {
+      "title": "金库总览",
+      "totalAssets": "总资产 (GLC)",
+      "totalShares": "总份额 (GLSV)",
+      "myShares": "我的份额",
+      "myValue": "我的价值 (GLC)"
+    },
+    "deposit": {
+      "title": "存入",
+      "remainingShares": "剩余可铸份额",
+      "remainingAssets": "剩余可存 GLC",
+      "capFull": "金库已达 1 亿份额上限——须有人赎回后才可继续存入。",
+      "amountPlaceholder": "GLC 数量",
+      "max": "全部",
+      "overCap": "超过剩余可存 GLC。",
+      "button": "存入",
+      "toastSubject": "金库",
+      "toastSuccess": "存入已提交"
+    },
+    "redeem": {
+      "title": "赎回",
+      "myShares": "我的份额",
+      "sharesPlaceholder": "GLSV 份额",
+      "max": "全部",
+      "overShares": "超过你的份额。",
+      "youReceive": "你将收到 ≈",
+      "button": "赎回",
+      "toastSubject": "金库",
+      "toastSuccess": "赎回已提交"
+    },
+    "note": "销售利润自动流入金库并抬升每份份额的价值——无需手动领取。金库初始按 1 亿份额铸满；存入需先有人赎回。"
+  },
+  "Investment": {
+    "deposit": {
+      "title": "开仓",
+      "contractPool": "合约奖池",
+      "totalPoolRemaining": "奖池总剩余",
+      "amountPlaceholder": "{coin} 数量",
+      "coinFallback": "代币",
+      "openButton": "开仓",
+      "submitting": "提交中…",
+      "riskTitle": "风险提示",
+      "risk1": "不保本：本金可能因奖池偿付而部分或全部消耗。",
+      "risk2": "分润比例 68%，净利封顶为本金的 130%（benefitCap）。",
+      "risk3": "退出（赎回）时仅能取回该仓位的剩余奖池（poolRemaining）。",
+      "toastSubject": "投资",
+      "toastSuccess": "已开仓"
+    },
+    "gallery": {
+      "title": "我的仓位",
+      "alive": "存续",
+      "frozen": "冻结",
+      "roi": "回报率",
+      "loading": "正在加载仓位…",
+      "connect": "连接钱包以查看你的仓位。",
+      "empty": "暂无仓位。在上方开仓即可开始。"
+    },
+    "detail": {
+      "back": "← 返回仓位列表",
+      "loadingArtwork": "正在加载图样…",
+      "loading": "加载中…",
+      "positionId": "仓位编号",
+      "status": "状态",
+      "alive": "存续",
+      "frozen": "冻结",
+      "principal": "本金",
+      "poolRemaining": "奖池剩余",
+      "accruedBenefit": "累计收益",
+      "paidCap": "已付 / 封顶",
+      "holdingDays": "持有天数",
+      "roi": "回报率",
+      "claimButton": "领取收益",
+      "redeemButton": "赎回",
+      "toastSubject": "投资",
+      "toastClaimed": "收益已领取",
+      "toastRedeemed": "仓位已赎回"
+    }
+  },
+  "Channel": {
+    "myChannel": {
+      "title": "我的销售渠道",
+      "channelId": "渠道编号",
+      "channelName": "渠道名称",
+      "pending": "待提取收益",
+      "accrued": "累计收益",
+      "withdrawn": "累计已提取",
+      "withdrawButton": "提取收益",
+      "changeNameLabel": "修改渠道名称",
+      "registerLabel": "注册新渠道",
+      "namePlaceholder": "渠道名称",
+      "changeNameButton": "修改名称",
+      "registerButton": "注册我的渠道",
+      "toastSubject": "渠道",
+      "toastWithdrawn": "收益已提取",
+      "toastNameRequired": "请输入渠道名称",
+      "toastRegistered": "渠道已注册",
+      "toastNameUpdated": "渠道名称已更新"
+    },
+    "list": {
+      "title": "销售渠道列表",
+      "totalAccrued": "累计收益",
+      "totalWithdrawn": "累计已提取",
+      "globalPending": "全局待提取",
+      "channels": "渠道数",
+      "colId": "编号",
+      "colName": "名称",
+      "colAddress": "地址",
+      "empty": "暂无渠道",
+      "prev": "上一页",
+      "next": "下一页"
+    }
+  },
+  "Management": {
+    "ownerOnly": {
+      "title": "仅限所有者",
+      "message": "请切换到管理员账户以访问管理面板。"
+    },
+    "coinRecover": {
+      "cardTitle": "GreatLotto Coin 回收",
+      "recover": "回收",
+      "noRecover": "无需回收",
+      "surplus": "可回收盈余"
+    },
+    "benefitRate": {
+      "title": "销售分润率",
+      "lottoLabel": "GreatLotto 奖池",
+      "scLabel": "刮刮卡奖池",
+      "placeholder": "新分润率（‰，≤ 50）...",
+      "setButton": "设置分润率"
+    },
+    "nftSvg": {
+      "title": "NFT SVG 渲染器",
+      "scLabel": "刮刮卡 NFT",
+      "lottoLabel": "GreatLotto NFT",
+      "positionLabel": "投资仓位",
+      "placeholder": "新 SVG 地址...",
+      "changeButton": "更改"
+    },
+    "entropy": {
+      "scTitle": "刮刮卡 Entropy",
+      "lottoTitle": "GreatLotto Entropy",
+      "provider": "Provider",
+      "gas": "回调 Gas 上限",
+      "timeout": "Entropy 超时（秒）",
+      "providerPlaceholder": "新 provider 地址...",
+      "setProvider": "设置 Provider",
+      "gasPlaceholder": "回调 gas 上限（{min}–{max}）...",
+      "setGas": "设置 Gas",
+      "timeoutPlaceholder": "超时秒数（{min}–{max}）...",
+      "setTimeout": "设置超时",
+      "boundError": "数值超出范围——必须在 {min} 与 {max} 之间。"
+    },
+    "vault": {
+      "title": "销售金库补充",
+      "totalShares": "总份额",
+      "totalAssets": "总资产",
+      "receiverPlaceholder": "接收地址...",
+      "sharesPlaceholder": "份额...",
+      "adminMint": "管理员铸造"
+    },
+    "partnerRole": {
+      "title": "PARTNER 角色配置",
+      "caveat": "grantRole 仅接受合约地址（非 EOA）。先选择要授权的目标合约，再填入合作合约地址。",
+      "accountPlaceholder": "合作合约地址...",
+      "target": "目标",
+      "grant": "授予角色",
+      "revoke": "撤销角色"
+    },
+    "testCoin": {
+      "mintTitle": "铸造测试 {coin}",
+      "burnTitle": "销毁测试 {coin}",
+      "toAddressPlaceholder": "接收地址...",
+      "amountPlaceholder": "数量...",
+      "mint": "铸造",
+      "burn": "销毁",
+      "mintSubject": "铸造",
+      "burnSubject": "销毁",
+      "invalidInput": "请输入正确的数量和地址"
     }
   }
 }

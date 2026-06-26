@@ -11,14 +11,6 @@ const RedCount = 1;
 const PricePerCount = 1n;
 
 const GreatCoinDecimals = 18
-const DaoCoinDecimals = 18
-const InvestmentCoinDecimals = 18
-
-const DaoCoinMaxSupply = 10n ** 8n * 10n ** 18n
-const InvestmentCoinMaxSupply = 10n ** 8n * 10n ** 18n
-
-const InvestmentMinDepositAssets = 10000
-const InvestmentMinRedeemShares = 10000
 
 const ExecutorRewardSaveRate = 1n
 
@@ -185,8 +177,6 @@ export  {
     CoinList,
 
     GreatCoinDecimals,
-    DaoCoinDecimals,
-    InvestmentCoinDecimals,
 
     F,
     C,
@@ -198,12 +188,6 @@ export  {
     shortAddress,
     formatAmount,
     parseAmount,
-
-    DaoCoinMaxSupply,
-    InvestmentCoinMaxSupply,
-
-    InvestmentMinDepositAssets,
-    InvestmentMinRedeemShares,
 
     errorHandle,
 

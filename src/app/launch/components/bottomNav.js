@@ -4,20 +4,18 @@ import { useContext, useEffect, useRef } from 'react'
 import { useSelectedLayoutSegment } from 'next/navigation';
 import Link from 'next/link'
 
-import { Ticket, Sparkles, Coins, Users, Megaphone } from 'lucide-react'
+import { Ticket, Sparkles, User } from 'lucide-react'
 
 import { IsMobileContext } from '@/hooks/mediaQueryContext';
 import { SetBottomSpaceContext } from '@/hooks/bottomSpaceContext';
 import { BottomNavHeight } from '@/launch/hooks/globalVars'
 import { cn } from '@/lib/cn'
 
-// 移动端底部导航：跨产品 5 项快捷入口。`name` 对应 /launch 一级段，用于高亮。
+// 移动端底部导航：3 项核心入口（彩票 / 刮刮卡 / 我的）。`name` 对应 /launch 一级段，用于高亮。
 const navList = [
     { title: 'Lottery',     name: 'lottery',     href: '/launch/lottery/issue',       Icon: Ticket },
     { title: 'ScratchCard', name: 'scratchcard', href: '/launch/scratchcard/explore', Icon: Sparkles },
-    { title: 'Balance',     name: 'balance',     href: '/launch/balance',             Icon: Coins },
-    { title: 'DAO',         name: 'dao',         href: '/launch/dao',                 Icon: Users },
-    { title: 'Channel',     name: 'channel',     href: '/launch/channel',             Icon: Megaphone },
+    { title: 'Mine',        name: 'mine',        href: '/launch/mine',                Icon: User },
 ];
 
 export default function BottomNav() {

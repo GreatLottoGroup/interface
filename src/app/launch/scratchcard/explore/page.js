@@ -13,7 +13,7 @@ import useScratchCard from '@/launch/hooks/contracts/ScratchCard';
 import useScratchCardNFT from '@/launch/hooks/contracts/ScratchCardNFT';
 import { ScratchCardPayCoins, formatAmount } from '@/launch/hooks/globalVars';
 
-import CardArtwork from '@/launch/scratchcard/components/CardArtwork';
+import CardSvgImage from '@/launch/scratchcard/components/CardSvgImage';
 import CardStatusBadge, { getCardStatus } from '@/launch/scratchcard/components/CardStatusBadge';
 
 import { chunkedAll } from '@/launch/scratchcard/lib/rpcChunk';
@@ -33,10 +33,12 @@ const RPC_CONCURRENCY = 20;  // tokenByIndex fan-out limit (Alchemy free tier â‰
 export default function ScratchCardExplore() {
     const t = useTranslations('ScratchCard');
     const { ScratchCardContractAddress, getTokenName, getTokenDecimals } = useAddress();
-    const { totalSupplyOfCards, tokenByIndexOfCards } = useScratchCardNFT();
+    const { totalSupplyOfCards, tokenByIndexOfCards, getNftSVG } = useScratchCardNFT();
     const { getCardOverviewBatch } = useScratchCard();
 
     const [overviews, setOverviews] = useState([]);
+    // tokenId string -> data:image/svg+xml;base64 URI (on-chain SVG, bulk-fetched)
+    const [svgById, setSvgById] = useState({});
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState(null);
 
@@ -66,6 +68,22 @@ export default function ScratchCardExplore() {
             for (let i = 0; i < ids.length; i += BATCH_SIZE) chunks.push(ids.slice(i, i + BATCH_SIZE));
             const results = await chunkedAll(chunks, RPC_CONCURRENCY, (c) => getCardOverviewBatch(c));
             setOverviews(results.flat());
+            // Bulk-fetch on-chain SVGs with bounded concurrency, then pass each
+            // data-URI down as a prop so per-card <CardSvgImage> doesn't burst N
+            // parallel tokenURI reads on a large catalog.
+            try {
+                // Per-item resilient: a single bad/unrenderable tokenURI degrades
+                // only that one card (â†’ placeholder), not the whole grid.
+                const svgs = await chunkedAll(ids, RPC_CONCURRENCY, async (id) => {
+                    try { return await getNftSVG(id); } catch { return null; }
+                });
+                const map = {};
+                ids.forEach((id, i) => {
+                    const svg = svgs[i];
+                    if (svg) map[id.toString()] = `data:image/svg+xml;base64,${Buffer.from(svg).toString('base64')}`;
+                });
+                setSvgById(map);
+            } catch { /* artwork is non-critical; leave placeholders */ }
         } catch (e) {
             console.error(e);
             setError(e?.shortMessage || e?.message || 'Failed to load cards');
@@ -73,7 +91,7 @@ export default function ScratchCardExplore() {
         } finally {
             setLoading(false);
         }
-    }, [ScratchCardContractAddress, totalSupplyOfCards, tokenByIndexOfCards, getCardOverviewBatch]);
+    }, [ScratchCardContractAddress, totalSupplyOfCards, tokenByIndexOfCards, getCardOverviewBatch, getNftSVG]);
 
     useEffect(() => { refresh(); /* eslint-disable-next-line */ }, [ScratchCardContractAddress]);
 
@@ -197,7 +215,7 @@ export default function ScratchCardExplore() {
                 {!loading && overviews.length === 0 && !error && <EmptyState t={t} />}
                 {sorted.length > 0 && (
                     view === 'grid'
-                        ? <GridView items={sorted} t={t} />
+                        ? <GridView items={sorted} t={t} svgById={svgById} />
                         : <ListView items={sorted} t={t} />
                 )}
                 {sorted.length === 0 && overviews.length > 0 && !loading && (
@@ -236,15 +254,17 @@ function ViewToggle({ current, onChange, t }) {
     );
 }
 
-function GridView({ items, t }) {
+function GridView({ items, t, svgById }) {
     return (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-            {items.map((it) => <GridCard key={it.card.tokenId.toString()} t={t} {...it} />)}
+            {items.map((it) => (
+                <GridCard key={it.card.tokenId.toString()} t={t} svgSrc={svgById?.[it.card.tokenId.toString()]} {...it} />
+            ))}
         </div>
     );
 }
 
-function GridCard({ ov, card, status, coinName, decimals, winRate, topPrize, t }) {
+function GridCard({ ov, card, status, coinName, decimals, winRate, topPrize, t, svgSrc }) {
     const fmt = (units) => formatTok(units, decimals);
     return (
         <Link
@@ -256,7 +276,7 @@ function GridCard({ ov, card, status, coinName, decimals, winRate, topPrize, t }
             )}
         >
             <div className="p-3 pb-2">
-                <CardArtwork card={card} coinName={coinName} formatAmount={fmt} />
+                <CardSvgImage tokenId={card.tokenId} src={svgSrc} />
             </div>
             <div className="px-4 pb-3 flex flex-col gap-2">
                 <div className="flex items-center justify-between gap-2 flex-wrap">

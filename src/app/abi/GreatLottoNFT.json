@@ -348,6 +348,43 @@
     "type": "error"
   },
   {
+    "inputs": [
+      {
+        "internalType": "uint256",
+        "name": "positionId",
+        "type": "uint256"
+      },
+      {
+        "internalType": "address",
+        "name": "caller",
+        "type": "address"
+      },
+      {
+        "internalType": "address",
+        "name": "owner",
+        "type": "address"
+      }
+    ],
+    "name": "NotPositionOwner",
+    "type": "error"
+  },
+  {
+    "inputs": [
+      {
+        "internalType": "uint256",
+        "name": "positionId",
+        "type": "uint256"
+      }
+    ],
+    "name": "NothingToClaim",
+    "type": "error"
+  },
+  {
+    "inputs": [],
+    "name": "PositionCapReached",
+    "type": "error"
+  },
+  {
     "anonymous": false,
     "inputs": [
       {
@@ -685,25 +722,6 @@
   {
     "inputs": [
       {
-        "internalType": "uint256",
-        "name": "tokenId",
-        "type": "uint256"
-      }
-    ],
-    "name": "getRequestBlockNumber",
-    "outputs": [
-      {
-        "internalType": "uint64",
-        "name": "",
-        "type": "uint64"
-      }
-    ],
-    "stateMutability": "view",
-    "type": "function"
-  },
-  {
-    "inputs": [
-      {
         "internalType": "bytes32",
         "name": "role",
         "type": "bytes32"
@@ -788,11 +806,6 @@
           },
           {
             "internalType": "uint256",
-            "name": "mintBlockNumber",
-            "type": "uint256"
-          },
-          {
-            "internalType": "uint256",
             "name": "channelId",
             "type": "uint256"
           },
@@ -809,11 +822,6 @@
           {
             "internalType": "uint64",
             "name": "sequenceNumber",
-            "type": "uint64"
-          },
-          {
-            "internalType": "uint64",
-            "name": "requestBlockNumber",
             "type": "uint64"
           },
           {
@@ -904,11 +912,6 @@
           },
           {
             "internalType": "uint256",
-            "name": "mintBlockNumber",
-            "type": "uint256"
-          },
-          {
-            "internalType": "uint256",
             "name": "channelId",
             "type": "uint256"
           },
@@ -925,11 +928,6 @@
           {
             "internalType": "uint64",
             "name": "sequenceNumber",
-            "type": "uint64"
-          },
-          {
-            "internalType": "uint64",
-            "name": "requestBlockNumber",
             "type": "uint64"
           },
           {
@@ -1130,11 +1128,6 @@
           },
           {
             "internalType": "uint256",
-            "name": "mintBlockNumber",
-            "type": "uint256"
-          },
-          {
-            "internalType": "uint256",
             "name": "channelId",
             "type": "uint256"
           },
@@ -1151,11 +1144,6 @@
           {
             "internalType": "uint64",
             "name": "sequenceNumber",
-            "type": "uint64"
-          },
-          {
-            "internalType": "uint64",
-            "name": "requestBlockNumber",
             "type": "uint64"
           },
           {
@@ -1424,11 +1412,6 @@
       {
         "internalType": "uint64",
         "name": "sequenceNumber",
-        "type": "uint64"
-      },
-      {
-        "internalType": "uint64",
-        "name": "requestBlockNumber",
         "type": "uint64"
       }
     ],

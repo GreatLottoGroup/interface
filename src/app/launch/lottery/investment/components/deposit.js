@@ -1,177 +1,141 @@
 'use client';
 
-import { useState, useEffect, useRef, useContext } from 'react'
-import { useAccount } from 'wagmi'
+import { useState, useEffect, useContext } from 'react';
+import { useAccount } from 'wagmi';
+import { useTranslations } from 'next-intl';
 
-import { InvestmentMinDepositAssets } from '@/launch/hooks/globalVars'
-import usePrizePool from '@/launch/hooks/contracts/PrizePool'
-import useInvestmentCoinBase from '@/launch/hooks/contracts/base/InvestmentCoinBase'
-import useAddress from '@/launch/hooks/address'
+import usePrizePool from '@/launch/hooks/contracts/PrizePool';
+import useCoin from '@/launch/hooks/coin';
+import useAddress from '@/launch/hooks/address';
+import useDeadline from '@/launch/hooks/deadline';
+import { SetGlobalToastContext } from '@/launch/hooks/globalToastContext';
+import { formatAmount, parseAmount } from '@/launch/hooks/globalVars';
 
-import Card from '@/launch/components/card'
-import WriteBtn from '@/launch/components/writeBtn'
-import Metric, { MetricList } from '@/launch/components/metric'
-import Select from '@/components/ui/select'
-import { SetGlobalToastContext } from '@/launch/hooks/globalToastContext'
+import { Button } from '@/components/ui/button';
+import Metric, { MetricList } from '@/launch/components/metric';
 
-import { PayCoin, usePayCoin } from '@/launch/lottery/issue/components/payCoin'
-import { glic, usd } from '@/launch/components/coinShow'
-import { cn } from '@/lib/cn'
-
-const inputCls = cn(
-    'h-10 px-3 rounded-md text-sm font-mono min-w-0',
-    'border border-border-subtle bg-bg-overlay text-fg',
-    'placeholder:text-fg-muted',
-    'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-cyan'
-);
-
-// Single-track GLC investment — the ETH investment vault has been removed.
-export default function Deposit({ setCurrentBlock }) {
-    const { address: accountAddress } = useAccount();
+export default function InvestmentDeposit({ onDeposited }) {
+    const { address } = useAccount();
+    const t = useTranslations('Investment.deposit');
+    const { PrizePoolContractAddress, CoinList } = useAddress();
+    const { investmentDeposit, getContractPool, getTotalPoolRemaining } = usePrizePool();
+    const { getAllowance, increaseAllowance } = useCoin();
+    const { getDeadline } = useDeadline();
     const setGlobalToast = useContext(SetGlobalToastContext);
 
-    const { InvestmentCoinContractAddress } = useAddress();
-    const coinAddr = InvestmentCoinContractAddress;
+    // Only coins with a resolved on-chain address can be deposited.
+    const coins = Object.keys(CoinList).filter((name) => !!CoinList[name].address);
 
-    const [prizeByAssets, setPrizeByAssets] = useState(0);
-    const [prizeByShare,  setPrizeByShare]  = useState(0);
-    const [maxAssets,     setMaxAssets]     = useState(0);
-    const [maxShares,     setMaxShares]     = useState(0);
+    const [coin, setCoin] = useState(coins[0] || '');
+    const [input, setInput] = useState('');
+    const [contractPool, setContractPool] = useState(0n);
+    const [totalRemaining, setTotalRemaining] = useState(0n);
+    const [busy, setBusy] = useState(false);
 
-    const [depositAssets, setDepositAssets] = useState(0);
-    const [mintShares,    setMintShares]    = useState(0);
-
-    const [amountType, setAmountType] = useState('assets');
-    const depositAmountEl = useRef(null);
-
-    const [payCoin, setPayCoin] = useState({});
-
-    const { investmentDeposit, investmentDepositWithSign, isLoading, isPending } = usePrizePool();
-    const { maxDeposit, maxMint, previewDeposit, previewMint } = useInvestmentCoinBase(coinAddr);
-    const { payExecute } = usePayCoin(payCoin, setPayCoin);
-
-    const initData = async () => {
-        setMaxAssets(await maxDeposit());
-        setMaxShares(await maxMint());
-        setPrizeByAssets(await previewDeposit(1));
-        setPrizeByShare(await previewMint(1));
-    };
-
-    const updateDepositAssets = async (type, value) => {
-        if (!value || value <= 0) {
-            if (depositAmountEl.current) depositAmountEl.current.value = '';
-            setDepositAssets(0);
-            setMintShares(0);
-            return;
-        }
-        if (type === 'assets') {
-            if (value > Number(maxAssets)) {
-                value = Number(maxAssets);
-                depositAmountEl.current.value = value;
-            }
-            setDepositAssets(value);
-            setMintShares(await previewDeposit(value));
-        } else {
-            if (value > Number(maxShares)) {
-                value = Number(maxShares);
-                depositAmountEl.current.value = value;
-            }
-            setMintShares(value);
-            setDepositAssets(await previewMint(value));
-        }
-    };
-
-    const depositExecute = async () => {
-        const _min = InvestmentMinDepositAssets;
-        let depositTx;
-        if (depositAssets >= _min && depositAssets <= Number(maxAssets) && payCoin?.name) {
-            depositTx = await payExecute(
-                () => investmentDeposit(payCoin.address, depositAssets),
-                () => investmentDepositWithSign(payCoin.address, depositAssets),
-                depositAssets
-            );
-        } else {
-            setGlobalToast({ status: 'error', subTitle: 'deposit', message: 'Please enter the correct value' });
-        }
-
-        if (depositTx) {
-            updateDepositAssets();
-            setCurrentBlock();
-            initData();
-        }
+    const refresh = async () => {
+        const [cp, tr] = await Promise.all([getContractPool(), getTotalPoolRemaining()]);
+        return { cp, tr };
     };
 
     useEffect(() => {
-        initData();
+        let alive = true;
+        (async () => {
+            const { cp, tr } = await refresh();
+            if (!alive) return;
+            setContractPool(cp);
+            setTotalRemaining(tr);
+        })();
+        return () => { alive = false; };
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [accountAddress]);
+    }, [address]);
 
-    const fmtAssets = (v) => usd(v, true);
-    const fmtShares = (v) => glic(v, true);
-    const denomShares = 'GLIC';
-    const denomAssets = 'USD';
+    // If the coin set arrives after first render, lock in a default.
+    useEffect(() => {
+        if (!coin && coins.length) setCoin(coins[0]);
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [coins.length]);
+
+    const decimals = coin ? CoinList[coin].decimals : 18;
+    const tokenAddr = coin ? CoinList[coin].address : undefined;
+    const wantAmount = input ? parseAmount(input, decimals) : 0n;
+
+    const onDeposit = async () => {
+        if (!address || !tokenAddr || wantAmount <= 0n || busy) return;
+        setBusy(true);
+        try {
+            const allowance = await getAllowance(PrizePoolContractAddress, tokenAddr);
+            if (allowance < wantAmount) {
+                // useWrite never throws; a rejected/failed approve returns undefined
+                // and fires its own error toast. Bail before investmentDeposit (which
+                // would otherwise revert on insufficient allowance → a second toast).
+                const approved = await increaseAllowance(PrizePoolContractAddress, wantAmount, tokenAddr);
+                if (!approved) return;
+            }
+            const deadline = await getDeadline();
+            const tx = await investmentDeposit(tokenAddr, wantAmount, deadline);
+            if (tx) {
+                setGlobalToast({ status: 'success', subTitle: t('toastSubject'), message: t('toastSuccess') });
+                setInput('');
+                const { cp, tr } = await refresh();
+                setContractPool(cp);
+                setTotalRemaining(tr);
+                onDeposited?.();
+            }
+        } catch (e) {
+            setGlobalToast({ status: 'error', subTitle: t('toastSubject'), message: e?.shortMessage || e?.message || String(e) });
+        } finally {
+            setBusy(false);
+        }
+    };
 
     return (
-        <Card title="Deposit · Standard Coin" reload={initData}>
-            <div className="flex flex-col gap-4">
-                <MetricList>
-                    <Metric label="Max Deposit">
-                        <span className="font-mono text-sm">
-                            {fmtAssets(maxAssets)} <span className="text-fg-muted mx-1">/</span> {fmtShares(maxShares)}
-                        </span>
-                    </Metric>
-                    <Metric label="Deposit Prize">
-                        <span className="font-mono text-sm flex flex-col items-end gap-0.5">
-                            <span>{fmtAssets(prizeByShare)} <span className="text-fg-muted">per {denomShares}</span></span>
-                            <span>{fmtShares(prizeByAssets)} <span className="text-fg-muted">per {denomAssets}</span></span>
-                        </span>
-                    </Metric>
-                </MetricList>
+        <div className="space-y-4">
+            <MetricList>
+                <Metric label={t('contractPool')}>
+                    <span className="font-mono text-fg">{formatAmount(contractPool, 18)}</span>
+                </Metric>
+                <Metric label={t('totalPoolRemaining')}>
+                    <span className="font-mono text-fg">{formatAmount(totalRemaining, 18)}</span>
+                </Metric>
+            </MetricList>
 
-                <PayCoin payCoin={payCoin} setPayCoin={setPayCoin} setCurrentBlock={setCurrentBlock} />
-
-                <div className="flex flex-col gap-2">
-                    <span className="text-xs uppercase tracking-wider text-fg-muted">Deposit amount</span>
-                    <div className="grid grid-cols-1 sm:grid-cols-[8rem_minmax(0,1fr)] gap-2">
-                        <Select
-                            value={amountType}
-                            options={[
-                                { value: 'assets', label: 'Assets' },
-                                { value: 'shares', label: 'Shares' },
-                            ]}
-                            onChange={(t) => {
-                                setAmountType(t);
-                                updateDepositAssets(t, depositAmountEl.current?.value);
-                            }}
-                            sheetTitle="Amount type"
-                        />
-                        <input
-                            ref={depositAmountEl}
-                            type="number"
-                            placeholder="Amount"
-                            className={inputCls}
-                            onChange={(e) => updateDepositAssets(amountType, e.target.value)}
-                        />
-                    </div>
-                    <WriteBtn
-                        action={depositExecute}
-                        isLoading={isLoading || isPending}
-                        variant="primary"
-                        size="lg"
-                        className="w-full md:w-auto md:self-end md:min-w-[220px]"
+            <div className="flex flex-wrap items-center gap-2">
+                {coins.map((name) => (
+                    <button
+                        key={name}
+                        type="button"
+                        onClick={() => setCoin(name)}
+                        className={
+                            'px-3 py-1.5 rounded-md border text-xs font-mono transition-colors ' +
+                            (coin === name
+                                ? 'border-accent-cyan text-accent-cyan bg-bg-overlay'
+                                : 'border-border-subtle text-fg-secondary hover:text-fg')
+                        }
                     >
-                        Deposit ({depositAssets} {payCoin?.name || ''})
-                    </WriteBtn>
-                </div>
-
-                <div className="text-sm text-fg-secondary">
-                    {amountType === 'assets' ? (
-                        <>Share: <span className="font-mono">{fmtShares(mintShares)}</span></>
-                    ) : (
-                        <>Assets: <span className="font-mono">{fmtAssets(depositAssets)}</span></>
-                    )}
-                </div>
+                        {name}
+                    </button>
+                ))}
             </div>
-        </Card>
+
+            <input
+                className="w-full rounded border border-border-subtle bg-bg-base px-3 py-2 font-mono"
+                placeholder={t('amountPlaceholder', { coin: coin || t('coinFallback') })}
+                value={input}
+                onChange={(e) => setInput(e.target.value)}
+            />
+
+            <Button disabled={!tokenAddr || wantAmount <= 0n || busy} onClick={onDeposit}>
+                {busy ? t('submitting') : t('openButton')}
+            </Button>
+
+            <div className="rounded-md border border-border-subtle bg-bg-base p-3 space-y-1">
+                <p className="text-xs uppercase tracking-wider text-warning">{t('riskTitle')}</p>
+                <ul className="text-xs text-fg-muted list-disc pl-4 space-y-0.5">
+                    <li>{t('risk1')}</li>
+                    <li>{t('risk2')}</li>
+                    <li>{t('risk3')}</li>
+                </ul>
+            </div>
+        </div>
     );
 }

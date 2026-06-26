@@ -18,7 +18,7 @@ import useScratchCardNFT from '@/launch/hooks/contracts/ScratchCardNFT';
 import { formatAmount } from '@/launch/hooks/globalVars';
 import { SetGlobalToastContext } from '@/launch/hooks/globalToastContext';
 
-import CardArtwork from '@/launch/scratchcard/components/CardArtwork';
+import CardSvgImage from '@/launch/scratchcard/components/CardSvgImage';
 import CardStatusBadge, { getCardStatus } from '@/launch/scratchcard/components/CardStatusBadge';
 import ProbabilityTable from '@/launch/scratchcard/components/ProbabilityTable';
 import { deriveCardStats } from '@/launch/scratchcard/lib/cardStats';
@@ -216,7 +216,7 @@ function ScratchCardManageDetail() {
 
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
                 <Card title={card.name || t('explore.cardFallback', { tokenId })} subTitle={`#${tokenId.toString()}`}>
-                    <CardArtwork card={card} coinName={coinName} formatAmount={formatTok} />
+                    <CardSvgImage tokenId={card.tokenId ?? tokenId} />
                 </Card>
 
                 <Card title={t('manage.detailStatsTitle')} reload={refresh}>

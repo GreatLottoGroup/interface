@@ -14,11 +14,13 @@ import useScratchCard from '@/launch/hooks/contracts/ScratchCard';
 import useScratchCardNFT from '@/launch/hooks/contracts/ScratchCardNFT';
 import { formatAmount } from '@/launch/hooks/globalVars';
 
-import CardArtwork from '@/launch/scratchcard/components/CardArtwork';
+import CardSvgImage from '@/launch/scratchcard/components/CardSvgImage';
 import CardStatusBadge, { getCardStatus } from '@/launch/scratchcard/components/CardStatusBadge';
 import { deriveCardStats } from '@/launch/scratchcard/lib/cardStats';
+import { chunkedAll } from '@/launch/scratchcard/lib/rpcChunk';
 
 const BATCH_SIZE = 32; // contract MAX_OVERVIEW_BATCH
+const BATCH_CONCURRENCY = 4; // keep batch reads under free RPC tier rate limits
 
 export default function ScratchCardManage() {
     const t = useTranslations('ScratchCard');
@@ -47,7 +49,9 @@ export default function ScratchCardManage() {
             for (let i = 0; i < ids.length; i += BATCH_SIZE) {
                 chunks.push(ids.slice(i, i + BATCH_SIZE));
             }
-            const results = await Promise.all(chunks.map((c) => getCardOverviewBatch(c)));
+            // Bounded fan-out: a creator with many cards yields many batch reads;
+            // chunkedAll caps in-flight calls so we don't trip free-tier RPC limits.
+            const results = await chunkedAll(chunks, BATCH_CONCURRENCY, (c) => getCardOverviewBatch(c));
             setOverviews(results.flat());
         } catch (e) {
             console.error(e);
@@ -154,7 +158,7 @@ function CardListItem({ t, overview, getTokenName, getTokenDecimals }) {
             )}
         >
             <div className="p-3 pb-2">
-                <CardArtwork card={card} coinName={coinName} formatAmount={formatTok} />
+                <CardSvgImage tokenId={tokenId} />
             </div>
             <div className="px-4 pb-3 flex flex-col gap-2">
                 <div className="flex items-center justify-between gap-2 flex-wrap">

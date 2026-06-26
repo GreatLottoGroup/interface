@@ -264,6 +264,38 @@
   {
     "inputs": [
       {
+        "internalType": "uint256",
+        "name": "positionId",
+        "type": "uint256"
+      },
+      {
+        "internalType": "address",
+        "name": "caller",
+        "type": "address"
+      },
+      {
+        "internalType": "address",
+        "name": "owner",
+        "type": "address"
+      }
+    ],
+    "name": "NotPositionOwner",
+    "type": "error"
+  },
+  {
+    "inputs": [
+      {
+        "internalType": "uint256",
+        "name": "positionId",
+        "type": "uint256"
+      }
+    ],
+    "name": "NothingToClaim",
+    "type": "error"
+  },
+  {
+    "inputs": [
+      {
         "internalType": "uint8",
         "name": "",
         "type": "uint8"
@@ -284,8 +316,24 @@
     "type": "error"
   },
   {
+    "inputs": [
+      {
+        "internalType": "uint256",
+        "name": "provided",
+        "type": "uint256"
+      }
+    ],
+    "name": "NumberUtilsTooManyGroups",
+    "type": "error"
+  },
+  {
     "inputs": [],
-    "name": "NumberUtilsInvalidTicket",
+    "name": "PositionCapReached",
+    "type": "error"
+  },
+  {
+    "inputs": [],
+    "name": "ReentrancyGuardReentrantCall",
     "type": "error"
   },
   {
@@ -1350,6 +1398,11 @@
         "internalType": "uint64",
         "name": "newSequenceNumber",
         "type": "uint64"
+      },
+      {
+        "internalType": "uint128",
+        "name": "paidFee",
+        "type": "uint128"
       }
     ],
     "stateMutability": "payable",

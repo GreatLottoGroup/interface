@@ -1,24 +1,596 @@
 {
   "Setting": {
     "global-settings": "全体設定",
-    "select-language": "言語を選択する",
-    "language": "言語",
-    "dark-mode": "ダークモード"
+    "select-language": "言語を選択する"
   },
   "Home": {},
   "App": {},
-  "ScratchCard": {
-    "drawProgress": {
-      "recoverable": {
-        "title": "対応が必要",
-        "body": "抽選が停止しています（タイムアウトまたはコールバック失敗）。まず手動リビール（ガスのみ）を試し、失敗したら再抽選（新しい手数料）してください。"
+  "Landing": {
+    "nav": {
+      "games": "ゲーム",
+      "how": "仕組み",
+      "tokenomics": "トークノミクス",
+      "channels": "チャネル",
+      "stats": "統計"
+    },
+    "header": {
+      "launchApp": "アプリを起動"
+    },
+    "hero": {
+      "badge": "GREATLOTTO PROTOCOL · 稼働中",
+      "titleA": "2つのゲーム。",
+      "titleB": "1つのオンチェーンプロトコル。",
+      "subtitle": "トラストレスな宝くじとスクラッチカード。すべての抽選は検証可能で、すべての賞金は自動精算されます。胴元も管理者もなく、あるのはコードと数学とEthereumだけ。",
+      "ctaLottery": "宝くじを試す",
+      "ctaScratch": "スクラッチカードを試す",
+      "deployedOn": "デプロイ先",
+      "stats": {
+        "livePool": "ライブプール",
+        "issuesDrawn": "抽選済み回号",
+        "ticketsSold": "販売チケット数",
+        "investors": "投資家"
+      },
+      "chains": {
+        "ethereum": "Ethereum",
+        "base": "Base",
+        "arbitrum": "Arbitrum"
       }
     },
+    "games": {
+      "eyebrow": "2つの遊び方",
+      "title": "数字を選ぶか、削って当てるか",
+      "lead": "1つの信頼最小化プロトコルを共有する、まったく異なる2つのゲーム。同じオンチェーン決済、同じ投資家プール、同じDAO——遊び方と当て方だけが違います。",
+      "lottery": {
+        "eyebrow": "宝くじ",
+        "title": "5+2を選択。ブロック駆動の抽選。",
+        "desc": "赤5個（1〜35）と青2個（1〜12）を選びます。抽選はあらかじめコミットされた未来のブロックハッシュをシードに行われ、決定論的で、公開され、改ざん不可能です。",
+        "bullet1": "ブロック高でスケジュールされるマルチ回号サイクル",
+        "bullet2": "permit対応の決済（USDT / USDC / DAI / WETH / GLC）",
+        "bullet3": "賞金は自動精算。未請求のプールは投資家で分配",
+        "cta": "公開中の回号を見る"
+      },
+      "scratch": {
+        "eyebrow": "スクラッチカード",
+        "title": "カードを発行。削って結果を表示。",
+        "desc": "誰でもカスタムの賞金階層付きでカードを発行できます。購入者はPyth Entropy V2による乱数を使い、オンチェーンで削って結果を表示します。",
+        "bullet1": "カスタム賞金階層（≤32階層）でのパーミッションレスな発行",
+        "bullet2": "Base + ArbitrumでのPyth Entropy V2乱数",
+        "bullet3": "タイムアウト／失敗時の返金経路を備えた非同期抽選",
+        "cta": "カードを見る"
+      },
+      "trust": {
+        "eyebrow": "なぜオンチェーンか",
+        "title": "約束ではなく、設計でトラストレス",
+        "lead": "どちらのゲームもEthereumスマートコントラクト上で端から端まで動作します。誰でも検証でき、誰も改ざんできません。",
+        "verifiable": {
+          "title": "検証可能な乱数",
+          "desc": "宝くじの抽選は未来ブロックのコミットを使用します。スクラッチカードは二段階のリクエスト→コールバックによるPyth Entropy V2を使用します。どちらも決定論的で偽造不可能です。",
+          "link": "乱数ロジックを見る"
+        },
+        "noncustodial": {
+          "title": "ノンカストディアルなプール",
+          "desc": "チケットとカードの売上は<code>PrizePool</code> / <code>GuaranteePool</code>コントラクトに直接流れ込みます。資金はコードによってのみ解放され、私たちが預かることは決してありません。",
+          "link": "PrizePoolを見る"
+        },
+        "open": {
+          "title": "オープンなコントラクト",
+          "desc": "ソースはEtherscan / Basescan / Arbiscanで検証済み。監査済み。フォーク可能。プロトコルはそれを保有し、プレイする人々のものです。",
+          "link": "コントラクトを読む"
+        }
+      }
+    },
+    "how": {
+      "eyebrow": "仕組み",
+      "title": "タップから払い出しまで——すべてオンチェーンで",
+      "lead": "どちらのゲームも同じ4ステップの流れです。チェーンが計算を処理し、あなたは結果を見るだけ。",
+      "step": "ステップ",
+      "step1": {
+        "title": "遊び方を選ぶ",
+        "desc": "宝くじの数字（5+2）を選ぶか、カスタム賞金階層付きのスクラッチカードを見て購入します。"
+      },
+      "step2": {
+        "title": "オンチェーンでコミット",
+        "desc": "USDT、USDC、DAI、WETHまたはGLCで1回のトランザクション。対応時はEIP-2612 permitで、二重の承認は不要です。"
+      },
+      "step3": {
+        "title": "証明可能な抽選",
+        "desc": "宝くじ：決定論的な未来ブロックハッシュをシードに使用。スクラッチカード：Pyth Entropy V2コールバック。どちらもオンチェーンで検証可能です。"
+      },
+      "step4": {
+        "title": "自動精算",
+        "desc": "当選者はワンクリックで請求。投資家とDAO保有者には自動で一部が分配されます。チャネルは紹介手数料を獲得します。"
+      }
+    },
+    "tokenomics": {
+      "eyebrow": "トークノミクス",
+      "title": "3つのトークン、1つの経済圏",
+      "lead": "プレイヤー、投資家、ガバナーはそれぞれの役割に合ったトークンを得て、それぞれがプロトコルの異なる一部を取り込みます。",
+      "labels": {
+        "supply": "供給量",
+        "decimals": "小数桁数",
+        "tvl": "プールTVL",
+        "holders": "保有者",
+        "voters": "投票者",
+        "proposals": "提案"
+      },
+      "glc": {
+        "symbol": "GLC · ERC-20",
+        "title": "Great Coin",
+        "desc": "チケットやスクラッチカードの支払いに使用。賞金を受け取れます。完全にオンチェーンな、プロトコルのネイティブ決済トークンです。"
+      },
+      "inv": {
+        "symbol": "INV · ERC-20",
+        "title": "Investment Coin",
+        "desc": "宝くじとスクラッチカード、両方のプロトコルの賞金プールにステークします。未請求の賞金と利回りを分配。より広いDeFiスタックと組み合わせ可能です。"
+      },
+      "dao": {
+        "symbol": "DAO · ERC-20",
+        "title": "DAO Coin",
+        "desc": "両ゲームのパラメータをガバナンスします。すべての回号とすべてのカードから利益プールの配当を獲得。完全オンチェーンの1トークン1票制です。"
+      }
+    },
+    "channels": {
+      "eyebrow": "販売チャネル",
+      "title": "チケットやカードを売って、オンチェーンで稼ぐ",
+      "lead": "コミュニティ、dApp、Telegramボット——誰でもチャネルになれて、それを通じて販売されたすべての宝くじチケットやスクラッチカードから手数料を得られます。書類は不要。コントラクト呼び出し1回だけ。",
+      "cta": "チャネルになる",
+      "codeLabel": "SalesChannel.sol · register"
+    },
+    "stats": {
+      "eyebrow": "ライブプロトコル統計",
+      "title": "オンチェーンの数字を、今この瞬間に",
+      "lead": "すべての値はコントラクトからストリーミングされます。バックエンドはありません。",
+      "totalDistributed": "総分配額",
+      "issuesDrawn": "抽選済み回号",
+      "uniqueWinners": "ユニーク当選者数",
+      "activeInvestors": "アクティブな投資家"
+    },
+    "footerCta": {
+      "title": "オンチェーンでプレイする準備はできましたか？",
+      "subtitle": "ウォレットを接続。数字を選ぶ——またはカードを削る。あとはチェーンが処理します。",
+      "lottery": "宝くじを試す",
+      "scratch": "スクラッチカードを試す",
+      "whitepaper": "ホワイトペーパー"
+    }
+  },
+  "ScratchCard": {
     "common": {
+      "all": "すべて",
+      "active": "稼働中",
+      "paused": "一時停止",
+      "stopped": "停止済み",
+      "winner": "当選",
+      "empty": "ハズレ",
+      "revealPrize": "賞金を表示",
+      "reveal": "表示",
+      "claim": "請求",
+      "dismiss": "閉じる",
       "manualReveal": "手動リビール（ガスのみ）",
       "reDraw": "再抽選（新手数料）",
       "confirmReveal": "すでに手動リビールを試しましたか？再抽選は現在のリクエストを破棄し、新しいエントロピー手数料がかかります。",
       "cancel": "キャンセル"
+    },
+    "drawState": {},
+    "drawProgress": {
+      "seq": "seq",
+      "card": "カード",
+      "qty": "qty",
+      "bonus": "ボーナス:",
+      "requestTx": "リクエストtx",
+      "pending": {},
+      "drawn": {},
+      "failedClaimable": {},
+      "timedOutClaimable": {},
+      "timedOutClaimed": {},
+      "failedClaimed": {},
+      "unknown": {},
+      "recoverable": {}
+    },
+    "explore": {
+      "pageTitle": "スクラッチカードを探す",
+      "subtitleCount": "{total} 件中 {shown} 件",
+      "contractNotConfigured": "このチェーンではScratchCardコントラクトはまだ設定されていません。",
+      "filterAllCoins": "すべてのコイン",
+      "sortNewest": "新着順",
+      "sortPriceAsc": "価格 ↑",
+      "sortPriceDesc": "価格 ↓",
+      "sortTopPrize": "最高賞金",
+      "sortWinRate": "全体当選率",
+      "viewGrid": "グリッド",
+      "viewList": "リスト",
+      "loading": "読み込み中…",
+      "noMatch": "現在のフィルタに一致するカードはありません。",
+      "emptyTitle": "このチェーンではまだスクラッチカードが発行されていません。",
+      "emptyHint": "最初の発行者になりましょう——<link>発行</link>へどうぞ。",
+      "headerCard": "カード",
+      "headerPrice": "価格",
+      "headerTopPrize": "最高賞金",
+      "headerRemaining": "残り",
+      "headerWinRate": "当選率",
+      "headerStatus": "ステータス",
+      "tableOpen": "開く",
+      "cardFallback": "カード #{tokenId}",
+      "statPrice": "価格",
+      "statTopPrize": "最高賞金",
+      "statRemaining": "残り",
+      "statWinRate": "当選率",
+      "statPool": "プール"
+    },
+    "card": {
+      "pageTitleFallback": "カード詳細",
+      "loading": "読み込み中…",
+      "browseAllCards": "すべてのカードを見る",
+      "backToExplore": "← 探すに戻る",
+      "cardNotFound": "カードが見つかりません",
+      "failedToLoad": "カードの読み込みに失敗しました",
+      "invalidId": "無効なカードIDです。",
+      "contractNotConfigured": "このチェーンではScratchCardコントラクトはまだ設定されていません。",
+      "buyTitle": "購入",
+      "notForSale": "このカードは{status}です。新規購入は無効になっています。",
+      "youHold": "この種類の未使用カードを {n, plural, one {<b>#</b> 枚} other {<b>#</b> 枚}}保有しています。",
+      "openInMine": "マイページで開く →",
+      "quantity": "数量",
+      "maxPerBuyAndDraw": "購入して抽選は最大 {n} 枚",
+      "metricPayToken": "支払いトークン",
+      "metricUnitPrice": "単価",
+      "metricTotal": "合計",
+      "metricAllowance": "Allowance",
+      "metricBalance": "残高",
+      "buyAndDrawCta": "購入して抽選",
+      "buyOnlyCta": "購入のみ · 後で抽選",
+      "drawHeldCta": "{n, plural, one {保有中の # 枚を抽選} other {保有中の # 枚を抽選}}",
+      "buyDisabledConnect": "ウォレットを接続してください",
+      "buyDisabledNotActive": "このカードは現在販売されていません",
+      "buyDisabledLowRemaining": "残りは {n} 枚のみです",
+      "loadingPayToken": "支払いトークンを読み込み中…",
+      "buyToastSubTitle": "購入",
+      "buyAndDrawToastSubTitle": "購入して抽選",
+      "drawToastSubTitle": "抽選",
+      "buySuccess": "カードを購入しました。",
+      "drawRequested": "リクエストを送信しました。Pythコールバックを待っています…",
+      "feeNotLoaded": "Entropy手数料がまだ読み込まれていません",
+      "qtyExceedsMax": "buyAndDrawの数量は {n} 以下である必要があります",
+      "claimGenericFailure": "失敗",
+      "statsTitle": "統計",
+      "statusLabel": "ステータス",
+      "creator": "作成者",
+      "created": "作成日",
+      "totalQuantity": "総数量",
+      "sold": "販売済み（保有中）",
+      "remaining": "残り",
+      "pendingDraws": "処理待ちの抽選",
+      "prizePool": "賞金プール",
+      "liveRtp": "ライブRTP",
+      "awardsTitle": "賞金と確率",
+      "probabilityNote": "<b>ライブ</b>確率は、コントラクトの非復元抽選の会計（<code>awardRemaining</code> ÷ <code>remainingCards</code>）から算出されます。抽選のたびに変化します——小さな賞金が残っている場合、早い段階で最高賞金に当たると、実は後続カードの期待値が<em>上昇</em>します。",
+      "yourInflightDraws": "処理中のあなたの抽選"
+    },
+    "mine": {
+      "pageTitle": "マイスクラッチカード",
+      "connectWallet": "ウォレットを接続してカードを表示してください。",
+      "tabCards": "マイカード",
+      "tabTickets": "マイチケット",
+      "loading": "読み込み中…",
+      "filterAll": "すべて",
+      "filterWinning": "当選のみ",
+      "drawN": "抽選 {n}",
+      "openDetail": "詳細を開く",
+      "ticketShort": "チケット",
+      "noPrize": "賞金なし",
+      "cardsCount": "{n, plural, =0 {種類なし} one {# 種類} other {# 種類}}",
+      "cardsEmptyTitle": "未使用のカードはありません。",
+      "cardsEmptyHint": "<link>探す</link>で購入できます。",
+      "cardsHeld": "保有中",
+      "cardsTopPrize": "最高賞金",
+      "ticketsCount": "{n, plural, =0 {チケットなし} one {# 枚} other {# 枚}}",
+      "ticketsEmptyAll": "まだチケットはありません。",
+      "ticketsEmptyWinning": "まだ当選チケットはありません。",
+      "drawToastSubTitle": "抽選",
+      "drawFeeNotLoaded": "Entropy手数料がまだ読み込まれていません",
+      "drawSuccess": "リクエストを送信しました。「処理中の抽選」タブで進行状況を確認できます。",
+      "claimRefundSuccess": "返金を申請しました",
+      "claimPayoutSubTitle": "払い出しを請求",
+      "claimGenericFailure": "失敗",
+      "inflightTitle": "処理中の抽選",
+      "payouts": {
+        "title": "処理待ちの払い出し",
+        "notice": "コントラクトからのプッシュ送金（当選ボーナスや請求済み返金）は、受取人が自動受信できないスマートアカウント／マルチシグの場合に失敗することがあります。コントラクトはここに債務を記録し、手動で引き出せるようにします。EOAの場合、このリストに何かが表示されることはほとんどありません。",
+        "empty": "処理待ちの払い出しはありません。",
+        "stablecoin": "ステーブルコイン"
+      }
+    },
+    "issue": {
+      "stepLabel": "ステップ",
+      "step01Title": "基本情報",
+      "step01Subtitle": "カード名、説明、ステーブルコインの建て通貨。",
+      "step02Title": "賞金階層",
+      "step02Subtitle": "最大32の当選階層。ハズレ枚数は自動計算されます（数量 − sum(counts)）。",
+      "step03Title": "確率と利益のプレビュー",
+      "step03Subtitle": "賞金 × 数量 × 価格からライブ計算されます。オンチェーン呼び出しはありません。",
+      "step04Title": "カードデザイン",
+      "step04Subtitle": "カードのメタデータから自動生成されます。決定論的で——同じ入力からは常に同じカードがレンダリングされます。",
+      "step05Title": "確認して発行",
+      "step05Subtitle": "コストを確認し、オンチェーントランザクションを送信します。",
+      "labelCardName": "カード名",
+      "labelPayToken": "支払いトークン",
+      "labelPrice": "チケット1枚あたりの価格",
+      "labelQuantity": "総数量",
+      "labelDescription": "説明",
+      "labelHue": "カードの色",
+      "hueAuto": "自動",
+      "hintHue": "テーマカラーを選ぶか、自動でカード名から固有の色を生成します。",
+      "placeholderName": "Lucky Star",
+      "placeholderPrice": "1.00",
+      "placeholderQty": "1000",
+      "placeholderDesc": "任意——ルール、テーマ、ストーリー。",
+      "hintPricePerCard": "カード1枚あたり {coin}",
+      "hintTotalCards": "発行するカードの総数",
+      "coinPickerTitle": "支払いコインを選択（ステーブルコインのみ）",
+      "previewMissing": "プレビューを表示するには、価格、数量、少なくとも1つの賞金階層を入力してください。",
+      "designNoteA": "MVPは自動生成のアートワークのみをサポートします。カードのSVGは<code>name + description + payToken + chainId + tokenId</code>からローカルでレンダリングされます。画像関連のものは何もアップロードされず、オンチェーンに保存されません。",
+      "designNoteB": "各カードの実際の<code>tokenId</code>は発行時に割り当てられるため、ここでのプレビューはプレースホルダーとして<code>0</code>を使用します。",
+      "summaryUpfront": "前払いコスト（賞金プール）",
+      "summaryUpfrontSub": "発行者が発行txでこれを支払います",
+      "summaryQuantity": "総数量",
+      "summaryQuantitySub": "作成されるカード",
+      "summaryTiers": "賞金階層",
+      "submitCta": "スクラッチカードを発行",
+      "toastSubTitle": "発行",
+      "toastSuccess": "カードを発行しました。リダイレクト中…",
+      "errCardNameRequired": "カード名は必須です",
+      "errCardNameTooLong": "カード名は32文字以下である必要があります",
+      "errDescTooLong": "説明は200文字以下である必要があります",
+      "errPriceZero": "価格は0より大きい必要があります",
+      "errQuantityZero": "数量は0より大きい必要があります",
+      "errPayCoinMissing": "支払いコインを選択してください（USDTまたはUSDC）",
+      "warnNoMargin": "賞金プール ≥ 売上——利益マージンがありません（許可されていますが通常ではありません）",
+      "contractNotConfigured": "このチェーンではScratchCardコントラクトはまだ設定されていません。",
+      "switchNetwork": "対応ネットワークに切り替えるか、デプロイをお待ちください。"
+    },
+    "manage": {
+      "detailFallbackTitle": "カード詳細",
+      "detailLoading": "読み込み中…",
+      "detailLoadFailed": "カードの読み込みに失敗しました",
+      "detailContractNotConfigured": "このチェーンではScratchCardコントラクトはまだ設定されていません。",
+      "detailInvalidId": "無効なカードIDです。",
+      "detailConnectFirst": "まずウォレットを接続してください。",
+      "detailNotFound": "カードが見つかりません",
+      "detailBackToManage": "← 管理に戻る",
+      "detailAllMyCards": "すべてのマイカード",
+      "detailStatsTitle": "統計",
+      "detailMetricStatus": "ステータス",
+      "detailMetricCreator": "作成者",
+      "detailMetricCreated": "作成日",
+      "detailMetricPayToken": "支払いトークン",
+      "detailMetricPrice": "価格",
+      "detailMetricTotalQuantity": "総数量",
+      "detailMetricSold": "販売済み（保有中）",
+      "detailMetricDrawn": "抽選済み",
+      "detailMetricBuyable": "購入可能",
+      "detailMetricSlotPool": "スロットプール（抽選側）",
+      "detailMetricPending": "処理待ちの抽選",
+      "detailMetricPrizePool": "賞金プール",
+      "detailAwardsRemaining": "残りの賞金",
+      "detailActionsTitle": "アクション",
+      "detailActionPauseSales": "販売を一時停止",
+      "detailActionUnpauseSales": "販売を再開",
+      "detailActionStopWithdraw": "停止して引き出し",
+      "detailStopBlockedPrefix": "停止がブロックされました:",
+      "detailStoppedNote": "このカードは停止されました。残りの賞金プールは作成者に返却されました。",
+      "detailLifecycleNote": "ライフサイクルは一方向です：<code>Active → Paused → Stopped</code>。一時停止は販売を閉じますが、未精算のカードは抽選可能なまま保ちます。停止は最終的なもので、すべてのカードが精算された後（保有供給なし、処理待ちの抽選なし）にのみ可能です。",
+      "detailNotCreator": "あなたはこのカードの作成者ではありません。発行者のみが一時停止／停止できます。",
+      "detailToastPause": "一時停止",
+      "detailToastUnpause": "再開",
+      "detailToastStop": "停止",
+      "detailErrNotCreator": "このアクションは作成者のみが実行できます",
+      "detailToastSubmitted": "トランザクションを送信しました",
+      "detailToastFailed": "失敗",
+      "detailStopBlockerStopped": "すでに停止済み",
+      "detailStopBlockerActive": "停止する前にまず一時停止してください",
+      "detailStopBlockerSold": "{n, plural, one {# 枚がまだ保有されています——購入者が抽選または返金するのを待ってください} other {# 枚がまだ保有されています——購入者が抽選または返金するのを待ってください}}",
+      "detailStopBlockerPending": "{n, plural, one {# 件の抽選が処理中です} other {# 件の抽選が処理中です}}",
+      "pageTitle": "スクラッチカードを管理",
+      "subtitleCount": "{n, plural, =0 {発行済みカードなし} one {# 枚発行済み} other {# 枚発行済み}}",
+      "loading": "読み込み中…",
+      "loadFailed": "カードの読み込みに失敗しました",
+      "connectWallet": "ウォレットを接続して、発行したカードを表示してください。",
+      "contractNotConfigured": "このチェーンではScratchCardコントラクトはまだ設定されていません。",
+      "emptyTitle": "まだカードを発行していません。",
+      "emptyHint": "<link>発行</link>へ進んで最初のカードを作成しましょう。",
+      "statPrice": "価格",
+      "statTotal": "合計",
+      "statSold": "販売済み（保有中）",
+      "statBuyable": "購入可能",
+      "statDrawn": "抽選済み",
+      "statPending": "処理待ち",
+      "statPool": "プール"
+    },
+    "cardArt": {
+      "untitled": "無題",
+      "scratchHere": "ここを削る",
+      "topPrize": "最高賞金",
+      "ariaLabel": "スクラッチカード: {name}"
+    }
+  },
+  "Vault": {
+    "overview": {
+      "title": "Vault概要",
+      "totalAssets": "総資産（GLC）",
+      "totalShares": "総シェア（GLSV）",
+      "myShares": "マイシェア",
+      "myValue": "マイ評価額（GLC）"
+    },
+    "deposit": {
+      "title": "預入",
+      "remainingShares": "発行可能な残りシェア",
+      "remainingAssets": "預入可能な残りGLC",
+      "capFull": "Vaultは1億シェアの上限に達しています——預入は誰かが償還した後にのみ可能になります。",
+      "amountPlaceholder": "GLC数量",
+      "max": "最大",
+      "overCap": "預入可能な残りGLCを超えています。",
+      "button": "預入",
+      "toastSubject": "Vault",
+      "toastSuccess": "預入を申請しました"
+    },
+    "redeem": {
+      "title": "償還",
+      "myShares": "マイシェア",
+      "sharesPlaceholder": "GLSVシェア",
+      "max": "最大",
+      "overShares": "保有シェアを超えています。",
+      "youReceive": "受取額 ≈",
+      "button": "償還",
+      "toastSubject": "Vault",
+      "toastSuccess": "償還を申請しました"
+    },
+    "note": "売上利益はVaultに流れ込み、各シェアの価値を自動的に高めます——手動での請求は不要です。Vaultは1億シェアで満額発行されています。預入には、まず誰かが償還する必要があります。"
+  },
+  "Investment": {
+    "deposit": {
+      "title": "ポジションを開く",
+      "contractPool": "コントラクトプール",
+      "totalPoolRemaining": "プール残高合計",
+      "amountPlaceholder": "{coin} 数量",
+      "coinFallback": "トークン",
+      "openButton": "ポジションを開く",
+      "submitting": "送信中…",
+      "riskTitle": "リスク通知",
+      "risk1": "元本保証なし：あなたの元本は賞金プールの払い出しによって一部または全部が消費される可能性があります。",
+      "risk2": "利益分配率は68%、純利益は元本の130%が上限です（benefitCap）。",
+      "risk3": "退出（償還）時には、このポジションの残りプール（poolRemaining）のみを回収できます。",
+      "toastSubject": "Investment",
+      "toastSuccess": "ポジションを開きました"
+    },
+    "gallery": {
+      "title": "マイポジション",
+      "alive": "有効",
+      "frozen": "凍結",
+      "roi": "ROI",
+      "loading": "ポジションを読み込み中…",
+      "connect": "ウォレットを接続してポジションを表示してください。",
+      "empty": "まだポジションはありません。上で開いて始めましょう。"
+    },
+    "detail": {
+      "back": "← ポジションに戻る",
+      "loadingArtwork": "アートワークを読み込み中…",
+      "loading": "読み込み中…",
+      "positionId": "ポジションID",
+      "status": "ステータス",
+      "alive": "有効",
+      "frozen": "凍結",
+      "principal": "元本",
+      "poolRemaining": "プール残高",
+      "accruedBenefit": "発生利益",
+      "paidCap": "支払済 / 上限",
+      "holdingDays": "保有日数",
+      "roi": "ROI",
+      "claimButton": "利益を請求",
+      "redeemButton": "償還",
+      "toastSubject": "Investment",
+      "toastClaimed": "利益を請求しました",
+      "toastRedeemed": "ポジションを償還しました"
+    }
+  },
+  "Channel": {
+    "myChannel": {
+      "title": "マイ販売チャネル",
+      "channelId": "チャネルID",
+      "channelName": "チャネル名",
+      "pending": "未確定の収益",
+      "accrued": "累計獲得額",
+      "withdrawn": "累計引出額",
+      "withdrawButton": "収益を引き出す",
+      "changeNameLabel": "チャネル名を変更",
+      "registerLabel": "新しいチャネルを登録",
+      "namePlaceholder": "チャネル名",
+      "changeNameButton": "名前を変更",
+      "registerButton": "マイチャネルを登録",
+      "toastSubject": "Channel",
+      "toastWithdrawn": "収益を引き出しました",
+      "toastNameRequired": "チャネル名を入力してください",
+      "toastRegistered": "チャネルを登録しました",
+      "toastNameUpdated": "チャネル名を更新しました"
+    },
+    "list": {
+      "title": "販売チャネル一覧",
+      "totalAccrued": "累計発生額",
+      "totalWithdrawn": "累計引出額",
+      "globalPending": "全体未確定額",
+      "channels": "チャネル",
+      "colId": "ID",
+      "colName": "名前",
+      "colAddress": "アドレス",
+      "empty": "まだチャネルはありません",
+      "prev": "前へ",
+      "next": "次へ"
+    }
+  },
+  "Management": {
+    "ownerOnly": {
+      "title": "オーナー専用",
+      "message": "管理機能にアクセスするには、管理者アカウントに切り替えてください。"
+    },
+    "coinRecover": {
+      "cardTitle": "GreatLotto Coin回収",
+      "recover": "回収",
+      "noRecover": "回収は不要です",
+      "surplus": "回収可能な余剰"
+    },
+    "benefitRate": {
+      "title": "販売利益率",
+      "lottoLabel": "GreatLotto PrizePool",
+      "scLabel": "ScratchCard PrizePool",
+      "placeholder": "新しいレート（‰、≤ 50）...",
+      "setButton": "レートを設定"
+    },
+    "nftSvg": {
+      "title": "NFT SVGレンダラー",
+      "scLabel": "ScratchCard NFT",
+      "lottoLabel": "GreatLotto NFT",
+      "positionLabel": "Investment Position",
+      "placeholder": "新しいSVGアドレス...",
+      "changeButton": "変更"
+    },
+    "entropy": {
+      "scTitle": "ScratchCard Entropy",
+      "lottoTitle": "GreatLotto Entropy",
+      "provider": "プロバイダー",
+      "gas": "コールバックガス上限",
+      "timeout": "Entropyタイムアウト（秒）",
+      "providerPlaceholder": "新しいプロバイダーアドレス...",
+      "setProvider": "プロバイダーを設定",
+      "gasPlaceholder": "コールバックガス上限 ({min}–{max})...",
+      "setGas": "ガスを設定",
+      "timeoutPlaceholder": "タイムアウト秒数 ({min}–{max})...",
+      "setTimeout": "タイムアウトを設定",
+      "boundError": "値が範囲外です — {min} から {max} の間で指定してください。"
+    },
+    "vault": {
+      "title": "Sales Vaultトップアップ",
+      "totalShares": "総シェア",
+      "totalAssets": "総資産",
+      "receiverPlaceholder": "受取アドレス...",
+      "sharesPlaceholder": "シェア...",
+      "adminMint": "管理者ミント"
+    },
+    "partnerRole": {
+      "title": "PARTNERロール設定",
+      "caveat": "grantRoleはCONTRACTアドレスのみを受け付けます（EOAは不可）。付与する対象コントラクトを選択し、パートナーコントラクトのアドレスを入力してください。",
+      "accountPlaceholder": "パートナーコントラクトアドレス...",
+      "target": "対象",
+      "grant": "ロールを付与",
+      "revoke": "ロールを剥奪"
+    },
+    "testCoin": {
+      "mintTitle": "テスト{coin}をミント",
+      "burnTitle": "テスト{coin}をバーン",
+      "toAddressPlaceholder": "送信先アドレス...",
+      "amountPlaceholder": "数量...",
+      "mint": "ミント",
+      "burn": "バーン",
+      "mintSubject": "ミント",
+      "burnSubject": "バーン",
+      "invalidInput": "正しい値とアドレスを入力してください"
     }
   }
 }

@@ -3,6 +3,7 @@
 import { useRef, useContext } from 'react'
 import { useAccount } from 'wagmi'
 import { isAddress } from 'viem'
+import { useTranslations } from 'next-intl'
 
 import { parseAmount } from '@/launch/hooks/globalVars'
 import useWrite from '@/launch/hooks/write'
@@ -22,6 +23,7 @@ const inputCls = cn(
 
 export default function MintCoinBase({ coinAddress, coinName }) {
 
+    const t = useTranslations('Management.testCoin');
     const mintAmountEl  = useRef(null);
     const mintAddressEl = useRef(null);
     const burnAmountEl  = useRef(null);
@@ -64,7 +66,7 @@ export default function MintCoinBase({ coinAddress, coinName }) {
                 mintAddressEl.current.value = '';
             }
         } else {
-            setGlobalToast({ status: 'error', subTitle: 'mint', message: 'Please enter the correct value & address' });
+            setGlobalToast({ status: 'error', subTitle: t('mintSubject'), message: t('invalidInput') });
         }
     };
 
@@ -79,14 +81,14 @@ export default function MintCoinBase({ coinAddress, coinName }) {
                 burnAddressEl.current.value = '';
             }
         } else {
-            setGlobalToast({ status: 'error', subTitle: 'burn', message: 'Please enter the correct value & address' });
+            setGlobalToast({ status: 'error', subTitle: t('burnSubject'), message: t('invalidInput') });
         }
     };
 
     const Row = ({ addrRef, amountRef, action, label, variant }) => (
         <div className="grid grid-cols-1 sm:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_auto] gap-2">
-            <input ref={addrRef}   type="text"   placeholder="To address..." className={inputCls} />
-            <input ref={amountRef} type="number" placeholder="Amount..."     className={inputCls} />
+            <input ref={addrRef}   type="text"   placeholder={t('toAddressPlaceholder')} className={inputCls} />
+            <input ref={amountRef} type="number" placeholder={t('amountPlaceholder')}     className={inputCls} />
             <WriteBtn action={action} isLoading={isLoading || isPending} variant={variant} size="md" className="whitespace-nowrap">
                 {label}
             </WriteBtn>
@@ -95,11 +97,11 @@ export default function MintCoinBase({ coinAddress, coinName }) {
 
     return (
         <div className="flex flex-col gap-4">
-            <Card title={`Mint Test ${coinName}`}>
-                <Row addrRef={mintAddressEl} amountRef={mintAmountEl} action={mintExecute} label="Mint" variant="primary" />
+            <Card title={t('mintTitle', { coin: coinName })}>
+                <Row addrRef={mintAddressEl} amountRef={mintAmountEl} action={mintExecute} label={t('mint')} variant="primary" />
             </Card>
-            <Card title={`Burn Test ${coinName}`}>
-                <Row addrRef={burnAddressEl} amountRef={burnAmountEl} action={burnExecute} label="Burn" variant="danger" />
+            <Card title={t('burnTitle', { coin: coinName })}>
+                <Row addrRef={burnAddressEl} amountRef={burnAmountEl} action={burnExecute} label={t('burn')} variant="danger" />
             </Card>
         </div>
     );

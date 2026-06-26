@@ -71,6 +71,52 @@ export default function useGreatLotto() {
             args: [tokenId],
         })
 
+    // ============ Entropy governance reads ============
+
+    const getEntropyProvider = async () =>
+        readContract(config, { address: GreatLottoContractAddress, abi: GreatLottoABI, functionName: 'entropyProvider' })
+
+    const getCallbackGasLimit = async () =>
+        readContract(config, { address: GreatLottoContractAddress, abi: GreatLottoABI, functionName: 'callbackGasLimit' })
+
+    const getEntropyTimeout = async () =>
+        readContract(config, { address: GreatLottoContractAddress, abi: GreatLottoABI, functionName: 'entropyTimeout' })
+
+    // ============ Entropy governance writes (DEFAULT_ADMIN_ROLE) ============
+
+    const setEntropyProvider = async (addr) => {
+        const [tx] = await write({
+            account: accountAddress,
+            address: GreatLottoContractAddress,
+            abi: GreatLottoABI,
+            functionName: 'setEntropyProvider',
+            args: [addr],
+        })
+        return tx
+    }
+
+    const setCallbackGasLimit = async (newLimit) => {
+        const [tx] = await write({
+            account: accountAddress,
+            address: GreatLottoContractAddress,
+            abi: GreatLottoABI,
+            functionName: 'setCallbackGasLimit',
+            args: [newLimit],
+        })
+        return tx
+    }
+
+    const setEntropyTimeout = async (newTimeout) => {
+        const [tx] = await write({
+            account: accountAddress,
+            address: GreatLottoContractAddress,
+            abi: GreatLottoABI,
+            functionName: 'setEntropyTimeout',
+            args: [newTimeout],
+        })
+        return tx
+    }
+
     // ============ Writes — issue (buy only) ============
 
     const issueTicket = async (issueParam) => {
@@ -177,6 +223,12 @@ export default function useGreatLotto() {
         quoteTicket,
         getEntropyFee,
         getDebt,
+        getEntropyProvider,
+        getCallbackGasLimit,
+        getEntropyTimeout,
+        setEntropyProvider,
+        setCallbackGasLimit,
+        setEntropyTimeout,
         issueTicket,
         issueTicketWithSign,
         issueTicketAndDraw,

@@ -1,24 +1,596 @@
 {
   "Setting": {
     "global-settings": "Configurações globais",
-    "select-language": "Selecione o idioma",
-    "language": "Linguagem",
-    "dark-mode": "Modo escuro"
+    "select-language": "Selecione o idioma"
   },
   "Home": {},
   "App": {},
-  "ScratchCard": {
-    "drawProgress": {
-      "recoverable": {
-        "title": "Ação necessária",
-        "body": "O sorteio travou (tempo esgotado ou callback falhou). Tente primeiro a revelação manual (só gas); se falhar, sorteie de novo (nova taxa)."
+  "Landing": {
+    "nav": {
+      "games": "Jogos",
+      "how": "Como funciona",
+      "tokenomics": "Tokenomics",
+      "channels": "Canais",
+      "stats": "Estatísticas"
+    },
+    "header": {
+      "launchApp": "Abrir o app"
+    },
+    "hero": {
+      "badge": "PROTOCOLO GREATLOTTO · NO AR AGORA",
+      "titleA": "Dois jogos.",
+      "titleB": "Um protocolo on-chain.",
+      "subtitle": "Loteria e raspadinhas sem confiança em terceiros. Cada sorteio é verificável, cada prêmio se liquida automaticamente — sem casa, sem custodiante, só código, matemática e Ethereum.",
+      "ctaLottery": "Experimente a Loteria",
+      "ctaScratch": "Experimente a Raspadinha",
+      "deployedOn": "Implantado em",
+      "stats": {
+        "livePool": "Pool ao vivo",
+        "issuesDrawn": "Emissões sorteadas",
+        "ticketsSold": "Bilhetes vendidos",
+        "investors": "Investidores"
+      },
+      "chains": {
+        "ethereum": "Ethereum",
+        "base": "Base",
+        "arbitrum": "Arbitrum"
       }
     },
+    "games": {
+      "eyebrow": "Duas formas de jogar",
+      "title": "Escolha números ou raspe para ganhar",
+      "lead": "Dois jogos distintos compartilhando um protocolo de confiança minimizada. Os mesmos pagamentos on-chain, o mesmo pool de investidores, a mesma DAO — formas diferentes de jogar e ganhar.",
+      "lottery": {
+        "eyebrow": "LOTERIA",
+        "title": "Escolha 5+2. Sorteios guiados por bloco.",
+        "desc": "Escolha 5 vermelhas (1–35) e 2 azuis (1–12). O sorteio é semeado por um blockhash futuro comprometido com antecedência — determinístico, público, impossível de falsificar.",
+        "bullet1": "Ciclos de múltiplas emissões, agendados por altura de bloco",
+        "bullet2": "Pagamentos com suporte a permit (USDT / USDC / DAI / WETH / GLC)",
+        "bullet3": "Prêmios liquidados automaticamente; investidores dividem pots não resgatados",
+        "cta": "Ver emissões abertas"
+      },
+      "scratch": {
+        "eyebrow": "RASPADINHA",
+        "title": "Emita sua carta. Raspe para revelar.",
+        "desc": "Qualquer pessoa pode emitir uma carta com faixas de prêmio personalizadas. Compradores raspam e revelam o resultado on-chain, com aleatoriedade do Pyth Entropy V2.",
+        "bullet1": "Emissão sem permissão com faixas de prêmio personalizadas (≤32 faixas)",
+        "bullet2": "Aleatoriedade Pyth Entropy V2 em Base + Arbitrum",
+        "bullet3": "Sorteio assíncrono com caminhos de reembolso por tempo esgotado / falha",
+        "cta": "Ver cartas"
+      },
+      "trust": {
+        "eyebrow": "Por que on-chain",
+        "title": "Sem confiança por design, não por promessa",
+        "lead": "Ambos os jogos rodam de ponta a ponta em contratos inteligentes Ethereum. Qualquer um pode verificar. Ninguém pode adulterar.",
+        "verifiable": {
+          "title": "Aleatoriedade verificável",
+          "desc": "Os sorteios da loteria usam compromissos de bloco futuro. As raspadinhas usam Pyth Entropy V2 com solicitação → callback em duas fases. Ambos são determinísticos e infalsificáveis.",
+          "link": "Ver a lógica de aleatoriedade"
+        },
+        "noncustodial": {
+          "title": "Pools não custodiais",
+          "desc": "A receita de bilhetes e cartas flui direto para os contratos <code>PrizePool</code> / <code>GuaranteePool</code>. Os fundos só são liberados por código — nunca ficam conosco.",
+          "link": "Ver o PrizePool"
+        },
+        "open": {
+          "title": "Contratos abertos",
+          "desc": "Código-fonte verificado no Etherscan / Basescan / Arbiscan. Auditado. Bifurcável. O protocolo pertence a quem o detém e joga.",
+          "link": "Ler os contratos"
+        }
+      }
+    },
+    "how": {
+      "eyebrow": "Como funciona",
+      "title": "De um toque a um pagamento — inteiramente on-chain",
+      "lead": "O mesmo fluxo de quatro passos para ambos os jogos. A blockchain faz a matemática; você acompanha o resultado.",
+      "step": "PASSO",
+      "step1": {
+        "title": "Escolha sua jogada",
+        "desc": "Escolha os números da loteria (5+2) ou navegue e compre uma raspadinha com faixas de prêmio personalizadas."
+      },
+      "step2": {
+        "title": "Compromisso on-chain",
+        "desc": "Uma transação com USDT, USDC, DAI, WETH ou GLC. Permit EIP-2612 quando suportado — sem dupla aprovação."
+      },
+      "step3": {
+        "title": "Sorteio comprovável",
+        "desc": "Loteria: semente determinística de blockhash futuro. Raspadinha: callback do Pyth Entropy V2. Ambos verificáveis on-chain."
+      },
+      "step4": {
+        "title": "Liquidação automática",
+        "desc": "Os ganhadores resgatam com um clique. Detentores de Investment e DAO dividem automaticamente uma fatia. Os canais ganham taxas de indicação."
+      }
+    },
+    "tokenomics": {
+      "eyebrow": "Tokenomics",
+      "title": "Três tokens, uma economia",
+      "lead": "Jogadores, investidores e governantes recebem cada um um token alinhado ao seu papel — e cada um captura uma fatia diferente do protocolo.",
+      "labels": {
+        "supply": "Oferta",
+        "decimals": "Decimais",
+        "tvl": "TVL do pool",
+        "holders": "Detentores",
+        "voters": "Votantes",
+        "proposals": "Propostas"
+      },
+      "glc": {
+        "symbol": "GLC · ERC-20",
+        "title": "Great Coin",
+        "desc": "Pague por bilhetes e raspadinhas. Receba prêmios. O token nativo de liquidação do protocolo, totalmente on-chain."
+      },
+      "inv": {
+        "symbol": "INV · ERC-20",
+        "title": "Investment Coin",
+        "desc": "Faça stake nos pools de prêmio do protocolo — tanto da loteria quanto da raspadinha. Divida prêmios não resgatados e rendimento. Componível com o stack DeFi mais amplo."
+      },
+      "dao": {
+        "symbol": "DAO · ERC-20",
+        "title": "DAO Coin",
+        "desc": "Governe parâmetros em ambos os jogos. Ganhe dividendos do benefit-pool de cada emissão e de cada carta. Um token, um voto, totalmente on-chain."
+      }
+    },
+    "channels": {
+      "eyebrow": "Canais de venda",
+      "title": "Venda bilhetes e cartas, ganhe on-chain",
+      "lead": "Qualquer um pode se tornar um canal — uma comunidade, um dApp, um bot do Telegram — e ganhar uma taxa em cada bilhete de loteria ou raspadinha vendida por meio dele. Sem burocracia. Uma chamada de contrato.",
+      "cta": "Torne-se um canal",
+      "codeLabel": "SalesChannel.sol · register"
+    },
+    "stats": {
+      "eyebrow": "Estatísticas do protocolo ao vivo",
+      "title": "Números, on-chain, agora mesmo",
+      "lead": "Todos os valores vêm direto do contrato. Sem backend.",
+      "totalDistributed": "Total distribuído",
+      "issuesDrawn": "Emissões sorteadas",
+      "uniqueWinners": "Ganhadores únicos",
+      "activeInvestors": "Investidores ativos"
+    },
+    "footerCta": {
+      "title": "Pronto para jogar on-chain?",
+      "subtitle": "Conecte uma carteira. Escolha seus números — ou raspe uma carta. A blockchain cuida do resto.",
+      "lottery": "Experimente a Loteria",
+      "scratch": "Experimente a Raspadinha",
+      "whitepaper": "Whitepaper"
+    }
+  },
+  "ScratchCard": {
     "common": {
+      "all": "Todas",
+      "active": "Ativa",
+      "paused": "Pausada",
+      "stopped": "Encerrada",
+      "winner": "Premiada",
+      "empty": "Vazia",
+      "revealPrize": "Revelar prêmio",
+      "reveal": "Revelar",
+      "claim": "Resgatar",
+      "dismiss": "Dispensar",
       "manualReveal": "Revelação manual (só gas)",
       "reDraw": "Sortear de novo (nova taxa)",
-      "confirmReveal": "Você já tentou a revelação manual? Sortear de novo abandona a solicitação atual e cobra uma nova taxa de entropia.",
+      "confirmReveal": "Você já tentou a revelação manual? Sortear de novo abandona a solicitação atual e cobra uma nova taxa de Entropy.",
       "cancel": "Cancelar"
+    },
+    "drawState": {},
+    "drawProgress": {
+      "seq": "seq",
+      "card": "carta",
+      "qty": "qty",
+      "bonus": "Bônus:",
+      "requestTx": "tx de solicitação",
+      "pending": {},
+      "drawn": {},
+      "failedClaimable": {},
+      "timedOutClaimable": {},
+      "timedOutClaimed": {},
+      "failedClaimed": {},
+      "unknown": {},
+      "recoverable": {}
+    },
+    "explore": {
+      "pageTitle": "Explorar raspadinhas",
+      "subtitleCount": "{shown} de {total}",
+      "contractNotConfigured": "O contrato ScratchCard ainda não está configurado para esta rede.",
+      "filterAllCoins": "Todas as moedas",
+      "sortNewest": "Mais recentes",
+      "sortPriceAsc": "Preço ↑",
+      "sortPriceDesc": "Preço ↓",
+      "sortTopPrize": "Prêmio máximo",
+      "sortWinRate": "Taxa de vitória geral",
+      "viewGrid": "Grade",
+      "viewList": "Lista",
+      "loading": "Carregando…",
+      "noMatch": "Nenhuma carta corresponde ao filtro atual.",
+      "emptyTitle": "Nenhuma raspadinha foi emitida nesta rede ainda.",
+      "emptyHint": "Seja o primeiro — vá para <link>Emitir</link>.",
+      "headerCard": "Carta",
+      "headerPrice": "Preço",
+      "headerTopPrize": "Prêmio máximo",
+      "headerRemaining": "Restantes",
+      "headerWinRate": "Taxa de vitória",
+      "headerStatus": "Status",
+      "tableOpen": "Abrir",
+      "cardFallback": "Carta #{tokenId}",
+      "statPrice": "Preço",
+      "statTopPrize": "Prêmio máximo",
+      "statRemaining": "Restantes",
+      "statWinRate": "Taxa de vitória",
+      "statPool": "Pool"
+    },
+    "card": {
+      "pageTitleFallback": "Detalhe da carta",
+      "loading": "Carregando…",
+      "browseAllCards": "Ver todas as cartas",
+      "backToExplore": "← Voltar para explorar",
+      "cardNotFound": "Carta não encontrada",
+      "failedToLoad": "Falha ao carregar a carta",
+      "invalidId": "ID de carta inválido.",
+      "contractNotConfigured": "O contrato ScratchCard ainda não está configurado para esta rede.",
+      "buyTitle": "Comprar",
+      "notForSale": "Esta carta está {status}. Novas compras estão desativadas.",
+      "youHold": "Você possui {n, plural, one {<b>#</b> carta não raspada} other {<b>#</b> cartas não raspadas}} deste tipo.",
+      "openInMine": "Abrir em Minhas →",
+      "quantity": "Quantidade",
+      "maxPerBuyAndDraw": "máx. {n} por Comprar e Sortear",
+      "metricPayToken": "Token de pagamento",
+      "metricUnitPrice": "Preço unitário",
+      "metricTotal": "Total",
+      "metricAllowance": "Permissão",
+      "metricBalance": "Saldo",
+      "buyAndDrawCta": "Comprar e Sortear",
+      "buyOnlyCta": "Só comprar · sortear depois",
+      "drawHeldCta": "{n, plural, one {Sortear # carta retida} other {Sortear # cartas retidas}}",
+      "buyDisabledConnect": "Conecte sua carteira",
+      "buyDisabledNotActive": "A carta não está à venda no momento",
+      "buyDisabledLowRemaining": "Restam apenas {n} carta(s)",
+      "loadingPayToken": "Carregando token de pagamento…",
+      "buyToastSubTitle": "Comprar",
+      "buyAndDrawToastSubTitle": "Comprar e Sortear",
+      "drawToastSubTitle": "Sortear",
+      "buySuccess": "Cartas compradas.",
+      "drawRequested": "Solicitação enviada. Aguardando o callback do Pyth…",
+      "feeNotLoaded": "Taxa de Entropy ainda não carregada",
+      "qtyExceedsMax": "A quantidade deve ser ≤ {n} para buyAndDraw",
+      "claimGenericFailure": "falhou",
+      "statsTitle": "Estatísticas",
+      "statusLabel": "Status",
+      "creator": "Criador",
+      "created": "Criada em",
+      "totalQuantity": "Quantidade total",
+      "sold": "Vendidas (retidas)",
+      "remaining": "Restantes",
+      "pendingDraws": "Sorteios pendentes",
+      "prizePool": "Pool de prêmios",
+      "liveRtp": "RTP ao vivo",
+      "awardsTitle": "Prêmios e probabilidade",
+      "probabilityNote": "A probabilidade <b>ao vivo</b> vem da contabilidade de sorteio sem reposição do contrato (<code>awardRemaining</code> ÷ <code>remainingCards</code>). Ela muda após cada sorteio — ganhar um prêmio máximo cedo na verdade <em>aumenta</em> o valor esperado das cartas seguintes se restarem prêmios menores.",
+      "yourInflightDraws": "Seus sorteios em andamento"
+    },
+    "mine": {
+      "pageTitle": "Minhas raspadinhas",
+      "connectWallet": "Conecte sua carteira para ver suas cartas.",
+      "tabCards": "Minhas cartas",
+      "tabTickets": "Meus bilhetes",
+      "loading": "Carregando…",
+      "filterAll": "Todas",
+      "filterWinning": "Só premiadas",
+      "drawN": "Sorteio {n}",
+      "openDetail": "Abrir detalhe",
+      "ticketShort": "bilhete",
+      "noPrize": "Sem prêmio",
+      "cardsCount": "{n, plural, =0 {nenhum tipo} one {# tipo} other {# tipos}}",
+      "cardsEmptyTitle": "Nenhuma carta não raspada.",
+      "cardsEmptyHint": "Compre algumas em <link>Explorar</link>.",
+      "cardsHeld": "Retidas",
+      "cardsTopPrize": "Prêmio máximo",
+      "ticketsCount": "{n, plural, =0 {nenhum bilhete} one {# bilhete} other {# bilhetes}}",
+      "ticketsEmptyAll": "Nenhum bilhete ainda.",
+      "ticketsEmptyWinning": "Nenhum bilhete premiado ainda.",
+      "drawToastSubTitle": "Sortear",
+      "drawFeeNotLoaded": "Taxa de Entropy ainda não carregada",
+      "drawSuccess": "Solicitação enviada. Acompanhe o progresso na aba Sorteios em andamento.",
+      "claimRefundSuccess": "Reembolso enviado",
+      "claimPayoutSubTitle": "Resgatar pagamento",
+      "claimGenericFailure": "falhou",
+      "inflightTitle": "Sorteios em andamento",
+      "payouts": {
+        "title": "Pagamentos pendentes",
+        "notice": "Transferências push do contrato (bônus ganho ou reembolso resgatado) às vezes falham quando o destinatário é uma conta inteligente / multi-assinatura que não consegue receber automaticamente. O contrato registra a dívida aqui para você sacar manualmente. EOAs quase nunca veem algo nesta lista.",
+        "empty": "Nenhum pagamento pendente.",
+        "stablecoin": "Stablecoin"
+      }
+    },
+    "issue": {
+      "stepLabel": "PASSO",
+      "step01Title": "Informações básicas",
+      "step01Subtitle": "Nome da carta, descrição e denominação em stablecoin.",
+      "step02Title": "Faixas de prêmio",
+      "step02Subtitle": "Até 32 faixas premiadas. A contagem de vazias é derivada (quantidade − soma(contagens)).",
+      "step03Title": "Prévia de probabilidade e lucro",
+      "step03Subtitle": "Calculado ao vivo a partir de prêmios × quantidade × preço. Sem chamadas on-chain.",
+      "step04Title": "Design da carta",
+      "step04Subtitle": "Gerado automaticamente a partir dos metadados da carta. Determinístico — as mesmas entradas sempre renderizam a mesma carta.",
+      "step05Title": "Confirmar e emitir",
+      "step05Subtitle": "Revise os custos e envie a transação on-chain.",
+      "labelCardName": "Nome da carta",
+      "labelPayToken": "Token de pagamento",
+      "labelPrice": "Preço por bilhete",
+      "labelQuantity": "Quantidade total",
+      "labelDescription": "Descrição",
+      "labelHue": "Cor da carta",
+      "hueAuto": "Auto",
+      "hintHue": "Escolha uma cor de tema, ou Auto para derivar uma cor única a partir do nome da carta.",
+      "placeholderName": "Estrela da Sorte",
+      "placeholderPrice": "1.00",
+      "placeholderQty": "1000",
+      "placeholderDesc": "Opcional — regras, tema, história.",
+      "hintPricePerCard": "{coin} por carta",
+      "hintTotalCards": "total de cartas a emitir",
+      "coinPickerTitle": "Selecione a moeda de pagamento (apenas stablecoin)",
+      "previewMissing": "Preencha preço, quantidade e ao menos uma faixa de prêmio para ver a prévia.",
+      "designNoteA": "O MVP só suporta arte gerada automaticamente. O SVG da carta é renderizado localmente a partir de <code>name + description + payToken + chainId + tokenId</code>. Nada relacionado a imagem é carregado ou armazenado on-chain.",
+      "designNoteB": "O <code>tokenId</code> real de cada carta é atribuído no momento da emissão, então a prévia aqui usa <code>0</code> como espaço reservado.",
+      "summaryUpfront": "Custo inicial (pool de prêmios)",
+      "summaryUpfrontSub": "O emissor paga isso na tx de emissão",
+      "summaryQuantity": "Quantidade total",
+      "summaryQuantitySub": "Cartas a serem criadas",
+      "summaryTiers": "Faixas de prêmio",
+      "submitCta": "Emitir raspadinha",
+      "toastSubTitle": "Emitir",
+      "toastSuccess": "Carta emitida. Redirecionando…",
+      "errCardNameRequired": "Nome da carta é obrigatório",
+      "errCardNameTooLong": "O nome da carta deve ter ≤ 32 caracteres",
+      "errDescTooLong": "A descrição deve ter ≤ 200 caracteres",
+      "errPriceZero": "O preço deve ser > 0",
+      "errQuantityZero": "A quantidade deve ser > 0",
+      "errPayCoinMissing": "Selecione uma moeda de pagamento (USDT ou USDC)",
+      "warnNoMargin": "Pool de prêmios ≥ receita — sem margem de lucro (permitido, mas incomum)",
+      "contractNotConfigured": "O contrato ScratchCard ainda não está configurado para esta rede.",
+      "switchNetwork": "Mude para uma rede suportada ou aguarde a implantação."
+    },
+    "manage": {
+      "detailFallbackTitle": "Detalhe da carta",
+      "detailLoading": "Carregando…",
+      "detailLoadFailed": "Falha ao carregar a carta",
+      "detailContractNotConfigured": "O contrato ScratchCard ainda não está configurado para esta rede.",
+      "detailInvalidId": "ID de carta inválido.",
+      "detailConnectFirst": "Conecte sua carteira primeiro.",
+      "detailNotFound": "Carta não encontrada",
+      "detailBackToManage": "← Voltar para gerenciar",
+      "detailAllMyCards": "Todas as minhas cartas",
+      "detailStatsTitle": "Estatísticas",
+      "detailMetricStatus": "Status",
+      "detailMetricCreator": "Criador",
+      "detailMetricCreated": "Criada em",
+      "detailMetricPayToken": "Token de pagamento",
+      "detailMetricPrice": "Preço",
+      "detailMetricTotalQuantity": "Quantidade total",
+      "detailMetricSold": "Vendidas (retidas)",
+      "detailMetricDrawn": "Sorteadas",
+      "detailMetricBuyable": "Compráveis",
+      "detailMetricSlotPool": "Pool de slots (lado do sorteio)",
+      "detailMetricPending": "Sorteios pendentes",
+      "detailMetricPrizePool": "Pool de prêmios",
+      "detailAwardsRemaining": "Prêmios restantes",
+      "detailActionsTitle": "Ações",
+      "detailActionPauseSales": "Pausar vendas",
+      "detailActionUnpauseSales": "Retomar vendas",
+      "detailActionStopWithdraw": "Encerrar e sacar",
+      "detailStopBlockedPrefix": "Encerramento bloqueado:",
+      "detailStoppedNote": "Esta carta foi encerrada. O pool de prêmios restante foi devolvido ao criador.",
+      "detailLifecycleNote": "O ciclo de vida é linear: <code>Active → Paused → Stopped</code>. Pausar fecha as vendas, mas mantém as cartas não liquidadas sortáveis. Encerrar é definitivo e só fica disponível quando todas as cartas tiverem sido resgatadas (sem oferta retida, sem sorteios pendentes).",
+      "detailNotCreator": "Você não é o criador desta carta; só o emissor pode pausá-la / encerrá-la.",
+      "detailToastPause": "Pausar",
+      "detailToastUnpause": "Retomar",
+      "detailToastStop": "Encerrar",
+      "detailErrNotCreator": "Só o criador pode executar esta ação",
+      "detailToastSubmitted": "Transação enviada",
+      "detailToastFailed": "falhou",
+      "detailStopBlockerStopped": "Já encerrada",
+      "detailStopBlockerActive": "Pause antes de encerrar",
+      "detailStopBlockerSold": "{n, plural, one {# carta ainda retida — aguarde os compradores sortearem ou reembolsarem} other {# cartas ainda retidas — aguarde os compradores sortearem ou reembolsarem}}",
+      "detailStopBlockerPending": "{n, plural, one {# sorteio pendente em andamento} other {# sorteios pendentes em andamento}}",
+      "pageTitle": "Gerencie suas raspadinhas",
+      "subtitleCount": "{n, plural, =0 {nenhuma carta emitida} one {# carta emitida} other {# cartas emitidas}}",
+      "loading": "Carregando…",
+      "loadFailed": "Falha ao carregar as cartas",
+      "connectWallet": "Conecte sua carteira para ver as cartas que você emitiu.",
+      "contractNotConfigured": "O contrato ScratchCard ainda não está configurado para esta rede.",
+      "emptyTitle": "Você ainda não emitiu nenhuma carta.",
+      "emptyHint": "Vá para <link>Emitir</link> para criar sua primeira carta.",
+      "statPrice": "Preço",
+      "statTotal": "Total",
+      "statSold": "Vendidas (retidas)",
+      "statBuyable": "Compráveis",
+      "statDrawn": "Sorteadas",
+      "statPending": "Pendentes",
+      "statPool": "Pool"
+    },
+    "cardArt": {
+      "untitled": "Sem título",
+      "scratchHere": "RASPE AQUI",
+      "topPrize": "PRÊMIO MÁXIMO",
+      "ariaLabel": "Raspadinha: {name}"
+    }
+  },
+  "Vault": {
+    "overview": {
+      "title": "Visão geral do Vault",
+      "totalAssets": "Total de ativos (GLC)",
+      "totalShares": "Total de cotas (GLSV)",
+      "myShares": "Minhas cotas",
+      "myValue": "Meu valor (GLC)"
+    },
+    "deposit": {
+      "title": "Depositar",
+      "remainingShares": "Cotas restantes para cunhar",
+      "remainingAssets": "GLC restante depositável",
+      "capFull": "O Vault atingiu o limite de 100M de cotas — depósitos só abrem depois que alguém resgatar.",
+      "amountPlaceholder": "Valor em GLC",
+      "max": "Máx.",
+      "overCap": "Excede o GLC restante depositável.",
+      "button": "Depositar",
+      "toastSubject": "Vault",
+      "toastSuccess": "Depósito enviado"
+    },
+    "redeem": {
+      "title": "Resgatar",
+      "myShares": "Minhas cotas",
+      "sharesPlaceholder": "Cotas GLSV",
+      "max": "Máx.",
+      "overShares": "Excede suas cotas.",
+      "youReceive": "Você recebe ≈",
+      "button": "Resgatar",
+      "toastSubject": "Vault",
+      "toastSuccess": "Resgate enviado"
+    },
+    "note": "O lucro de vendas flui para o vault e aumenta o valor de cada cota automaticamente — sem resgate manual. O vault é cunhado cheio com 100M de cotas; depósitos exigem que alguém resgate primeiro."
+  },
+  "Investment": {
+    "deposit": {
+      "title": "Abrir uma posição",
+      "contractPool": "Pool do contrato",
+      "totalPoolRemaining": "Total restante do pool",
+      "amountPlaceholder": "Valor em {coin}",
+      "coinFallback": "Token",
+      "openButton": "Abrir posição",
+      "submitting": "Enviando…",
+      "riskTitle": "Aviso de risco",
+      "risk1": "Sem proteção do principal: seu principal pode ser parcial ou totalmente consumido por pagamentos do pool de prêmios.",
+      "risk2": "A divisão de lucro é de 68%, com lucro líquido limitado a 130% do principal (benefitCap).",
+      "risk3": "Na saída (Resgatar), você só pode reaver o pool restante desta posição (poolRemaining).",
+      "toastSubject": "Investment",
+      "toastSuccess": "Posição aberta"
+    },
+    "gallery": {
+      "title": "Minhas posições",
+      "alive": "Ativa",
+      "frozen": "Congelada",
+      "roi": "ROI",
+      "loading": "Carregando posições…",
+      "connect": "Conecte uma carteira para ver suas posições.",
+      "empty": "Nenhuma posição ainda. Abra uma acima para começar."
+    },
+    "detail": {
+      "back": "← Voltar para posições",
+      "loadingArtwork": "Carregando arte…",
+      "loading": "Carregando…",
+      "positionId": "ID da posição",
+      "status": "Status",
+      "alive": "ATIVA",
+      "frozen": "CONGELADA",
+      "principal": "Principal",
+      "poolRemaining": "Pool restante",
+      "accruedBenefit": "Benefício acumulado",
+      "paidCap": "Pago / Limite",
+      "holdingDays": "Dias de retenção",
+      "roi": "ROI",
+      "claimButton": "Resgatar benefício",
+      "redeemButton": "Resgatar",
+      "toastSubject": "Investment",
+      "toastClaimed": "Benefício resgatado",
+      "toastRedeemed": "Posição resgatada"
+    }
+  },
+  "Channel": {
+    "myChannel": {
+      "title": "Meu canal de vendas",
+      "channelId": "ID do canal",
+      "channelName": "Nome do canal",
+      "pending": "Ganhos pendentes",
+      "accrued": "Total ganho",
+      "withdrawn": "Total sacado",
+      "withdrawButton": "Sacar ganhos",
+      "changeNameLabel": "Alterar nome do canal",
+      "registerLabel": "Registrar um novo canal",
+      "namePlaceholder": "Nome do canal",
+      "changeNameButton": "Alterar nome",
+      "registerButton": "Registrar meu canal",
+      "toastSubject": "Channel",
+      "toastWithdrawn": "Ganhos sacados",
+      "toastNameRequired": "Por favor, insira um nome de canal",
+      "toastRegistered": "Canal registrado",
+      "toastNameUpdated": "Nome do canal atualizado"
+    },
+    "list": {
+      "title": "Lista de canais de vendas",
+      "totalAccrued": "Total acumulado",
+      "totalWithdrawn": "Total sacado",
+      "globalPending": "Pendente global",
+      "channels": "Canais",
+      "colId": "ID",
+      "colName": "Nome",
+      "colAddress": "Endereço",
+      "empty": "Nenhum canal ainda",
+      "prev": "Anterior",
+      "next": "Próximo"
+    }
+  },
+  "Management": {
+    "ownerOnly": {
+      "title": "Somente o proprietário",
+      "message": "Por favor, mude para a conta de administrador para acessar o gerenciamento."
+    },
+    "coinRecover": {
+      "cardTitle": "Recuperação do GreatLotto Coin",
+      "recover": "Recuperar",
+      "noRecover": "Nenhuma recuperação necessária",
+      "surplus": "Excedente recuperável"
+    },
+    "benefitRate": {
+      "title": "Taxa de benefício de venda",
+      "lottoLabel": "GreatLotto PrizePool",
+      "scLabel": "ScratchCard PrizePool",
+      "placeholder": "Nova taxa (‰, ≤ 50)...",
+      "setButton": "Definir taxa"
+    },
+    "nftSvg": {
+      "title": "Renderizadores de SVG de NFT",
+      "scLabel": "ScratchCard NFT",
+      "lottoLabel": "GreatLotto NFT",
+      "positionLabel": "Investment Position",
+      "placeholder": "Novo endereço de SVG...",
+      "changeButton": "Alterar"
+    },
+    "entropy": {
+      "scTitle": "ScratchCard Entropy",
+      "lottoTitle": "GreatLotto Entropy",
+      "provider": "Provider",
+      "gas": "Callback Gas Limit",
+      "timeout": "Entropy Timeout (s)",
+      "providerPlaceholder": "Novo endereço de provider...",
+      "setProvider": "Definir provider",
+      "gasPlaceholder": "Limite de gas do callback ({min}–{max})...",
+      "setGas": "Definir gas",
+      "timeoutPlaceholder": "Tempo limite em segundos ({min}–{max})...",
+      "setTimeout": "Definir tempo limite",
+      "boundError": "Valor fora do intervalo — deve estar entre {min} e {max}."
+    },
+    "vault": {
+      "title": "Recarga do Sales Vault",
+      "totalShares": "Total de cotas",
+      "totalAssets": "Total de ativos",
+      "receiverPlaceholder": "Endereço do destinatário...",
+      "sharesPlaceholder": "Cotas...",
+      "adminMint": "Cunhagem de admin"
+    },
+    "partnerRole": {
+      "title": "Configuração do papel PARTNER",
+      "caveat": "grantRole só aceita endereços de CONTRATO (não EOA). Escolha o contrato alvo para conceder, depois insira o endereço do contrato parceiro.",
+      "accountPlaceholder": "Endereço do contrato parceiro...",
+      "target": "Alvo",
+      "grant": "Conceder papel",
+      "revoke": "Revogar papel"
+    },
+    "testCoin": {
+      "mintTitle": "Cunhar {coin} de teste",
+      "burnTitle": "Queimar {coin} de teste",
+      "toAddressPlaceholder": "Endereço de destino...",
+      "amountPlaceholder": "Valor...",
+      "mint": "Cunhar",
+      "burn": "Queimar",
+      "mintSubject": "cunhagem",
+      "burnSubject": "queima",
+      "invalidInput": "Por favor, insira o valor e o endereço corretos"
     }
   }
 }

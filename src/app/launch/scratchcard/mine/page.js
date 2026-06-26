@@ -25,7 +25,7 @@ import ScratchCardABI from '@/abi/ScratchCard.json';
 import ScratchCardNFTABI from '@/abi/ScratchCardNFT.json';
 import ScratchCardPrizePoolABI from '@/abi/ScratchCardPrizePool.json';
 
-import CardArtwork from '@/launch/scratchcard/components/CardArtwork';
+import CardSvgImage from '@/launch/scratchcard/components/CardSvgImage';
 import CardStatusBadge, { getCardStatus } from '@/launch/scratchcard/components/CardStatusBadge';
 import PendingDrawList from '@/launch/scratchcard/components/PendingDrawList';
 import ScratchOverlay from '@/launch/scratchcard/components/ScratchOverlay';
@@ -231,6 +231,8 @@ function MyCardsTab({ t, accountAddress, config, nft, sc, fee, watcher, entropyP
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState(null);
     const [actionBusy, setActionBusy] = useState(false);
+    // tokenId string -> on-chain SVG data-URI (bulk-fetched alongside overviews)
+    const [svgById, setSvgById] = useState({});
 
     const refresh = useCallback(async () => {
         setLoading(true);
@@ -255,7 +257,23 @@ function MyCardsTab({ t, accountAddress, config, nft, sc, fee, watcher, entropyP
                 ]);
                 return { tokenId, ov, balance: BigInt(bal ?? 0) };
             });
-            setGroups(overviews.filter((g) => g.balance > 0n));
+            const heldGroups = overviews.filter((g) => g.balance > 0n);
+            setGroups(heldGroups);
+            // Bulk-fetch on-chain SVGs for held cards (bounded concurrency); pass
+            // the data-URI down so per-card render doesn't burst tokenURI reads.
+            try {
+                const heldIds = heldGroups.map((g) => g.tokenId);
+                // Per-item resilient: one bad tokenURI degrades only that card.
+                const svgs = await chunkedAll(heldIds, RPC_CONCURRENCY, async (id) => {
+                    try { return await nft.getNftSVG(id); } catch { return null; }
+                });
+                const map = {};
+                heldIds.forEach((id, i) => {
+                    const svg = svgs[i];
+                    if (svg) map[id.toString()] = `data:image/svg+xml;base64,${Buffer.from(svg).toString('base64')}`;
+                });
+                setSvgById(map);
+            } catch { /* artwork non-critical; leave placeholders */ }
         } catch (e) {
             console.error(e);
             setError(e?.shortMessage || e?.message || 'Failed to load cards');
@@ -330,7 +348,7 @@ function MyCardsTab({ t, accountAddress, config, nft, sc, fee, watcher, entropyP
                     const fmt = (u) => formatAmount(BigInt(u ?? 0), decimals);
                     return (
                         <div key={tokenId.toString()} className="rounded-lg border border-border-subtle bg-white/[0.02] flex flex-col">
-                            <div className="p-3 pb-2"><CardArtwork card={card} coinName={coinName} formatAmount={fmt} /></div>
+                            <div className="p-3 pb-2"><CardSvgImage tokenId={tokenId} src={svgById[tokenId.toString()]} /></div>
                             <div className="px-4 pb-3 flex flex-col gap-2">
                                 <div className="flex items-center justify-between gap-2 flex-wrap">
                                     <div className="min-w-0">

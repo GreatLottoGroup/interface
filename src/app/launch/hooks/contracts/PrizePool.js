@@ -38,6 +38,24 @@ export default function usePrizePool() {
     const pendingPayoutOf = async (user) =>
         readContract(config, { address: PrizePoolContractAddress, abi: PrizePoolABI, functionName: 'pendingPayoutOf', args: [user ?? accountAddress] })
 
+    // ============ Admin (DEFAULT_ADMIN_ROLE) ============
+
+    /** Current sell benefit rate (permille, uint16). */
+    const sellBenefitRate = async () =>
+        readContract(config, { address: PrizePoolContractAddress, abi: PrizePoolABI, functionName: 'sellBenefitRate' })
+
+    /** setSellBenefitRate(uint16 rate) — rate is permille (‰), ≤ 50. */
+    const setSellBenefitRate = async (rate) => {
+        const [tx] = await write({
+            account: accountAddress,
+            address: PrizePoolContractAddress,
+            abi: PrizePoolABI,
+            functionName: 'setSellBenefitRate',
+            args: [rate],
+        })
+        return tx
+    }
+
     // ============ Payout fallback ============
 
     const claimPayout = async () => {
@@ -51,19 +69,24 @@ export default function usePrizePool() {
         return [tx, status]
     }
 
-    // ============ Investment (ERC4626, stablecoin only) ============
+    // ============ Investment (position-NFT model) ============
 
-    const investmentDeposit = async (token, amount) => {
+    // Plain path: caller approves PrizePool then deposits. Mints an
+    // InvestmentPosition NFT; returns the deposit tx.
+    const investmentDeposit = async (token, amount, deadline) => {
         const [tx] = await write({
             account: accountAddress,
             address: PrizePoolContractAddress,
             abi: PrizePoolABI,
             functionName: 'investmentDeposit',
-            args: [token, amount, await getDeadline()],
+            args: [token, amount, deadline ?? await getDeadline()],
         })
         return tx
     }
 
+    // NOTE (future): EIP-2612 permit path. Not wired up this phase — the
+    // required path is plain approve + investmentDeposit. Kept for parity with
+    // the contract ABI; deposit() above is the supported entry point.
     const investmentDepositWithSign = async (token, amount) => {
         const deadline = await getDeadline()
         const sign = await permit.getSignMessage(token, getApproveSpender(token), amount, deadline)
@@ -78,16 +101,37 @@ export default function usePrizePool() {
         return tx
     }
 
-    const investmentRedeem = async (token, shares) => {
+    // Claim the accrued benefit on a position (does not close it).
+    const claimBenefit = async (positionId) => {
+        const [tx] = await write({
+            account: accountAddress,
+            address: PrizePoolContractAddress,
+            abi: PrizePoolABI,
+            functionName: 'claimBenefit',
+            args: [positionId],
+        })
+        return tx
+    }
+
+    // Close a position: pull the position's remaining pool, burn the NFT.
+    const investmentRedeem = async (positionId, deadline) => {
         const [tx] = await write({
             account: accountAddress,
             address: PrizePoolContractAddress,
             abi: PrizePoolABI,
             functionName: 'investmentRedeem',
-            args: [shares, token, await getDeadline()],
+            args: [positionId, deadline ?? await getDeadline()],
         })
         return tx
     }
+
+    // Total assets currently held by the contract pool.
+    const getContractPool = async () =>
+        readContract(config, { address: PrizePoolContractAddress, abi: PrizePoolABI, functionName: 'getContractPool' })
+
+    // Total remaining payable across all live positions.
+    const getTotalPoolRemaining = async () =>
+        readContract(config, { address: PrizePoolContractAddress, abi: PrizePoolABI, functionName: 'getTotalPoolRemaining' })
 
     return {
         getNormalPoolBalance,
@@ -95,10 +139,15 @@ export default function usePrizePool() {
         getTotalDebt,
         getDebt,
         pendingPayoutOf,
+        sellBenefitRate,
+        setSellBenefitRate,
         claimPayout,
         investmentDeposit,
         investmentDepositWithSign,
+        claimBenefit,
         investmentRedeem,
+        getContractPool,
+        getTotalPoolRemaining,
 
         error: error || permit.error,
         isLoading: isLoading || permit.isLoading,

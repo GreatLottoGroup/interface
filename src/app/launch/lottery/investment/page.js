@@ -1,57 +1,32 @@
 'use client';
 
-import { useState } from 'react'
+import { useState } from 'react';
+import { useTranslations } from 'next-intl';
 
-import MyInvestmentCoin from './components/myInvestment'
-import BeneficiaryList from '@/launch/dao/components/beneficiaryList'
-import BenefitPool from '@/launch/dao/components/benefitPool'
-import Redeem from './components/redeem'
-import Deposit from './components/deposit'
+import Card from '@/launch/components/card';
+import InvestmentDeposit from './components/deposit';
+import MyInvestment from './components/myInvestment';
 
-import useAddress from '@/launch/hooks/address'
-import useCurrentBlock from '@/launch/hooks/currentBlock'
-import useInvestmentCoin from '@/launch/hooks/contracts/InvestmentCoin'
-import useInvestmentBenefitPool from '@/launch/hooks/contracts/InvestmentBenefitPool'
-
-/**
- * Single-track (stablecoin GLC) investment. The ETH investment vault was dropped
- * from the contracts; only the standard ERC4626 column remains.
- */
-function InvestmentColumn({ currentBlock, setCurrentBlock, poolBalance, setPoolBalance, daoBenefitPoolAddr }) {
-    return (
-        <div className="flex flex-col gap-4">
-            <MyInvestmentCoin currentBlock={currentBlock} />
-            <BenefitPool
-                poolBalance={poolBalance}
-                setPoolBalance={setPoolBalance}
-                useBenefitPool={useInvestmentBenefitPool}
-            />
-            <Deposit setCurrentBlock={setCurrentBlock} />
-            <Redeem setCurrentBlock={setCurrentBlock} />
-            <BeneficiaryList
-                poolBalance={poolBalance}
-                useGovCoin={useInvestmentCoin}
-                finalBenefitAddress={daoBenefitPoolAddr}
-                currentBlock={currentBlock}
-            />
-        </div>
-    );
-}
-
+// Phase F: position-NFT investment management (PC-only, entered from the
+// lottery domain). Open a position (deposit → mint InvestmentPosition NFT) and
+// manage existing positions (claim benefit / redeem).
 export default function Investment() {
-    const { DaoBenefitPoolContractAddress } = useAddress();
-    const { currentBlock, setCurrentBlock } = useCurrentBlock();
-    const [poolBalance, setPoolBalance] = useState(0n);
+    const t = useTranslations('Investment');
+    // Bumped after a deposit so the positions gallery reloads.
+    const [refreshKey, setRefreshKey] = useState(0);
 
     return (
         <div className="py-2 grid grid-cols-1 lg:grid-cols-2 gap-4">
-            <InvestmentColumn
-                currentBlock={currentBlock}
-                setCurrentBlock={setCurrentBlock}
-                poolBalance={poolBalance}
-                setPoolBalance={setPoolBalance}
-                daoBenefitPoolAddr={DaoBenefitPoolContractAddress}
-            />
+            <div className="flex flex-col gap-4">
+                <Card title={t('deposit.title')}>
+                    <InvestmentDeposit onDeposited={() => setRefreshKey((k) => k + 1)} />
+                </Card>
+            </div>
+            <div className="flex flex-col gap-4">
+                <Card title={t('gallery.title')}>
+                    <MyInvestment refreshKey={refreshKey} />
+                </Card>
+            </div>
         </div>
     );
 }

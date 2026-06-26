@@ -24,9 +24,9 @@ const productNav = [
     { title: 'ScratchCard', name: 'scratchcard', href: '/launch/scratchcard/explore' },
 ];
 const sharedNav = [
-    { title: 'Balance',     name: 'balance',     href: '/launch/balance' },
-    { title: 'DAO',         name: 'dao',         href: '/launch/dao' },
-    { title: 'Channel',     name: 'channel',     href: '/launch/channel' },
+    { title: 'Mine',     name: 'mine',     href: '/launch/mine' },
+    { title: 'Vault',    name: 'vault',    href: '/launch/vault' },
+    { title: 'Channel',  name: 'channel',  href: '/launch/channel' },
 ];
 const ownerNav = { title: 'Management', name: 'management', href: '/launch/management' };
 

@@ -44,7 +44,29 @@ export default function useScratchCardPrizePool() {
             args: [tokenId],
         })
 
+    /** Current sell benefit rate (permille, uint16). */
+    const sellBenefitRate = async () =>
+        readContract(config, {
+            address: poolAddress,
+            abi: ScratchCardPrizePoolABI,
+            functionName: 'sellBenefitRate',
+        })
+
     // ============ Writes ============
+
+    // ============ Admin (DEFAULT_ADMIN_ROLE) ============
+
+    /** setSellBenefitRate(uint16 rate) — rate is permille (‰), ≤ 50. */
+    const setSellBenefitRate = async (rate) => {
+        const [tx] = await write({
+            account: accountAddress,
+            address: poolAddress,
+            abi: ScratchCardPrizePoolABI,
+            functionName: 'setSellBenefitRate',
+            args: [rate],
+        })
+        return tx
+    }
 
     /** Withdraw all soft-pay fallback payouts owed to the caller (no params, no isEth). */
     const claimPayout = async () => {
@@ -62,6 +84,8 @@ export default function useScratchCardPrizePool() {
         poolAddress,
         pendingPayoutOf,
         getPrizePool,
+        sellBenefitRate,
+        setSellBenefitRate,
         claimPayout,
         error,
         isLoading,

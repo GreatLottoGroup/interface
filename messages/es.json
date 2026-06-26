@@ -1,24 +1,596 @@
 {
   "Setting": {
     "global-settings": "Ajustes globales",
-    "select-language": "Seleccione el idioma",
-    "language": "Idioma",
-    "dark-mode": "Modo oscuro"
+    "select-language": "Seleccione el idioma"
   },
   "Home": {},
   "App": {},
-  "ScratchCard": {
-    "drawProgress": {
-      "recoverable": {
-        "title": "Acción necesaria",
-        "body": "El sorteo está bloqueado (tiempo agotado o callback fallido). Prueba primero la revelación manual (solo gas); si falla, vuelve a sortear (nueva tarifa)."
+  "Landing": {
+    "nav": {
+      "games": "Juegos",
+      "how": "Cómo funciona",
+      "tokenomics": "Tokenómica",
+      "channels": "Canales",
+      "stats": "Estadísticas"
+    },
+    "header": {
+      "launchApp": "Abrir la app"
+    },
+    "hero": {
+      "badge": "PROTOCOLO GREATLOTTO · YA DISPONIBLE",
+      "titleA": "Dos juegos.",
+      "titleB": "Un protocolo on-chain.",
+      "subtitle": "Lotería y rascas sin necesidad de confianza. Cada sorteo es verificable, cada premio se liquida de forma automática: sin casa, sin custodio, solo código, matemáticas y Ethereum.",
+      "ctaLottery": "Probar la Lotería",
+      "ctaScratch": "Probar la ScratchCard",
+      "deployedOn": "Desplegado en",
+      "stats": {
+        "livePool": "Bote en vivo",
+        "issuesDrawn": "Emisiones sorteadas",
+        "ticketsSold": "Boletos vendidos",
+        "investors": "Inversores"
+      },
+      "chains": {
+        "ethereum": "Ethereum",
+        "base": "Base",
+        "arbitrum": "Arbitrum"
       }
     },
+    "games": {
+      "eyebrow": "Dos formas de jugar",
+      "title": "Elige números o rasca para ganar",
+      "lead": "Dos juegos distintos que comparten un único protocolo de confianza minimizada. Los mismos pagos on-chain, el mismo pool de inversores, la misma DAO: distintas formas de jugar y ganar.",
+      "lottery": {
+        "eyebrow": "LOTERÍA",
+        "title": "Elige 5+2. Sorteos guiados por bloques.",
+        "desc": "Elige 5 rojos (1–35) y 2 azules (1–12). El sorteo se siembra con un blockhash futuro comprometido por adelantado: determinista, público e infalsificable.",
+        "bullet1": "Ciclos de múltiples emisiones, programados por altura de bloque",
+        "bullet2": "Pagos con permit (USDT / USDC / DAI / WETH / GLC)",
+        "bullet3": "Premios liquidados automáticamente; los inversores comparten los botes no reclamados",
+        "cta": "Ver emisiones abiertas"
+      },
+      "scratch": {
+        "eyebrow": "SCRATCHCARD",
+        "title": "Emite tu tarjeta. Rasca para revelar.",
+        "desc": "Cualquiera puede emitir una tarjeta con niveles de premio personalizados. Los compradores rascan y revelan el resultado on-chain, con aleatoriedad de Pyth Entropy V2.",
+        "bullet1": "Emisión sin permisos con niveles de premio personalizados (≤32 niveles)",
+        "bullet2": "Aleatoriedad de Pyth Entropy V2 en Base + Arbitrum",
+        "bullet3": "Sorteo asíncrono con vías de reembolso por tiempo agotado / fallo",
+        "cta": "Ver tarjetas"
+      },
+      "trust": {
+        "eyebrow": "Por qué on-chain",
+        "title": "Sin necesidad de confianza por diseño, no por promesa",
+        "lead": "Ambos juegos se ejecutan de principio a fin en contratos inteligentes de Ethereum. Cualquiera puede verificar. Nadie puede manipular.",
+        "verifiable": {
+          "title": "Aleatoriedad verificable",
+          "desc": "Los sorteos de lotería usan compromisos de bloques futuros. Las ScratchCards usan Pyth Entropy V2 con un proceso en dos fases: request → callback. Ambos son deterministas e infalsificables.",
+          "link": "Ver la lógica de aleatoriedad"
+        },
+        "noncustodial": {
+          "title": "Pools sin custodia",
+          "desc": "Los ingresos por boletos y tarjetas fluyen directamente a los contratos <code>PrizePool</code> / <code>GuaranteePool</code>. Los fondos se liberan solo por código: nunca los guardamos nosotros.",
+          "link": "Ver PrizePool"
+        },
+        "open": {
+          "title": "Contratos abiertos",
+          "desc": "Código fuente verificado en Etherscan / Basescan / Arbiscan. Auditado. Forkeable. El protocolo pertenece a quienes lo poseen y juegan con él.",
+          "link": "Leer los contratos"
+        }
+      }
+    },
+    "how": {
+      "eyebrow": "Cómo funciona",
+      "title": "De un toque a un pago: todo on-chain",
+      "lead": "El mismo flujo de cuatro pasos para ambos juegos. La cadena hace las cuentas; tú miras el resultado.",
+      "step": "PASO",
+      "step1": {
+        "title": "Elige tu jugada",
+        "desc": "Elige números de lotería (5+2), o explora y compra una rasca con niveles de premio personalizados."
+      },
+      "step2": {
+        "title": "Compromiso on-chain",
+        "desc": "Una transacción con USDT, USDC, DAI, WETH o GLC. Permit EIP-2612 cuando esté disponible: sin doble aprobación."
+      },
+      "step3": {
+        "title": "Sorteo demostrable",
+        "desc": "Lotería: semilla determinista de blockhash futuro. ScratchCard: callback de Pyth Entropy V2. Ambos verificables on-chain."
+      },
+      "step4": {
+        "title": "Liquidación automática",
+        "desc": "Los ganadores reclaman con un solo clic. Los titulares de Investment y DAO comparten una parte de forma automática. Los canales ganan comisiones de referido."
+      }
+    },
+    "tokenomics": {
+      "eyebrow": "Tokenómica",
+      "title": "Tres tokens, una economía",
+      "lead": "Jugadores, inversores y gobernantes reciben cada uno un token alineado a su rol, y cada uno captura una porción distinta del protocolo.",
+      "labels": {
+        "supply": "Suministro",
+        "decimals": "Decimales",
+        "tvl": "TVL del pool",
+        "holders": "Titulares",
+        "voters": "Votantes",
+        "proposals": "Propuestas"
+      },
+      "glc": {
+        "symbol": "GLC · ERC-20",
+        "title": "Great Coin",
+        "desc": "Paga boletos y rascas. Recibe premios. El token de liquidación nativo del protocolo, totalmente on-chain."
+      },
+      "inv": {
+        "symbol": "INV · ERC-20",
+        "title": "Investment Coin",
+        "desc": "Aporta a los pools de premios del protocolo, tanto de lotería como de rascas. Comparte premios no reclamados y rendimientos. Componible con el ecosistema DeFi más amplio."
+      },
+      "dao": {
+        "symbol": "DAO · ERC-20",
+        "title": "DAO Coin",
+        "desc": "Gobierna los parámetros de ambos juegos. Gana dividendos del benefit-pool de cada emisión y de cada tarjeta. Un token, un voto, totalmente on-chain."
+      }
+    },
+    "channels": {
+      "eyebrow": "Canales de venta",
+      "title": "Vende boletos y tarjetas, gana on-chain",
+      "lead": "Cualquiera puede convertirse en canal —una comunidad, una dApp, un bot de Telegram— y ganar una comisión por cada boleto de lotería o rasca vendido a través suyo. Sin papeleo. Una sola llamada al contrato.",
+      "cta": "Conviértete en canal",
+      "codeLabel": "SalesChannel.sol · register"
+    },
+    "stats": {
+      "eyebrow": "Estadísticas del protocolo en vivo",
+      "title": "Números, on-chain, ahora mismo",
+      "lead": "Todos los valores se transmiten desde el contrato. Sin backend.",
+      "totalDistributed": "Total distribuido",
+      "issuesDrawn": "Emisiones sorteadas",
+      "uniqueWinners": "Ganadores únicos",
+      "activeInvestors": "Inversores activos"
+    },
+    "footerCta": {
+      "title": "¿Listo para jugar on-chain?",
+      "subtitle": "Conecta una wallet. Elige tus números, o rasca una tarjeta. La cadena se encarga del resto.",
+      "lottery": "Probar la Lotería",
+      "scratch": "Probar la ScratchCard",
+      "whitepaper": "Whitepaper"
+    }
+  },
+  "ScratchCard": {
     "common": {
+      "all": "Todas",
+      "active": "Activa",
+      "paused": "Pausada",
+      "stopped": "Detenida",
+      "winner": "Ganadora",
+      "empty": "Vacía",
+      "revealPrize": "Revelar premio",
+      "reveal": "Revelar",
+      "claim": "Reclamar",
+      "dismiss": "Descartar",
       "manualReveal": "Revelación manual (solo gas)",
       "reDraw": "Volver a sortear (nueva tarifa)",
       "confirmReveal": "¿Ya intentaste la revelación manual? Volver a sortear abandona la solicitud actual y cobra una nueva tarifa de entropía.",
       "cancel": "Cancelar"
+    },
+    "drawState": {},
+    "drawProgress": {
+      "seq": "seq",
+      "card": "tarjeta",
+      "qty": "qty",
+      "bonus": "Bonificación:",
+      "requestTx": "tx de solicitud",
+      "pending": {},
+      "drawn": {},
+      "failedClaimable": {},
+      "timedOutClaimable": {},
+      "timedOutClaimed": {},
+      "failedClaimed": {},
+      "unknown": {},
+      "recoverable": {}
+    },
+    "explore": {
+      "pageTitle": "Explorar ScratchCards",
+      "subtitleCount": "{shown} de {total}",
+      "contractNotConfigured": "El contrato de ScratchCard aún no está configurado para esta cadena.",
+      "filterAllCoins": "Todas las monedas",
+      "sortNewest": "Más recientes",
+      "sortPriceAsc": "Precio ↑",
+      "sortPriceDesc": "Precio ↓",
+      "sortTopPrize": "Premio mayor",
+      "sortWinRate": "Tasa de aciertos global",
+      "viewGrid": "Cuadrícula",
+      "viewList": "Lista",
+      "loading": "Cargando…",
+      "noMatch": "Ninguna tarjeta coincide con el filtro actual.",
+      "emptyTitle": "Aún no se ha emitido ninguna rasca en esta cadena.",
+      "emptyHint": "Sé el primero: ve a <link>Emitir</link>.",
+      "headerCard": "Tarjeta",
+      "headerPrice": "Precio",
+      "headerTopPrize": "Premio mayor",
+      "headerRemaining": "Restantes",
+      "headerWinRate": "Tasa de aciertos",
+      "headerStatus": "Estado",
+      "tableOpen": "Abrir",
+      "cardFallback": "Tarjeta #{tokenId}",
+      "statPrice": "Precio",
+      "statTopPrize": "Premio mayor",
+      "statRemaining": "Restantes",
+      "statWinRate": "Tasa de aciertos",
+      "statPool": "Pool"
+    },
+    "card": {
+      "pageTitleFallback": "Detalle de la tarjeta",
+      "loading": "Cargando…",
+      "browseAllCards": "Ver todas las tarjetas",
+      "backToExplore": "← Volver a explorar",
+      "cardNotFound": "Tarjeta no encontrada",
+      "failedToLoad": "No se pudo cargar la tarjeta",
+      "invalidId": "ID de tarjeta no válido.",
+      "contractNotConfigured": "El contrato de ScratchCard aún no está configurado para esta cadena.",
+      "buyTitle": "Comprar",
+      "notForSale": "Esta tarjeta está {status}. Las nuevas compras están deshabilitadas.",
+      "youHold": "Tienes {n, plural, one {<b>#</b> tarjeta sin rascar} other {<b>#</b> tarjetas sin rascar}} de este tipo.",
+      "openInMine": "Abrir en Mis tarjetas →",
+      "quantity": "Cantidad",
+      "maxPerBuyAndDraw": "máx. {n} por Comprar y sortear",
+      "metricPayToken": "Token de pago",
+      "metricUnitPrice": "Precio unitario",
+      "metricTotal": "Total",
+      "metricAllowance": "Asignación (allowance)",
+      "metricBalance": "Saldo",
+      "buyAndDrawCta": "Comprar y sortear",
+      "buyOnlyCta": "Solo comprar · sortear después",
+      "drawHeldCta": "{n, plural, one {Sortear # tarjeta en posesión} other {Sortear # tarjetas en posesión}}",
+      "buyDisabledConnect": "Conecta tu wallet",
+      "buyDisabledNotActive": "La tarjeta no está en venta actualmente",
+      "buyDisabledLowRemaining": "Solo quedan {n} tarjeta(s)",
+      "loadingPayToken": "Cargando token de pago…",
+      "buyToastSubTitle": "Comprar",
+      "buyAndDrawToastSubTitle": "Comprar y sortear",
+      "drawToastSubTitle": "Sortear",
+      "buySuccess": "Tarjetas compradas.",
+      "drawRequested": "Solicitud enviada. Esperando el callback de Pyth…",
+      "feeNotLoaded": "La tarifa de Entropy aún no se ha cargado",
+      "qtyExceedsMax": "La cantidad debe ser ≤ {n} para buyAndDraw",
+      "claimGenericFailure": "falló",
+      "statsTitle": "Estadísticas",
+      "statusLabel": "Estado",
+      "creator": "Creador",
+      "created": "Creada",
+      "totalQuantity": "Cantidad total",
+      "sold": "Vendidas (en posesión)",
+      "remaining": "Restantes",
+      "pendingDraws": "Sorteos pendientes",
+      "prizePool": "Pool de premios",
+      "liveRtp": "RTP en vivo",
+      "awardsTitle": "Premios y probabilidad",
+      "probabilityNote": "La probabilidad <b>en vivo</b> proviene de la contabilidad de sorteo sin reposición del contrato (<code>awardRemaining</code> ÷ <code>remainingCards</code>). Cambia tras cada sorteo: ganar un premio mayor pronto en realidad <em>aumenta</em> el valor esperado de las tarjetas posteriores si quedan premios menores.",
+      "yourInflightDraws": "Tus sorteos en curso"
+    },
+    "mine": {
+      "pageTitle": "Mis ScratchCards",
+      "connectWallet": "Conecta tu wallet para ver tus tarjetas.",
+      "tabCards": "Mis tarjetas",
+      "tabTickets": "Mis boletos",
+      "loading": "Cargando…",
+      "filterAll": "Todas",
+      "filterWinning": "Solo ganadoras",
+      "drawN": "Sorteo {n}",
+      "openDetail": "Abrir detalle",
+      "ticketShort": "boleto",
+      "noPrize": "Sin premio",
+      "cardsCount": "{n, plural, =0 {ningún tipo} one {# tipo} other {# tipos}}",
+      "cardsEmptyTitle": "No hay tarjetas sin rascar.",
+      "cardsEmptyHint": "Compra algunas en <link>Explorar</link>.",
+      "cardsHeld": "En posesión",
+      "cardsTopPrize": "Premio mayor",
+      "ticketsCount": "{n, plural, =0 {ningún boleto} one {# boleto} other {# boletos}}",
+      "ticketsEmptyAll": "Aún no hay boletos.",
+      "ticketsEmptyWinning": "Aún no hay boletos ganadores.",
+      "drawToastSubTitle": "Sortear",
+      "drawFeeNotLoaded": "La tarifa de Entropy aún no se ha cargado",
+      "drawSuccess": "Solicitud enviada. Sigue el progreso en la pestaña Sorteos en curso.",
+      "claimRefundSuccess": "Reembolso enviado",
+      "claimPayoutSubTitle": "Reclamar pago",
+      "claimGenericFailure": "falló",
+      "inflightTitle": "Sorteos en curso",
+      "payouts": {
+        "title": "Pagos pendientes",
+        "notice": "Las transferencias push del contrato (bonificación ganada o reembolso reclamado) a veces fallan cuando el destinatario es una smart-account / multifirma que no puede recibir de forma automática. El contrato registra aquí la deuda para que la retires manualmente. Las EOA casi nunca ven nada en esta lista.",
+        "empty": "No hay pagos pendientes.",
+        "stablecoin": "Stablecoin"
+      }
+    },
+    "issue": {
+      "stepLabel": "PASO",
+      "step01Title": "Información básica",
+      "step01Subtitle": "Nombre de la tarjeta, descripción y denominación en stablecoin.",
+      "step02Title": "Niveles de premio",
+      "step02Subtitle": "Hasta 32 niveles ganadores. La cantidad vacía se deriva (cantidad − suma(conteos)).",
+      "step03Title": "Vista previa de probabilidad y ganancia",
+      "step03Subtitle": "Calculado en vivo a partir de premios × cantidad × precio. Sin llamadas on-chain.",
+      "step04Title": "Diseño de la tarjeta",
+      "step04Subtitle": "Generado automáticamente a partir de los metadatos de la tarjeta. Determinista: las mismas entradas siempre renderizan la misma tarjeta.",
+      "step05Title": "Confirmar y emitir",
+      "step05Subtitle": "Revisa los costes y envía la transacción on-chain.",
+      "labelCardName": "Nombre de la tarjeta",
+      "labelPayToken": "Token de pago",
+      "labelPrice": "Precio por boleto",
+      "labelQuantity": "Cantidad total",
+      "labelDescription": "Descripción",
+      "labelHue": "Color de la tarjeta",
+      "hueAuto": "Auto",
+      "hintHue": "Elige un color de tema, o Auto para derivar un color único del nombre de la tarjeta.",
+      "placeholderName": "Estrella de la suerte",
+      "placeholderPrice": "1.00",
+      "placeholderQty": "1000",
+      "placeholderDesc": "Opcional: reglas, tema, historia.",
+      "hintPricePerCard": "{coin} por tarjeta",
+      "hintTotalCards": "total de tarjetas a emitir",
+      "coinPickerTitle": "Selecciona la moneda de pago (solo stablecoin)",
+      "previewMissing": "Completa el precio, la cantidad y al menos un nivel de premio para ver la vista previa.",
+      "designNoteA": "El MVP solo admite obra generada automáticamente. El SVG de la tarjeta se renderiza localmente a partir de <code>name + description + payToken + chainId + tokenId</code>. No se sube ni se almacena nada relacionado con imágenes on-chain.",
+      "designNoteB": "El <code>tokenId</code> real de cada tarjeta se asigna en el momento de la emisión, por lo que la vista previa aquí usa <code>0</code> como marcador de posición.",
+      "summaryUpfront": "Coste inicial (pool de premios)",
+      "summaryUpfrontSub": "El emisor paga esto en la tx de emisión",
+      "summaryQuantity": "Cantidad total",
+      "summaryQuantitySub": "Tarjetas a crear",
+      "summaryTiers": "Niveles de premio",
+      "submitCta": "Emitir ScratchCard",
+      "toastSubTitle": "Emitir",
+      "toastSuccess": "Tarjeta emitida. Redirigiendo…",
+      "errCardNameRequired": "Se requiere el nombre de la tarjeta",
+      "errCardNameTooLong": "El nombre de la tarjeta debe tener ≤ 32 caracteres",
+      "errDescTooLong": "La descripción debe tener ≤ 200 caracteres",
+      "errPriceZero": "El precio debe ser > 0",
+      "errQuantityZero": "La cantidad debe ser > 0",
+      "errPayCoinMissing": "Selecciona una moneda de pago (USDT o USDC)",
+      "warnNoMargin": "Pool de premios ≥ ingresos: sin margen de ganancia (permitido pero inusual)",
+      "contractNotConfigured": "El contrato de ScratchCard aún no está configurado para esta cadena.",
+      "switchNetwork": "Cambia a una red compatible o espera el despliegue."
+    },
+    "manage": {
+      "detailFallbackTitle": "Detalle de la tarjeta",
+      "detailLoading": "Cargando…",
+      "detailLoadFailed": "No se pudo cargar la tarjeta",
+      "detailContractNotConfigured": "El contrato de ScratchCard aún no está configurado para esta cadena.",
+      "detailInvalidId": "ID de tarjeta no válido.",
+      "detailConnectFirst": "Conecta primero tu wallet.",
+      "detailNotFound": "Tarjeta no encontrada",
+      "detailBackToManage": "← Volver a gestionar",
+      "detailAllMyCards": "Todas mis tarjetas",
+      "detailStatsTitle": "Estadísticas",
+      "detailMetricStatus": "Estado",
+      "detailMetricCreator": "Creador",
+      "detailMetricCreated": "Creada",
+      "detailMetricPayToken": "Token de pago",
+      "detailMetricPrice": "Precio",
+      "detailMetricTotalQuantity": "Cantidad total",
+      "detailMetricSold": "Vendidas (en posesión)",
+      "detailMetricDrawn": "Sorteadas",
+      "detailMetricBuyable": "Comprables",
+      "detailMetricSlotPool": "Pool de ranuras (lado sorteo)",
+      "detailMetricPending": "Sorteos pendientes",
+      "detailMetricPrizePool": "Pool de premios",
+      "detailAwardsRemaining": "Premios restantes",
+      "detailActionsTitle": "Acciones",
+      "detailActionPauseSales": "Pausar ventas",
+      "detailActionUnpauseSales": "Reanudar ventas",
+      "detailActionStopWithdraw": "Detener y retirar",
+      "detailStopBlockedPrefix": "Detención bloqueada:",
+      "detailStoppedNote": "Esta tarjeta ha sido detenida. El pool de premios restante se devolvió al creador.",
+      "detailLifecycleNote": "El ciclo de vida es lineal: <code>Active → Paused → Stopped</code>. Pausar cierra las ventas pero mantiene sorteables las tarjetas sin liquidar. Detener es definitivo y solo está disponible una vez que se han canjeado todas las tarjetas (sin suministro en posesión, sin sorteos pendientes).",
+      "detailNotCreator": "No eres el creador de esta tarjeta; solo el emisor puede pausarla / detenerla.",
+      "detailToastPause": "Pausar",
+      "detailToastUnpause": "Reanudar",
+      "detailToastStop": "Detener",
+      "detailErrNotCreator": "Solo el creador puede realizar esta acción",
+      "detailToastSubmitted": "Transacción enviada",
+      "detailToastFailed": "falló",
+      "detailStopBlockerStopped": "Ya detenida",
+      "detailStopBlockerActive": "Pausa primero antes de detener",
+      "detailStopBlockerSold": "{n, plural, one {# tarjeta aún en posesión — espera a que los compradores sorteen o reembolsen} other {# tarjetas aún en posesión — espera a que los compradores sorteen o reembolsen}}",
+      "detailStopBlockerPending": "{n, plural, one {# sorteo pendiente en curso} other {# sorteos pendientes en curso}}",
+      "pageTitle": "Gestiona tus ScratchCards",
+      "subtitleCount": "{n, plural, =0 {ninguna tarjeta emitida} one {# tarjeta emitida} other {# tarjetas emitidas}}",
+      "loading": "Cargando…",
+      "loadFailed": "No se pudieron cargar las tarjetas",
+      "connectWallet": "Conecta tu wallet para ver las tarjetas que has emitido.",
+      "contractNotConfigured": "El contrato de ScratchCard aún no está configurado para esta cadena.",
+      "emptyTitle": "Aún no has emitido ninguna tarjeta.",
+      "emptyHint": "Ve a <link>Emitir</link> para crear tu primera tarjeta.",
+      "statPrice": "Precio",
+      "statTotal": "Total",
+      "statSold": "Vendidas (en posesión)",
+      "statBuyable": "Comprables",
+      "statDrawn": "Sorteadas",
+      "statPending": "Pendientes",
+      "statPool": "Pool"
+    },
+    "cardArt": {
+      "untitled": "Sin título",
+      "scratchHere": "RASCA AQUÍ",
+      "topPrize": "PREMIO MAYOR",
+      "ariaLabel": "Rasca: {name}"
+    }
+  },
+  "Vault": {
+    "overview": {
+      "title": "Resumen del Vault",
+      "totalAssets": "Activos totales (GLC)",
+      "totalShares": "Participaciones totales (GLSV)",
+      "myShares": "Mis participaciones",
+      "myValue": "Mi valor (GLC)"
+    },
+    "deposit": {
+      "title": "Depositar",
+      "remainingShares": "Participaciones acuñables restantes",
+      "remainingAssets": "GLC depositable restante",
+      "capFull": "El Vault está en el tope de 100M de participaciones: los depósitos se abren solo después de que alguien canjee.",
+      "amountPlaceholder": "Cantidad de GLC",
+      "max": "Máx.",
+      "overCap": "Supera el GLC depositable restante.",
+      "button": "Depositar",
+      "toastSubject": "Vault",
+      "toastSuccess": "Depósito enviado"
+    },
+    "redeem": {
+      "title": "Canjear",
+      "myShares": "Mis participaciones",
+      "sharesPlaceholder": "Participaciones GLSV",
+      "max": "Máx.",
+      "overShares": "Supera tus participaciones.",
+      "youReceive": "Recibes ≈",
+      "button": "Canjear",
+      "toastSubject": "Vault",
+      "toastSuccess": "Canje enviado"
+    },
+    "note": "Las ganancias de ventas fluyen al vault y aumentan automáticamente el valor de cada participación, sin reclamación manual. El Vault se acuña completo con 100M de participaciones; los depósitos requieren que alguien canjee primero."
+  },
+  "Investment": {
+    "deposit": {
+      "title": "Abrir una posición",
+      "contractPool": "Pool del contrato",
+      "totalPoolRemaining": "Pool total restante",
+      "amountPlaceholder": "Cantidad de {coin}",
+      "coinFallback": "Token",
+      "openButton": "Abrir posición",
+      "submitting": "Enviando…",
+      "riskTitle": "Aviso de riesgo",
+      "risk1": "Sin protección del principal: tu principal puede ser consumido parcial o totalmente por los pagos del pool de premios.",
+      "risk2": "El reparto de ganancias es del 68%, con la ganancia neta limitada al 130% del principal (benefitCap).",
+      "risk3": "Al salir (Canjear) solo puedes recuperar el pool restante de esta posición (poolRemaining).",
+      "toastSubject": "Investment",
+      "toastSuccess": "Posición abierta"
+    },
+    "gallery": {
+      "title": "Mis posiciones",
+      "alive": "Activa",
+      "frozen": "Congelada",
+      "roi": "ROI",
+      "loading": "Cargando posiciones…",
+      "connect": "Conecta una wallet para ver tus posiciones.",
+      "empty": "Aún no hay posiciones. Abre una arriba para empezar."
+    },
+    "detail": {
+      "back": "← Volver a las posiciones",
+      "loadingArtwork": "Cargando obra…",
+      "loading": "Cargando…",
+      "positionId": "ID de posición",
+      "status": "Estado",
+      "alive": "ACTIVA",
+      "frozen": "CONGELADA",
+      "principal": "Principal",
+      "poolRemaining": "Pool restante",
+      "accruedBenefit": "Beneficio acumulado",
+      "paidCap": "Pagado / Tope",
+      "holdingDays": "Días en posesión",
+      "roi": "ROI",
+      "claimButton": "Reclamar beneficio",
+      "redeemButton": "Canjear",
+      "toastSubject": "Investment",
+      "toastClaimed": "Beneficio reclamado",
+      "toastRedeemed": "Posición canjeada"
+    }
+  },
+  "Channel": {
+    "myChannel": {
+      "title": "Mi canal de ventas",
+      "channelId": "ID del canal",
+      "channelName": "Nombre del canal",
+      "pending": "Ganancias pendientes",
+      "accrued": "Total ganado",
+      "withdrawn": "Total retirado",
+      "withdrawButton": "Retirar ganancias",
+      "changeNameLabel": "Cambiar el nombre del canal",
+      "registerLabel": "Registrar un nuevo canal",
+      "namePlaceholder": "Nombre del canal",
+      "changeNameButton": "Cambiar nombre",
+      "registerButton": "Registrar mi canal",
+      "toastSubject": "Channel",
+      "toastWithdrawn": "Ganancias retiradas",
+      "toastNameRequired": "Por favor, introduce un nombre de canal",
+      "toastRegistered": "Canal registrado",
+      "toastNameUpdated": "Nombre del canal actualizado"
+    },
+    "list": {
+      "title": "Lista de canales de ventas",
+      "totalAccrued": "Total acumulado",
+      "totalWithdrawn": "Total retirado",
+      "globalPending": "Pendiente global",
+      "channels": "Canales",
+      "colId": "Id",
+      "colName": "Nombre",
+      "colAddress": "Dirección",
+      "empty": "Aún no hay canales",
+      "prev": "Anterior",
+      "next": "Siguiente"
+    }
+  },
+  "Management": {
+    "ownerOnly": {
+      "title": "Solo el propietario",
+      "message": "Por favor, cambia a la cuenta de administrador para acceder a la gestión."
+    },
+    "coinRecover": {
+      "cardTitle": "Recuperación de GreatLotto Coin",
+      "recover": "Recuperar",
+      "noRecover": "No se necesita recuperación",
+      "surplus": "Excedente recuperable"
+    },
+    "benefitRate": {
+      "title": "Tasa de beneficio por venta",
+      "lottoLabel": "GreatLotto PrizePool",
+      "scLabel": "ScratchCard PrizePool",
+      "placeholder": "Nueva tasa (‰, ≤ 50)...",
+      "setButton": "Fijar tasa"
+    },
+    "nftSvg": {
+      "title": "Renderizadores de SVG de NFT",
+      "scLabel": "ScratchCard NFT",
+      "lottoLabel": "GreatLotto NFT",
+      "positionLabel": "Investment Position",
+      "placeholder": "Nueva dirección de SVG...",
+      "changeButton": "Cambiar"
+    },
+    "entropy": {
+      "scTitle": "ScratchCard Entropy",
+      "lottoTitle": "GreatLotto Entropy",
+      "provider": "Provider",
+      "gas": "Callback Gas Limit",
+      "timeout": "Entropy Timeout (s)",
+      "providerPlaceholder": "Nueva dirección de provider...",
+      "setProvider": "Fijar provider",
+      "gasPlaceholder": "Límite de gas de callback ({min}–{max})...",
+      "setGas": "Fijar gas",
+      "timeoutPlaceholder": "Tiempo de espera en segundos ({min}–{max})...",
+      "setTimeout": "Fijar tiempo de espera",
+      "boundError": "Valor fuera de rango: debe estar entre {min} y {max}."
+    },
+    "vault": {
+      "title": "Recarga del Sales Vault",
+      "totalShares": "Participaciones totales",
+      "totalAssets": "Activos totales",
+      "receiverPlaceholder": "Dirección del receptor...",
+      "sharesPlaceholder": "Participaciones...",
+      "adminMint": "Acuñación de admin"
+    },
+    "partnerRole": {
+      "title": "Asignación del rol PARTNER",
+      "caveat": "grantRole solo acepta direcciones de CONTRATO (no EOA). Elige el contrato objetivo sobre el que conceder, luego introduce la dirección del contrato partner.",
+      "accountPlaceholder": "Dirección del contrato partner...",
+      "target": "Objetivo",
+      "grant": "Conceder rol",
+      "revoke": "Revocar rol"
+    },
+    "testCoin": {
+      "mintTitle": "Acuñar {coin} de prueba",
+      "burnTitle": "Quemar {coin} de prueba",
+      "toAddressPlaceholder": "Dirección de destino...",
+      "amountPlaceholder": "Cantidad...",
+      "mint": "Acuñar",
+      "burn": "Quemar",
+      "mintSubject": "acuñar",
+      "burnSubject": "quemar",
+      "invalidInput": "Por favor, introduce el valor y la dirección correctos"
     }
   }
 }

@@ -29,7 +29,7 @@ import { persistPendingFromReceipt } from '@/launch/lib/drawReceipt';
 import ScratchCardABI from '@/abi/ScratchCard.json';
 import ScratchCardNFTABI from '@/abi/ScratchCardNFT.json';
 
-import CardArtwork from '@/launch/scratchcard/components/CardArtwork';
+import CardSvgImage from '@/launch/scratchcard/components/CardSvgImage';
 import CardStatusBadge, { getCardStatus } from '@/launch/scratchcard/components/CardStatusBadge';
 import ProbabilityTable from '@/launch/scratchcard/components/ProbabilityTable';
 import EntropyFeeHint from '@/launch/scratchcard/components/EntropyFeeHint';
@@ -455,7 +455,7 @@ function ScratchCardDetail() {
 
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
                 <Card title={card.name || t('explore.cardFallback', { tokenId })} subTitle={`#${tokenId.toString()}`}>
-                    <CardArtwork card={card} coinName={coinName} formatAmount={fmtWhole} />
+                    <CardSvgImage tokenId={card.tokenId ?? tokenId} />
                     {card.description && (
                         <p className="text-sm text-fg-secondary mt-3">{card.description}</p>
                     )}

@@ -135,6 +135,48 @@ export default function useScratchCard() {
             functionName: 'entropyTimeout',
         })
 
+    const entropyProvider = async () =>
+        readContract(config, {
+            address: ScratchCardContractAddress,
+            abi: ScratchCardABI,
+            functionName: 'entropyProvider',
+        })
+
+    // ============ Entropy governance writes (DEFAULT_ADMIN_ROLE) ============
+
+    const setEntropyProvider = async (addr) => {
+        const [tx] = await write({
+            account: accountAddress,
+            address: ScratchCardContractAddress,
+            abi: _abi,
+            functionName: 'setEntropyProvider',
+            args: [addr],
+        })
+        return tx
+    }
+
+    const setCallbackGasLimit = async (newLimit) => {
+        const [tx] = await write({
+            account: accountAddress,
+            address: ScratchCardContractAddress,
+            abi: _abi,
+            functionName: 'setCallbackGasLimit',
+            args: [newLimit],
+        })
+        return tx
+    }
+
+    const setEntropyTimeout = async (newTimeout) => {
+        const [tx] = await write({
+            account: accountAddress,
+            address: ScratchCardContractAddress,
+            abi: _abi,
+            functionName: 'setEntropyTimeout',
+            args: [newTimeout],
+        })
+        return tx
+    }
+
     // ============ Writes — Issue ============
 
     const issueScratchCard = async (issueParam) => {
@@ -292,8 +334,12 @@ export default function useScratchCard() {
         getEntropyFee,
         callbackGasLimit,
         entropyTimeout,
+        entropyProvider,
 
         // writes
+        setEntropyProvider,
+        setCallbackGasLimit,
+        setEntropyTimeout,
         issueScratchCard,
         issueScratchCardWithSign,
         buyScratchCard,

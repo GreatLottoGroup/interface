@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react'
+import { useState } from 'react'
 import { Sparkles } from 'lucide-react'
 
 import { Multiple } from './components/multiple'
@@ -9,9 +9,8 @@ import { PayCoin } from './components/payCoin'
 import Issue from './components/issue'
 import Channel from './components/channel'
 
-import useDaoCoin from '@/launch/hooks/contracts/DaoCoin'
 import { PricePerCount } from '@/launch/hooks/globalVars'
-import { amount, usd, gldc } from '@/launch/components/coinShow'
+import { amount, usd } from '@/launch/components/coinShow'
 import { cn } from '@/lib/cn'
 
 function StepHeader({ index, title, subtitle, right }) {
@@ -61,26 +60,9 @@ export default function IssueTicket() {
     const [payCoin, setPayCoin] = useState({});
     const [channel, setChannel] = useState(0);
     const [drawImmediately, setDrawImmediately] = useState(true);
-    const [daoReward, setDaoReward] = useState(0);
-
-    const { getMintShares } = useDaoCoin();
 
     const sumTotalCount = () => sumCount(numberList) * BigInt(multiple);
     const sumTotalPrice = () => sumTotalCount() * PricePerCount; // stablecoin units
-
-    const refreshDaoReward = async () => {
-        const price = sumTotalPrice();
-        if (price > 0) {
-            try { setDaoReward(await getMintShares(price)); } catch { setDaoReward(0); }
-        } else {
-            setDaoReward(0);
-        }
-    };
-
-    useEffect(() => {
-        refreshDaoReward();
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [numberList, multiple]);
 
     return (
         <div className="py-2">
@@ -99,10 +81,9 @@ export default function IssueTicket() {
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                     <Multiple multiple={multiple} setMultiple={setMultiple} />
                 </div>
-                <div className="mt-5 grid grid-cols-1 md:grid-cols-3 gap-3">
+                <div className="mt-5 grid grid-cols-1 md:grid-cols-2 gap-3">
                     <StatCard label="Sum count" value={amount(sumTotalCount(), true)} sub={`${sumCount(numberList).toString()} balls × ${multiple} multiple`} />
                     <StatCard label="Sum price" value={usd(sumTotalPrice(), true)} sub={`${sumTotalCount().toString()} × ${Number(PricePerCount)} per count`} />
-                    <StatCard label="DAO reward" value={gldc(daoReward)} />
                 </div>
             </Section>
 

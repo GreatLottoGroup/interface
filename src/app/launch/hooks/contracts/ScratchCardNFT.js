@@ -160,7 +160,44 @@ export default function useScratchCardNFT() {
         return await Promise.all(indices.map((i) => tokenOfCreatorByIndex(creator, i)))
     }
 
+    // On-chain SVG: tokenURI returns base64(JSON{ image: base64(svg) }). Decode
+    // to raw SVG bytes (Buffer). Same shape/decode as GreatLottoNft.getNftSVG.
+    const getNftSVG = async (tokenId) => {
+        let uri = await readContract(config, {
+            address: ScratchCardNFTContractAddress,
+            abi: ScratchCardNFTABI,
+            functionName: 'tokenURI',
+            args: [tokenId],
+        })
+        uri = uri.slice('data:application/json;base64,'.length)
+        uri = JSON.parse(Buffer.from(uri, 'base64'))
+        let img = uri.image.slice('data:image/svg+xml;base64,'.length)
+        return Buffer.from(img, 'base64')
+    }
+
+    // current NFT SVG renderer address (admin-set)
+    const getNFTSVGAddress = async () =>
+        readContract(config, {
+            address: ScratchCardNFTContractAddress,
+            abi: ScratchCardNFTABI,
+            functionName: 'NFTSVGAddress',
+        })
+
     // ============ Writes (creator-only) ============
+
+    // ============ Admin (DEFAULT_ADMIN_ROLE) ============
+
+    /** changeNFTSVGAddress(address nftsvg) — swap the on-chain SVG renderer. */
+    const changeNFTSVGAddress = async (addr) => {
+        const [tx] = await write({
+            account: accountAddress,
+            address: ScratchCardNFTContractAddress,
+            abi: ScratchCardNFTABI,
+            functionName: 'changeNFTSVGAddress',
+            args: [addr],
+        })
+        return tx
+    }
 
     const pauseCard = async (tokenId) => {
         const [tx, status] = await write({
@@ -201,8 +238,11 @@ export default function useScratchCardNFT() {
         balanceOfCardsByCreator,
         tokenOfCreatorByIndex,
         listCreatorCardIds,
+        getNftSVG,
+        getNFTSVGAddress,
 
         // writes
+        changeNFTSVGAddress,
         pauseCard,
         unpauseCard,
 
