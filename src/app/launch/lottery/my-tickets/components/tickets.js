@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect, useCallback } from 'react'
+import { useTranslations } from 'next-intl'
 import { useAccount, useChainId, useConfig } from 'wagmi'
 import { getTransactionReceipt } from 'wagmi/actions'
 import { decodeEventLog, formatUnits } from 'viem'
@@ -30,6 +31,7 @@ const GLC_DECIMALS = 18
 const STATE = { NONE: 0, REQUESTED: 1, DRAWN: 2 }
 
 export default function Tickets() {
+    const t = useTranslations('Lottery.myTickets')
     const config = useConfig()
     const chainId = useChainId()
     const { address: account, isConnected } = useAccount()
@@ -146,23 +148,23 @@ export default function Tickets() {
         finally { setBusy(false) }
     }
 
-    if (!isConnected) return <Card title="My Tickets"><div className="py-8 text-center text-fg-muted text-sm">Connect your wallet to view tickets.</div></Card>
-    if (!GreatLottoContractAddress) return <Card title="My Tickets"><div className="py-8 text-center text-fg-muted text-sm">Lottery contract not configured on this network.</div></Card>
+    if (!isConnected) return <Card title={t('title')}><div className="py-8 text-center text-fg-muted text-sm">{t('connectWallet')}</div></Card>
+    if (!GreatLottoContractAddress) return <Card title={t('title')}><div className="py-8 text-center text-fg-muted text-sm">{t('notConfigured')}</div></Card>
 
     return (
-        <Card title="My Tickets" reload={refresh}>
+        <Card title={t('title')} reload={refresh}>
             {pendingPayout > 0n && (
                 <div className="mb-4 rounded-md border border-warning/40 bg-warning/5 p-3 flex items-center justify-between gap-3 flex-wrap">
-                    <span className="text-sm text-warning">Pending payout: <span className="font-mono">{formatUnits(pendingPayout, GLC_DECIMALS)} GLC</span></span>
-                    <WriteBtn action={onClaimPayout} isLoading={busy} variant="primary" size="sm">Claim Payout</WriteBtn>
+                    <span className="text-sm text-warning">{t('pendingPayout')} <span className="font-mono">{formatUnits(pendingPayout, GLC_DECIMALS)} GLC</span></span>
+                    <WriteBtn action={onClaimPayout} isLoading={busy} variant="primary" size="sm">{t('claimPayout')}</WriteBtn>
                 </div>
             )}
 
-            {loading && tickets.length === 0 && <div className="py-8 text-center text-fg-muted text-sm"><Loader2 className="inline animate-spin mr-2" size={16} />Loading…</div>}
+            {loading && tickets.length === 0 && <div className="py-8 text-center text-fg-muted text-sm"><Loader2 className="inline animate-spin mr-2" size={16} />{t('loading')}</div>}
             {!loading && tickets.length === 0 && (
                 <div className="py-12 text-center">
                     <TicketIcon className="mx-auto mb-3 text-fg-muted" size={28} />
-                    <p className="text-sm text-fg-secondary">You don&apos;t hold any tickets yet.</p>
+                    <p className="text-sm text-fg-secondary">{t('empty')}</p>
                 </div>
             )}
 
@@ -188,6 +190,7 @@ export default function Tickets() {
 }
 
 function TicketRow({ ticket, debt, feeStr, watchEntry, busy, onRequestDraw, onReveal, onRetry, onClaimDebt, txExplorer }) {
+    const t = useTranslations('Lottery.myTickets')
     const [confirming, setConfirming] = useState(false)
     const tokenId = ticket.tokenId
     const drawState = Number(ticket.drawState ?? 0)
@@ -200,57 +203,57 @@ function TicketRow({ ticket, debt, feeStr, watchEntry, busy, onRequestDraw, onRe
             <div className="flex items-center gap-2 flex-wrap">
                 <span className="font-mono text-sm text-fg">#{tokenId?.toString?.()}</span>
                 {coarse !== 'none' && <DrawStateBadge status={coarse} />}
-                {drawState === STATE.NONE && <span className="text-[0.7rem] uppercase tracking-wider text-fg-muted">Not drawn</span>}
-                <span className="text-[0.7rem] text-fg-muted">· multiple {Number(ticket.multiple ?? 1)}</span>
+                {drawState === STATE.NONE && <span className="text-[0.7rem] uppercase tracking-wider text-fg-muted">{t('notDrawn')}</span>}
+                <span className="text-[0.7rem] text-fg-muted">{t('multiple', { n: Number(ticket.multiple ?? 1) })}</span>
             </div>
 
             {drawState === STATE.DRAWN && (
                 <div className="text-xs text-fg-secondary">
-                    Numbers: <span className="font-mono">{Array.from(ticket.drawNumber ?? []).map((n) => Number(n)).join(' ')}</span>
-                    {BigInt(ticket.normalAward ?? 0) > 0n && <> · Award <span className="font-mono text-success">{formatUnits(BigInt(ticket.normalAward), GLC_DECIMALS)} GLC</span></>}
-                    {BigInt(ticket.topBonusAmount ?? 0) > 0n && <> · Top bonus <span className="font-mono text-accent-cyan">{formatUnits(BigInt(ticket.topBonusAmount), GLC_DECIMALS)} GLC</span></>}
-                    {debt > 0n && <> · Unpaid <span className="font-mono text-warning">{formatUnits(debt, GLC_DECIMALS)} GLC</span></>}
+                    {t('numbers')} <span className="font-mono">{Array.from(ticket.drawNumber ?? []).map((n) => Number(n)).join(' ')}</span>
+                    {BigInt(ticket.normalAward ?? 0) > 0n && <> · {t('award')} <span className="font-mono text-success">{formatUnits(BigInt(ticket.normalAward), GLC_DECIMALS)} GLC</span></>}
+                    {BigInt(ticket.topBonusAmount ?? 0) > 0n && <> · {t('topBonus')} <span className="font-mono text-accent-cyan">{formatUnits(BigInt(ticket.topBonusAmount), GLC_DECIMALS)} GLC</span></>}
+                    {debt > 0n && <> · {t('unpaid')} <span className="font-mono text-warning">{formatUnits(debt, GLC_DECIMALS)} GLC</span></>}
                 </div>
             )}
 
             <div className="flex items-center gap-2 flex-wrap">
                 {drawState === STATE.NONE && (
                     <WriteBtn action={() => onRequestDraw(tokenId)} isLoading={busy} variant="primary" size="sm">
-                        <Sparkles size={13} className="mr-1" /> Request Draw{feeStr ? ` · fee ~${Number(feeStr).toFixed(5)}` : ''}
+                        <Sparkles size={13} className="mr-1" /> {feeStr ? t('requestDrawFee', { fee: Number(feeStr).toFixed(5) }) : t('requestDraw')}
                     </WriteBtn>
                 )}
 
                 {coarse === 'requested' && (
-                    <span className="text-xs text-fg-muted inline-flex items-center gap-1"><Loader2 size={12} className="animate-spin" /> Waiting for Pyth callback…</span>
+                    <span className="text-xs text-fg-muted inline-flex items-center gap-1"><Loader2 size={12} className="animate-spin" /> {t('waitingCallback')}</span>
                 )}
 
                 {coarse === 'recoverable' && watchEntry && (
                     <>
                         <WriteBtn action={() => onReveal(watchEntry)} isLoading={busy} disabled={busy} variant="primary" size="sm">
-                            <Sparkles size={13} className="mr-1" /> Manual reveal (gas only)
+                            <Sparkles size={13} className="mr-1" /> {t('manualReveal')}
                         </WriteBtn>
                         {!confirming && (
                             <button type="button" disabled={busy} className="inline-flex items-center gap-1 text-xs text-warning hover:text-warning/80 underline disabled:opacity-50" onClick={() => setConfirming(true)}>
-                                <RotateCw size={12} /> Re-draw (new fee)
+                                <RotateCw size={12} /> {t('redraw')}
                             </button>
                         )}
                         {confirming && (
                             <span className="inline-flex items-center gap-2 text-xs flex-wrap">
-                                <span className="text-warning">Tried manual reveal first? Re-drawing abandons the current request and charges a new entropy fee.</span>
-                                <WriteBtn action={() => { setConfirming(false); onRetry(watchEntry) }} isLoading={busy} disabled={busy} variant="secondary" size="sm">Re-draw</WriteBtn>
-                                <button type="button" className="text-fg-muted underline" onClick={() => setConfirming(false)}>Cancel</button>
+                                <span className="text-warning">{t('redrawConfirmHint')}</span>
+                                <WriteBtn action={() => { setConfirming(false); onRetry(watchEntry) }} isLoading={busy} disabled={busy} variant="secondary" size="sm">{t('redrawConfirm')}</WriteBtn>
+                                <button type="button" className="text-fg-muted underline" onClick={() => setConfirming(false)}>{t('cancel')}</button>
                             </span>
                         )}
                     </>
                 )}
 
                 {drawState === STATE.DRAWN && debt > 0n && (
-                    <WriteBtn action={() => onClaimDebt(tokenId)} isLoading={busy} variant="primary" size="sm">Claim Debt</WriteBtn>
+                    <WriteBtn action={() => onClaimDebt(tokenId)} isLoading={busy} variant="primary" size="sm">{t('claimDebt')}</WriteBtn>
                 )}
 
                 {watchEntry?.txHash && coarse === 'requested' && txExplorer && (
                     <a href={txExplorer(watchEntry.txHash)} target="_blank" rel="noreferrer noopener" className="inline-flex items-center gap-1 text-xs text-fg-muted hover:text-fg-secondary">
-                        request tx <ExternalLink size={11} />
+                        {t('requestTx')} <ExternalLink size={11} />
                     </a>
                 )}
             </div>

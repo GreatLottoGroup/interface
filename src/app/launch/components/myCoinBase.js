@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect, useRef, useContext, Children, cloneElement, isValidElement } from 'react'
+import { useTranslations } from 'next-intl'
 import { useAccount } from 'wagmi'
 
 import { formatAmount, parseAmount } from '@/launch/hooks/globalVars'
@@ -17,6 +18,7 @@ import { cn } from '@/lib/cn'
 
 // Single-track GLC (ETH/GLETH coin track removed from the lottery).
 export default function MyCoinBase({ children }) {
+    const t = useTranslations('Mine.coinBase');
 
     const { address: accountAddress } = useAccount();
     const { GreatCoinContractAddress, CoinList } = useAddress();
@@ -31,7 +33,7 @@ export default function MyCoinBase({ children }) {
 
     const coinAddr = GreatCoinContractAddress;
     const coinList = Object.keys(CoinList);
-    const title = 'My GreatLotto Coin';
+    const title = t('title');
 
     const { withdraw, isLoading, isPending } = useGreatLottoCoinBase(coinAddr);
 
@@ -56,15 +58,15 @@ export default function MyCoinBase({ children }) {
         const withdrawCoinBalance = withdrawCoinBalances[withdrawCoinName];
 
         if (!withdrawAmount || withdrawAmount < 0 || !withdrawCoinAddr) {
-            setGlobalToast({ status: 'error', subTitle: 'withdraw', message: 'Please enter the correct value & coin' });
+            setGlobalToast({ status: 'error', subTitle: t('toastSubject'), message: t('errInvalidValue') });
             return false;
         }
         if (parseAmount(withdrawAmount) > coinBalance) {
-            setGlobalToast({ status: 'error', subTitle: 'withdraw', message: 'Account has insufficient balance' });
+            setGlobalToast({ status: 'error', subTitle: t('toastSubject'), message: t('errInsufficientAccount') });
             return false;
         }
         if (Number(withdrawAmount) > Number(formatAmount(withdrawCoinBalance, CoinList[withdrawCoinName].decimals))) {
-            setGlobalToast({ status: 'error', subTitle: 'withdraw', message: 'Base coin has insufficient balance' });
+            setGlobalToast({ status: 'error', subTitle: t('toastSubject'), message: t('errInsufficientBase') });
             return false;
         }
 
@@ -88,17 +90,17 @@ export default function MyCoinBase({ children }) {
         <Card title={title} reload={refreshBalances}>
             <div className="flex flex-col gap-4">
                 <div className="flex items-center gap-2 flex-wrap">
-                    <span className="text-xs uppercase tracking-wider text-fg-muted">Balance</span>
+                    <span className="text-xs uppercase tracking-wider text-fg-muted">{t('balance')}</span>
                     <span>{glc(coinBalance)}</span>
                 </div>
 
                 <div className="flex flex-col gap-2">
-                    <span className="text-xs uppercase tracking-wider text-fg-muted">Withdraw to base coin</span>
+                    <span className="text-xs uppercase tracking-wider text-fg-muted">{t('withdrawToBase')}</span>
                     <div className="grid grid-cols-1 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] gap-2">
                         <input
                             ref={withdrawAmountEl}
                             type="number"
-                            placeholder="Amount"
+                            placeholder={t('amount')}
                             className={cn(
                                 'h-10 min-w-0 px-3 rounded-md text-sm font-mono',
                                 'border border-border-subtle bg-bg-overlay text-fg',
@@ -111,8 +113,8 @@ export default function MyCoinBase({ children }) {
                             options={withdrawableCoins}
                             onChange={setWithdrawCoinName}
                             getSubLabel={formatSubLabel}
-                            placeholder="Select coin"
-                            sheetTitle="Withdraw to coin"
+                            placeholder={t('selectCoin')}
+                            sheetTitle={t('withdrawToCoin')}
                         />
                         <WriteBtn
                             action={withdrawExecute}
@@ -121,7 +123,7 @@ export default function MyCoinBase({ children }) {
                             size="md"
                             className="whitespace-nowrap w-full sm:w-auto"
                         >
-                            Withdraw
+                            {t('withdraw')}
                         </WriteBtn>
                     </div>
                 </div>

@@ -1,6 +1,7 @@
 'use client';
 
 import { useContext, useState, useEffect } from 'react';
+import { useTranslations } from 'next-intl';
 import { useAccount } from 'wagmi'
 
 import useCoin from '@/launch/hooks/coin'
@@ -13,6 +14,7 @@ import { checkboxBase } from '@/launch/components/inputStyles'
 import { SetGlobalToastContext } from '@/launch/hooks/globalToastContext'
 
 export function usePayCoin(payCoin, setPayCoin) {
+    const t = useTranslations('Lottery.buyTicket.pay');
     const { getAllowance, increaseAllowance, getBalance, error, isLoading, isSuccess, isPending, isConfirm } = useCoin();
     const { getApproveSpender } = useAddress();
     const setGlobalToast = useContext(SetGlobalToastContext);
@@ -51,7 +53,7 @@ export function usePayCoin(payCoin, setPayCoin) {
         }
 
         if (payCoin.balance < payAmount) {
-            setGlobalToast({ status: 'error', subTitle: 'pay', message: 'balance is not enough' });
+            setGlobalToast({ status: 'error', subTitle: t('toastSubject'), message: t('balanceNotEnough') });
             return false;
         }
 
@@ -66,7 +68,7 @@ export function usePayCoin(payCoin, setPayCoin) {
             if (!tx) return false;
             const [, _a] = await updatePayCoin('allowance');
             if (_a < payAmount) {
-                setGlobalToast({ status: 'error', subTitle: 'pay', message: 'allowance is not enough, please try again' });
+                setGlobalToast({ status: 'error', subTitle: t('toastSubject'), message: t('allowanceNotEnough') });
                 return false;
             }
             txPay = await payAction(payCoin, payAmount);
@@ -80,6 +82,7 @@ export function usePayCoin(payCoin, setPayCoin) {
 }
 
 export function PayCoin({ payCoin, setPayCoin, setCurrentBlock }) {
+    const t = useTranslations('Lottery.buyTicket.pay');
     const { address: accountAddress } = useAccount();
 
     const { getAllowance, increaseAllowance, getBalance, isLoading, isPending } = useCoin();
@@ -132,13 +135,13 @@ export function PayCoin({ payCoin, setPayCoin, setCurrentBlock }) {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 {/* Coin select */}
                 <div className="flex flex-col gap-1.5">
-                    <span className="text-xs uppercase tracking-wider text-fg-muted">Pay with</span>
+                    <span className="text-xs uppercase tracking-wider text-fg-muted">{t('payWith')}</span>
                     <CoinPicker
                         value={payCoin.name || ''}
                         options={coinList}
                         onChange={changeCoin}
                         isLoading={isSelectLoading}
-                        sheetTitle="Select pay coin"
+                        sheetTitle={t('selectPayCoin')}
                     />
 
                     {canTogglePermit && (
@@ -149,7 +152,7 @@ export function PayCoin({ payCoin, setPayCoin, setCurrentBlock }) {
                                 onChange={(e) => setPayCoin({ ...payCoin, isPermit: e.target.checked })}
                                 className={checkboxBase}
                             />
-                            <span>Use Permit (no allowance tx)</span>
+                            <span>{t('usePermit')}</span>
                         </label>
                     )}
                 </div>
@@ -159,11 +162,11 @@ export function PayCoin({ payCoin, setPayCoin, setCurrentBlock }) {
                     {payCoin?.name ? (
                         <>
                             <div className="flex items-center gap-2">
-                                <span className="text-xs uppercase tracking-wider text-fg-muted w-20 shrink-0">Balance</span>
+                                <span className="text-xs uppercase tracking-wider text-fg-muted w-20 shrink-0">{t('balance')}</span>
                                 <span className="truncate">{coinShow(payCoin.name, payCoin.balance, null, payCoin.address)}</span>
                             </div>
                             <div className="flex items-center gap-2">
-                                <span className="text-xs uppercase tracking-wider text-fg-muted w-20 shrink-0">Allowance</span>
+                                <span className="text-xs uppercase tracking-wider text-fg-muted w-20 shrink-0">{t('allowance')}</span>
                                 <span className="truncate">{coinShow(payCoin.name, allowanceDisplay, null, payCoin.address)}</span>
                             </div>
                             {showIncreaseBtn && (
@@ -174,12 +177,12 @@ export function PayCoin({ payCoin, setPayCoin, setCurrentBlock }) {
                                     size="sm"
                                     className="self-start mt-1"
                                 >
-                                    Increase Allowance
+                                    {t('increaseAllowance')}
                                 </WriteBtn>
                             )}
                         </>
                     ) : (
-                        <span className="text-sm text-fg-muted">Select a coin to see balance & allowance.</span>
+                        <span className="text-sm text-fg-muted">{t('selectCoinHint')}</span>
                     )}
                 </div>
             </div>

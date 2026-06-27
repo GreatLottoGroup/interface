@@ -1,6 +1,7 @@
 'use client';
 
 import { useContext, useState } from 'react';
+import { useTranslations } from 'next-intl';
 import { useAccount, useChainId, useConfig } from 'wagmi'
 import { ArrowRight, Sparkles } from 'lucide-react';
 
@@ -33,6 +34,7 @@ export default function Issue({
     channel,
     drawImmediately,
 }) {
+    const t = useTranslations('Lottery.buyTicket.issue')
     const config = useConfig()
     const { address: accountAddress } = useAccount()
     const chainId = useChainId()
@@ -65,9 +67,9 @@ export default function Issue({
     const [actionLoading, setActionLoading] = useState(false);
 
     const checkData = () => {
-        if (numberList.length < 1) return 'Please pick at least one combination';
-        if (multiple > 100 || multiple < 1) return 'Multiple is out of range (1–100)';
-        if (!payCoin?.name || !payCoin?.address) return 'Please select a pay coin';
+        if (numberList.length < 1) return t('errPickOne');
+        if (multiple > 100 || multiple < 1) return t('errMultipleRange');
+        if (!payCoin?.name || !payCoin?.address) return t('errSelectCoin');
         return null;
     };
 
@@ -76,13 +78,13 @@ export default function Issue({
         try {
             const checkErr = checkData();
             if (checkErr) {
-                setGlobalToast({ status: 'error', subTitle: 'Issue', message: checkErr });
+                setGlobalToast({ status: 'error', subTitle: t('subjectIssue'), message: checkErr });
                 return;
             }
 
             const [totalCount, totalPrize] = await quoteTicket(numberList, multiple);
             if (sumCount(numberList) !== totalCount) {
-                setGlobalToast({ status: 'error', subTitle: 'Issue', message: 'Count mismatch: ' + totalCount });
+                setGlobalToast({ status: 'error', subTitle: t('subjectIssue'), message: t('errCountMismatch', { count: String(totalCount) }) });
                 return;
             }
 
@@ -116,7 +118,7 @@ export default function Issue({
                         coin: { payToken: payCoin.address, decimals: payCoin.decimals, name: payCoin.name },
                     }).catch(() => {});
                     setNumberList([]);
-                    setGlobalToast({ status: 'success', subTitle: 'Issue & Draw', message: 'Draw requested · waiting for Pyth callback' });
+                    setGlobalToast({ status: 'success', subTitle: t('subjectIssueAndDraw'), message: t('drawRequested') });
                 }
             } else {
                 const tx = await payExecute(
@@ -126,7 +128,7 @@ export default function Issue({
                 );
                 if (tx) {
                     setNumberList([]);
-                    setGlobalToast({ status: 'success', subTitle: 'Issue', message: 'Ticket issued' });
+                    setGlobalToast({ status: 'success', subTitle: t('subjectIssue'), message: t('ticketIssued') });
                 }
             }
         } finally {
@@ -146,7 +148,7 @@ export default function Issue({
                 className="w-full md:w-auto md:min-w-[240px] md:px-8"
             >
                 {drawImmediately ? <Sparkles size={18} /> : null}
-                <span>{drawImmediately ? 'Issue & Draw' : 'Issue Ticket'}</span>
+                <span>{drawImmediately ? t('issueAndDraw') : t('issueTicket')}</span>
                 <ArrowRight size={18} />
             </WriteBtn>
         </div>

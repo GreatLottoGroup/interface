@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect, useRef, useContext } from 'react';
+import { useTranslations } from 'next-intl';
 import { useAccount } from 'wagmi';
 
 import useAddress from '@/launch/hooks/address';
@@ -24,6 +25,7 @@ function BalanceRow({ name, balance }) {
 }
 
 export default function MinePage() {
+    const t = useTranslations('Mine.walletBalances');
     const { address: accountAddress, isConnected } = useAccount();
     const { CoinList, addressPackage } = useAddress();
     const { getBalance } = useCoin();
@@ -58,10 +60,10 @@ export default function MinePage() {
 
     return (
         <div className="py-2 grid gap-5 md:grid-cols-2">
-            <Card title="Wallet balances" reload={refresh}>
+            <Card title={t('title')} reload={refresh}>
                 {tokenNames.length === 0 ? (
                     <div className="py-4 text-sm text-fg-muted">
-                        No tokens configured for this chain. Switch network or wait for contract deployment.
+                        {t('noTokens')}
                     </div>
                 ) : (
                     <MetricList>

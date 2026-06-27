@@ -667,5 +667,124 @@
       "creatorPlaceholder": "発行者アドレス…",
       "loadCreator": "発行者で読み込み"
     }
+  },
+  "Lottery": {
+    "buyTicket": {
+      "prizePool": {
+        "title": "賞金プール",
+        "subtitle": "総プール = コントラクトプール + 全ポジションの残額。ジャックポット = 総額の 40%。",
+        "totalPool": "総プール",
+        "jackpotPool": "ジャックポットプール（40%）"
+      },
+      "step": {
+        "label": "ステップ {index}",
+        "pickNumbers": "番号を選ぶ",
+        "pickNumbersSub": "青を 6 個以上、赤を 1 個以上選んでください。青ボールを再度クリックすると本命になります。",
+        "setMultiple": "倍率を設定",
+        "payConfirm": "支払いと確認"
+      },
+      "balls": {
+        "pickBlue": "青ボールを <c>{min}+</c> 個選ぶ",
+        "pickBlueHint": "（1 – {max}、再クリックで本命）",
+        "pickRed": "赤ボールを <c>{min}+</c> 個選ぶ",
+        "pickRedHint": "（1 – {max}）",
+        "selectAll": "すべて選択",
+        "clear": "クリア",
+        "blueCount": "青の数",
+        "redCount": "赤の数",
+        "random": "ランダム",
+        "previewEmpty": "上でボールを選んで組み合わせをプレビュー",
+        "count": "口数：",
+        "confirm": "確定",
+        "confirmedCombinations": "確定した組み合わせ",
+        "groupsCount": "{n, plural, other {# 組}}",
+        "notes": "口",
+        "removeAria": "組み合わせ {index} を削除"
+      },
+      "multiple": {
+        "label": "倍率",
+        "decreaseAria": "{label}を減らす",
+        "increaseAria": "{label}を増やす"
+      },
+      "stats": {
+        "sumCount": "合計口数",
+        "sumCountSub": "{balls} ボール × {multiple} 倍",
+        "sumPrice": "合計金額",
+        "sumPriceSub": "{count} × 1 口あたり {price}"
+      },
+      "pay": {
+        "payWith": "支払い通貨",
+        "selectPayCoin": "支払い通貨を選択",
+        "usePermit": "Permit を使用（承認トランザクション不要）",
+        "balance": "残高",
+        "allowance": "承認額",
+        "increaseAllowance": "承認額を増やす",
+        "selectCoinHint": "通貨を選択すると残高と承認額が表示されます。",
+        "toastSubject": "pay",
+        "balanceNotEnough": "残高が不足しています",
+        "allowanceNotEnough": "承認額が不足しています。再度お試しください"
+      },
+      "channel": {
+        "label": "チャネル"
+      },
+      "drawImmediately": "発行後すぐに抽選",
+      "drawImmediatelyHint": "（Pyth エントロピー手数料が必要。過払い分は自動返金）",
+      "issue": {
+        "issueAndDraw": "発行して抽選",
+        "issueTicket": "チケットを発行",
+        "subjectIssue": "Issue",
+        "subjectIssueAndDraw": "Issue & Draw",
+        "errPickOne": "少なくとも 1 つの組み合わせを選んでください",
+        "errMultipleRange": "倍率が範囲外です（1–100）",
+        "errSelectCoin": "支払い通貨を選択してください",
+        "errCountMismatch": "口数が一致しません：{count}",
+        "drawRequested": "抽選をリクエストしました · Pyth コールバック待ち",
+        "ticketIssued": "チケットを発行しました"
+      }
+    },
+    "myTickets": {
+      "title": "マイチケット",
+      "connectWallet": "チケットを表示するにはウォレットを接続してください。",
+      "notConfigured": "このネットワークには宝くじコントラクトが設定されていません。",
+      "empty": "まだチケットを保有していません。",
+      "loading": "読み込み中…",
+      "pendingPayout": "未受取の賞金：",
+      "claimPayout": "賞金を受け取る",
+      "notDrawn": "未抽選",
+      "multiple": "· 倍率 {n}",
+      "numbers": "番号：",
+      "award": "賞金",
+      "topBonus": "トップボーナス",
+      "unpaid": "未払い",
+      "requestDraw": "抽選をリクエスト",
+      "requestDrawFee": "抽選をリクエスト · 手数料 ~{fee}",
+      "waitingCallback": "Pyth コールバック待ち…",
+      "manualReveal": "手動公開（ガスのみ）",
+      "redraw": "再抽選（新しい手数料）",
+      "redrawConfirmHint": "先に手動公開を試しましたか？再抽選は現在のリクエストを破棄し、新しいエントロピー手数料がかかります。",
+      "redrawConfirm": "再抽選",
+      "cancel": "キャンセル",
+      "claimDebt": "未払い分を受け取る",
+      "requestTx": "リクエスト tx"
+    }
+  },
+  "Mine": {
+    "walletBalances": {
+      "title": "ウォレット残高",
+      "noTokens": "このチェーンにはトークンが設定されていません。ネットワークを切り替えるか、コントラクトのデプロイをお待ちください。"
+    },
+    "coinBase": {
+      "title": "マイ GreatLotto コイン",
+      "balance": "残高",
+      "withdrawToBase": "ベース通貨に引き出す",
+      "amount": "金額",
+      "selectCoin": "通貨を選択",
+      "withdrawToCoin": "引き出す通貨",
+      "withdraw": "引き出す",
+      "toastSubject": "withdraw",
+      "errInvalidValue": "正しい金額と通貨を入力してください",
+      "errInsufficientAccount": "アカウントの残高が不足しています",
+      "errInsufficientBase": "ベース通貨の残高が不足しています"
+    }
   }
 }

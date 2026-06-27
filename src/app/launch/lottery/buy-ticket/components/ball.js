@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useRef } from 'react'
+import { useTranslations } from 'next-intl'
 import { Shuffle, X, Check } from 'lucide-react'
 
 import { GroupBalls, BlueBalls, BraveBalls, RedBalls } from '@/launch/components/balls'
@@ -90,6 +91,7 @@ function PickerCell({ children, onClick, state, type }) {
 // ---------------------------------------------------------------------------
 
 export function BallSelect({ numberList, setNumberList }) {
+    const t = useTranslations('Lottery.buyTicket.balls');
 
     const [braveList, setBraveList] = useState([]);
     const [blueList,  setBlueList]  = useState([]);
@@ -175,17 +177,17 @@ export function BallSelect({ numberList, setNumberList }) {
                 <div>
                     <div className="flex items-center justify-between mb-3 gap-2 flex-wrap">
                         <h3 className="text-sm font-semibold">
-                            Pick <span className="text-accent-cyan">{BlueCount}+</span> Blue Balls
+                            {t.rich('pickBlue', { min: BlueCount, c: (chunks) => <span className="text-accent-cyan">{chunks}</span> })}
                             <span className="ml-2 text-xs text-fg-muted font-normal">
-                                (1 – {BlueMax}, click again for brave)
+                                {t('pickBlueHint', { max: BlueMax })}
                             </span>
                         </h3>
                         <div className="flex gap-2">
                             <Button variant="ghost" size="sm" onClick={() => { setBraveList([]); setBlueList(range(BlueMax)); }}>
-                                Select All
+                                {t('selectAll')}
                             </Button>
                             <Button variant="ghost" size="sm" onClick={() => { setBraveList([]); setBlueList([]); }}>
-                                Clear
+                                {t('clear')}
                             </Button>
                         </div>
                     </div>
@@ -202,15 +204,15 @@ export function BallSelect({ numberList, setNumberList }) {
                 <div>
                     <div className="flex items-center justify-between mb-3 gap-2 flex-wrap">
                         <h3 className="text-sm font-semibold">
-                            Pick <span className="text-danger">{RedCount}+</span> Red Balls
-                            <span className="ml-2 text-xs text-fg-muted font-normal">(1 – {RedMax})</span>
+                            {t.rich('pickRed', { min: RedCount, c: (chunks) => <span className="text-danger">{chunks}</span> })}
+                            <span className="ml-2 text-xs text-fg-muted font-normal">{t('pickRedHint', { max: RedMax })}</span>
                         </h3>
                         <div className="flex gap-2">
                             <Button variant="ghost" size="sm" onClick={() => setRedList(range(RedMax))}>
-                                Select All
+                                {t('selectAll')}
                             </Button>
                             <Button variant="ghost" size="sm" onClick={() => setRedList([])}>
-                                Clear
+                                {t('clear')}
                             </Button>
                         </div>
                     </div>
@@ -227,7 +229,7 @@ export function BallSelect({ numberList, setNumberList }) {
             {/* Random row */}
             <div className="flex flex-wrap items-end gap-3 p-3 rounded-md border border-border-subtle bg-bg-overlay">
                 <div className="flex flex-col gap-1.5">
-                    <label className="text-xs uppercase tracking-wider text-fg-muted">Blue count</label>
+                    <label className="text-xs uppercase tracking-wider text-fg-muted">{t('blueCount')}</label>
                     <input
                         ref={blueRandomCount}
                         type="number"
@@ -238,7 +240,7 @@ export function BallSelect({ numberList, setNumberList }) {
                     />
                 </div>
                 <div className="flex flex-col gap-1.5">
-                    <label className="text-xs uppercase tracking-wider text-fg-muted">Red count</label>
+                    <label className="text-xs uppercase tracking-wider text-fg-muted">{t('redCount')}</label>
                     <input
                         ref={redRandomCount}
                         type="number"
@@ -250,7 +252,7 @@ export function BallSelect({ numberList, setNumberList }) {
                 </div>
                 <Button variant="secondary" size="sm" onClick={randomBall}>
                     <Shuffle size={14} />
-                    <span>Random</span>
+                    <span>{t('random')}</span>
                 </Button>
             </div>
 
@@ -261,7 +263,7 @@ export function BallSelect({ numberList, setNumberList }) {
             )}>
                 <div className="flex flex-wrap items-center gap-1 flex-1 min-w-0 min-h-[44px]">
                     {braveList.length === 0 && blueList.length === 0 && redList.length === 0 ? (
-                        <span className="text-sm text-fg-muted">Pick balls above to preview a combination</span>
+                        <span className="text-sm text-fg-muted">{t('previewEmpty')}</span>
                     ) : (
                         <>
                             <BraveBalls numberList={braveList} />
@@ -272,7 +274,7 @@ export function BallSelect({ numberList, setNumberList }) {
                 </div>
                 <div className="flex items-center gap-3">
                     <span className="text-xs text-fg-muted">
-                        Count: <span className="font-mono text-fg">{ballsCount.toString()}</span>
+                        {t('count')} <span className="font-mono text-fg">{ballsCount.toString()}</span>
                     </span>
                     <Button
                         variant="primary"
@@ -281,7 +283,7 @@ export function BallSelect({ numberList, setNumberList }) {
                         onClick={addToNumberList}
                     >
                         <Check size={14} />
-                        <span>Confirm</span>
+                        <span>{t('confirm')}</span>
                     </Button>
                 </div>
             </div>
@@ -294,6 +296,7 @@ export function BallSelect({ numberList, setNumberList }) {
 // ---------------------------------------------------------------------------
 
 export function BallGroup({ numberList, setNumberList }) {
+    const t = useTranslations('Lottery.buyTicket.balls');
     const removeAt = (index) => {
         setNumberList(numberList.filter((_, i) => i !== index));
     };
@@ -304,10 +307,10 @@ export function BallGroup({ numberList, setNumberList }) {
         <div className="rounded-md border border-border-subtle">
             <div className="flex items-center justify-between px-3 py-2 border-b border-border-subtle">
                 <span className="text-xs uppercase tracking-wider text-fg-muted">
-                    Confirmed combinations
+                    {t('confirmedCombinations')}
                 </span>
                 <span className="text-xs font-mono text-fg-secondary">
-                    {numberList.length} {numberList.length === 1 ? 'group' : 'groups'}
+                    {t('groupsCount', { n: numberList.length })}
                 </span>
             </div>
             <ul className="divide-y divide-border-subtle/60 max-h-80 overflow-y-auto">
@@ -323,12 +326,12 @@ export function BallGroup({ numberList, setNumberList }) {
                                 <GroupBalls numberLists={item} />
                             </div>
                             <span className="text-xs text-fg-muted whitespace-nowrap shrink-0">
-                                <span className="font-mono text-fg">{count.toString()}</span> notes
+                                <span className="font-mono text-fg">{count.toString()}</span> {t('notes')}
                             </span>
                             <button
                                 type="button"
                                 onClick={() => removeAt(index)}
-                                aria-label={`Remove combination ${index + 1}`}
+                                aria-label={t('removeAria', { index: index + 1 })}
                                 className="h-7 w-7 grid place-items-center rounded text-fg-muted hover:text-danger hover:bg-danger/10 shrink-0"
                             >
                                 <X size={14} />

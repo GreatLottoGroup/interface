@@ -667,5 +667,124 @@
       "creatorPlaceholder": "Endereço do emissor…",
       "loadCreator": "Carregar por emissor"
     }
+  },
+  "Lottery": {
+    "buyTicket": {
+      "prizePool": {
+        "title": "Prêmio acumulado",
+        "subtitle": "Pool total = pool do contrato + restante de todas as posições. Prêmio máximo = 40% do total.",
+        "totalPool": "Pool total",
+        "jackpotPool": "Prêmio máximo (40%)"
+      },
+      "step": {
+        "label": "ETAPA {index}",
+        "pickNumbers": "Escolher números",
+        "pickNumbersSub": "Escolha 6+ azuis e 1+ vermelho. Clique novamente em uma bola azul para marcá-la como destaque.",
+        "setMultiple": "Definir multiplicador",
+        "payConfirm": "Pagar e confirmar"
+      },
+      "balls": {
+        "pickBlue": "Escolha <c>{min}+</c> bolas azuis",
+        "pickBlueHint": "(1 – {max}, clique de novo para destaque)",
+        "pickRed": "Escolha <c>{min}+</c> bolas vermelhas",
+        "pickRedHint": "(1 – {max})",
+        "selectAll": "Selecionar tudo",
+        "clear": "Limpar",
+        "blueCount": "Quantidade azul",
+        "redCount": "Quantidade vermelha",
+        "random": "Aleatório",
+        "previewEmpty": "Escolha bolas acima para visualizar uma combinação",
+        "count": "Apostas:",
+        "confirm": "Confirmar",
+        "confirmedCombinations": "Combinações confirmadas",
+        "groupsCount": "{n, plural, one {# grupo} other {# grupos}}",
+        "notes": "apostas",
+        "removeAria": "Remover combinação {index}"
+      },
+      "multiple": {
+        "label": "Multiplicador",
+        "decreaseAria": "Diminuir {label}",
+        "increaseAria": "Aumentar {label}"
+      },
+      "stats": {
+        "sumCount": "Total de apostas",
+        "sumCountSub": "{balls} bolas × {multiple} multiplicador",
+        "sumPrice": "Preço total",
+        "sumPriceSub": "{count} × {price} por aposta"
+      },
+      "pay": {
+        "payWith": "Pagar com",
+        "selectPayCoin": "Selecione a moeda de pagamento",
+        "usePermit": "Usar Permit (sem tx de aprovação)",
+        "balance": "Saldo",
+        "allowance": "Aprovação",
+        "increaseAllowance": "Aumentar aprovação",
+        "selectCoinHint": "Selecione uma moeda para ver saldo e aprovação.",
+        "toastSubject": "pay",
+        "balanceNotEnough": "saldo insuficiente",
+        "allowanceNotEnough": "aprovação insuficiente, tente novamente"
+      },
+      "channel": {
+        "label": "Canal"
+      },
+      "drawImmediately": "Sortear imediatamente após emitir",
+      "drawImmediatelyHint": "(paga uma taxa de entropia Pyth; o excedente é reembolsado automaticamente)",
+      "issue": {
+        "issueAndDraw": "Emitir e sortear",
+        "issueTicket": "Emitir bilhete",
+        "subjectIssue": "Issue",
+        "subjectIssueAndDraw": "Issue & Draw",
+        "errPickOne": "Escolha pelo menos uma combinação",
+        "errMultipleRange": "O multiplicador está fora do intervalo (1–100)",
+        "errSelectCoin": "Selecione uma moeda de pagamento",
+        "errCountMismatch": "Divergência de apostas: {count}",
+        "drawRequested": "Sorteio solicitado · aguardando retorno do Pyth",
+        "ticketIssued": "Bilhete emitido"
+      }
+    },
+    "myTickets": {
+      "title": "Meus bilhetes",
+      "connectWallet": "Conecte sua carteira para ver os bilhetes.",
+      "notConfigured": "Contrato de loteria não configurado nesta rede.",
+      "empty": "Você ainda não possui nenhum bilhete.",
+      "loading": "Carregando…",
+      "pendingPayout": "Pagamento pendente:",
+      "claimPayout": "Resgatar pagamento",
+      "notDrawn": "Não sorteado",
+      "multiple": "· multiplicador {n}",
+      "numbers": "Números:",
+      "award": "Prêmio",
+      "topBonus": "Bônus máximo",
+      "unpaid": "Não pago",
+      "requestDraw": "Solicitar sorteio",
+      "requestDrawFee": "Solicitar sorteio · taxa ~{fee}",
+      "waitingCallback": "Aguardando retorno do Pyth…",
+      "manualReveal": "Revelação manual (apenas gas)",
+      "redraw": "Re-sortear (nova taxa)",
+      "redrawConfirmHint": "Tentou a revelação manual primeiro? Re-sortear abandona a solicitação atual e cobra uma nova taxa de entropia.",
+      "redrawConfirm": "Re-sortear",
+      "cancel": "Cancelar",
+      "claimDebt": "Resgatar dívida",
+      "requestTx": "tx da solicitação"
+    }
+  },
+  "Mine": {
+    "walletBalances": {
+      "title": "Saldos da carteira",
+      "noTokens": "Nenhum token configurado para esta cadeia. Troque de rede ou aguarde a implantação do contrato."
+    },
+    "coinBase": {
+      "title": "Meu GreatLotto Coin",
+      "balance": "Saldo",
+      "withdrawToBase": "Sacar para moeda base",
+      "amount": "Quantia",
+      "selectCoin": "Selecione a moeda",
+      "withdrawToCoin": "Sacar para moeda",
+      "withdraw": "Sacar",
+      "toastSubject": "withdraw",
+      "errInvalidValue": "Insira o valor e a moeda corretos",
+      "errInsufficientAccount": "A conta tem saldo insuficiente",
+      "errInsufficientBase": "A moeda base tem saldo insuficiente"
+    }
   }
 }

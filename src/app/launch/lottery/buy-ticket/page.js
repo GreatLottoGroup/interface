@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react'
+import { useTranslations } from 'next-intl'
 import { Sparkles } from 'lucide-react'
 
 import { Multiple } from './components/multiple'
@@ -15,13 +16,13 @@ import { amount, usd } from '@/launch/components/coinShow'
 import { checkboxBase } from '@/launch/components/inputStyles'
 import { cn } from '@/lib/cn'
 
-function StepHeader({ index, title, subtitle, right }) {
+function StepHeader({ index, title, subtitle, right, stepLabel }) {
     return (
         <div className="mb-4 flex items-start justify-between gap-3 flex-wrap">
             <div className="min-w-0">
                 <div className="flex items-center gap-2.5">
                     <span className="font-mono text-[0.78rem] font-bold uppercase tracking-[0.18em] text-accent-cyan tabular-nums leading-none">
-                        STEP 0{index}
+                        {stepLabel}
                     </span>
                     <span className="text-[0.78rem] font-semibold uppercase tracking-[0.18em] text-fg leading-none">
                         {title}
@@ -57,6 +58,7 @@ function StatCard({ label, value, sub }) {
 }
 
 export default function IssueTicket() {
+    const t = useTranslations('Lottery.buyTicket');
     const [numberList, setNumberList] = useState([]);
     const [multiple, setMultiple] = useState(1);
     const [payCoin, setPayCoin] = useState({});
@@ -88,18 +90,18 @@ export default function IssueTicket() {
             {/* prize pool overview */}
             <Section>
                 <div className="mb-4">
-                    <span className="text-[0.78rem] font-semibold uppercase tracking-[0.18em] text-fg leading-none">Prize pool</span>
-                    <p className="mt-1.5 text-sm text-fg-secondary">Total pool = contract pool + all positions' remaining. Jackpot = 40% of total.</p>
+                    <span className="text-[0.78rem] font-semibold uppercase tracking-[0.18em] text-fg leading-none">{t('prizePool.title')}</span>
+                    <p className="mt-1.5 text-sm text-fg-secondary">{t('prizePool.subtitle')}</p>
                 </div>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                    <StatCard label="Total pool" value={`${formatAmount(totalPool, 18)} GLC`} />
-                    <StatCard label="Jackpot pool (40%)" value={`${formatAmount(jackpotPool, 18)} GLC`} />
+                    <StatCard label={t('prizePool.totalPool')} value={`${formatAmount(totalPool, 18)} GLC`} />
+                    <StatCard label={t('prizePool.jackpotPool')} value={`${formatAmount(jackpotPool, 18)} GLC`} />
                 </div>
             </Section>
 
             {/* STEP 01 · pick numbers */}
             <Section>
-                <StepHeader index={1} title="Pick numbers" subtitle="Choose 6+ blue and 1+ red. Click a blue ball again to make it brave." />
+                <StepHeader stepLabel={t('step.label', { index: '01' })} title={t('step.pickNumbers')} subtitle={t('step.pickNumbersSub')} />
                 <BallSelect numberList={numberList} setNumberList={setNumberList} />
                 {numberList.length > 0 && (
                     <div className="mt-5"><BallGroup numberList={numberList} setNumberList={setNumberList} /></div>
@@ -108,19 +110,19 @@ export default function IssueTicket() {
 
             {/* STEP 02 · multiple */}
             <Section>
-                <StepHeader index={2} title="Set multiple" />
+                <StepHeader stepLabel={t('step.label', { index: '02' })} title={t('step.setMultiple')} />
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                     <Multiple multiple={multiple} setMultiple={setMultiple} />
                 </div>
                 <div className="mt-5 grid grid-cols-1 md:grid-cols-2 gap-3">
-                    <StatCard label="Sum count" value={amount(sumTotalCount(), true)} sub={`${sumCount(numberList).toString()} balls × ${multiple} multiple`} />
-                    <StatCard label="Sum price" value={usd(sumTotalPrice(), true)} sub={`${sumTotalCount().toString()} × ${Number(PricePerCount)} per count`} />
+                    <StatCard label={t('stats.sumCount')} value={amount(sumTotalCount(), true)} sub={t('stats.sumCountSub', { balls: sumCount(numberList).toString(), multiple })} />
+                    <StatCard label={t('stats.sumPrice')} value={usd(sumTotalPrice(), true)} sub={t('stats.sumPriceSub', { count: sumTotalCount().toString(), price: Number(PricePerCount) })} />
                 </div>
             </Section>
 
             {/* STEP 03 · pay & confirm */}
             <Section>
-                <StepHeader index={3} title="Pay & confirm" />
+                <StepHeader stepLabel={t('step.label', { index: '03' })} title={t('step.payConfirm')} />
                 <PayCoin payCoin={payCoin} setPayCoin={setPayCoin} />
 
                 <div className="mt-5 flex flex-col gap-3">
@@ -134,8 +136,8 @@ export default function IssueTicket() {
                             className={checkboxBase}
                         />
                         <Sparkles size={14} className="text-accent-cyan" />
-                        <span className="text-sm text-fg">Draw immediately after issue</span>
-                        <span className="text-xs text-fg-muted">(pays a Pyth entropy fee; overpaid fee auto-refunds)</span>
+                        <span className="text-sm text-fg">{t('drawImmediately')}</span>
+                        <span className="text-xs text-fg-muted">{t('drawImmediatelyHint')}</span>
                     </label>
 
                     <Issue

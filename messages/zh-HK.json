@@ -667,5 +667,124 @@
       "creatorPlaceholder": "發行人地址…",
       "loadCreator": "按發行人載入"
     }
+  },
+  "Lottery": {
+    "buyTicket": {
+      "prizePool": {
+        "title": "獎池",
+        "subtitle": "總獎池 = 合約獎池 + 所有倉位的剩餘額。頭獎 = 總額的 40%。",
+        "totalPool": "總獎池",
+        "jackpotPool": "頭獎池（40%）"
+      },
+      "step": {
+        "label": "步驟 {index}",
+        "pickNumbers": "選號",
+        "pickNumbersSub": "選 6 個以上藍球和 1 個以上紅球。再次點擊藍球可設為膽碼。",
+        "setMultiple": "設定倍數",
+        "payConfirm": "支付並確認"
+      },
+      "balls": {
+        "pickBlue": "選 <c>{min}+</c> 個藍球",
+        "pickBlueHint": "（1 – {max}，再次點擊設為膽碼）",
+        "pickRed": "選 <c>{min}+</c> 個紅球",
+        "pickRedHint": "（1 – {max}）",
+        "selectAll": "全選",
+        "clear": "清空",
+        "blueCount": "藍球數",
+        "redCount": "紅球數",
+        "random": "機選",
+        "previewEmpty": "在上方選球以預覽組合",
+        "count": "注數：",
+        "confirm": "確認",
+        "confirmedCombinations": "已確認組合",
+        "groupsCount": "{n, plural, other {# 組}}",
+        "notes": "注",
+        "removeAria": "移除組合 {index}"
+      },
+      "multiple": {
+        "label": "倍數",
+        "decreaseAria": "減少{label}",
+        "increaseAria": "增加{label}"
+      },
+      "stats": {
+        "sumCount": "總注數",
+        "sumCountSub": "{balls} 球 × {multiple} 倍",
+        "sumPrice": "總金額",
+        "sumPriceSub": "{count} × 每注 {price}"
+      },
+      "pay": {
+        "payWith": "支付幣種",
+        "selectPayCoin": "選擇支付幣種",
+        "usePermit": "使用 Permit（免授權交易）",
+        "balance": "餘額",
+        "allowance": "授權額度",
+        "increaseAllowance": "增加授權額度",
+        "selectCoinHint": "選擇幣種以查看餘額與授權額度。",
+        "toastSubject": "pay",
+        "balanceNotEnough": "餘額不足",
+        "allowanceNotEnough": "授權額度不足，請重試"
+      },
+      "channel": {
+        "label": "渠道"
+      },
+      "drawImmediately": "發行後立即開獎",
+      "drawImmediatelyHint": "（需支付 Pyth 熵費；多付部分自動退還）",
+      "issue": {
+        "issueAndDraw": "發行並開獎",
+        "issueTicket": "發行彩票",
+        "subjectIssue": "Issue",
+        "subjectIssueAndDraw": "Issue & Draw",
+        "errPickOne": "請至少選擇一個組合",
+        "errMultipleRange": "倍數超出範圍（1–100）",
+        "errSelectCoin": "請選擇支付幣種",
+        "errCountMismatch": "注數不匹配：{count}",
+        "drawRequested": "已請求開獎 · 等待 Pyth 回調",
+        "ticketIssued": "彩票已發行"
+      }
+    },
+    "myTickets": {
+      "title": "我的彩票",
+      "connectWallet": "連接錢包以查看彩票。",
+      "notConfigured": "本網絡未配置彩票合約。",
+      "empty": "你還沒有任何彩票。",
+      "loading": "載入中…",
+      "pendingPayout": "待領獎金：",
+      "claimPayout": "領取獎金",
+      "notDrawn": "未開獎",
+      "multiple": "· 倍數 {n}",
+      "numbers": "號碼：",
+      "award": "獎金",
+      "topBonus": "頭獎獎金",
+      "unpaid": "未付",
+      "requestDraw": "請求開獎",
+      "requestDrawFee": "請求開獎 · 費用 ~{fee}",
+      "waitingCallback": "等待 Pyth 回調…",
+      "manualReveal": "手動揭曉（僅 gas）",
+      "redraw": "重新開獎（新費用）",
+      "redrawConfirmHint": "先試過手動揭曉了嗎？重新開獎會放棄當前請求並收取新的熵費。",
+      "redrawConfirm": "重新開獎",
+      "cancel": "取消",
+      "claimDebt": "領取欠款",
+      "requestTx": "請求交易"
+    }
+  },
+  "Mine": {
+    "walletBalances": {
+      "title": "錢包餘額",
+      "noTokens": "本鏈未配置任何代幣。請切換網絡或等待合約部署。"
+    },
+    "coinBase": {
+      "title": "我的 GreatLotto 幣",
+      "balance": "餘額",
+      "withdrawToBase": "提現為基礎幣",
+      "amount": "金額",
+      "selectCoin": "選擇幣種",
+      "withdrawToCoin": "提現幣種",
+      "withdraw": "提現",
+      "toastSubject": "withdraw",
+      "errInvalidValue": "請輸入正確的金額與幣種",
+      "errInsufficientAccount": "帳戶餘額不足",
+      "errInsufficientBase": "基礎幣餘額不足"
+    }
   }
 }

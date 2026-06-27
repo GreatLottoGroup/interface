@@ -1,9 +1,10 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { Minus, Plus } from 'lucide-react';
 import { cn } from '@/lib/cn';
 
-function Stepper({ label, value, setValue, min = 1, max = 100 }) {
+function Stepper({ label, value, setValue, min = 1, max = 100, decreaseAria, increaseAria }) {
     const dec = () => { if (value > min) setValue(value - 1) };
     const inc = () => { if (value < max) setValue(value + 1) };
     const onChange = (e) => {
@@ -23,7 +24,7 @@ function Stepper({ label, value, setValue, min = 1, max = 100 }) {
                     type="button"
                     onClick={dec}
                     disabled={value <= min}
-                    aria-label={`Decrease ${label}`}
+                    aria-label={decreaseAria}
                     className={cn(
                         'h-full w-10 grid place-items-center text-fg-secondary',
                         'hover:bg-bg-overlay hover:text-fg disabled:opacity-40 disabled:cursor-not-allowed',
@@ -45,7 +46,7 @@ function Stepper({ label, value, setValue, min = 1, max = 100 }) {
                     type="button"
                     onClick={inc}
                     disabled={value >= max}
-                    aria-label={`Increase ${label}`}
+                    aria-label={increaseAria}
                     className={cn(
                         'h-full w-10 grid place-items-center text-fg-secondary',
                         'hover:bg-bg-overlay hover:text-fg disabled:opacity-40 disabled:cursor-not-allowed',
@@ -62,5 +63,15 @@ function Stepper({ label, value, setValue, min = 1, max = 100 }) {
 // Periods removed — instant-draw lottery has no target-block periods.
 
 export function Multiple({ multiple, setMultiple }) {
-    return <Stepper label="Multiple" value={multiple} setValue={setMultiple} />;
+    const t = useTranslations('Lottery.buyTicket.multiple');
+    const label = t('label');
+    return (
+        <Stepper
+            label={label}
+            value={multiple}
+            setValue={setMultiple}
+            decreaseAria={t('decreaseAria', { label })}
+            increaseAria={t('increaseAria', { label })}
+        />
+    );
 }

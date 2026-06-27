@@ -1,12 +1,14 @@
 'use client';
 
 import { useState, useEffect } from 'react'
+import { useTranslations } from 'next-intl'
 import { Megaphone } from 'lucide-react'
 
 import useSalesChannel from '@/launch/hooks/contracts/SalesChannel'
 import { shortAddress } from '@/launch/hooks/globalVars'
 
 export default function Channel({ channel, setChannel }) {
+    const t = useTranslations('Lottery.buyTicket.channel');
 
     const [channelData, setChannelData] = useState({});
     const { getChannelById } = useSalesChannel();
@@ -34,7 +36,7 @@ export default function Channel({ channel, setChannel }) {
     return (
         <div className="flex items-center gap-2 px-3 py-2 rounded-md bg-bg-overlay border border-border-subtle">
             <Megaphone size={14} className="text-accent-cyan shrink-0" />
-            <span className="text-xs text-fg-muted uppercase tracking-wider">Channel</span>
+            <span className="text-xs text-fg-muted uppercase tracking-wider">{t('label')}</span>
             <span className="text-sm font-medium truncate">{channelData.name}</span>
             <span className="text-xs text-fg-muted font-mono">#{channelData.chn}</span>
             <span className="text-xs text-fg-muted font-mono ml-auto">{shortAddress(channelData.addr)}</span>

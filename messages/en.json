@@ -684,9 +684,9 @@
         "payConfirm": "Pay & confirm"
       },
       "balls": {
-        "pickBlue": "Pick {min}+ Blue Balls",
+        "pickBlue": "Pick <c>{min}+</c> Blue Balls",
         "pickBlueHint": "(1 – {max}, click again for brave)",
-        "pickRed": "Pick {min}+ Red Balls",
+        "pickRed": "Pick <c>{min}+</c> Red Balls",
         "pickRedHint": "(1 – {max})",
         "selectAll": "Select All",
         "clear": "Clear",
