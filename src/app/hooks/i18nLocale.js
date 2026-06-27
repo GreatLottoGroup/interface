@@ -56,8 +56,18 @@ export function useI18nLocale() {
     // Track unmount so a slow dynamic import resolving after the consumer
     // unmounts (or after a vitest teardown) does NOT call setState on a
     // dead React tree.
+    //
+    // MUST set true on (re)mount, not just false on cleanup: React 18 StrictMode
+    // (dev) runs mount→unmount→remount, so a cleanup-only ref stays false after
+    // the double-invoke and would permanently block every async setMessages —
+    // which is exactly the "switch updates <html lang> but text stays English"
+    // bug (the dynamic import resolved with correct messages but the
+    // !mountedRef guard bailed before setMessages).
     const mountedRef = useRef(true);
-    useEffect(() => () => { mountedRef.current = false; }, []);
+    useEffect(() => {
+        mountedRef.current = true;
+        return () => { mountedRef.current = false; };
+    }, []);
 
     const switchMessages = useCallback((_locale) => {
         if (!locales[_locale]) {

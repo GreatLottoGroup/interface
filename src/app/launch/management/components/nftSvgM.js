@@ -11,14 +11,9 @@ import useInvestmentPosition from '@/launch/hooks/contracts/InvestmentPosition'
 import Card from '@/launch/components/card'
 import WriteBtn from '@/launch/components/writeBtn'
 import Metric, { MetricList } from '@/launch/components/metric'
-import { cn } from '@/lib/cn'
+import { inputField } from '@/launch/components/inputStyles'
 
-const inputCls = cn(
-    'h-10 px-3 rounded-md text-sm font-mono min-w-0',
-    'border border-border-subtle bg-bg-overlay text-fg',
-    'placeholder:text-fg-muted',
-    'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-cyan'
-);
+const inputCls = inputField;
 
 /** One SVG-renderer row: current address + new-address input + Change. */
 function SvgRow({ label, current, onChange, isLoading }) {

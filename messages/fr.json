@@ -5,6 +5,32 @@
   },
   "Home": {},
   "App": {},
+  "Nav": {
+    "lottery": "Loterie",
+    "scratchcard": "Carte à gratter",
+    "mine": "Mon compte",
+    "channel": "Canal",
+    "vault": "Coffre",
+    "management": "Gestion",
+    "buyTicket": "Acheter un ticket",
+    "myTickets": "Mes tickets",
+    "openPosition": "Ouvrir une position",
+    "buyCard": "Acheter une carte",
+    "myCards": "Mes cartes",
+    "mintCard": "Émettre une carte",
+    "manageCards": "Gérer les cartes"
+  },
+  "Footer": {
+    "copyright": "© 2026 GreatLotto Protocol",
+    "home": "Accueil",
+    "features": "Fonctionnalités",
+    "pricing": "Tarifs",
+    "faqs": "FAQ",
+    "about": "À propos"
+  },
+  "Common": {
+    "connectWallet": "Connecter le portefeuille"
+  },
   "Landing": {
     "nav": {
       "games": "Jeux",
@@ -270,6 +296,8 @@
       "connectWallet": "Connectez votre wallet pour voir vos cartes.",
       "tabCards": "Mes cartes",
       "tabTickets": "Mes tickets",
+      "tabInflight": "En cours",
+      "tabPayouts": "Paiements",
       "loading": "Chargement…",
       "filterAll": "Tous",
       "filterWinning": "Gagnants seulement",
@@ -591,6 +619,53 @@
       "mintSubject": "mint",
       "burnSubject": "burn",
       "invalidInput": "Veuillez saisir la valeur et l'adresse correctes"
+    },
+    "nav": {
+      "benefitVault": "Partage & Coffre",
+      "nftSvg": "SVG NFT",
+      "entropy": "Entropie",
+      "coin": "GreatLottoCoin",
+      "channel": "Canal",
+      "lottery": "Loterie",
+      "scratchcard": "Carte à gratter",
+      "partner": "Rôle PARTNER"
+    },
+    "channelAdmin": {
+      "title": "Canaux de vente",
+      "colId": "ID",
+      "colName": "Nom",
+      "colAddress": "Adresse",
+      "colAccrued": "Cumulé",
+      "colWithdrawn": "Retiré",
+      "colPending": "En attente",
+      "totalAccrued": "Total cumulé",
+      "totalWithdrawn": "Total retiré",
+      "globalPending": "En attente global",
+      "channels": "Canaux",
+      "empty": "Aucun canal.",
+      "prev": "Précédent",
+      "next": "Suivant"
+    },
+    "lotteryAdmin": {
+      "title": "Positions d'investissement",
+      "colId": "Position",
+      "colOwner": "Propriétaire",
+      "colShares": "Principal",
+      "empty": "Aucune position.",
+      "loadOwner": "Charger par propriétaire",
+      "ownerPlaceholder": "Adresse du propriétaire…"
+    },
+    "scratchcardAdmin": {
+      "title": "Cartes en pause / arrêtées",
+      "colId": "Carte",
+      "colName": "Nom",
+      "colStatus": "Statut",
+      "colRemaining": "Restant",
+      "colSupply": "Offre",
+      "colPrice": "Prix",
+      "empty": "Aucune carte en pause ou arrêtée.",
+      "creatorPlaceholder": "Adresse de l'émetteur…",
+      "loadCreator": "Charger par émetteur"
     }
   }
 }

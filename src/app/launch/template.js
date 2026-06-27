@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { useAccount } from 'wagmi'
+import { useTranslations } from 'next-intl'
 
 import Header from "@/components/header"
 import Footer from "./components/footer"
@@ -20,19 +21,21 @@ import { SetGlobalToastContext } from './hooks/globalToastContext'
 // 双产品 + 共享区导航。`name` 对应 /launch 下一级 route segment，
 // `Header` 使用 useSelectedLayoutSegment() 匹配它来高亮当前项。
 const productNav = [
-    { title: 'Lottery',     name: 'lottery',     href: '/launch/lottery/issue' },
-    { title: 'ScratchCard', name: 'scratchcard', href: '/launch/scratchcard/explore' },
+    { key: 'lottery',     name: 'lottery',     href: '/launch/lottery/buy-ticket' },
+    { key: 'scratchcard', name: 'scratchcard', href: '/launch/scratchcard/buy-card' },
 ];
 const sharedNav = [
-    { title: 'Mine',     name: 'mine',     href: '/launch/mine' },
-    { title: 'Vault',    name: 'vault',    href: '/launch/vault' },
-    { title: 'Channel',  name: 'channel',  href: '/launch/channel' },
+    { key: 'mine',     name: 'mine',     href: '/launch/mine' },
+    { key: 'channel',  name: 'channel',  href: '/launch/channel' },
+    { key: 'vault',    name: 'vault',    href: '/launch/vault' },
 ];
-const ownerNav = { title: 'Management', name: 'management', href: '/launch/management' };
+const ownerNav = { key: 'management', name: 'management', href: '/launch/management/benefit-vault' };
 
 const baseNavList = [...productNav, ...sharedNav];
 
 export default function Template({ children }) {
+
+    const t = useTranslations('Nav');
 
     const [connectedStatus, setConnectedStatus] = useState(false);
     const [navList, setNavList] = useState(baseNavList);
@@ -52,11 +55,13 @@ export default function Template({ children }) {
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [isConnected, accountAddress])
 
+    const localizedNavList = navList.map((item) => ({ ...item, title: t(item.key) }));
+
     if (connectedStatus && accountAddress) {
         return (
             <SetTransactionContext.Provider value={setTransaction}>
                 <SetGlobalToastContext.Provider value={setGlobalToast}>
-                    <Header navList={navList}>
+                    <Header navList={localizedNavList}>
                         <ConnectKitButtonCustom />
                         <TransactionBar
                             transactions={transactions}
@@ -76,7 +81,7 @@ export default function Template({ children }) {
 
     return (
         <>
-            <Header navList={navList}>
+            <Header navList={localizedNavList}>
                 <ConnectKitButtonCustom />
             </Header>
             <BottomNav />

@@ -1,6 +1,7 @@
 'use client';
 
 import { useContext } from 'react'
+import { useTranslations } from 'next-intl'
 import { Twitter, Instagram, Facebook } from 'lucide-react'
 
 import BrandLogo from '@/components/brandLogo'
@@ -9,11 +10,11 @@ import { BottomSpaceContext } from '@/hooks/bottomSpaceContext';
 import { cn } from '@/lib/cn'
 
 const navItems = [
-    { label: 'Home',     href: '#' },
-    { label: 'Features', href: '#' },
-    { label: 'Pricing',  href: '#' },
-    { label: 'FAQs',     href: '#' },
-    { label: 'About',    href: '#' },
+    { key: 'home',     href: '#' },
+    { key: 'features', href: '#' },
+    { key: 'pricing',  href: '#' },
+    { key: 'faqs',     href: '#' },
+    { key: 'about',    href: '#' },
 ];
 
 const socials = [
@@ -23,6 +24,7 @@ const socials = [
 ];
 
 export default function Footer() {
+    const t = useTranslations('Footer');
     const isMobile = useContext(IsMobileContext);
     const bottomSpace = useContext(BottomSpaceContext);
 
@@ -40,13 +42,13 @@ export default function Footer() {
         >
             <div className="flex items-center gap-3 text-fg-secondary text-sm">
                 <BrandLogo size={28} className="opacity-70" />
-                <span>© 2026 GreatLotto Protocol</span>
+                <span>{t('copyright')}</span>
             </div>
 
             <nav className="hidden md:flex items-center gap-5 text-sm text-fg-secondary">
                 {navItems.map((item) => (
-                    <a key={item.label} href={item.href} className="hover:text-fg transition-colors">
-                        {item.label}
+                    <a key={item.key} href={item.href} className="hover:text-fg transition-colors">
+                        {t(item.key)}
                     </a>
                 ))}
             </nav>

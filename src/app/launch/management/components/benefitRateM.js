@@ -9,14 +9,9 @@ import useScratchCardPrizePool from '@/launch/hooks/contracts/ScratchCardPrizePo
 import Card from '@/launch/components/card'
 import WriteBtn from '@/launch/components/writeBtn'
 import Metric, { MetricList } from '@/launch/components/metric'
-import { cn } from '@/lib/cn'
+import { inputField } from '@/launch/components/inputStyles'
 
-const inputCls = cn(
-    'h-10 px-3 rounded-md text-sm font-mono min-w-0',
-    'border border-border-subtle bg-bg-overlay text-fg',
-    'placeholder:text-fg-muted',
-    'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-cyan'
-);
+const inputCls = inputField;
 
 /** A single sell-benefit-rate row: shows current rate (‰), input + setter. */
 function RateRow({ label, current, onSet, isLoading }) {

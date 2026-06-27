@@ -1,5 +1,6 @@
+import { StrictMode } from 'react'
 import { describe, it, expect, beforeEach } from 'vitest'
-import { renderHook, act } from '@testing-library/react'
+import { renderHook, act, waitFor } from '@testing-library/react'
 import { useI18nLocale, locales, deepMergeMessages } from '../i18nLocale'
 
 describe('useI18nLocale', () => {
@@ -35,6 +36,26 @@ describe('useI18nLocale', () => {
     expect(Object.keys(locales).sort()).toEqual(
       ['en', 'es', 'fr', 'ja', 'pt', 'zh-CN', 'zh-HK'].sort(),
     )
+  })
+
+  // 回归：StrictMode 下 mount→unmount→remount 后，异步切换仍必须把 messages 落地。
+  // 旧 bug：mountedRef 只在 cleanup 置 false、从不在 (re)mount 置 true，StrictMode 双调用后
+  // 永久为 false，dynamic import 解析出正确 messages 却被 !mountedRef 守卫挡掉 setMessages，
+  // 表现为「<html lang> 变了但界面文案仍是英文」。
+  it('StrictMode 下切到非 EN locale 后 messages 真正更新（mountedRef 回归）', async () => {
+    const { result } = renderHook(() => useI18nLocale(), { wrapper: StrictMode })
+    // 初始为 EN：Setting.select-language 应是英文
+    expect(result.current.messages?.Setting?.['select-language']).toBe('Select language')
+
+    act(() => {
+      result.current.switchLocale('zh-CN')
+    })
+    expect(result.current.locale).toBe('zh-CN')
+
+    // 异步 import 解析后，messages 必须切到中文（不再卡在英文）
+    await waitFor(() => {
+      expect(result.current.messages?.Setting?.['select-language']).toBe('选择语言')
+    })
   })
 })
 

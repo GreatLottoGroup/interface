@@ -5,7 +5,7 @@ TBD - created by archiving change async-draw-frontend-lottery. Update Purpose af
 ## Requirements
 ### Requirement: 购票与可选立即开奖
 
-`/launch/lottery/issue` SHALL 用 `IssueParam = { numbers, multiple, token, channelId, deadline }`（无 targetBlock/periods）发行票。勾选「立即开奖」时 SHALL 调 `issueTicketAndDraw(IssueParam, userRandom)`（`msg.value=entropyFee`），否则 `issueTicket(IssueParam)`。支付币种 MUST 仅 USDT/USDC/GLC。userRandom MUST 由 CSPRNG 生成非零。
+`/launch/lottery/buy-ticket` SHALL 用 `IssueParam = { numbers, multiple, token, channelId, deadline }`（无 targetBlock/periods）发行票。勾选「立即开奖」时 SHALL 调 `issueTicketAndDraw(IssueParam, userRandom)`（`msg.value=entropyFee`），否则 `issueTicket(IssueParam)`。支付币种 MUST 仅 USDT/USDC/GLC。userRandom MUST 由 CSPRNG 生成非零。
 
 #### Scenario: 立即开奖路径
 - **WHEN** 用户勾选「立即开奖」并提交
@@ -21,7 +21,7 @@ TBD - created by archiving change async-draw-frontend-lottery. Update Purpose af
 
 ### Requirement: 我的票按 drawState 自助开奖与恢复
 
-`/launch/lottery/mine` SHALL 按 `DrawState{None,Requested,Drawn}` 渲染操作：None→Request Draw(`requestDraw(tokenId, userRandom)`)；Requested→等待，超时/失败转 recoverable(手动揭示·重试，互斥+二次确认)；Drawn+debt>0→Claim Debt；另 pendingPayout>0→Claim Payout。MUST 复用 C1 `useDrawWatcher`/`useDrawActions`/`DrawStateBadge`，`storagePrefix='lottery:pending:'`，持久化含 userRandom+entropyProvider。
+`/launch/lottery/my-tickets` SHALL 按 `DrawState{None,Requested,Drawn}` 渲染操作：None→Request Draw(`requestDraw(tokenId, userRandom)`)；Requested→等待，超时/失败转 recoverable(手动揭示·重试，互斥+二次确认)；Drawn+debt>0→Claim Debt；另 pendingPayout>0→Claim Payout。MUST 复用 C1 `useDrawWatcher`/`useDrawActions`/`DrawStateBadge`，`storagePrefix='lottery:pending:'`，持久化含 userRandom+entropyProvider。
 
 #### Scenario: 未开奖发起开奖
 - **WHEN** 票 drawState=None
@@ -35,13 +35,29 @@ TBD - created by archiving change async-draw-frontend-lottery. Update Purpose af
 - **WHEN** 票 Drawn 且 `getDebt(tokenId)>0`，或 `pendingPayoutOf(user)>0`
 - **THEN** 分别提供 Claim Debt(`claimDebt`) 与 Claim Payout(`claimPayout`)
 
-### Requirement: 浏览页池子与近期开奖（仅链上）
+### Requirement: Issue 页奖池概览
 
-`/launch/lottery/explore` SHALL 展示 `getNormalPoolBalance()`/`getRollingPoolBalance()`/`getTotalDebt()` 与 Recent Draws(`getLogs(LottoDrawFulfilled)`，默认回看 5000 块)。MUST NOT 展示 ETH 轨道。
+`/launch/lottery/buy-ticket` 顶部 SHALL 展示奖池概览卡：总奖池 = `getContractPool()` + `getTotalPoolRemaining()`（复用 `usePrizePool`，与投资页同一取数）；头奖池 = 总奖池 × 40%（前端计算，纯展示）。取数失败为 best-effort（不阻塞发行流程）。
 
-#### Scenario: 池子读数
-- **WHEN** 打开浏览页
-- **THEN** 显示 normal/rolling/totalDebt 三池（稳定币轨道）
+#### Scenario: Issue 页奖池读数
+- **WHEN** 用户打开彩票 Issue 页
+- **THEN** 顶部展示总奖池（合约奖池 + 仓位剩余奖池）与头奖池（总奖池 40%）
+
+### Requirement: 我的页精简为票列表
+
+`/launch/lottery/my-tickets` SHALL 仅展示用户彩票列表（标题 My Ticket），SHALL NOT 再含 My Coins（GLC 余额/兑换）与 My Channel 两个 tab。GLC 余额与兑换统一落在顶级 `/launch/mine`。
+
+#### Scenario: 彩票我的页
+- **WHEN** 用户打开 `/launch/lottery/my-tickets`
+- **THEN** 只展示票列表，无 GLC 兑换与渠道 tab
+
+### Requirement: 投资新建仓位卡去池子展示
+
+`/launch/lottery/open-position` 新建仓位卡 SHALL NOT 展示 Contract Pool / Total Pool Remaining 两个指标（该信息已在 Issue 页奖池概览体现）。
+
+#### Scenario: 新建仓位卡
+- **WHEN** 用户查看投资新建仓位卡
+- **THEN** 不显示 Contract Pool / Total Pool Remaining
 
 ### Requirement: 去服务端依赖（全部直读链上）
 

@@ -107,5 +107,5 @@ pnpm e2e:deploy                              # 手动重生成 E2E 链快照
 
 - **静态导出限制**：`output: 'export'` + `images: { unoptimized: true }` + `trailingSlash: true`。不要使用任何依赖 Node.js 运行时的 Next 特性（API Routes、Server Actions、动态 SSR 等）。所有动态行为必须发生在客户端（`'use client'`）或链上。
 - **Owner 路由**：`management` 页面通过 `template.js` 中 `isOwner(accountAddress)` 动态加入导航；该比较基于 `NEXT_PUBLIC_OWNER_ADDRESS`，仅是 UI 守卫，真正权限由合约校验。
-- **环境变量**（`.env.local` / `.env.production`）：`NEXT_PUBLIC_ALCHEMY_API_KEY`、`NEXT_PUBLIC_INFURA_API_KEY`、`NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID`、`NEXT_PUBLIC_OWNER_ADDRESS`、`NEXT_PUBLIC_BENEFIT_ADDRESS`、`NEXT_PUBLIC_SERVER_URL`。RPC URL 在 `launch/layout.js` 中以 Alchemy 为默认覆写。
+- **环境变量**（`.env.local` / `.env.production`）：`NEXT_PUBLIC_ALCHEMY_API_KEY`、`NEXT_PUBLIC_INFURA_API_KEY`、`NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID`、`NEXT_PUBLIC_OWNER_ADDRESS`。RPC URL 在 `launch/layout.js` 中以 Alchemy 为默认覆写。
 - **金额单位**：链端余额一律用 `bigint`；展示用 `formatAmount(amount, decimals)`，输入解析用 `parseAmount(str, decimals)`，decimals 按代币从 `CoinList` 取（GLC/GLETH/DAI/WETH 为 18，USDT/USDC 为 6）。

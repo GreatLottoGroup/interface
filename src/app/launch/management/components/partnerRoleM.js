@@ -17,20 +17,10 @@ import GreatLottoCoinABI from '@/abi/GreatLottoCoin.json'
 
 import Card from '@/launch/components/card'
 import WriteBtn from '@/launch/components/writeBtn'
-import { cn } from '@/lib/cn'
+import { inputField, selectField } from '@/launch/components/inputStyles'
 
-const inputCls = cn(
-    'h-10 px-3 rounded-md text-sm font-mono min-w-0',
-    'border border-border-subtle bg-bg-overlay text-fg',
-    'placeholder:text-fg-muted',
-    'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-cyan'
-);
-
-const selectCls = cn(
-    'h-10 px-3 rounded-md text-sm min-w-0',
-    'border border-border-subtle bg-bg-overlay text-fg',
-    'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-cyan'
-);
+const inputCls = inputField;
+const selectCls = selectField;
 
 // Target contracts that expose PARTNER_CONTRACT_ROLE + grantRole/revokeRole.
 // addrKey maps into the resolved useAddress() contract bag.

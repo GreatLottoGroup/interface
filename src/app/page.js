@@ -168,7 +168,7 @@ export default function Home() {
     return (
         <>
             <Header navList={nav}>
-                <Link href="/launch/lottery/explore">
+                <Link href="/launch/lottery/buy-ticket">
                     <Button variant="primary" size="sm">
                         {t('header.launchApp')}
                         <ArrowRight size={14} />
@@ -196,13 +196,13 @@ export default function Home() {
                     </p>
 
                     <div className="mt-8 flex items-center justify-center gap-3 flex-wrap">
-                        <Link href="/launch/lottery/explore">
+                        <Link href="/launch/lottery/buy-ticket">
                             <Button variant="primary" size="lg">
                                 <Ticket size={16} />
                                 {t('hero.ctaLottery')}
                             </Button>
                         </Link>
-                        <Link href="/launch/scratchcard/explore">
+                        <Link href="/launch/scratchcard/buy-card">
                             <Button variant="secondary" size="lg">
                                 <Sparkles size={16} />
                                 {t('hero.ctaScratch')}
@@ -243,7 +243,7 @@ export default function Home() {
                                 t('games.lottery.bullet3'),
                             ]}
                             ctaLabel={t('games.lottery.cta')}
-                            ctaHref="/launch/lottery/explore"
+                            ctaHref="/launch/lottery/buy-ticket"
                         />
                         <ProductCard
                             Icon={Sparkles}
@@ -257,7 +257,7 @@ export default function Home() {
                                 t('games.scratch.bullet3'),
                             ]}
                             ctaLabel={t('games.scratch.cta')}
-                            ctaHref="/launch/scratchcard/explore"
+                            ctaHref="/launch/scratchcard/buy-card"
                         />
                     </div>
 
@@ -427,13 +427,13 @@ export default function Home() {
                                 {t('footerCta.subtitle')}
                             </p>
                             <div className="mt-7 flex items-center justify-center gap-3 flex-wrap">
-                                <Link href="/launch/lottery/explore">
+                                <Link href="/launch/lottery/buy-ticket">
                                     <Button variant="primary" size="lg">
                                         <Ticket size={16} />
                                         {t('footerCta.lottery')}
                                     </Button>
                                 </Link>
-                                <Link href="/launch/scratchcard/explore">
+                                <Link href="/launch/scratchcard/buy-card">
                                     <Button variant="secondary" size="lg">
                                         <Sparkles size={16} />
                                         {t('footerCta.scratch')}

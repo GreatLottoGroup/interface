@@ -5,6 +5,32 @@
   },
   "Home": {},
   "App": {},
+  "Nav": {
+    "lottery": "Lotería",
+    "scratchcard": "Rasca",
+    "mine": "Mi cuenta",
+    "channel": "Canal",
+    "vault": "Bóveda",
+    "management": "Gestión",
+    "buyTicket": "Comprar boleto",
+    "myTickets": "Mis boletos",
+    "openPosition": "Abrir posición",
+    "buyCard": "Comprar tarjeta",
+    "myCards": "Mis tarjetas",
+    "mintCard": "Emitir tarjeta",
+    "manageCards": "Gestionar tarjetas"
+  },
+  "Footer": {
+    "copyright": "© 2026 GreatLotto Protocol",
+    "home": "Inicio",
+    "features": "Funciones",
+    "pricing": "Precios",
+    "faqs": "Preguntas frecuentes",
+    "about": "Acerca de"
+  },
+  "Common": {
+    "connectWallet": "Conectar billetera"
+  },
   "Landing": {
     "nav": {
       "games": "Juegos",
@@ -270,6 +296,8 @@
       "connectWallet": "Conecta tu wallet para ver tus tarjetas.",
       "tabCards": "Mis tarjetas",
       "tabTickets": "Mis boletos",
+      "tabInflight": "En curso",
+      "tabPayouts": "Pagos",
       "loading": "Cargando…",
       "filterAll": "Todas",
       "filterWinning": "Solo ganadoras",
@@ -591,6 +619,53 @@
       "mintSubject": "acuñar",
       "burnSubject": "quemar",
       "invalidInput": "Por favor, introduce el valor y la dirección correctos"
+    },
+    "nav": {
+      "benefitVault": "Reparto y Bóveda",
+      "nftSvg": "SVG NFT",
+      "entropy": "Entropía",
+      "coin": "GreatLottoCoin",
+      "channel": "Canal",
+      "lottery": "Lotería",
+      "scratchcard": "Rasca",
+      "partner": "Rol PARTNER"
+    },
+    "channelAdmin": {
+      "title": "Canales de venta",
+      "colId": "ID",
+      "colName": "Nombre",
+      "colAddress": "Dirección",
+      "colAccrued": "Acumulado",
+      "colWithdrawn": "Retirado",
+      "colPending": "Pendiente",
+      "totalAccrued": "Total acumulado",
+      "totalWithdrawn": "Total retirado",
+      "globalPending": "Pendiente global",
+      "channels": "Canales",
+      "empty": "Sin canales.",
+      "prev": "Anterior",
+      "next": "Siguiente"
+    },
+    "lotteryAdmin": {
+      "title": "Posiciones de inversión",
+      "colId": "Posición",
+      "colOwner": "Propietario",
+      "colShares": "Principal",
+      "empty": "Sin posiciones.",
+      "loadOwner": "Cargar por propietario",
+      "ownerPlaceholder": "Dirección del propietario…"
+    },
+    "scratchcardAdmin": {
+      "title": "Tarjetas pausadas / detenidas",
+      "colId": "Tarjeta",
+      "colName": "Nombre",
+      "colStatus": "Estado",
+      "colRemaining": "Restante",
+      "colSupply": "Suministro",
+      "colPrice": "Precio",
+      "empty": "Sin tarjetas pausadas o detenidas.",
+      "creatorPlaceholder": "Dirección del emisor…",
+      "loadCreator": "Cargar por emisor"
     }
   }
 }

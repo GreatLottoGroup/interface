@@ -5,19 +5,53 @@ TBD - created by archiving change frontend-contract-sync-2026q2. Update Purpose 
 ## Requirements
 ### Requirement: 管理员面板按合约分组
 
-前端 SHALL 全面重写管理员面板（PC only，沿用 `management/template.js` 的 `isOwner` 路由门 + `ownerNav` 注入），只暴露实际存在的 `onlyRole(DEFAULT_ADMIN_ROLE)` 函数，分组为：分润率（两个 PrizePool `setSellBenefitRate`）、NFT SVG 升级（ScratchCardNFT/GreatLottoNFT `changeNFTSVGAddress` + InvestmentPosition `changeSVGAddress`）、Entropy 治理（`setEntropyProvider`/`setCallbackGasLimit`/`setEntropyTimeout`）、金库补铸（SalesVault `adminMint`）、GLC 维护（`recover`）、PARTNER 角色接线（`grantRole`/`revokeRole`）。
+前端 SHALL 把管理员面板（PC only，沿用 `management/template.js` 的 `isOwner` 路由门 + `ownerNav` 注入）从单一长页拆为 **8 个 URL 子路由**，由 `management/layout.js` 渲染子导航 tab 条，owner 守卫由 `management/template.js` 自动覆盖全部嵌套子路由。子路由及内容：
+- `benefit-vault` — 分润率（两个 PrizePool `setSellBenefitRate`）+ 金库补铸（SalesVault `adminMint`）
+- `nft-svg` — NFT SVG 升级（ScratchCardNFT/GreatLottoNFT `changeNFTSVGAddress` + InvestmentPosition `changeSVGAddress`）
+- `entropy` — Entropy 治理（`setEntropyProvider`/`setCallbackGasLimit`/`setEntropyTimeout`）
+- `coin` — GLC 维护（`recover`）+（测试链）GLC mint/burn
+- `channel` — 渠道分润/提取明细管理视图
+- `lottery` — 投资仓位列表（按 owner 查询）
+- `scratchcard` — 暂停/停止卡列表（按 creator 查询）
+- `partner` — PARTNER 角色接线（`grantRole`/`revokeRole`）
+
+`/launch/management` 索引路由 SHALL 渲染 benefit-vault 内容（静态导出下不用 server `redirect()`）。
 
 #### Scenario: owner 访问面板
-- **WHEN** owner 账户进入 `/launch/management`
-- **THEN** 渲染上述各分组面板，每组调对应 admin 函数
+- **WHEN** owner 账户进入 `/launch/management` 或任一子路由
+- **THEN** 渲染子导航 tab 条与对应分组面板，每组调对应 admin 函数
+
+#### Scenario: 子路由可深链接
+- **WHEN** owner 直接访问 `/launch/management/entropy` 等子路由
+- **THEN** 该子页独立渲染，owner 守卫生效
 
 #### Scenario: 非 owner 拦截
-- **WHEN** 非 owner 账户访问 `/launch/management`
+- **WHEN** 非 owner 账户访问任一管理子路由
 - **THEN** 显示 Owner only 拦截（合约 onlyRole 仍是最终权限来源）
 
-#### Scenario: PARTNER 角色须填合约地址
-- **WHEN** 在 PARTNER 角色接线分组授权
-- **THEN** 表单提示须填合约地址（`grantRole` 被 override 为只授合约非 EOA）
+### Requirement: 管理渠道分润明细视图
+
+管理 `channel` 子路由 SHALL 提供比公开渠道列表更详细的视图：全局口径（Total Accrued / Total Withdrawn / Global Pending / Channels）+ 分页表格，每行含 ID / Name / Address / Accrued / Withdrawn / Pending。每渠道 accrued/withdrawn 经 `accruedOf(chnId)` / `withdrawnOf(chnId)`（入参为渠道 id）有界并发读取。RPC 失败 SHALL 展示错误提示而非静默空表。
+
+#### Scenario: 渠道分润明细
+- **WHEN** owner 打开管理 channel 子页
+- **THEN** 展示全局口径 + 每渠道累计/已提/待提分页明细
+
+### Requirement: 管理投资仓位视图（按 owner）
+
+管理 `lottery` 子路由 SHALL 按 owner 地址查询投资仓位（输入地址 + 加载按钮，经 `getPositionsByOwner` 分页），列出 Position / Owner / 仓位金额（principal）。因 InvestmentPosition 无全局枚举接口，SHALL NOT 臆造全局列表。RPC 失败 SHALL 展示错误提示。
+
+#### Scenario: 按 owner 查仓位
+- **WHEN** owner 输入某地址并加载
+- **THEN** 列出该地址全部投资仓位
+
+### Requirement: 管理暂停/停止卡视图（按 creator）
+
+管理 `scratchcard` 子路由 SHALL 按 creator 地址查询该发行人的刮刮卡（`balanceOfCardsByCreator` + `tokenOfCreatorByIndex` 枚举，`getCardOverviewBatch` 分批 ≤ 20 以避免链上 `ErrorBatchTooLarge`），前端筛选仅 status ∈ {paused, stopped}，列出 Card / Name / Status / Remaining / Supply / Price（GLC 整数枚按 decimals 格式化）。RPC 失败 SHALL 展示错误提示。
+
+#### Scenario: 按 creator 查停售卡
+- **WHEN** owner 输入某 creator 地址并加载
+- **THEN** 列出该 creator 的暂停/停止卡 + 发行明细，active 卡排除（在公开 Explore 展示）
 
 ### Requirement: 测试链 GLC mint/burn 保留且限测试链
 

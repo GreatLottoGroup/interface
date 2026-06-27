@@ -69,7 +69,6 @@ const getNftMarketplaceUrl = (chainId, nftAddr, tokenId) => {
 }
 
 const OwnerAddress = process.env.NEXT_PUBLIC_OWNER_ADDRESS
-const FinalBenefitAddress = process.env.NEXT_PUBLIC_BENEFIT_ADDRESS
 
 
 // 全局只支持 GLC + USDC（USDT/DAI 稳定币与 GLETH/WETH ETH 轨已从共享层下线）。
@@ -182,7 +181,6 @@ export  {
     C,
 
     OwnerAddress,
-    FinalBenefitAddress,
     isOwner,
 
     shortAddress,

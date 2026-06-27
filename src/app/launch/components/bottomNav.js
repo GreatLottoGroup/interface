@@ -2,6 +2,7 @@
 
 import { useContext, useEffect, useRef } from 'react'
 import { useSelectedLayoutSegment } from 'next/navigation';
+import { useTranslations } from 'next-intl'
 import Link from 'next/link'
 
 import { Ticket, Sparkles, User } from 'lucide-react'
@@ -13,12 +14,14 @@ import { cn } from '@/lib/cn'
 
 // 移动端底部导航：3 项核心入口（彩票 / 刮刮卡 / 我的）。`name` 对应 /launch 一级段，用于高亮。
 const navList = [
-    { title: 'Lottery',     name: 'lottery',     href: '/launch/lottery/issue',       Icon: Ticket },
-    { title: 'ScratchCard', name: 'scratchcard', href: '/launch/scratchcard/explore', Icon: Sparkles },
-    { title: 'Mine',        name: 'mine',        href: '/launch/mine',                Icon: User },
+    { key: 'lottery',     name: 'lottery',     href: '/launch/lottery/buy-ticket',  Icon: Ticket },
+    { key: 'scratchcard', name: 'scratchcard', href: '/launch/scratchcard/buy-card', Icon: Sparkles },
+    { key: 'mine',        name: 'mine',        href: '/launch/mine',                Icon: User },
 ];
 
 export default function BottomNav() {
+
+    const t = useTranslations('Nav');
 
     const isMobile = useContext(IsMobileContext);
     const setBottomSpace = useContext(SetBottomSpaceContext);
@@ -54,7 +57,7 @@ export default function BottomNav() {
                 minHeight: BottomNavHeight + 'px',
             }}
         >
-            {navList.map(({ name, href, title, Icon }) => {
+            {navList.map(({ name, href, key, Icon }) => {
                 const active = name === segment;
                 return (
                     <Link
@@ -77,7 +80,7 @@ export default function BottomNav() {
                             />
                         )}
                         <Icon size={22} strokeWidth={active ? 2.2 : 1.8} />
-                        <span className="text-[0.68rem] leading-none">{title}</span>
+                        <span className="text-[0.68rem] leading-none">{t(key)}</span>
                     </Link>
                 );
             })}

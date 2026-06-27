@@ -38,3 +38,16 @@
     font-family: var(--font-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
     font-feature-settings: 'tnum', 'zero';
 }
+
+/* Custom checkbox checkmark — paired with the `checkboxBase` constant in
+   launch/components/inputStyles.js (appearance-none + Tailwind bg/border/ring).
+   The checked ✓ is drawn here as an inline-SVG background-image; keeping the
+   data-URI in real CSS avoids the css-loader "module not found" failure that
+   a Tailwind `bg-[url(...)]` arbitrary value triggers. Dark stroke (#0A0E1A)
+   reads clearly on the accent-cyan checked fill. */
+.checkbox-base:checked {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none'%3E%3Cpath d='M3.5 8.5l3 3 6-6.5' stroke='%230A0E1A' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    background-position: center;
+    background-repeat: no-repeat;
+    background-size: 80%;
+}

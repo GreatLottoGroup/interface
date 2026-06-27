@@ -77,7 +77,7 @@ describe('formatAmount / parseAmount', () => {
 })
 
 describe('isOwner', () => {
-  const owner = '0xC691F40E4c6eF5B44FA654AB1b5D4e33c880f174'
+  const owner = '0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266'
   it('大小写不敏感匹配 OwnerAddress', () => {
     expect(isOwner(owner)).toBe(true)
     expect(isOwner(owner.toLowerCase())).toBe(true)

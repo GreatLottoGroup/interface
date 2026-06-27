@@ -5,6 +5,32 @@
   },
   "Home": {},
   "App": {},
+  "Nav": {
+    "lottery": "彩票",
+    "scratchcard": "刮刮卡",
+    "mine": "我的",
+    "channel": "渠道",
+    "vault": "金庫",
+    "management": "管理",
+    "buyTicket": "購買彩票",
+    "myTickets": "我的彩票",
+    "openPosition": "開設倉位",
+    "buyCard": "購買刮刮卡",
+    "myCards": "我的卡",
+    "mintCard": "發行刮刮卡",
+    "manageCards": "管理刮刮卡"
+  },
+  "Footer": {
+    "copyright": "© 2026 GreatLotto Protocol",
+    "home": "首頁",
+    "features": "功能",
+    "pricing": "價格",
+    "faqs": "常見問題",
+    "about": "關於"
+  },
+  "Common": {
+    "connectWallet": "連接錢包"
+  },
   "Landing": {
     "nav": {
       "games": "遊戲",
@@ -270,6 +296,8 @@
       "connectWallet": "連接你的錢包以查看你的卡。",
       "tabCards": "我的卡",
       "tabTickets": "我的獎票",
+      "tabInflight": "開獎中",
+      "tabPayouts": "待領取",
       "loading": "載入中…",
       "filterAll": "全部",
       "filterWinning": "僅中獎",
@@ -591,6 +619,53 @@
       "mintSubject": "鑄造",
       "burnSubject": "銷毀",
       "invalidInput": "請輸入正確的數量和地址"
+    },
+    "nav": {
+      "benefitVault": "分潤與金庫",
+      "nftSvg": "NFT SVG",
+      "entropy": "隨機數",
+      "coin": "治理幣",
+      "channel": "渠道",
+      "lottery": "彩票",
+      "scratchcard": "刮刮卡",
+      "partner": "PARTNER 角色"
+    },
+    "channelAdmin": {
+      "title": "銷售渠道",
+      "colId": "ID",
+      "colName": "名稱",
+      "colAddress": "地址",
+      "colAccrued": "累計",
+      "colWithdrawn": "已提取",
+      "colPending": "待提取",
+      "totalAccrued": "累計總額",
+      "totalWithdrawn": "已提取總額",
+      "globalPending": "全局待提取",
+      "channels": "渠道數",
+      "empty": "暫無渠道。",
+      "prev": "上一頁",
+      "next": "下一頁"
+    },
+    "lotteryAdmin": {
+      "title": "投資倉位",
+      "colId": "倉位",
+      "colOwner": "持有人",
+      "colShares": "本金",
+      "empty": "暫無倉位。",
+      "loadOwner": "按持有人載入",
+      "ownerPlaceholder": "持有人地址…"
+    },
+    "scratchcardAdmin": {
+      "title": "暫停／停止的卡",
+      "colId": "卡",
+      "colName": "名稱",
+      "colStatus": "狀態",
+      "colRemaining": "剩餘",
+      "colSupply": "發行量",
+      "colPrice": "價格",
+      "empty": "暫無暫停或停止的卡。",
+      "creatorPlaceholder": "發行人地址…",
+      "loadCreator": "按發行人載入"
     }
   }
 }

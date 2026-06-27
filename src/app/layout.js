@@ -60,7 +60,7 @@ export default function RootLayout({ children }) {
             <SetBottomSpaceContext.Provider value={setBottomSpace}>
                 <LocaleContext.Provider value={locale}>
                     <SwitchLocaleContext.Provider value={switchLocale}>
-                        <NextIntlClientProvider locale={locale} messages={messages} timeZone="UTC">
+                        <NextIntlClientProvider key={locale} locale={locale} messages={messages} timeZone="UTC">
                             {children}
                         </NextIntlClientProvider>
                     </SwitchLocaleContext.Provider>

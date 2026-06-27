@@ -5,6 +5,32 @@
   },
   "Home": {},
   "App": {},
+  "Nav": {
+    "lottery": "宝くじ",
+    "scratchcard": "スクラッチ",
+    "mine": "マイページ",
+    "channel": "チャネル",
+    "vault": "金庫",
+    "management": "管理",
+    "buyTicket": "チケット購入",
+    "myTickets": "マイチケット",
+    "openPosition": "ポジション開設",
+    "buyCard": "カード購入",
+    "myCards": "マイカード",
+    "mintCard": "カード発行",
+    "manageCards": "カード管理"
+  },
+  "Footer": {
+    "copyright": "© 2026 GreatLotto Protocol",
+    "home": "ホーム",
+    "features": "機能",
+    "pricing": "料金",
+    "faqs": "よくある質問",
+    "about": "概要"
+  },
+  "Common": {
+    "connectWallet": "ウォレットを接続"
+  },
   "Landing": {
     "nav": {
       "games": "ゲーム",
@@ -270,6 +296,8 @@
       "connectWallet": "ウォレットを接続してカードを表示してください。",
       "tabCards": "マイカード",
       "tabTickets": "マイチケット",
+      "tabInflight": "抽選中",
+      "tabPayouts": "受取待ち",
       "loading": "読み込み中…",
       "filterAll": "すべて",
       "filterWinning": "当選のみ",
@@ -591,6 +619,53 @@
       "mintSubject": "ミント",
       "burnSubject": "バーン",
       "invalidInput": "正しい値とアドレスを入力してください"
+    },
+    "nav": {
+      "benefitVault": "分配・金庫",
+      "nftSvg": "NFT SVG",
+      "entropy": "エントロピー",
+      "coin": "GreatLottoCoin",
+      "channel": "チャネル",
+      "lottery": "宝くじ",
+      "scratchcard": "スクラッチ",
+      "partner": "PARTNER ロール"
+    },
+    "channelAdmin": {
+      "title": "販売チャネル",
+      "colId": "ID",
+      "colName": "名前",
+      "colAddress": "アドレス",
+      "colAccrued": "累計",
+      "colWithdrawn": "出金済み",
+      "colPending": "未出金",
+      "totalAccrued": "累計合計",
+      "totalWithdrawn": "出金合計",
+      "globalPending": "全体未出金",
+      "channels": "チャネル数",
+      "empty": "チャネルがありません。",
+      "prev": "前へ",
+      "next": "次へ"
+    },
+    "lotteryAdmin": {
+      "title": "投資ポジション",
+      "colId": "ポジション",
+      "colOwner": "保有者",
+      "colShares": "元本",
+      "empty": "ポジションがありません。",
+      "loadOwner": "保有者で読み込み",
+      "ownerPlaceholder": "保有者アドレス…"
+    },
+    "scratchcardAdmin": {
+      "title": "一時停止／停止中のカード",
+      "colId": "カード",
+      "colName": "名前",
+      "colStatus": "状態",
+      "colRemaining": "残り",
+      "colSupply": "発行数",
+      "colPrice": "価格",
+      "empty": "一時停止または停止中のカードはありません。",
+      "creatorPlaceholder": "発行者アドレス…",
+      "loadCreator": "発行者で読み込み"
     }
   }
 }

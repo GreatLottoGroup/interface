@@ -5,6 +5,32 @@
   },
   "Home": {},
   "App": {},
+  "Nav": {
+    "lottery": "彩票",
+    "scratchcard": "刮刮卡",
+    "mine": "我的",
+    "channel": "渠道",
+    "vault": "金库",
+    "management": "管理",
+    "buyTicket": "购买彩票",
+    "myTickets": "我的彩票",
+    "openPosition": "开设仓位",
+    "buyCard": "购买刮刮卡",
+    "myCards": "我的卡",
+    "mintCard": "发行刮刮卡",
+    "manageCards": "管理刮刮卡"
+  },
+  "Footer": {
+    "copyright": "© 2026 GreatLotto Protocol",
+    "home": "首页",
+    "features": "功能",
+    "pricing": "价格",
+    "faqs": "常见问题",
+    "about": "关于"
+  },
+  "Common": {
+    "connectWallet": "连接钱包"
+  },
   "Landing": {
     "nav": {
       "games": "游戏",
@@ -270,6 +296,8 @@
       "connectWallet": "连接钱包以查看你的卡片。",
       "tabCards": "我的卡片",
       "tabTickets": "我的奖票",
+      "tabInflight": "开奖中",
+      "tabPayouts": "待领取",
       "loading": "加载中…",
       "filterAll": "全部",
       "filterWinning": "仅中奖",
@@ -591,6 +619,53 @@
       "mintSubject": "铸造",
       "burnSubject": "销毁",
       "invalidInput": "请输入正确的数量和地址"
+    },
+    "nav": {
+      "benefitVault": "分润与金库",
+      "nftSvg": "NFT SVG",
+      "entropy": "随机数",
+      "coin": "治理币",
+      "channel": "渠道",
+      "lottery": "彩票",
+      "scratchcard": "刮刮卡",
+      "partner": "PARTNER 角色"
+    },
+    "channelAdmin": {
+      "title": "销售渠道",
+      "colId": "ID",
+      "colName": "名称",
+      "colAddress": "地址",
+      "colAccrued": "累计应收",
+      "colWithdrawn": "已提取",
+      "colPending": "待提取",
+      "totalAccrued": "总累计应收",
+      "totalWithdrawn": "总已提取",
+      "globalPending": "全局待提取",
+      "channels": "渠道数",
+      "empty": "暂无渠道。",
+      "prev": "上一页",
+      "next": "下一页"
+    },
+    "lotteryAdmin": {
+      "title": "投资仓位",
+      "colId": "仓位",
+      "colOwner": "持有人",
+      "colShares": "份额",
+      "empty": "暂无仓位。",
+      "loadOwner": "按持有人查询",
+      "ownerPlaceholder": "持有人地址..."
+    },
+    "scratchcardAdmin": {
+      "title": "已暂停 / 已停止的卡片",
+      "colId": "卡片",
+      "colName": "名称",
+      "colStatus": "状态",
+      "colRemaining": "剩余",
+      "colSupply": "发行量",
+      "colPrice": "价格",
+      "empty": "暂无已暂停或已停止的卡片。",
+      "creatorPlaceholder": "发行人地址...",
+      "loadCreator": "按发行人查询"
     }
   }
 }

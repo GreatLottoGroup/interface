@@ -4,6 +4,7 @@ import { Plus, Trash2, AlertTriangle } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/cn';
+import { inputBase } from '@/launch/components/inputStyles';
 
 import { MAX_AWARD_TIERS, normalizeAwards, getTotalBonus } from '@/launch/scratchcard/lib/awards';
 
@@ -155,12 +156,7 @@ export default function AwardEditor({ rows, onChange, quantity, coinName = '' })
     );
 }
 
-const inputCls = cn(
-    'w-full max-w-[160px] bg-bg-overlay/50 border border-border-subtle rounded',
-    'px-2 py-1.5 text-sm font-mono text-fg',
-    'focus:outline-none focus:border-accent-cyan/50',
-    'placeholder:text-fg-muted/50',
-);
+const inputCls = cn(inputBase, 'w-full max-w-[160px] px-2 py-1.5');
 
 /** Strip non-digits (and an optional leading minus / dot — count is integer-only). */
 function digitsOnly(v, integerOnly) {

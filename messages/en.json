@@ -5,6 +5,32 @@
   },
   "Home": {},
   "App": {},
+  "Nav": {
+    "lottery": "Lottery",
+    "scratchcard": "ScratchCard",
+    "mine": "Mine",
+    "channel": "Channel",
+    "vault": "Vault",
+    "management": "Management",
+    "buyTicket": "Buy Ticket",
+    "myTickets": "My Tickets",
+    "openPosition": "Open Position",
+    "buyCard": "Buy Card",
+    "myCards": "My Cards",
+    "mintCard": "Mint Card",
+    "manageCards": "Manage Cards"
+  },
+  "Footer": {
+    "copyright": "© 2026 GreatLotto Protocol",
+    "home": "Home",
+    "features": "Features",
+    "pricing": "Pricing",
+    "faqs": "FAQs",
+    "about": "About"
+  },
+  "Common": {
+    "connectWallet": "Connect Wallet"
+  },
   "Landing": {
     "nav": {
       "games": "Games",
@@ -270,6 +296,8 @@
       "connectWallet": "Connect your wallet to view your cards.",
       "tabCards": "My Cards",
       "tabTickets": "My Tickets",
+      "tabInflight": "In-flight",
+      "tabPayouts": "Payouts",
       "loading": "Loading…",
       "filterAll": "All",
       "filterWinning": "Winning only",
@@ -591,6 +619,172 @@
       "mintSubject": "mint",
       "burnSubject": "burn",
       "invalidInput": "Please enter the correct value & address"
+    },
+    "nav": {
+      "benefitVault": "Benefit & Vault",
+      "nftSvg": "NFT SVG",
+      "entropy": "Entropy",
+      "coin": "GreatLottoCoin",
+      "channel": "Channel",
+      "lottery": "Lottery",
+      "scratchcard": "ScratchCard",
+      "partner": "PARTNER Role"
+    },
+    "channelAdmin": {
+      "title": "Sales Channels",
+      "colId": "ID",
+      "colName": "Name",
+      "colAddress": "Address",
+      "colAccrued": "Accrued",
+      "colWithdrawn": "Withdrawn",
+      "colPending": "Pending",
+      "totalAccrued": "Total Accrued",
+      "totalWithdrawn": "Total Withdrawn",
+      "globalPending": "Global Pending",
+      "channels": "Channels",
+      "empty": "No channels.",
+      "prev": "Prev",
+      "next": "Next"
+    },
+    "lotteryAdmin": {
+      "title": "Investment Positions",
+      "colId": "Position",
+      "colOwner": "Owner",
+      "colShares": "Shares",
+      "empty": "No positions.",
+      "loadOwner": "Load by owner",
+      "ownerPlaceholder": "Owner address..."
+    },
+    "scratchcardAdmin": {
+      "title": "Paused / Stopped Cards",
+      "colId": "Card",
+      "colName": "Name",
+      "colStatus": "Status",
+      "colRemaining": "Remaining",
+      "colSupply": "Supply",
+      "colPrice": "Price",
+      "empty": "No paused or stopped cards.",
+      "creatorPlaceholder": "Creator address...",
+      "loadCreator": "Load by creator"
+    }
+  },
+  "Lottery": {
+    "buyTicket": {
+      "prizePool": {
+        "title": "Prize pool",
+        "subtitle": "Total pool = contract pool + all positions' remaining. Jackpot = 40% of total.",
+        "totalPool": "Total pool",
+        "jackpotPool": "Jackpot pool (40%)"
+      },
+      "step": {
+        "label": "STEP {index}",
+        "pickNumbers": "Pick numbers",
+        "pickNumbersSub": "Choose 6+ blue and 1+ red. Click a blue ball again to make it brave.",
+        "setMultiple": "Set multiple",
+        "payConfirm": "Pay & confirm"
+      },
+      "balls": {
+        "pickBlue": "Pick {min}+ Blue Balls",
+        "pickBlueHint": "(1 – {max}, click again for brave)",
+        "pickRed": "Pick {min}+ Red Balls",
+        "pickRedHint": "(1 – {max})",
+        "selectAll": "Select All",
+        "clear": "Clear",
+        "blueCount": "Blue count",
+        "redCount": "Red count",
+        "random": "Random",
+        "previewEmpty": "Pick balls above to preview a combination",
+        "count": "Count:",
+        "confirm": "Confirm",
+        "confirmedCombinations": "Confirmed combinations",
+        "groupsCount": "{n, plural, one {# group} other {# groups}}",
+        "notes": "notes",
+        "removeAria": "Remove combination {index}"
+      },
+      "multiple": {
+        "label": "Multiple",
+        "decreaseAria": "Decrease {label}",
+        "increaseAria": "Increase {label}"
+      },
+      "stats": {
+        "sumCount": "Sum count",
+        "sumCountSub": "{balls} balls × {multiple} multiple",
+        "sumPrice": "Sum price",
+        "sumPriceSub": "{count} × {price} per count"
+      },
+      "pay": {
+        "payWith": "Pay with",
+        "selectPayCoin": "Select pay coin",
+        "usePermit": "Use Permit (no allowance tx)",
+        "balance": "Balance",
+        "allowance": "Allowance",
+        "increaseAllowance": "Increase Allowance",
+        "selectCoinHint": "Select a coin to see balance & allowance.",
+        "toastSubject": "pay",
+        "balanceNotEnough": "balance is not enough",
+        "allowanceNotEnough": "allowance is not enough, please try again"
+      },
+      "channel": {
+        "label": "Channel"
+      },
+      "drawImmediately": "Draw immediately after issue",
+      "drawImmediatelyHint": "(pays a Pyth entropy fee; overpaid fee auto-refunds)",
+      "issue": {
+        "issueAndDraw": "Issue & Draw",
+        "issueTicket": "Issue Ticket",
+        "subjectIssue": "Issue",
+        "subjectIssueAndDraw": "Issue & Draw",
+        "errPickOne": "Please pick at least one combination",
+        "errMultipleRange": "Multiple is out of range (1–100)",
+        "errSelectCoin": "Please select a pay coin",
+        "errCountMismatch": "Count mismatch: {count}",
+        "drawRequested": "Draw requested · waiting for Pyth callback",
+        "ticketIssued": "Ticket issued"
+      }
+    },
+    "myTickets": {
+      "title": "My Tickets",
+      "connectWallet": "Connect your wallet to view tickets.",
+      "notConfigured": "Lottery contract not configured on this network.",
+      "empty": "You don't hold any tickets yet.",
+      "loading": "Loading…",
+      "pendingPayout": "Pending payout:",
+      "claimPayout": "Claim Payout",
+      "notDrawn": "Not drawn",
+      "multiple": "· multiple {n}",
+      "numbers": "Numbers:",
+      "award": "Award",
+      "topBonus": "Top bonus",
+      "unpaid": "Unpaid",
+      "requestDraw": "Request Draw",
+      "requestDrawFee": "Request Draw · fee ~{fee}",
+      "waitingCallback": "Waiting for Pyth callback…",
+      "manualReveal": "Manual reveal (gas only)",
+      "redraw": "Re-draw (new fee)",
+      "redrawConfirmHint": "Tried manual reveal first? Re-drawing abandons the current request and charges a new entropy fee.",
+      "redrawConfirm": "Re-draw",
+      "cancel": "Cancel",
+      "claimDebt": "Claim Debt",
+      "requestTx": "request tx"
+    }
+  },
+  "Mine": {
+    "walletBalances": {
+      "title": "Wallet balances",
+      "noTokens": "No tokens configured for this chain. Switch network or wait for contract deployment."
+    },
+    "coinBase": {
+      "title": "My GreatLotto Coin",
+      "balance": "Balance",
+      "withdrawToBase": "Withdraw to base coin",
+      "amount": "Amount",
+      "selectCoin": "Select coin",
+      "withdrawToCoin": "Withdraw to coin",
+      "withdraw": "Withdraw",
+      "toastSubject": "withdraw",
+      "errInvalidValue": "Please enter the correct value & coin",
+      "errInsufficientAccount": "Account has insufficient balance",
+      "errInsufficientBase": "Base coin has insufficient balance"
     }
   }
 }

@@ -38,7 +38,7 @@ import PendingDrawList from '@/launch/scratchcard/components/PendingDrawList';
 import useDrawWatcher from '@/launch/scratchcard/hooks/useDrawWatcher';
 import useEntropyFee from '@/launch/scratchcard/hooks/useEntropyFee';
 
-import { usePayCoin } from '@/launch/lottery/issue/components/payCoin';
+import { usePayCoin } from '@/launch/lottery/buy-ticket/components/payCoin';
 
 const STABLE_DECIMALS = 6;
 
@@ -433,7 +433,7 @@ function ScratchCardDetail() {
                     <div className="py-8 text-center">
                         <AlertTriangle className="mx-auto mb-3 text-warning" size={28} />
                         <p className="text-sm text-fg-secondary">{error || t('card.cardNotFound')}</p>
-                        <Link href="/launch/scratchcard/explore" className="text-xs text-accent-cyan hover:underline mt-2 inline-block">
+                        <Link href="/launch/scratchcard/buy-card" className="text-xs text-accent-cyan hover:underline mt-2 inline-block">
                             {t('card.backToExplore')}
                         </Link>
                     </div>
@@ -447,7 +447,7 @@ function ScratchCardDetail() {
     return (
         <div className="py-2 space-y-5">
             <div className="flex items-center justify-between gap-3 flex-wrap">
-                <Link href="/launch/scratchcard/explore" className="inline-flex items-center gap-1.5 text-xs text-fg-muted hover:text-fg transition-colors">
+                <Link href="/launch/scratchcard/buy-card" className="inline-flex items-center gap-1.5 text-xs text-fg-muted hover:text-fg transition-colors">
                     <ArrowLeft size={14} /> {t('card.browseAllCards')}
                 </Link>
                 <CardStatusBadge status={status} />
@@ -475,7 +475,7 @@ function ScratchCardDetail() {
                                     b: (chunks) => <span className="font-mono">{chunks}</span>,
                                 })}
                             </span>
-                            <Link href="/launch/scratchcard/mine" className="underline hover:text-fg whitespace-nowrap">{t('card.openInMine')}</Link>
+                            <Link href="/launch/scratchcard/my-cards" className="underline hover:text-fg whitespace-nowrap">{t('card.openInMine')}</Link>
                         </div>
                     )}
 

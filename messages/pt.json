@@ -5,6 +5,32 @@
   },
   "Home": {},
   "App": {},
+  "Nav": {
+    "lottery": "Loteria",
+    "scratchcard": "Raspadinha",
+    "mine": "Minha conta",
+    "channel": "Canal",
+    "vault": "Cofre",
+    "management": "Gestão",
+    "buyTicket": "Comprar bilhete",
+    "myTickets": "Meus bilhetes",
+    "openPosition": "Abrir posição",
+    "buyCard": "Comprar cartão",
+    "myCards": "Meus cartões",
+    "mintCard": "Emitir cartão",
+    "manageCards": "Gerir cartões"
+  },
+  "Footer": {
+    "copyright": "© 2026 GreatLotto Protocol",
+    "home": "Início",
+    "features": "Recursos",
+    "pricing": "Preços",
+    "faqs": "Perguntas frequentes",
+    "about": "Sobre"
+  },
+  "Common": {
+    "connectWallet": "Conectar carteira"
+  },
   "Landing": {
     "nav": {
       "games": "Jogos",
@@ -270,6 +296,8 @@
       "connectWallet": "Conecte sua carteira para ver suas cartas.",
       "tabCards": "Minhas cartas",
       "tabTickets": "Meus bilhetes",
+      "tabInflight": "Em andamento",
+      "tabPayouts": "Pagamentos",
       "loading": "Carregando…",
       "filterAll": "Todas",
       "filterWinning": "Só premiadas",
@@ -591,6 +619,53 @@
       "mintSubject": "cunhagem",
       "burnSubject": "queima",
       "invalidInput": "Por favor, insira o valor e o endereço corretos"
+    },
+    "nav": {
+      "benefitVault": "Partilha e Cofre",
+      "nftSvg": "SVG NFT",
+      "entropy": "Entropia",
+      "coin": "GreatLottoCoin",
+      "channel": "Canal",
+      "lottery": "Loteria",
+      "scratchcard": "Raspadinha",
+      "partner": "Função PARTNER"
+    },
+    "channelAdmin": {
+      "title": "Canais de venda",
+      "colId": "ID",
+      "colName": "Nome",
+      "colAddress": "Endereço",
+      "colAccrued": "Acumulado",
+      "colWithdrawn": "Sacado",
+      "colPending": "Pendente",
+      "totalAccrued": "Total acumulado",
+      "totalWithdrawn": "Total sacado",
+      "globalPending": "Pendente global",
+      "channels": "Canais",
+      "empty": "Nenhum canal.",
+      "prev": "Anterior",
+      "next": "Próximo"
+    },
+    "lotteryAdmin": {
+      "title": "Posições de investimento",
+      "colId": "Posição",
+      "colOwner": "Proprietário",
+      "colShares": "Principal",
+      "empty": "Nenhuma posição.",
+      "loadOwner": "Carregar por proprietário",
+      "ownerPlaceholder": "Endereço do proprietário…"
+    },
+    "scratchcardAdmin": {
+      "title": "Cartões pausados / parados",
+      "colId": "Cartão",
+      "colName": "Nome",
+      "colStatus": "Estado",
+      "colRemaining": "Restante",
+      "colSupply": "Oferta",
+      "colPrice": "Preço",
+      "empty": "Nenhum cartão pausado ou parado.",
+      "creatorPlaceholder": "Endereço do emissor…",
+      "loadCreator": "Carregar por emissor"
     }
   }
 }

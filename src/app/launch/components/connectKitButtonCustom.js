@@ -1,6 +1,7 @@
 'use client';
 
 import { useContext } from 'react'
+import { useTranslations } from 'next-intl'
 import { ConnectKitButton, Avatar } from "connectkit";
 import { Wallet } from 'lucide-react'
 
@@ -9,6 +10,7 @@ import { Button } from '@/components/ui/button'
 
 export default function ConnectKitButtonCustom() {
 
+    const t = useTranslations('Common');
     const isDesktop = useContext(IsDesktopContext);
 
     return (
@@ -27,7 +29,7 @@ export default function ConnectKitButtonCustom() {
                 return (
                     <Button onClick={show} variant="primary" size="sm">
                         <Wallet size={16} strokeWidth={2.2} />
-                        <span>Connect Wallet</span>
+                        <span>{t('connectWallet')}</span>
                     </Button>
                 );
             }}
