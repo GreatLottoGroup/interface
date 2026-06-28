@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>GreatLotto · Logo 概念预览</title>
+<style>
+  :root{
+    --bg-base:#0A0E1A; --bg-elevated:#101529;
+    --border-subtle:rgba(255,255,255,0.08);
+    --text-primary:#E6EDF3; --text-secondary:#8B949E;
+    --accent-cyan:#00E5FF; --accent-violet:#A855F7; --accent-pink:#F472B6;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0;background:var(--bg-base);color:var(--text-primary);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;
+    padding:48px 32px 96px;
+  }
+  h1{font-weight:700;font-size:24px;margin:0 0 4px}
+  .sub{color:var(--text-secondary);margin:0 0 40px;font-size:14px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:24px;max-width:1280px;margin:0 auto}
+  .card{
+    background:var(--bg-elevated);border:1px solid var(--border-subtle);
+    border-radius:24px;padding:28px 24px;display:flex;flex-direction:column;align-items:center;gap:20px;
+  }
+  .card h2{font-size:16px;margin:0;font-weight:600}
+  .card p{font-size:13px;color:var(--text-secondary);margin:0;text-align:center;line-height:1.5}
+  .hero{width:180px;height:180px}
+  .hero img{width:100%;height:100%}
+  .sizes{display:flex;align-items:center;gap:20px;padding-top:8px;border-top:1px solid var(--border-subtle);width:100%;justify-content:center}
+  .sizes .s{display:flex;flex-direction:column;align-items:center;gap:6px}
+  .sizes img{display:block}
+  .sizes span{font-size:11px;color:var(--text-secondary)}
+  .navbar{
+    display:flex;align-items:center;gap:10px;background:var(--bg-base);
+    border:1px solid var(--border-subtle);border-radius:12px;padding:8px 14px;width:100%;
+  }
+  .navbar img{width:28px;height:28px}
+  .navbar .brand{font-weight:700;font-size:15px;letter-spacing:.2px}
+  .navbar .brand b{background:linear-gradient(90deg,var(--accent-cyan),var(--accent-violet),var(--accent-pink));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .current{max-width:1280px;margin:0 auto 36px;display:flex;align-items:center;gap:16px;background:var(--bg-elevated);border:1px solid var(--border-subtle);border-radius:16px;padding:16px 20px}
+  .current img{width:56px;height:56px;border-radius:12px}
+  .current .t{font-size:13px;color:var(--text-secondary)}
+  .light{background:#fff;padding:6px;border-radius:8px}
+  .compare{display:flex;gap:18px;align-items:flex-start}
+  .compare .col{display:flex;flex-direction:column;align-items:center;gap:6px}
+  .compare .col img{width:120px;height:120px}
+  .compare .tag{font-size:11px;color:var(--text-secondary)}
+  .compare .tag.new{color:var(--accent-cyan)}
+</style>
+</head>
+<body>
+  <h1>GreatLotto · Logo 概念预览</h1>
+  <p class="sub">概念方向：幸运符号 × 区块链节点网络 · 配色对齐站点 token（cyan→violet→pink + 暗底发光）</p>
+
+  <div class="current">
+    <img src="../public/logo@3x.png" alt="current"/>
+    <div>
+      <div style="font-weight:600;margin-bottom:2px">当前 logo（对照）</div>
+      <div class="t">现有的节点球体 PNG</div>
+    </div>
+  </div>
+
+  <div class="grid">
+    <div class="card">
+      <h2>A · 四叶草节点网络</h2>
+      <div class="compare">
+        <div class="col"><img src="logo-concept-A-clover-v1.svg"/><span class="tag">v1 初版</span></div>
+        <div class="col"><img src="logo-concept-A-clover.svg"/><span class="tag">v2 精修</span></div>
+        <div class="col"><img src="logo-concept-A-clover-v3.svg"/><span class="tag new">v3 融合 ✨</span></div>
+      </div>
+      <p>四叶草 = 幸运；每片叶子是一个节点，由链路相连，中心为发光中奖节点。最直白的“幸运 + 去中心化”。</p>
+      <div class="navbar"><img src="logo-concept-A-clover-v1.svg"/><span class="brand">Great <b>Lotto</b></span></div>
+      <div class="navbar"><img src="logo-concept-A-clover.svg"/><span class="brand">Great <b>Lotto</b></span></div>
+      <div class="navbar"><img src="logo-concept-A-clover-v3.svg"/><span class="brand">Great <b>Lotto</b></span></div>
+      <div class="sizes">
+        <div class="s"><img src="logo-concept-A-clover.svg" width="48" height="48"/><span>48</span></div>
+        <div class="s"><img src="logo-concept-A-clover.svg" width="32" height="32"/><span>32</span></div>
+        <div class="s"><img src="logo-concept-A-clover.svg" width="16" height="16"/><span>16 favicon</span></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>B · 星芒骰子</h2>
+      <div class="compare">
+        <div class="col"><img src="logo-concept-B-sparkdie-v1.svg"/><span class="tag">v1 初版</span></div>
+        <div class="col"><img src="logo-concept-B-sparkdie.svg"/><span class="tag new">v2 精修 ✨</span></div>
+      </div>
+      <p>等距立方骰子（运气/博彩）+ 棱边即链路、点数即发光节点。科技立体感最强，暗示开奖随机。</p>
+      <div class="navbar"><img src="logo-concept-B-sparkdie.svg"/><span class="brand">Great<b>Lotto</b></span></div>
+      <div class="sizes">
+        <div class="s"><img src="logo-concept-B-sparkdie.svg" width="48" height="48"/><span>48</span></div>
+        <div class="s"><img src="logo-concept-B-sparkdie.svg" width="32" height="32"/><span>32</span></div>
+        <div class="s"><img src="logo-concept-B-sparkdie.svg" width="16" height="16"/><span>16 favicon</span></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>C · 幸运链环</h2>
+      <div class="compare">
+        <div class="col"><img src="logo-concept-C-hexring-v1.svg"/><span class="tag">v1 初版</span></div>
+        <div class="col"><img src="logo-concept-C-hexring.svg"/><span class="tag new">v2 精修 ✨</span></div>
+      </div>
+      <p>六边形节点环（区块链经典符号）环抱中心发光幸运星芒。最像“协议品牌”，可缩放性最好。</p>
+      <div class="navbar"><img src="logo-concept-C-hexring.svg"/><span class="brand">Great<b>Lotto</b></span></div>
+      <div class="sizes">
+        <div class="s"><img src="logo-concept-C-hexring.svg" width="48" height="48"/><span>48</span></div>
+        <div class="s"><img src="logo-concept-C-hexring.svg" width="32" height="32"/><span>32</span></div>
+        <div class="s"><img src="logo-concept-C-hexring.svg" width="16" height="16"/><span>16 favicon</span></div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

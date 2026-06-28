@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-label="GreatLotto logo concept B — spark die network">
+  <defs>
+    <radialGradient id="bBg" cx="50%" cy="42%" r="70%">
+      <stop offset="0%" stop-color="#101529"/>
+      <stop offset="100%" stop-color="#0A0E1A"/>
+    </radialGradient>
+    <linearGradient id="bEdge" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#00E5FF"/>
+      <stop offset="100%" stop-color="#3A86FF"/>
+    </linearGradient>
+    <linearGradient id="bFaceTop" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="rgba(0,229,255,0.22)"/>
+      <stop offset="100%" stop-color="rgba(0,229,255,0.06)"/>
+    </linearGradient>
+    <linearGradient id="bFaceL" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="rgba(168,85,247,0.20)"/>
+      <stop offset="100%" stop-color="rgba(168,85,247,0.05)"/>
+    </linearGradient>
+    <linearGradient id="bFaceR" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="rgba(244,114,182,0.20)"/>
+      <stop offset="100%" stop-color="rgba(244,114,182,0.05)"/>
+    </linearGradient>
+    <filter id="bGlow" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="2.6" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+
+  <rect x="0" y="0" width="256" height="256" rx="56" fill="url(#bBg)"/>
+  <rect x="1" y="1" width="254" height="254" rx="55" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="1"/>
+
+  <!-- isometric cube faces -->
+  <g>
+    <!-- top face -->
+    <polygon points="128,56 196,96 128,136 60,96" fill="url(#bFaceTop)"/>
+    <!-- left face -->
+    <polygon points="60,96 128,136 128,212 60,172" fill="url(#bFaceL)"/>
+    <!-- right face -->
+    <polygon points="196,96 128,136 128,212 196,172" fill="url(#bFaceR)"/>
+  </g>
+
+  <!-- cube edges as chain -->
+  <g fill="none" stroke="url(#bEdge)" stroke-width="3.2" stroke-linejoin="round" filter="url(#bGlow)">
+    <polygon points="128,56 196,96 128,136 60,96"/>
+    <line x1="60" y1="96" x2="60" y2="172"/>
+    <line x1="196" y1="96" x2="196" y2="172"/>
+    <line x1="128" y1="136" x2="128" y2="212"/>
+    <line x1="60" y1="172" x2="128" y2="212"/>
+    <line x1="196" y1="172" x2="128" y2="212"/>
+  </g>
+
+  <!-- pips as lucky node-dots -->
+  <g filter="url(#bGlow)">
+    <!-- top face: 1 pip (lucky star center) -->
+    <circle cx="128" cy="96" r="6.5" fill="#F472B6"/>
+    <!-- left face: 2 pips -->
+    <circle cx="86" cy="128" r="5" fill="#00E5FF"/>
+    <circle cx="102" cy="160" r="5" fill="#00E5FF"/>
+    <!-- right face: 3 pips -->
+    <circle cx="170" cy="128" r="5" fill="#A855F7"/>
+    <circle cx="160" cy="152" r="5" fill="#A855F7"/>
+    <circle cx="150" cy="176" r="5" fill="#A855F7"/>
+  </g>
+
+  <!-- corner nodes -->
+  <g fill="#0A0E1A" stroke="#00E5FF" stroke-width="2.4">
+    <circle cx="128" cy="56" r="5"/>
+    <circle cx="196" cy="96" r="5"/>
+    <circle cx="60" cy="96" r="5"/>
+    <circle cx="128" cy="212" r="5"/>
+  </g>
+</svg>

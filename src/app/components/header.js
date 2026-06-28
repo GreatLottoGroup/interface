@@ -27,7 +27,8 @@ export default function Header({ children, navList }) {
                 <Link href="/" className="flex items-center gap-2.5 shrink-0">
                     <BrandLogo size={32} />
                     <span className="text-base md:text-lg font-bold tracking-wide whitespace-nowrap">
-                        Great Lotto
+                        Great&nbsp;
+                        <b className="bg-linear-to-r from-accent-cyan via-accent-violet to-accent-pink bg-clip-text text-transparent">Lotto</b>
                     </span>
                 </Link>
 

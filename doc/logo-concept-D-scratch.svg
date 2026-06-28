@@ -1,0 +1,111 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-label="GreatLotto logo concept D — scratch card lottery network">
+  <defs>
+    <radialGradient id="dBg" cx="50%" cy="42%" r="72%">
+      <stop offset="0%" stop-color="#101529"/>
+      <stop offset="100%" stop-color="#0A0E1A"/>
+    </radialGradient>
+    <linearGradient id="dNet" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#00E5FF"/>
+      <stop offset="55%" stop-color="#A855F7"/>
+      <stop offset="100%" stop-color="#F472B6"/>
+    </linearGradient>
+    <radialGradient id="dBlue" cx="38%" cy="35%" r="75%">
+      <stop offset="0%" stop-color="#9BE7FF"/>
+      <stop offset="45%" stop-color="#4CC9F0"/>
+      <stop offset="100%" stop-color="#3A86FF"/>
+    </radialGradient>
+    <radialGradient id="dRed" cx="38%" cy="35%" r="75%">
+      <stop offset="0%" stop-color="#FFB3C1"/>
+      <stop offset="45%" stop-color="#FF4D6D"/>
+      <stop offset="100%" stop-color="#C9184A"/>
+    </radialGradient>
+    <radialGradient id="dStar" cx="50%" cy="50%" r="60%">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="40%" stop-color="#FFE9A8"/>
+      <stop offset="100%" stop-color="#FBBF24"/>
+    </radialGradient>
+    <!-- scratch foil overlay gradient -->
+    <linearGradient id="dFoil" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#2A3350"/>
+      <stop offset="50%" stop-color="#3C4A70"/>
+      <stop offset="100%" stop-color="#222A42"/>
+    </linearGradient>
+    <filter id="dGlow" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="2.8" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <filter id="dSoft" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="4" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <!-- clip to the un-scratched (covered) region of the card -->
+    <clipPath id="dFoilClip">
+      <!-- card rounded rect minus the peeled top-right triangle -->
+      <path d="M64 56
+               L150 56
+               L112 92
+               L64 92 Z
+               M64 92 L192 92 L192 200 L64 200 Z"/>
+    </clipPath>
+  </defs>
+
+  <rect x="0" y="0" width="256" height="256" rx="56" fill="url(#dBg)"/>
+  <rect x="1" y="1" width="254" height="254" rx="55" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="1"/>
+
+  <!-- ===== hex node lattice (kept from old icon) ===== -->
+  <g transform="translate(128,128)">
+    <polygon points="0,-86 74,-43 74,43 0,86 -74,43 -74,-43"
+             fill="none" stroke="url(#dNet)" stroke-width="2.4" opacity="0.5"/>
+    <g stroke="url(#dNet)" stroke-width="1.6" opacity="0.32">
+      <line x1="0" y1="-86" x2="0" y2="86"/>
+      <line x1="-74" y1="-43" x2="74" y2="43"/>
+      <line x1="74" y1="-43" x2="-74" y2="43"/>
+    </g>
+    <g fill="#0A0E1A" stroke="#00E5FF" stroke-width="2.2" opacity="0.9">
+      <circle cx="0" cy="-86" r="5"/>
+      <circle cx="74" cy="-43" r="5"/>
+      <circle cx="74" cy="43" r="5"/>
+      <circle cx="0" cy="86" r="5"/>
+      <circle cx="-74" cy="43" r="5"/>
+      <circle cx="-74" cy="-43" r="5"/>
+    </g>
+  </g>
+
+  <!-- ===== 双色球: two overlapping lottery balls (kept from old icon) ===== -->
+  <g filter="url(#dSoft)">
+    <circle cx="112" cy="140" r="34" fill="url(#dBlue)"/>
+    <circle cx="148" cy="140" r="34" fill="url(#dRed)" opacity="0.92"/>
+  </g>
+  <!-- ball wireframe meridians -->
+  <g fill="none" stroke="rgba(255,255,255,0.45)" stroke-width="1.2">
+    <ellipse cx="112" cy="140" rx="12" ry="34"/>
+    <ellipse cx="112" cy="140" rx="34" ry="12"/>
+    <ellipse cx="148" cy="140" rx="12" ry="34"/>
+    <ellipse cx="148" cy="140" rx="34" ry="12"/>
+  </g>
+
+  <!-- ===== scratch card foil cover (semi-transparent, peeled at top-right) ===== -->
+  <g clip-path="url(#dFoilClip)">
+    <path d="M64 56 L150 56 L112 92 L64 92 Z M64 92 L192 92 L192 200 L64 200 Z"
+          fill="url(#dFoil)" opacity="0.55"/>
+    <!-- scratch streaks on the foil -->
+    <g stroke="rgba(255,255,255,0.18)" stroke-width="2" stroke-linecap="round">
+      <line x1="72" y1="120" x2="120" y2="104"/>
+      <line x1="80" y1="150" x2="150" y2="128"/>
+      <line x1="74" y1="178" x2="140" y2="156"/>
+    </g>
+  </g>
+  <!-- card outline + peeled corner edge -->
+  <g fill="none" stroke="url(#dNet)" stroke-width="3" stroke-linejoin="round" filter="url(#dGlow)">
+    <path d="M64 56 L150 56 L192 92 L192 200 L64 200 Z"/>
+    <!-- peeled flap -->
+    <path d="M150 56 L112 92 L192 92" fill="rgba(0,229,255,0.06)"/>
+  </g>
+
+  <!-- ===== winning sparkle revealed in the scratched (peeled) corner ===== -->
+  <g transform="translate(152,72)" filter="url(#dGlow)">
+    <path d="M0,-16 C2.6,-4.4 4.4,-2.6 16,0 C4.4,2.6 2.6,4.4 0,16 C-2.6,4.4 -4.4,2.6 -16,0 C-4.4,-2.6 -2.6,-4.4 0,-16 Z"
+          fill="url(#dStar)"/>
+    <path d="M11,-11 L13.5,-13.5 M-11,-11 L-13.5,-13.5" stroke="#FFE9A8" stroke-width="2" stroke-linecap="round"/>
+  </g>
+</svg>

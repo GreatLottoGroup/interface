@@ -1,16 +1,16 @@
 'use client';
-import Image from 'next/image'
 import { cn } from '@/lib/cn'
 
 export default function BrandLogo({ size = 32, className }) {
     return (
-        <Image
-            src="/logo@2x.png"
+        // eslint-disable-next-line @next/next/no-img-element
+        <img
+            src="/logo-mark.svg"
             alt="Great Lotto"
             width={size}
             height={size}
-            className={cn('rounded-md', className)}
-            priority
+            className={cn('select-none', className)}
+            draggable={false}
         />
     )
 }

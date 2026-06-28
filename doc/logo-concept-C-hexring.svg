@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-label="GreatLotto logo concept C — lucky hex ring">
+  <defs>
+    <radialGradient id="cBg" cx="50%" cy="40%" r="75%">
+      <stop offset="0%" stop-color="#131A33"/>
+      <stop offset="62%" stop-color="#0C1124"/>
+      <stop offset="100%" stop-color="#0A0E1A"/>
+    </radialGradient>
+    <linearGradient id="cRing" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#00E5FF"/>
+      <stop offset="50%" stop-color="#A855F7"/>
+      <stop offset="100%" stop-color="#F472B6"/>
+    </linearGradient>
+    <linearGradient id="cRingHi" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#9BF4FF"/>
+      <stop offset="50%" stop-color="#D8B4FE"/>
+      <stop offset="100%" stop-color="#FBCFE8"/>
+    </linearGradient>
+    <radialGradient id="cStar" cx="42%" cy="38%" r="62%">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="38%" stop-color="#FBCFE8"/>
+      <stop offset="72%" stop-color="#F472B6"/>
+      <stop offset="100%" stop-color="#A855F7"/>
+    </radialGradient>
+    <radialGradient id="cNode" cx="40%" cy="36%" r="70%">
+      <stop offset="0%" stop-color="#D6FBFF"/>
+      <stop offset="100%" stop-color="#0A0E1A"/>
+    </radialGradient>
+    <filter id="cGlow" x="-60%" y="-60%" width="220%" height="220%">
+      <feGaussianBlur stdDeviation="3.2" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <filter id="cHalo" x="-90%" y="-90%" width="280%" height="280%">
+      <feGaussianBlur stdDeviation="12"/>
+    </filter>
+  </defs>
+
+  <rect x="0" y="0" width="256" height="256" rx="56" fill="url(#cBg)"/>
+
+  <g transform="translate(128,128)">
+    <!-- ambient halo -->
+    <g filter="url(#cHalo)" opacity="0.55">
+      <circle cx="0" cy="0" r="58" fill="#A855F7" opacity="0.40"/>
+      <circle cx="0" cy="0" r="30" fill="#F472B6" opacity="0.45"/>
+    </g>
+
+    <!-- spokes -->
+    <g stroke="url(#cRing)" stroke-width="1.8" opacity="0.32" stroke-linecap="round">
+      <line x1="0" y1="-74" x2="0" y2="0"/>
+      <line x1="64" y1="-37" x2="0" y2="0"/>
+      <line x1="64" y1="37" x2="0" y2="0"/>
+      <line x1="0" y1="74" x2="0" y2="0"/>
+      <line x1="-64" y1="37" x2="0" y2="0"/>
+      <line x1="-64" y1="-37" x2="0" y2="0"/>
+    </g>
+
+    <!-- hex ring: wide base stroke + thin inner highlight = beveled tube -->
+    <polygon points="0,-74 64,-37 64,37 0,74 -64,37 -64,-37"
+             fill="none" stroke="url(#cRing)" stroke-width="8" stroke-linejoin="round" filter="url(#cGlow)"/>
+    <polygon points="0,-74 64,-37 64,37 0,74 -64,37 -64,-37"
+             fill="none" stroke="url(#cRingHi)" stroke-width="2.4" stroke-linejoin="round" opacity="0.85"/>
+
+    <!-- vertex nodes -->
+    <g filter="url(#cGlow)">
+      <g stroke="#7FF3FF" stroke-width="2.6" fill="url(#cNode)">
+        <circle cx="0" cy="-74" r="7.5"/>
+        <circle cx="64" cy="-37" r="7.5"/>
+        <circle cx="64" cy="37" r="7.5"/>
+        <circle cx="0" cy="74" r="7.5"/>
+        <circle cx="-64" cy="37" r="7.5"/>
+        <circle cx="-64" cy="-37" r="7.5"/>
+      </g>
+    </g>
+
+    <!-- central faceted lucky star -->
+    <g filter="url(#cGlow)">
+      <path d="M0,-36 C5,-9.5 9.5,-5 36,0 C9.5,5 5,9.5 0,36 C-5,9.5 -9.5,5 -36,0 C-9.5,-5 -5,-9.5 0,-36 Z"
+            fill="url(#cStar)"/>
+      <!-- facet seams -->
+      <g stroke="#FFFFFF" stroke-width="1" opacity="0.35">
+        <line x1="0" y1="-36" x2="0" y2="36"/>
+        <line x1="-36" y1="0" x2="36" y2="0"/>
+      </g>
+    </g>
+  </g>
+</svg>

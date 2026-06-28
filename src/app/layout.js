@@ -46,6 +46,7 @@ export default function RootLayout({ children }) {
             <link rel="apple-touch-icon" sizes="512x512" href="/icons/icon-512.png" />
             <link rel="apple-touch-icon-precomposed" sizes="114x114" href="/icons/icon-114.png"></link>
 
+            <link rel="icon" type="image/svg+xml" href="/logo-icon.svg" />
             <link rel="icon" type="image/png" sizes="32x32" href="/icons/icon-32.png" />
             <link rel="icon" type="image/png" sizes="16x16" href="/icons/icon-16.png" />
 
