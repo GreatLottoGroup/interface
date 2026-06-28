@@ -27,8 +27,9 @@ const productNav = [
 const sharedNav = [
     { key: 'mine',     name: 'mine',     href: '/launch/mine' },
     { key: 'channel',  name: 'channel',  href: '/launch/channel' },
-    { key: 'vault',    name: 'vault',    href: '/launch/vault' },
 ];
+// 金库入口暂时仅管理员可见（随 ownerNav 一同追加），与 management 同级门控。
+const vaultNav = { key: 'vault', name: 'vault', href: '/launch/vault' };
 const ownerNav = { key: 'management', name: 'management', href: '/launch/management/benefit-vault' };
 
 const baseNavList = [...productNav, ...sharedNav];
@@ -48,7 +49,7 @@ export default function Template({ children }) {
     useEffect(() => {
         setConnectedStatus(isConnected);
         if (isConnected && isOwner(accountAddress)) {
-            setNavList([...baseNavList, ownerNav])
+            setNavList([...baseNavList, vaultNav, ownerNav])
         } else {
             setNavList([...baseNavList])
         }
