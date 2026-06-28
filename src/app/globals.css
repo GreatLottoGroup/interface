@@ -1,8 +1,72 @@
 @import './styles/tokens.css';
+@import 'tailwindcss';
+@import 'tw-animate-css';
 
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+/* ============================================================
+   Tailwind v4 theme bridge.
+   The real design-token variables live in styles/tokens.css and are
+   consumed directly by 150+ raw var() references and ConnectKit's
+   ckCustomTheme. We do NOT rename or restructure them. Instead these
+   @theme aliases expose each token to Tailwind's utility generator
+   (--color-* / --radius-* / --shadow-* / --font-* namespaces), which
+   also unlocks slash-opacity (e.g. bg-accent-cyan/15 → color-mix).
+   ============================================================ */
+@theme {
+    /* Surfaces */
+    --color-bg-base:        var(--bg-base);
+    --color-bg-elevated:    var(--bg-elevated);
+    --color-bg-overlay:     var(--bg-overlay);
+
+    /* Borders */
+    --color-border-subtle:  var(--border-subtle);
+    --color-border-strong:  var(--border-strong);
+
+    /* Text (fg.DEFAULT / fg-secondary / fg-muted) */
+    --color-fg:             var(--text-primary);
+    --color-fg-secondary:   var(--text-secondary);
+    --color-fg-muted:       var(--text-muted);
+
+    /* Accents */
+    --color-accent-cyan:    var(--accent-cyan);
+    --color-accent-violet:  var(--accent-violet);
+    --color-accent-pink:    var(--accent-pink);
+
+    /* Status */
+    --color-success:        var(--success);
+    --color-warning:        var(--warning);
+    --color-danger:         var(--danger);
+
+    /* Radius */
+    --radius-sm:            var(--radius-sm);
+    --radius-md:            var(--radius-md);
+    --radius-lg:            var(--radius-lg);
+    --radius-xl:            var(--radius-xl);
+
+    /* Glow shadows (shadow-glowCyan / shadow-glowViolet) */
+    --shadow-glowCyan:      var(--shadow-glow-cyan);
+    --shadow-glowViolet:    var(--shadow-glow-violet);
+
+    /* Fonts — mirror the v3 fontFamily stacks.
+       --font-mono-src is injected by next/font (JetBrains_Mono, see
+       styles/fonts.ts); referencing it here keeps --font-mono valid at :root
+       (a self-referential `--font-mono: var(--font-mono), …` would be invalid).
+       The sans stack intentionally omits a leading custom-property: the v3
+       config referenced var(--font-sans), but Geist injects --font-geist-sans
+       (not --font-sans), so that var was always undefined and font-sans
+       resolved to system-ui — reproduced here. */
+    --font-sans:            system-ui, sans-serif;
+    --font-mono:            var(--font-mono-src), ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+/* Lottery ball gradients — reproduced from the v3 backgroundImage config.
+   v4 has no --background-image-* theme namespace for named gradient
+   utilities, so define each as a custom utility over the stop vars. */
+@utility bg-ball-red {
+    background-image: linear-gradient(135deg, var(--ball-red-from), var(--ball-red-to));
+}
+@utility bg-ball-blue {
+    background-image: linear-gradient(135deg, var(--ball-blue-from), var(--ball-blue-to));
+}
 
 @layer base {
     html {

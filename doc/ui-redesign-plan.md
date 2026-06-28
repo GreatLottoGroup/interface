@@ -1,5 +1,7 @@
 # UI 整体改造方案（深色科技风 · 移动优先）
 
+> ⚠️ **构建链部分已被 superseded（2026-06-27）**：本文档记录 2026-05 从 Bootstrap+MUI 迁到 **Tailwind v3** 的历史实施计划，其中的 `tailwind.config.ts` / `@tailwind base/components/utilities` / `autoprefixer` 均为 v3 时期写法。仓库已升级到 **Tailwind v4**（CSS-first，无 `tailwind.config.ts`，`@import "tailwindcss"` + `@theme` 桥接，`@tailwindcss/postcss` 无 autoprefixer，`tw-animate-css` 替代 `tailwindcss-animate`）。**设计语言 / 配色 / token 值 / 组件结构等正文仍然有效**；构建链当前事实见 [CLAUDE.md](../CLAUDE.md) 的 UI 体系段与 `openspec/changes/upgrade-tailwind-v4/`（已实现）。
+>
 > 目标：把现有以 Bootstrap 5 + MUI 为主的 UI 彻底重做成一套**深色科技风**的设计语言，移动优先、兼容 PC，仅保留单一深色主题。
 >
 > 适用范围：`src/app/launch/**` 全部页面、根 `src/app/**` 的 shell 与营销页。

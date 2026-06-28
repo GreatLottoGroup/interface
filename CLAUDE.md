@@ -78,8 +78,8 @@ pnpm e2e:deploy                              # 手动重生成 E2E 链快照
 
 ### UI 体系
 
-- **样式栈**：Tailwind CSS v3 + shadcn 风格自定义 primitives + Radix UI（Popover / Dialog / Tooltip）+ lucide-react 图标 + framer-motion + Geist + JetBrains Mono 字体（通过 `next/font` 与 `geist` 包）。
-- **设计 token**：所有颜色 / 圆角 / 阴影 / 球号渐变定义在 [src/app/styles/tokens.css](src/app/styles/tokens.css)；Tailwind 通过 `tailwind.config.ts` 映射到工具类（`bg-bg-base`、`text-fg`、`border-border-subtle`、`bg-ball-red` / `bg-ball-blue`、`shadow-glowCyan` 等）。
+- **样式栈**：Tailwind CSS **v4**（CSS-first，无 `tailwind.config.ts`；PostCSS 插件 `@tailwindcss/postcss`，prefixing 内置无 autoprefixer）+ shadcn 风格自定义 primitives + Radix UI（Popover / Dialog / Tooltip）+ lucide-react 图标 + framer-motion + Geist + JetBrains Mono 字体（通过 `next/font` 与 `geist` 包）。动画工具类由 `tw-animate-css`（v4 原生，替代旧 `tailwindcss-animate`）经 `globals.css` 的 `@import` 提供。**浏览器基线**：Safari 16.4+ / Chrome 111+ / Firefox 128+（`color-mix` 等）。
+- **设计 token**：所有颜色 / 圆角 / 阴影 / 球号渐变定义在 [src/app/styles/tokens.css](src/app/styles/tokens.css)（保持 hex/rgba 原值不变，被 150+ 处原始 `var()` + ConnectKit `ckCustomTheme` 直接消费）；[globals.css](src/app/globals.css) 的 `@theme` 块加一层 `--color-*` / `--radius-*` / `--shadow-*` / `--font-*` **桥接别名**指向这些 token，供 Tailwind v4 生成工具类（`bg-bg-base`、`text-fg`、`border-border-subtle`、`shadow-glowCyan` 等）。球号渐变 `bg-ball-red` / `bg-ball-blue` 由 `@utility` 块提供（v4 无 `--background-image-*` 命名空间）。
 - **共享 primitives**：
   - [components/ui/button.tsx](src/app/components/ui/button.tsx) — `Button`（variants: primary/secondary/ghost/danger，sizes: sm/md/lg/icon；统一 uppercase + tracking）
   - [components/ui/popover.tsx](src/app/components/ui/popover.tsx) / [sheet.tsx](src/app/components/ui/sheet.tsx) / [dialog.tsx](src/app/components/ui/dialog.tsx) / [tooltip.tsx](src/app/components/ui/tooltip.tsx) — Radix-based 弹层
@@ -94,7 +94,7 @@ pnpm e2e:deploy                              # 手动重生成 E2E 链快照
   - [launch/components/blockStatus.js](src/app/launch/components/blockStatus.js) — 区块状态 chip
   - [launch/components/writeBtn.js](src/app/launch/components/writeBtn.js) — 写交易按钮（基于 `Button`，3s 冷却 + Loader2 spinner）
 - **重要约定**：
-  - 颜色用 `bg-bg-base` / `text-fg-secondary` / `border-border-subtle` 等 token-class，**不要**对它们加 `/X` 透明度修饰（`var(--xxx)` 内含 rgba，Tailwind 的 `/X` 不会再叠加）。需要透明叠加时直接写 `bg-white/[0.02]` 或 `bg-[rgba(10,14,26,0.6)]`。
+  - 颜色用 `bg-bg-base` / `text-fg-secondary` / `border-border-subtle` 等 token-class。**`/X` 透明度修饰在 v4 下已生效**（经 `@theme` 桥接，Tailwind 生成 `color-mix(... N%, transparent)` + 不透明 fallback），可直接写 `bg-accent-cyan/15`、`text-warning/80` 等。⚠️ 历史遗留：v3 时期 token-class 的 `/X` **静默不生成**（bare `var()` 缺 `<alpha-value>`），全仓约 100 处 `/X` 曾是死类名，已随 v4 升级（`upgrade-tailwind-v4` change）全部恢复——旧代码里那些 `/X` 现在才真正起作用，改 token 透明度时按预期渲染即可。
   - 统一类名合并用 [lib/cn](src/app/lib/cn.ts) 的 `cn()`（`clsx` + `tailwind-merge`）。
   - 移动端触屏目标已通过 [globals.css](src/app/globals.css) 的 `@media (pointer: coarse) { button { min-height: 44px } }` 全局保底，组件内不必单独加。
 

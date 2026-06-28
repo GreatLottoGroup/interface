@@ -116,9 +116,9 @@ const coinIcon = (coinName) => {
     return (
         <span
             className={cn(
-                'inline-grid place-items-center align-middle mr-1',
+                'inline-grid place-items-center align-middle mr-2',
                 'h-[18px] w-[18px] rounded-full text-[10px] font-mono',
-                icon ? 'bg-white' : 'bg-accent-cyan/30 text-bg-base'
+                icon ? 'bg-white' : 'bg-accent-cyan/30 text-primary'
             )}
         >
             {icon ? (

@@ -322,7 +322,7 @@ export default function ScratchCardIssue() {
                             onClick={() => setHue(0)}
                             className={cn(
                                 'h-8 px-3 rounded-md text-xs font-medium border transition-colors',
-                                hue === 0 ? 'border-accent-cyan text-fg' : 'border-border text-fg-muted hover:text-fg',
+                                hue === 0 ? 'border-accent-cyan text-fg' : 'border-border-subtle text-fg-muted hover:text-fg',
                             )}
                         >
                             {t('hueAuto')}
