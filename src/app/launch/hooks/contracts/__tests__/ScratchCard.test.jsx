@@ -15,7 +15,7 @@ vi.mock('@/launch/hooks/address', () => ({
 vi.mock('@/launch/hooks/deadline', () => ({
     default: () => ({ getDeadline: async () => 7777n }),
 }))
-vi.mock('@/launch/scratchcard/lib/userRandom', () => ({
+vi.mock('@/launch/lib/userRandom', () => ({
     generateUserRandomNumber: () => '0x' + 'b'.repeat(64),
 }))
 const readContract = vi.fn(async () => 0n)

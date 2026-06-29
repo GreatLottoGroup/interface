@@ -12,8 +12,6 @@ const PricePerCount = 1n;
 
 const GreatCoinDecimals = 18
 
-const ExecutorRewardSaveRate = 1n
-
 const BottomNavHeight = 67;
 
 const chains = {
@@ -25,14 +23,11 @@ const chains = {
 }
 
 // ScratchCard 相关常量
-const MaxAwardLevels = 32           // 与合约 AwardUtils.MAX_AWARD_TIERS 对齐
 const MaxDrawQuantity = 10          // 与合约 ScratchCard.MAX_DRAW_QUANTITY 对齐
 // 仅支持 USDC（USDT/DAI/ETH 轨已下线）。E2E 本地链没有真实 USDC，只部署了 GreatLottoCoinTest(GLC)，
 // 故测试态(注入了 window.__E2E_ADDRESSES__ 时)额外放开 GLC 作发行/购买支付币；生产恒为 ['USDC']。
 const ScratchCardPayCoins =
     (typeof globalThis !== 'undefined' && globalThis.__E2E_ADDRESSES__) ? ['USDC', 'GLC'] : ['USDC']
-const EntropyFeeBufferRate = 1.2    // entropy fee 显示缓冲倍数
-const CardArtAspectRatio = '5:3'    // 卡面长宽比（SVG viewBox）
 
 // 区块浏览器映射（按 chainId）
 const blockExplorers = {
@@ -73,14 +68,14 @@ const OwnerAddress = process.env.NEXT_PUBLIC_OWNER_ADDRESS
 
 // 全局只支持 GLC + USDC（USDT/DAI 稳定币与 GLETH/WETH ETH 轨已从共享层下线）。
 const CoinList = {
-    'GLC': {
-        decimals: GreatCoinDecimals,
-        isPermit: true
-    },
     'USDC': {
         decimals: 6,
         isPermit: true,
         icon: '/centre-usdc_28.webp'
+    },
+    'GLC': {
+        decimals: GreatCoinDecimals,
+        isPermit: true
     }
 }
 
@@ -189,15 +184,10 @@ export  {
 
     errorHandle,
 
-    ExecutorRewardSaveRate,
-
     BottomNavHeight,
 
-    MaxAwardLevels,
     MaxDrawQuantity,
     ScratchCardPayCoins,
-    EntropyFeeBufferRate,
-    CardArtAspectRatio,
 
     blockExplorers,
     getTxUrl,

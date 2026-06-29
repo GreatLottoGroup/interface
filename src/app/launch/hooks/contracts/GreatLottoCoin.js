@@ -1,15 +1,47 @@
-import useAddress from "@/launch/hooks/address"
-import useGreatLottoCoinBase  from './base/GreatLottoCoinBase';
+import { useAccount } from 'wagmi'
 
-export default function useGreatLottoCoin() {
+import GreatCoinABI from '@/abi/GreatLottoCoin'
+import useWrite  from '@/launch/hooks/write';
+import useCoin  from '@/launch/hooks/coin';
 
+export default function useGreatLottoCoin(coinAddr) {
 
-    const { GreatCoinContractAddress } = useAddress()
+    const { address: accountAddress } = useAccount()
+    const { write, error, isLoading, isSuccess, isPending, isConfirm} = useWrite();
+    const coin = useCoin(coinAddr);
 
-    const coinBase = useGreatLottoCoinBase(GreatCoinContractAddress)
+    const withdraw = async (token, amount) => {
+        let [tx, ] = await write({
+            account: accountAddress,
+            address: coinAddr,
+            abi: GreatCoinABI,
+            functionName: 'withdraw',
+            args: [token, amount],
+        })
+        return tx;
+    }
+
+    const recover = async () => {
+        let [tx, ] = await write({
+            account: accountAddress,
+            address: coinAddr,
+            abi: GreatCoinABI,
+            functionName: 'recover'
+        })
+        return tx;
+    }
 
     return {
-        ...coinBase,
+        withdraw,
+        recover,
+
+        ...coin,
+
+        error,
+        isLoading,
+        isSuccess,
+        isPending,
+        isConfirm,
     }
 
 

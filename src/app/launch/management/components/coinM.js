@@ -3,7 +3,7 @@
 import { useState, useEffect, useCallback } from 'react'
 import { useTranslations } from 'next-intl'
 
-import useGreatLottoCoinBase from '@/launch/hooks/contracts/base/GreatLottoCoinBase'
+import useGreatLottoCoin from '@/launch/hooks/contracts/GreatLottoCoin'
 import useAddress from '@/launch/hooks/address'
 import { formatAmount } from '@/launch/hooks/globalVars'
 import WriteBtn from '@/launch/components/writeBtn'
@@ -22,7 +22,7 @@ export default function CoinManagement() {
     const { GreatCoinContractAddress, payToken, CoinList } = useAddress();
     const coinAddr = GreatCoinContractAddress;
 
-    const { recover, totalSupply, getBalance, isLoading, isPending } = useGreatLottoCoinBase(coinAddr);
+    const { recover, totalSupply, getBalance, isLoading, isPending } = useGreatLottoCoin(coinAddr);
 
     // coinTotal = GLC totalSupply (18d); baseTotal = normalized underlying balances (18d).
     const [coinTotal, setCoinTotal] = useState(null);

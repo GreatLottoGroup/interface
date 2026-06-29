@@ -7,7 +7,7 @@ import { useAccount } from 'wagmi'
 import { formatAmount, parseAmount } from '@/launch/hooks/globalVars'
 import useAddress from '@/launch/hooks/address'
 import useCoin from '@/launch/hooks/coin'
-import useGreatLottoCoinBase from '@/launch/hooks/contracts/base/GreatLottoCoinBase'
+import useGreatLottoCoin from '@/launch/hooks/contracts/GreatLottoCoin'
 
 import Card from '@/launch/components/card'
 import WriteBtn from '@/launch/components/writeBtn'
@@ -35,7 +35,7 @@ export default function MyCoinBase({ children }) {
     const coinList = Object.keys(CoinList);
     const title = t('title');
 
-    const { withdraw, isLoading, isPending } = useGreatLottoCoinBase(coinAddr);
+    const { withdraw, isLoading, isPending } = useGreatLottoCoin(coinAddr);
 
     const refreshBalances = async () => {
         const bal = await getBalance(null, coinAddr);

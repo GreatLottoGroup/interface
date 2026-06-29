@@ -5,7 +5,6 @@ import {
     readPending,
     addPending,
     forgetPending,
-    clearPending,
     classifyRequest,
     coarseStatus,
 } from '../pendingDraws'
@@ -96,7 +95,7 @@ describe('addPending / readPending', () => {
     })
 })
 
-describe('forgetPending / clearPending', () => {
+describe('forgetPending', () => {
     let s
     beforeEach(() => {
         s = makeStorage()
@@ -106,10 +105,6 @@ describe('forgetPending / clearPending', () => {
     it('removes a single seq (accepts string or number)', () => {
         expect(forgetPending(PREFIX, 31337, ADDR, 1, s).map(e => e.seq)).toEqual(['2'])
         expect(forgetPending(PREFIX, 31337, ADDR, '2', s)).toEqual([])
-    })
-    it('clears the whole bucket', () => {
-        clearPending(PREFIX, 31337, ADDR, s)
-        expect(readPending(PREFIX, 31337, ADDR, s)).toEqual([])
     })
 })
 

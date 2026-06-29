@@ -1,7 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useAccount, useConfig } from 'wagmi'
 import { waitForTransactionReceipt, getTransactionReceipt } from 'wagmi/actions'
-import { errorHandle } from '@/launch/hooks/globalVars'
 
 const maxTrans = 10;
 
@@ -12,12 +11,7 @@ export function useTransactions() {
     const chainId = config.state.chainId
 
     const localStorageKey = ['global-transactions', chainId, accountAddress].join('-');
-    console.log(localStorageKey)
     const [transactions, setTransactions] = useState([]);
-
-    const _errorHandle = (err) => {
-        console.log(errorHandle(err))
-    }
 
     const setTransaction = (trans, translList, isLocal) => {
         let hash = trans.hash;
@@ -90,8 +84,7 @@ export function useTransactions() {
                 let transactionReceipt;
                 try {
                     transactionReceipt = await waitForTransactionReceipt(config, {hash: tx});
-                } catch (err) {
-                    //_errorHandle(err);
+                } catch {
                     transactionReceipt = await getTransactionReceipt(config, {hash: tx})
                 }
                 //console.log(transactionReceipt)

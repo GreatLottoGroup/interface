@@ -100,14 +100,6 @@ export function forgetPending(prefix, chainId, address, seq, storage = _ls()) {
     return arr
 }
 
-/** Clear all entries for (prefix, chainId, address). */
-export function clearPending(prefix, chainId, address, storage = _ls()) {
-    if (!storage) return
-    const key = buildKey(prefix, chainId, address)
-    if (!key) return
-    try { storage.removeItem(key) } catch { /* ignore */ }
-}
-
 /**
  * Pure classifier aligned to the EntropyConsumerBase state machine. Maps an
  * on-chain request snapshot + Pyth callback status into the NEW taxonomy:

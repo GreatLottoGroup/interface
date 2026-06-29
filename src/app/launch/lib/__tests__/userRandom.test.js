@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
 
-import { generateUserRandomNumber, isValidUserRandomNumber } from '../userRandom'
+import { generateUserRandomNumber } from '../userRandom'
 
 describe('generateUserRandomNumber', () => {
     it('returns a 0x-prefixed 32-byte hex', () => {
@@ -27,26 +27,5 @@ describe('generateUserRandomNumber', () => {
         } finally {
             Object.defineProperty(globalThis, 'crypto', { value: original, configurable: true })
         }
-    })
-})
-
-describe('isValidUserRandomNumber', () => {
-    it('accepts a freshly generated value', () => {
-        expect(isValidUserRandomNumber(generateUserRandomNumber())).toBe(true)
-    })
-
-    it('rejects the all-zero value', () => {
-        expect(isValidUserRandomNumber('0x' + '0'.repeat(64))).toBe(false)
-    })
-
-    it('rejects wrong length', () => {
-        expect(isValidUserRandomNumber('0x1234')).toBe(false)
-    })
-
-    it('rejects non-hex and non-0x', () => {
-        expect(isValidUserRandomNumber('zzzz')).toBe(false)
-        expect(isValidUserRandomNumber('0x' + 'g'.repeat(64))).toBe(false)
-        expect(isValidUserRandomNumber(null)).toBe(false)
-        expect(isValidUserRandomNumber(123)).toBe(false)
     })
 })

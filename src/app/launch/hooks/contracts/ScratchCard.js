@@ -9,7 +9,7 @@ import useDeadline from '@/launch/hooks/deadline'
 import ScratchCardABI from '@/abi/ScratchCard.json'
 import ScratchCardNFTABI from '@/abi/ScratchCardNFT.json'
 
-import { generateUserRandomNumber } from '@/launch/scratchcard/lib/userRandom'
+import { generateUserRandomNumber } from '@/launch/lib/userRandom'
 
 /**
  * Reads + writes for ScratchCard.sol.

@@ -13,11 +13,10 @@ import { cn } from '@/lib/cn';
  *    fetched the SVG in bulk (e.g. via `chunkedAll`) — no per-card RPC fires.
  *  - pass `tokenId` only — the component self-fetches via `getNftSVG`.
  *
- * The container className mirrors CardArtwork's `relative w-full max-w-md
- * aspect-[5/3]` so layout is preserved when swapping it in for minted cards.
+ * The container is `relative w-full max-w-md aspect-[5/3]` to match the
+ * on-chain card aspect ratio.
  *
- * NOTE: not for the issue-time DRAFT preview — a draft has no tokenId/tokenURI.
- * That path keeps using <CardArtwork card={cardDraft} />.
+ * NOTE: only for MINTED cards — a draft has no tokenId/tokenURI.
  */
 export default function CardSvgImage({ tokenId, src: srcProp, className }) {
     const { getNftSVG } = useScratchCardNFT();

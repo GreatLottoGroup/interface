@@ -85,8 +85,6 @@ const _coinShow = (value, isFormat, fixed, coinName, tint, coinIcon, coinAddr, i
 const usd     = (value, isFormat) => amount(value, isFormat, '$');
 const usdc    = (value, isFormat, coinAddr) => _coinShow(value, isFormat, 2, 'USDC',   'primary', null, coinAddr);
 const glc     = (value, isFormat, coinAddr) => _coinShow(value, isFormat, 2, 'GLC',    'info',    null, coinAddr);
-const gldc    = (value, isFormat, coinAddr) => _coinShow(value, isFormat, 2, 'GLDC',   'warning',  null, coinAddr);
-const glic    = (value, isFormat, coinAddr) => _coinShow(value, isFormat, 2, 'GLIC',   'warning',  null, coinAddr);
 
 const amount = (value, isFormat, coinName, info) => {
     if (coinName) {
@@ -94,9 +92,6 @@ const amount = (value, isFormat, coinName, info) => {
     }
     return _coinShow(value, isFormat, null, null, null, null, null, info);
 };
-
-const rate = (value) => _coinShow(value + '%', true);
-const gwei = (value) => amount(formatAmount(value, 9), true, 'Gwei');
 
 const coinShow = (coinName, value, isFormat, coinAddr) => {
     switch (coinName) {
@@ -131,8 +126,8 @@ const coinIcon = (coinName) => {
 };
 
 export {
-    usdc, glc, gldc, glic,
-    usd, gwei,
-    amount, rate, coinShow, address,
+    glc,
+    usd,
+    amount, coinShow, address,
     coinIcon,
 };

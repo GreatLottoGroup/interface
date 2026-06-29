@@ -25,10 +25,3 @@ export function generateUserRandomNumber() {
     }
     return toHex(buf)
 }
-
-/** @returns {boolean} true iff hex represents a non-zero 32-byte value */
-export function isValidUserRandomNumber(hex) {
-    if (typeof hex !== 'string' || !hex.startsWith('0x')) return false
-    if (hex.length !== 66) return false
-    return /^0x[0-9a-fA-F]+$/.test(hex) && BigInt(hex) !== 0n
-}

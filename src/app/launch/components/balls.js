@@ -18,7 +18,7 @@ const BALL_VARIANT = {
     },
 };
 
-export function Ball({ number, type = 'blue', isDraw }) {
+function Ball({ number, type = 'blue', isDraw }) {
     const variant = BALL_VARIANT[type] || BALL_VARIANT.blue;
 
     return (
@@ -67,15 +67,6 @@ export function GroupBalls({ numberLists }) {
             <BraveBalls numberList={numberLists[0]} />
             <BlueBalls  numberList={numberLists[1]} />
             <RedBalls   numberList={numberLists[2]} />
-        </>
-    );
-}
-
-export function DrawGroupBalls({ drawNumbers }) {
-    return (
-        <>
-            <BraveBalls numberList={drawNumbers.slice(0, 6)} />
-            <RedBalls   numberList={drawNumbers.slice(6)} />
         </>
     );
 }
