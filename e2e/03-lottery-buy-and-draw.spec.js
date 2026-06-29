@@ -5,7 +5,7 @@ import { connectWallet } from './helpers/connect.js'
 import { fulfillDraw, currentBlock } from './helpers/mockReveal.js'
 
 test('buy a ticket and draw it to completion', async ({ page }) => {
-  await page.goto('/launch/lottery/issue')
+  await page.goto('/launch/lottery/buy-ticket')
   await connectWallet(page)
 
   // STEP 01 — pick a valid combination (Random fills 6 blue + 1 red, then Confirm).
@@ -26,7 +26,7 @@ test('buy a ticket and draw it to completion', async ({ page }) => {
   await fulfillDraw({ flow: 'lottery', fromBlock })
 
   // /mine should surface the ticket as drawn (drawn numbers + state badge).
-  await page.goto('/launch/lottery/mine')
+  await page.goto('/launch/lottery/my-tickets')
   await expect(page.getByText(/drawn/i).first()).toBeVisible({ timeout: 30_000 })
   await expect(page.getByText(/numbers/i).first()).toBeVisible({ timeout: 30_000 })
 })

@@ -19,6 +19,16 @@ describe('generateUserRandomNumber', () => {
         for (let i = 0; i < 50; i++) set.add(generateUserRandomNumber())
         expect(set.size).toBe(50)
     })
+
+    it('throws without a WebCrypto context (SSR guard)', () => {
+        const original = globalThis.crypto
+        Object.defineProperty(globalThis, 'crypto', { value: undefined, configurable: true })
+        try {
+            expect(() => generateUserRandomNumber()).toThrow(/browser crypto context/)
+        } finally {
+            Object.defineProperty(globalThis, 'crypto', { value: original, configurable: true })
+        }
+    })
 })
 
 describe('isValidUserRandomNumber', () => {

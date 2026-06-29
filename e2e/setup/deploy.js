@@ -93,16 +93,17 @@ export async function runFullDeploy({ rpc = ANVIL_RPC } = {}) {
   hardhatDeploy(REPO.infra, 'ignition/modules/infrastructure.js', 'ignition/parameters/localhost.json')
   const infra = await readDeployed(REPO.infra)
   const glc = infra.GreatLottoCoinTest
-  const daoCoin = infra.DaoCoin
-  const daoBenefitPool = infra.DaoBenefitPool
+  // sales-vault-replace-dao: DaoCoin / DaoBenefitPool removed from infrastructure;
+  // sales profit now flows into the ERC4626 SalesVault. Both Core and ScratchCard
+  // PrizePool constructors take salesVaultAddress + salesChannelAddress.
+  const salesVault = infra.SalesVault
   const salesChannel = infra.SalesChannel
 
   // 2) GreatLottoCore — feed it the REAL infra addresses (not the hardcoded localhost.json).
   const coreParams = {
     owner: OWNER,
     greatLottoCoinAddress: glc,
-    daoCoinAddress: daoCoin,
-    daoBenefitPoolAddress: daoBenefitPool,
+    salesVaultAddress: salesVault,
     salesChannelAddress: salesChannel,
     entropyProvider: ENTROPY_PROVIDER,
   }
@@ -114,8 +115,7 @@ export async function runFullDeploy({ rpc = ANVIL_RPC } = {}) {
   const scratchParams = {
     owner: OWNER,
     greatLottoCoinAddress: glc,
-    daoCoinAddress: daoCoin,
-    daoBenefitPoolAddress: daoBenefitPool,
+    salesVaultAddress: salesVault,
     salesChannelAddress: salesChannel,
     entropyProvider: ENTROPY_PROVIDER,
   }
@@ -145,10 +145,10 @@ export async function runFullDeploy({ rpc = ANVIL_RPC } = {}) {
       PrizePoolContractAddress: core.PrizePool,
       GreatCoinContractAddress: glc,
       GreatNftContractAddress: core.GreatLottoNFT,
-      InvestmentCoinContractAddress: core.InvestmentCoin,
-      InvestmentBenefitPoolContractAddress: core.InvestmentBenefitPool,
-      DaoCoinContractAddress: daoCoin,
-      DaoBenefitPoolContractAddress: daoBenefitPool,
+      // The open-position UI + useInvestmentPosition read InvestmentPositionContractAddress;
+      // core ignition exposes the ERC721 position NFT under the contract name "InvestmentPosition".
+      InvestmentPositionContractAddress: core.InvestmentPosition,
+      SalesVaultContractAddress: salesVault,
       SalesChannelContractAddress: salesChannel,
       ScratchCardContractAddress: scratch.ScratchCard,
       ScratchCardNFTContractAddress: scratch.ScratchCardNFT,

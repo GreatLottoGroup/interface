@@ -17,6 +17,17 @@ describe('generateUserRandomNumber', () => {
     it('produces different values across calls', () => {
         expect(generateUserRandomNumber()).not.toBe(generateUserRandomNumber())
     })
+
+    it('throws when no WebCrypto context is available (SSR guard)', () => {
+        const original = globalThis.crypto
+        // Simulate an SSR environment with no crypto.getRandomValues.
+        Object.defineProperty(globalThis, 'crypto', { value: undefined, configurable: true })
+        try {
+            expect(() => generateUserRandomNumber()).toThrow(/browser crypto context/)
+        } finally {
+            Object.defineProperty(globalThis, 'crypto', { value: original, configurable: true })
+        }
+    })
 })
 
 describe('isValidUserRandomNumber', () => {

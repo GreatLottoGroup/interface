@@ -64,7 +64,10 @@ export default function useWrite() {
         let tx;
         let status;
 
-        if(request && result){
+        // Gate on `request` only. `result` is the simulated RETURN value, which is
+        // `undefined` for void contract functions (withdraw / claimPayout / setSellBenefitRate
+        // / registerChannel …). Requiring it silently skipped every void write.
+        if(request){
             try {
                 tx = await writeContract(config, request)
             } catch (err) {

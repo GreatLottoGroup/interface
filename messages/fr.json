@@ -289,7 +289,8 @@
       "liveRtp": "RTP en direct",
       "awardsTitle": "Gains & probabilité",
       "probabilityNote": "La probabilité <b>en direct</b> provient de la comptabilité de tirage sans remise du contrat (<code>awardRemaining</code> ÷ <code>remainingCards</code>). Elle change après chaque tirage — gagner un gros lot tôt <em>augmente</em> en réalité l'espérance des cartes suivantes s'il reste de plus petits gains.",
-      "yourInflightDraws": "Vos tirages en cours"
+      "yourInflightDraws": "Vos tirages en cours",
+      "channelLabel": "Canal"
     },
     "mine": {
       "pageTitle": "Mes ScratchCards",

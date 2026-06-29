@@ -289,7 +289,8 @@
       "liveRtp": "RTP ao vivo",
       "awardsTitle": "Prêmios e probabilidade",
       "probabilityNote": "A probabilidade <b>ao vivo</b> vem da contabilidade de sorteio sem reposição do contrato (<code>awardRemaining</code> ÷ <code>remainingCards</code>). Ela muda após cada sorteio — ganhar um prêmio máximo cedo na verdade <em>aumenta</em> o valor esperado das cartas seguintes se restarem prêmios menores.",
-      "yourInflightDraws": "Seus sorteios em andamento"
+      "yourInflightDraws": "Seus sorteios em andamento",
+      "channelLabel": "Canal"
     },
     "mine": {
       "pageTitle": "Minhas raspadinhas",

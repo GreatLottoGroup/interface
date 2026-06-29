@@ -10,7 +10,7 @@ import { fulfillDraw, currentBlock } from './helpers/mockReveal.js'
 import { cardCountOf, waitForNewCard } from './helpers/scratchcard.js'
 
 test('create a card, then buy & draw it to completion', async ({ page }) => {
-  await page.goto('/launch/scratchcard/issue')
+  await page.goto('/launch/scratchcard/mint-card')
   await connectWallet(page)
 
   // STEP 01 — basic info (pay with GLC; local chain has no real USDC).
@@ -40,9 +40,10 @@ test('create a card, then buy & draw it to completion', async ({ page }) => {
 
   await fulfillDraw({ flow: 'scratchcard', fromBlock })
 
-  // The per-card draw progress flips to Drawn (tickets minted) and shows the bonus
-  // (all 10 slots drawn, 9 winning × prize 1 → 9 GLC paid out).
+  // The per-card draw progress flips to the terminal "drawn" state and shows the bonus
+  // (all 10 slots drawn, 9 winning × prize 1 → 9 GLC paid out). The DrawProgress component
+  // renders the drawn status label + a "Bonus:" line; there is no separate "tickets minted"
+  // copy (the on-chain ticket mint is what produces the bonus we assert here).
   await expect(page.getByText(/drawn/i).first()).toBeVisible({ timeout: 40_000 })
-  await expect(page.getByText(/tickets minted/i).first()).toBeVisible({ timeout: 40_000 })
   await expect(page.getByText(/bonus:/i).first()).toBeVisible({ timeout: 40_000 })
 })

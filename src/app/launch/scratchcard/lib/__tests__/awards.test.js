@@ -24,6 +24,28 @@ describe('normalizeAwards', () => {
     })
 })
 
+describe('toBigInt coercion (via validateAwards quantity arg)', () => {
+    it('throws on an empty/nullish value', () => {
+        expect(() => validateAwards([[1n, 1n]], null)).toThrow(/empty/)
+        expect(() => validateAwards([[1n, 1n]], '')).toThrow(/empty/)
+    })
+    it('throws on a non-integer string', () => {
+        expect(() => validateAwards([[1n, 1n]], 'abc')).toThrow(/not an integer/)
+    })
+    it('accepts numeric strings and numbers', () => {
+        expect(validateAwards([[10n, 1n]], '100').ok).toBe(true)
+        expect(validateAwards([[10n, 1n]], 100).ok).toBe(true)
+    })
+})
+
+describe('validateAwards — entry-level guard', () => {
+    it('rejects a negative prize (survives normalize, fails prize>0)', () => {
+        const r = validateAwards([[-1n, 1n]], 100n)
+        expect(r.ok).toBe(false)
+        expect(r.code).toBe('ErrorAwardEntryInvalid')
+    })
+})
+
 describe('validateAwards — mirrors AwardUtils.sol', () => {
     it('passes when sum(counts) < quantity and entries valid', () => {
         const r = validateAwards([[1000n, 1n], [100n, 5n]], 100n)

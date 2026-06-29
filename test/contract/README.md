@@ -1,5 +1,11 @@
 # 第 3 层：合约集成测试
 
+> **状态：已冻结（2026-06-28）。** 本层的真实业务集成已由**第 4 层 E2E**（`e2e/`，
+> 真 ignition 部署三仓 + 真 Pyth 回调 + 真页面驱动）以更高保真度承担。保留此处的
+> `anvilFixture` + smoke 仅作「本机 anvil 健康探针」，**不再扩张** `it.todo` 业务用例。
+> 新增「链 + 合约」真实路径请加到 `e2e/*.spec.js`（含失败/边界路径），不要在这里补。
+> 评估与决策见 [doc/test-coverage-assessment.md](../../doc/test-coverage-assessment.md) 阶段 4。
+
 ## 前置条件
 
 ```bash

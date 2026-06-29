@@ -289,7 +289,8 @@
       "liveRtp": "Live RTP",
       "awardsTitle": "Awards & probability",
       "probabilityNote": "<b>Live</b> probability comes from the contract's draw-without-replacement accounting (<code>awardRemaining</code> ÷ <code>remainingCards</code>). It changes after every draw — winning a top prize early actually <em>raises</em> later cards' expected value if smaller prizes remain.",
-      "yourInflightDraws": "Your in-flight draws"
+      "yourInflightDraws": "Your in-flight draws",
+      "channelLabel": "Channel"
     },
     "mine": {
       "pageTitle": "My ScratchCards",

@@ -289,7 +289,8 @@
       "liveRtp": "实时 RTP",
       "awardsTitle": "奖级与概率",
       "probabilityNote": "<b>实时</b>概率来自合约的无放回抽样记账（<code>awardRemaining</code> ÷ <code>remainingCards</code>）。它在每次开奖后都会变化——若较小奖项仍在，早早中得最高奖实际上会<em>抬高</em>后续卡片的期望值。",
-      "yourInflightDraws": "你进行中的开奖"
+      "yourInflightDraws": "你进行中的开奖",
+      "channelLabel": "渠道"
     },
     "mine": {
       "pageTitle": "我的刮刮卡",

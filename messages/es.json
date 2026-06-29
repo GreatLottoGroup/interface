@@ -289,7 +289,8 @@
       "liveRtp": "RTP en vivo",
       "awardsTitle": "Premios y probabilidad",
       "probabilityNote": "La probabilidad <b>en vivo</b> proviene de la contabilidad de sorteo sin reposición del contrato (<code>awardRemaining</code> ÷ <code>remainingCards</code>). Cambia tras cada sorteo: ganar un premio mayor pronto en realidad <em>aumenta</em> el valor esperado de las tarjetas posteriores si quedan premios menores.",
-      "yourInflightDraws": "Tus sorteos en curso"
+      "yourInflightDraws": "Tus sorteos en curso",
+      "channelLabel": "Canal"
     },
     "mine": {
       "pageTitle": "Mis ScratchCards",

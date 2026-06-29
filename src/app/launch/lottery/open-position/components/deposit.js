@@ -37,22 +37,31 @@ export default function InvestmentDeposit({ onDeposited }) {
 
     const decimals = coin ? CoinList[coin].decimals : 18;
     const tokenAddr = coin ? CoinList[coin].address : undefined;
-    const wantAmount = input ? parseAmount(input, decimals) : 0n;
+    // The PrizePool entrypoints take amounts in WHOLE tokens (the contract scales by
+    // 10**decimals via coin.getAmount); fractions cannot be deposited. Parse the input to a
+    // clean non-negative integer ONCE (never throws on free-text like "1e3" / "1,000" / "."),
+    // then derive BOTH views from it so the approve amount always matches what the contract
+    // pulls — `wholeAmount` for investmentDeposit, `wantAmountWei` for the ERC20 approve.
+    const wholeAmount = (() => {
+        const digits = String(input).trim().match(/^\d+/)?.[0]; // leading integer part only
+        return digits ? BigInt(digits) : 0n;
+    })();
+    const wantAmountWei = parseAmount(wholeAmount.toString(), decimals);
 
     const onDeposit = async () => {
-        if (!address || !tokenAddr || wantAmount <= 0n || busy) return;
+        if (!address || !tokenAddr || wholeAmount <= 0n || busy) return;
         setBusy(true);
         try {
             const allowance = await getAllowance(PrizePoolContractAddress, tokenAddr);
-            if (allowance < wantAmount) {
+            if (allowance < wantAmountWei) {
                 // useWrite never throws; a rejected/failed approve returns undefined
                 // and fires its own error toast. Bail before investmentDeposit (which
                 // would otherwise revert on insufficient allowance → a second toast).
-                const approved = await increaseAllowance(PrizePoolContractAddress, wantAmount, tokenAddr);
+                const approved = await increaseAllowance(PrizePoolContractAddress, wantAmountWei, tokenAddr);
                 if (!approved) return;
             }
             const deadline = await getDeadline();
-            const tx = await investmentDeposit(tokenAddr, wantAmount, deadline);
+            const tx = await investmentDeposit(tokenAddr, wholeAmount, deadline);
             if (tx) {
                 setGlobalToast({ status: 'success', subTitle: t('toastSubject'), message: t('toastSuccess') });
                 setInput('');
@@ -92,7 +101,7 @@ export default function InvestmentDeposit({ onDeposited }) {
                 onChange={(e) => setInput(e.target.value)}
             />
 
-            <Button disabled={!tokenAddr || wantAmount <= 0n || busy} onClick={onDeposit}>
+            <Button disabled={!tokenAddr || wholeAmount <= 0n || busy} onClick={onDeposit}>
                 {busy ? t('submitting') : t('openButton')}
             </Button>
 

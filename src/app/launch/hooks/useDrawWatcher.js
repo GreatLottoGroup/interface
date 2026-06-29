@@ -146,7 +146,7 @@ export default function useDrawWatcher({
 }
 
 /** Read Pyth callbackStatus for a sequence; returns null if not configured/unreadable. */
-async function readPythCallbackStatus({ config, entropyAddress, entropyProvider, seq }) {
+export async function readPythCallbackStatus({ config, entropyAddress, entropyProvider, seq }) {
     if (!entropyAddress || !entropyProvider) return null
     try {
         const req = await readContract(config, {
@@ -167,7 +167,7 @@ async function readPythCallbackStatus({ config, entropyAddress, entropyProvider,
  * the product Drawn event in the SAME tx as RequestFulfilled is paired in to expose the
  * payout amount (the base event has no bonus, and the product event has no indexed seq).
  */
-async function findFulfilledSeqs({ config, chainId, contractAddress, resolved, bonusEvent, bonusField }) {
+export async function findFulfilledSeqs({ config, chainId, contractAddress, resolved, bonusEvent, bonusField }) {
     if (resolved.length === 0) return new Map()
     let fromBlock
     for (const e of resolved) {

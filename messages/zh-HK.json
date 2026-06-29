@@ -289,7 +289,8 @@
       "liveRtp": "即時 RTP",
       "awardsTitle": "獎級與機率",
       "probabilityNote": "<b>即時</b>機率來自合約的不放回抽樣記賬（<code>awardRemaining</code> ÷ <code>remainingCards</code>）。它在每次開獎後都會變動——若小額獎仍在，提早中得最高獎反而會<em>抬升</em>後續卡的期望值。",
-      "yourInflightDraws": "你進行中的開獎"
+      "yourInflightDraws": "你進行中的開獎",
+      "channelLabel": "渠道"
     },
     "mine": {
       "pageTitle": "我的刮刮卡",
