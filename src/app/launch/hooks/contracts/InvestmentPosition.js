@@ -1,9 +1,11 @@
-import { useAccount, useConfig } from 'wagmi'
+import { useAccount, useChainId, useConfig } from 'wagmi'
 import { readContract } from 'wagmi/actions'
+import { useQueryClient } from '@tanstack/react-query'
 
 import useAddress from '@/launch/hooks/address'
 import useWrite from '@/launch/hooks/write'
 import InvestmentPositionABI from '@/abi/InvestmentPosition.json'
+import { readKey, readKeyPrefix } from '@/launch/hooks/contracts/queryKeys'
 
 /**
  * Reads for the InvestmentPosition ERC721 (position-NFT investment model).
@@ -13,13 +15,22 @@ import InvestmentPositionABI from '@/abi/InvestmentPosition.json'
  */
 export default function useInvestmentPosition() {
     const config = useConfig()
+    const chainId = useChainId()
+    const queryClient = useQueryClient()
     const { address: accountAddress } = useAccount()
     const { InvestmentPositionContractAddress } = useAddress()
     const { write, error, isLoading, isSuccess, isPending, isConfirm } = useWrite()
 
-    const read = (functionName, args = []) => readContract(config, {
-        address: InvestmentPositionContractAddress, abi: InvestmentPositionABI, functionName, args,
+    // 统一只读 helper — 经 React Query 缓存（cache-contract-reads-react-query, design D1）
+    const read = (functionName, args = []) => queryClient.fetchQuery({
+        queryKey: readKey({ chainId, address: InvestmentPositionContractAddress, functionName, args }),
+        queryFn: () => readContract(config, {
+            address: InvestmentPositionContractAddress, abi: InvestmentPositionABI, functionName, args,
+        }),
     })
+
+    const invalidateContractReads = () =>
+        queryClient.invalidateQueries({ queryKey: readKeyPrefix({ chainId, address: InvestmentPositionContractAddress }) })
 
     // Returns { ids: bigint[], positions: Position[] } — the contract pairs
     // ids[i] ↔ positions[i] in a single read (no second call to align by order).
@@ -58,6 +69,7 @@ export default function useInvestmentPosition() {
             functionName: 'changeSVGAddress',
             args: [addr],
         })
+        if (tx) await invalidateContractReads()
         return tx
     }
 

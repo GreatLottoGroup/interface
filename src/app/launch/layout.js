@@ -74,7 +74,22 @@ const cnf = getDefaultConfig({
 
 const config = createConfig(cnf)
 
-const queryClient = new QueryClient()
+// 合约读取缓存默认值（cache-contract-reads-react-query, design D4）。
+// staleTime 60s：返回/切 tab 在窗口内瞬时回显、不重打 RPC；本人操作经写后精准 invalidate
+// 立即反映，60s 仅影响他人引起的链上变化滞后（已与产品确认接受）。
+// refetchOnWindowFocus 关：切走再切回不触发批量重取。
+// ⚠️ 强时效写前预读（permit nonce / approve 后 allowance re-read / 喂写交易的 fee·balance）
+// 由调用点覆写 staleTime:0 fresh read（design D6），不吃这里的 60s 默认。
+const queryClient = new QueryClient({
+    defaultOptions: {
+        queries: {
+            staleTime: 60_000,
+            gcTime: 5 * 60_000,
+            refetchOnWindowFocus: false,
+            retry: 1,
+        },
+    },
+})
 
 const MyAvatar = ({ address, ensImage, ensName, size, radius }) => {
     return (

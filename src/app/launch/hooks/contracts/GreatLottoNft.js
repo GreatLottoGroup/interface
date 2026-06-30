@@ -1,58 +1,42 @@
 
 
-import { useAccount, useConfig } from 'wagmi'
+import { useAccount, useChainId, useConfig } from 'wagmi'
 import { readContract } from 'wagmi/actions'
+import { useQueryClient } from '@tanstack/react-query'
 
 import useAddress from "@/launch/hooks/address"
 
 import GreatNftABI from '@/abi/GreatLottoNFT.json'
 import  useWrite  from '@/launch/hooks/write';
+import { readKey, readKeyPrefix } from '@/launch/hooks/contracts/queryKeys'
 
 export default function useGreatLottoNft() {
 
     const config = useConfig();
+    const chainId = useChainId();
+    const queryClient = useQueryClient();
     const { address: accountAddress } = useAccount()
     const { write, error, isLoading, isSuccess, isPending, isConfirm} = useWrite()
     const { GreatNftContractAddress } = useAddress();
 
-    const getNftBalance = async (address) => {
-        let data = await readContract(config, {
-            address: GreatNftContractAddress,
-            abi: GreatNftABI,
-            functionName: 'balanceOf',
-            args: [address || accountAddress]
+    // Cache-backed read (cache-contract-reads-react-query, design D1).
+    const cachedRead = (functionName, args = []) =>
+        queryClient.fetchQuery({
+            queryKey: readKey({ chainId, address: GreatNftContractAddress, functionName, args }),
+            queryFn: () => readContract(config, { address: GreatNftContractAddress, abi: GreatNftABI, functionName, args }),
         })
-        return data;
-    }
 
-    const getNftToken = async (index, address) => {
-        let data = await readContract(config, {
-            address: GreatNftContractAddress,
-            abi: GreatNftABI,
-            functionName: 'tokenOfOwnerByIndex',
-            args: [address || accountAddress, index]
-        })
-        return data;
-    }
+    const invalidateContractReads = () =>
+        queryClient.invalidateQueries({ queryKey: readKeyPrefix({ chainId, address: GreatNftContractAddress }) })
 
-    const getNftTicket = async (token) => {
-        let data = await readContract(config, {
-            address: GreatNftContractAddress,
-            abi: GreatNftABI,
-            functionName: 'getTicket',
-            args: [token]
-        })
-        return data;
-    } 
+    const getNftBalance = async (address) => cachedRead('balanceOf', [address || accountAddress])
+
+    const getNftToken = async (index, address) => cachedRead('tokenOfOwnerByIndex', [address || accountAddress, index])
+
+    const getNftTicket = async (token) => cachedRead('getTicket', [token])
 
     const getNftSVG = async (token) => {
-        let uri = await readContract(config, {
-            address: GreatNftContractAddress,
-            abi: GreatNftABI,
-            functionName: 'tokenURI',
-            args: [token]
-        })
-
+        let uri = await cachedRead('tokenURI', [token])
         uri = uri.slice('data:application/json;base64,'.length);
         uri = Buffer.from(uri, 'base64');
         uri = JSON.parse(uri);
@@ -60,16 +44,9 @@ export default function useGreatLottoNft() {
         img = img.slice('data:image/svg+xml;base64,'.length);
         img = Buffer.from(img, 'base64');
         return img;
-    } 
-
-    const getNFTSVGAddress = async () => {
-        let data = await readContract(config, {
-            address: GreatNftContractAddress,
-            abi: GreatNftABI,
-            functionName: 'NFTSVGAddress'
-        })
-        return data;        
     }
+
+    const getNFTSVGAddress = async () => cachedRead('NFTSVGAddress')
 
     const changeNFTSVGAddress = async (addr) => {
         let [tx, ] = await write({
@@ -79,16 +56,11 @@ export default function useGreatLottoNft() {
             functionName: 'changeNFTSVGAddress',
             args: [addr],
         })
+        if (tx) await invalidateContractReads()
         return tx;
     }
 
-    const getDrawState = async (token) =>
-        readContract(config, {
-            address: GreatNftContractAddress,
-            abi: GreatNftABI,
-            functionName: 'getDrawState',
-            args: [token],
-        })
+    const getDrawState = async (token) => cachedRead('getDrawState', [token])
 
     /**
      * List the owner's tickets, preferring the C3 batch view
@@ -100,12 +72,7 @@ export default function useGreatLottoNft() {
     const listTicketsByOwner = async (owner, offset = 0n, limit = 32n) => {
         const who = owner || accountAddress
         try {
-            return await readContract(config, {
-                address: GreatNftContractAddress,
-                abi: GreatNftABI,
-                functionName: 'getTicketsByOwner',
-                args: [who, offset, limit],
-            })
+            return await cachedRead('getTicketsByOwner', [who, offset, limit])
         } catch {
             // Fallback: balanceOf + tokenOfOwnerByIndex + getTicket
             const bal = Number(await getNftBalance(who))

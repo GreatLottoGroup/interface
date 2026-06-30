@@ -7,6 +7,12 @@ vi.mock('wagmi/actions', () => ({ readContract: (...a) => readContract(...a) }))
 // identity every render and spin the auto-refresh effect into an infinite loop.
 const CONFIG = {}
 vi.mock('wagmi', () => ({ useConfig: () => CONFIG, useChainId: () => 31337 }))
+// React Query stub (cache-contract-reads-react-query). The client MUST be stable across
+// renders — queryClient is in refresh()'s useCallback deps, so a fresh object each render
+// would re-spin the 10s auto-refresh effect into a loop (same reason CONFIG is hoisted).
+// fetchQuery passes through to queryFn so readContract is still exercised by every poll.
+const QUERY_CLIENT = { fetchQuery: (opts) => opts.queryFn(), invalidateQueries: () => {} }
+vi.mock('@tanstack/react-query', () => ({ useQueryClient: () => QUERY_CLIENT }))
 
 import useEntropyFee from '../useEntropyFee'
 

@@ -4,7 +4,9 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useAccount, useChainId, useConfig } from 'wagmi'
 import { getPublicClient, readContract } from 'wagmi/actions'
 import { parseAbiItem } from 'viem'
+import { useQueryClient } from '@tanstack/react-query'
 
+import { readKey } from '@/launch/hooks/contracts/queryKeys'
 import IEntropyV2ABI from '@/abi/IEntropyV2.json'
 import {
     addPending as addPendingLs,
@@ -56,6 +58,7 @@ export default function useDrawWatcher({
     const config = useConfig()
     const { address } = useAccount()
     const chainId = useChainId()
+    const queryClient = useQueryClient()
 
     const [entries, setEntries] = useState([])
     const [statuses, setStatuses] = useState({})
@@ -79,12 +82,17 @@ export default function useDrawWatcher({
         if (!active) return undefined
         ;(async () => {
             try {
-                const t = await readContract(config, { address: contractAddress, abi, functionName: timeoutFn })
+                // entropyTimeout is effectively immutable per (chain × contract) — weak-time
+                // read through the shared cache (cache-contract-reads-react-query, design D1).
+                const t = await queryClient.fetchQuery({
+                    queryKey: readKey({ chainId, address: contractAddress, functionName: timeoutFn }),
+                    queryFn: () => readContract(config, { address: contractAddress, abi, functionName: timeoutFn }),
+                })
                 if (!cancelled && t != null) setTimeoutS(Number(t))
             } catch { /* keep fallback */ }
         })()
         return () => { cancelled = true }
-    }, [active, config, contractAddress, abi, timeoutFn, chainId])
+    }, [active, config, contractAddress, abi, timeoutFn, chainId, queryClient])
 
     const addPending = useCallback((entry) => {
         if (!chainId || !address || !storagePrefix) return
@@ -110,7 +118,15 @@ export default function useDrawWatcher({
             const updates = await classifyEntries({
                 entries: snapshot,
                 timeoutS,
-                readRequest: (seq) => readContract(config, { address: contractAddress, abi, functionName: requestFn, args: [BigInt(seq)] }),
+                // Polling read of live request state → fresh (staleTime:0): the watcher owns its
+                // 5s cadence and must never read a stale 60s-cached request status (it would
+                // freeze the requested→drawn/recoverable transition). Still cache-routed for
+                // dedupe within a single tick (design D1/D6).
+                readRequest: (seq) => queryClient.fetchQuery({
+                    queryKey: readKey({ chainId, address: contractAddress, functionName: requestFn, args: [BigInt(seq)] }),
+                    queryFn: () => readContract(config, { address: contractAddress, abi, functionName: requestFn, args: [BigInt(seq)] }),
+                    staleTime: 0,
+                }),
                 readPythStatus: (entry) => readPythCallbackStatus({ config, entropyAddress, entropyProvider: entry.entropyProvider || entropyProvider, seq: entry.seq }),
                 findFulfilledSeqs: (resolved) => findFulfilledSeqs({ config, chainId, contractAddress, resolved, bonusEvent, bonusField }),
             })
@@ -118,7 +134,7 @@ export default function useDrawWatcher({
         } finally {
             pollingRef.current = false
         }
-    }, [active, config, contractAddress, abi, requestFn, entropyAddress, entropyProvider, chainId, timeoutS, bonusEvent, bonusField])
+    }, [active, config, contractAddress, abi, requestFn, entropyAddress, entropyProvider, chainId, timeoutS, bonusEvent, bonusField, queryClient])
 
     // Interval poll. Fire immediately on mount / chain change.
     useEffect(() => {

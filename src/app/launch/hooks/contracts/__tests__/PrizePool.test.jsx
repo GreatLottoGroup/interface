@@ -10,18 +10,60 @@ vi.mock('@/launch/hooks/permit', () => ({
     default: () => ({ getSignMessage, error: null, isLoading: false, isSuccess: false }),
 }))
 vi.mock('@/launch/hooks/address', () => ({
-    default: () => ({ PrizePoolContractAddress: '0xPOOL', getApproveSpender: () => '0xspender' }),
+    default: () => ({
+        PrizePoolContractAddress: '0xPOOL',
+        InvestmentPositionContractAddress: '0xPOS',
+        getApproveSpender: () => '0xspender',
+    }),
 }))
 vi.mock('@/launch/hooks/deadline', () => ({ default: () => ({ getDeadline: async () => 7777n }) }))
 const readContract = vi.fn(async () => 0n)
 vi.mock('wagmi/actions', () => ({ readContract: (_c, req) => readContract(req) }))
-vi.mock('wagmi', () => ({ useConfig: () => ({}), useAccount: () => ({ address: '0xacct' }) }))
+vi.mock('wagmi', () => ({ useConfig: () => ({}), useChainId: () => 31337, useAccount: () => ({ address: '0xacct' }) }))
+const fetchQuerySpy = vi.fn((opts) => opts.queryFn())
+const invalidateSpy = vi.fn(async () => {})
+vi.mock('@tanstack/react-query', () => ({
+    useQueryClient: () => ({ fetchQuery: fetchQuerySpy, invalidateQueries: invalidateSpy }),
+}))
 
 import usePrizePool from '../PrizePool'
 
 beforeEach(() => {
     writeSpy.mockClear(); readContract.mockReset(); readContract.mockResolvedValue(0n)
     getSignMessage.mockClear(); getSignMessage.mockResolvedValue({ v: 27, r: '0xr', s: '0xs' })
+    invalidateSpy.mockClear()
+})
+
+// design D2 cross-contract invalidation — regression guard for e2e 00-lottery-position:
+// investment writes mutate the position NFT on the SEPARATE InvestmentPosition contract, so
+// invalidation must hit BOTH that contract's read prefix AND the pool's, or a fresh deposit's
+// NFT wouldn't surface until the 60s cache expired.
+describe('usePrizePool — investment writes invalidate the position contract too (D2)', () => {
+    const prefixes = () => invalidateSpy.mock.calls.map((c) => c[0].queryKey)
+    const hits = (addr) => prefixes().some((k) => k[0] === 'contract-read' && k[2] === addr)
+
+    it('investmentDeposit invalidates both pool (0xpool) and position (0xpos) reads', async () => {
+        const { result } = renderHook(() => usePrizePool())
+        await result.current.investmentDeposit('0xtok', 100n)
+        expect(hits('0xpool')).toBe(true)
+        expect(hits('0xpos')).toBe(true)
+    })
+
+    it('investmentRedeem / claimBenefit also invalidate the position contract', async () => {
+        const { result } = renderHook(() => usePrizePool())
+        await result.current.investmentRedeem(1n)
+        expect(hits('0xpos')).toBe(true)
+        invalidateSpy.mockClear()
+        await result.current.claimBenefit(1n)
+        expect(hits('0xpos')).toBe(true)
+    })
+
+    it('non-investment writes (claimPayout) do NOT touch the position contract', async () => {
+        const { result } = renderHook(() => usePrizePool())
+        await result.current.claimPayout()
+        expect(hits('0xpool')).toBe(true)
+        expect(hits('0xpos')).toBe(false)
+    })
 })
 
 describe('usePrizePool — reads', () => {

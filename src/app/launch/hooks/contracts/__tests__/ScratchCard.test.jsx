@@ -10,7 +10,12 @@ vi.mock('@/launch/hooks/permit', () => ({
     default: () => ({ getSignMessage, error: null, isLoading: false, isSuccess: false }),
 }))
 vi.mock('@/launch/hooks/address', () => ({
-    default: () => ({ ScratchCardContractAddress: '0xSCRATCH', getApproveSpender: () => '0xspender' }),
+    default: () => ({
+        ScratchCardContractAddress: '0xSCRATCH',
+        ScratchCardNFTContractAddress: '0xNFT',
+        ScratchCardPrizePoolContractAddress: '0xSCPOOL',
+        getApproveSpender: () => '0xspender',
+    }),
 }))
 vi.mock('@/launch/hooks/deadline', () => ({
     default: () => ({ getDeadline: async () => 7777n }),
@@ -20,14 +25,33 @@ vi.mock('@/launch/lib/userRandom', () => ({
 }))
 const readContract = vi.fn(async () => 0n)
 vi.mock('wagmi/actions', () => ({ readContract: (_c, req) => readContract(req) }))
-vi.mock('wagmi', () => ({ useConfig: () => ({}), useAccount: () => ({ address: '0xacct' }) }))
+vi.mock('wagmi', () => ({
+    useConfig: () => ({}),
+    useChainId: () => 31337,
+    useAccount: () => ({ address: '0xacct' }),
+}))
+
+// React Query stub (cache-contract-reads-react-query): fetchQuery runs the queryFn straight
+// through (no real cache) so the existing "readContract called with functionName X" checks
+// still hold; we capture per-call opts to assert design D6 fresh reads (staleTime:0).
+// invalidateQueries is a spy so write paths can assert design D2 precise invalidation.
+const fetchQuerySpy = vi.fn((opts) => opts.queryFn())
+const invalidateSpy = vi.fn(async () => {})
+vi.mock('@tanstack/react-query', () => ({
+    useQueryClient: () => ({ fetchQuery: fetchQuerySpy, invalidateQueries: invalidateSpy }),
+}))
 
 import useScratchCard from '../ScratchCard'
 
 beforeEach(() => {
     writeSpy.mockClear(); readContract.mockClear(); getSignMessage.mockClear()
+    fetchQuerySpy.mockClear(); invalidateSpy.mockClear()
     getSignMessage.mockResolvedValue({ v: 27, r: '0xr', s: '0xs' })
 })
+
+/** opts passed to fetchQuery for the read whose queryKey functionName === fn (last segment-1). */
+const fetchOptsFor = (fn) =>
+    fetchQuerySpy.mock.calls.map((c) => c[0]).find((o) => o.queryKey?.[3] === fn)
 
 const fnOf = (i = 0) => writeSpy.mock.calls[i][0].functionName
 const argsOf = (i = 0) => writeSpy.mock.calls[i][0].args
@@ -109,6 +133,31 @@ describe('useScratchCard — issue / buy', () => {
         expect(fnOf(1)).toBe('buyScratchCardWithSign')
     })
 
+    it('buyScratchCard invalidates ScratchCard + sibling NFT/PrizePool reads on success (D2, cross-contract)', async () => {
+        const { result } = renderHook(() => useScratchCard())
+        await result.current.buyScratchCard({ payToken: '0xtok', deadline: 1n })
+        // A card op spans 3 contracts: card views (ScratchCard), held-Card balance/lists (NFT),
+        // prize pool (PrizePool). All three prefixes must be invalidated (code-review round 2).
+        const prefixes = invalidateSpy.mock.calls.map((c) => c[0].queryKey)
+        expect(prefixes).toContainEqual(['contract-read', '31337', '0xscratch'])
+        expect(prefixes).toContainEqual(['contract-read', '31337', '0xnft'])
+        expect(prefixes).toContainEqual(['contract-read', '31337', '0xscpool'])
+    })
+
+    it('issueScratchCard invalidates (so the new Card appears in NFT-backed card lists)', async () => {
+        const { result } = renderHook(() => useScratchCard())
+        await result.current.issueScratchCard({ payToken: '0xtok', deadline: 1n })
+        const prefixes = invalidateSpy.mock.calls.map((c) => c[0].queryKey)
+        expect(prefixes).toContainEqual(['contract-read', '31337', '0xnft'])
+    })
+
+    it('buyScratchCard does NOT invalidate when the write does not succeed (D2)', async () => {
+        writeSpy.mockResolvedValueOnce(['0xtx', 'reverted'])
+        const { result } = renderHook(() => useScratchCard())
+        await result.current.buyScratchCard({ payToken: '0xtok', deadline: 1n })
+        expect(invalidateSpy).not.toHaveBeenCalled()
+    })
+
     it('buyScratchCardWithSign returns false on rejected signature', async () => {
         getSignMessage.mockResolvedValueOnce(null)
         const { result } = renderHook(() => useScratchCard())
@@ -127,6 +176,22 @@ describe('useScratchCard — draw paths (fee buffer 1.3×)', () => {
         expect(call.args).toEqual([1n, 3n, '0x' + 'b'.repeat(64), 7777n])
         expect(call.value).toBe(1300n) // 1000 + 3*1000/10
         expect(meta.fee).toBe(1000n)
+    })
+
+    it('getEntropyFee is a fresh read — staleTime 0 (D6): a stale quote could under-fund draw', async () => {
+        const { result } = renderHook(() => useScratchCard())
+        await result.current.getEntropyFee()
+        const opts = fetchOptsFor('getEntropyFee')
+        expect(opts).toBeDefined()
+        expect(opts.staleTime).toBe(0)
+    })
+
+    it('weak-time-sensitive reads inherit the default staleTime (no override)', async () => {
+        const { result } = renderHook(() => useScratchCard())
+        await result.current.entropyTimeout()
+        const opts = fetchOptsFor('entropyTimeout')
+        expect(opts).toBeDefined()
+        expect(opts.staleTime).toBeUndefined()
     })
 
     it('draw honors explicit fee/feeBudget/userRandomNumber/deadline (no read)', async () => {

@@ -1,5 +1,6 @@
-import { useAccount, useConfig } from 'wagmi'
+import { useAccount, useChainId, useConfig } from 'wagmi'
 import { readContract } from 'wagmi/actions'
+import { useQueryClient } from '@tanstack/react-query'
 
 import useWrite from '@/launch/hooks/write'
 import usePermit from '@/launch/hooks/permit'
@@ -8,6 +9,7 @@ import useAddress from '@/launch/hooks/address'
 import useDeadline from '@/launch/hooks/deadline'
 import { generateUserRandomNumber } from '@/launch/lib/userRandom'
 
+import { readKey, readKeyPrefix } from '@/launch/hooks/contracts/queryKeys'
 import GreatLottoABI from '@/abi/GreatLotto.json'
 import GreatLottoCoinABI from '@/abi/GreatLottoCoin.json'
 
@@ -24,14 +26,45 @@ import GreatLottoCoinABI from '@/abi/GreatLottoCoin.json'
  */
 export default function useGreatLotto() {
     const config = useConfig()
+    const chainId = useChainId()
+    const queryClient = useQueryClient()
     const { address: accountAddress } = useAccount()
-    const { GreatLottoContractAddress, getApproveSpender } = useAddress()
+    const {
+        GreatLottoContractAddress,
+        GreatNftContractAddress,
+        PrizePoolContractAddress,
+        getApproveSpender,
+    } = useAddress()
     const { getDeadline } = useDeadline()
 
     const { write, error, isLoading, isSuccess, isPending, isConfirm } = useWrite()
     const permit = usePermit()
 
     const _abi = [...GreatLottoABI, ...GreatLottoCoinABI]
+
+    // Cache-backed read (cache-contract-reads-react-query, design D1). `fresh:true` → staleTime 0
+    // for getEntropyFee (design D6): the fee feeds the draw tx `value`; a stale quote could
+    // under-fund the entropy request.
+    const cachedRead = (functionName, args = [], { fresh = false } = {}) =>
+        queryClient.fetchQuery({
+            queryKey: readKey({ chainId, address: GreatLottoContractAddress, functionName, args }),
+            queryFn: () => readContract(config, { address: GreatLottoContractAddress, abi: GreatLottoABI, functionName, args }),
+            ...(fresh ? { staleTime: 0 } : {}),
+        })
+
+    // Invalidation unit for a GreatLotto action (design D2). issue/draw/claimDebt span THREE
+    // deployed contracts: GreatLotto's own state, the ticket NFT + draw state on the SEPARATE
+    // GreatLottoNFT contract (listTicketsByOwner / getDrawState), and per-ticket debt on the
+    // SEPARATE PrizePool (getDebt, consumed by lottery/my-tickets). Invalidating only the
+    // GreatLotto prefix left those stale for 60s (code-review round 2). Invalidate all three.
+    const invalidateContractReads = () => {
+        const addrs = [GreatLottoContractAddress, GreatNftContractAddress, PrizePoolContractAddress]
+        return Promise.all(
+            addrs
+                .filter(Boolean)
+                .map((address) => queryClient.invalidateQueries({ queryKey: readKeyPrefix({ chainId, address }) }))
+        )
+    }
 
     // Resolve a usable deadline. Callers (issue.js etc.) pass `deadline: 0n` as a
     // "backfill it" sentinel; nullish-coalescing (`??`) does NOT treat 0n as missing,
@@ -47,40 +80,20 @@ export default function useGreatLotto() {
     // ============ Reads ============
 
     /** quoteTicket(NumberParam{numbers, multiple}) → (totalCount, totalPrice). pure. */
-    const quoteTicket = async (numbers, multiple) =>
-        readContract(config, {
-            address: GreatLottoContractAddress,
-            abi: GreatLottoABI,
-            functionName: 'quoteTicket',
-            args: [{ numbers, multiple }],
-        })
+    const quoteTicket = async (numbers, multiple) => cachedRead('quoteTicket', [{ numbers, multiple }])
 
-    /** Current Pyth entropy fee (wei). No args (callbackGasLimit is global admin state). */
-    const getEntropyFee = async () =>
-        readContract(config, {
-            address: GreatLottoContractAddress,
-            abi: GreatLottoABI,
-            functionName: 'getEntropyFee',
-        })
+    /** Current Pyth entropy fee (wei). Fresh read (D6) — feeds draw tx value. */
+    const getEntropyFee = async () => cachedRead('getEntropyFee', [], { fresh: true })
 
-    const getDebt = async (tokenId) =>
-        readContract(config, {
-            address: GreatLottoContractAddress,
-            abi: GreatLottoABI,
-            functionName: 'getDebt',
-            args: [tokenId],
-        })
+    const getDebt = async (tokenId) => cachedRead('getDebt', [tokenId])
 
     // ============ Entropy governance reads ============
 
-    const getEntropyProvider = async () =>
-        readContract(config, { address: GreatLottoContractAddress, abi: GreatLottoABI, functionName: 'entropyProvider' })
+    const getEntropyProvider = async () => cachedRead('entropyProvider')
 
-    const getCallbackGasLimit = async () =>
-        readContract(config, { address: GreatLottoContractAddress, abi: GreatLottoABI, functionName: 'callbackGasLimit' })
+    const getCallbackGasLimit = async () => cachedRead('callbackGasLimit')
 
-    const getEntropyTimeout = async () =>
-        readContract(config, { address: GreatLottoContractAddress, abi: GreatLottoABI, functionName: 'entropyTimeout' })
+    const getEntropyTimeout = async () => cachedRead('entropyTimeout')
 
     // ============ Entropy governance writes (DEFAULT_ADMIN_ROLE) ============
 
@@ -92,6 +105,9 @@ export default function useGreatLotto() {
             functionName: 'setEntropyProvider',
             args: [addr],
         })
+        // entropy getters are now 60s-cached; invalidate so the admin panel's post-write
+        // refresh shows the new value, not the stale cache (code-review round 2 sweep).
+        if (tx) await invalidateContractReads()
         return tx
     }
 
@@ -103,6 +119,7 @@ export default function useGreatLotto() {
             functionName: 'setCallbackGasLimit',
             args: [newLimit],
         })
+        if (tx) await invalidateContractReads()
         return tx
     }
 
@@ -114,6 +131,7 @@ export default function useGreatLotto() {
             functionName: 'setEntropyTimeout',
             args: [newTimeout],
         })
+        if (tx) await invalidateContractReads()
         return tx
     }
 
@@ -128,6 +146,7 @@ export default function useGreatLotto() {
             functionName: 'issueTicket',
             args: [param],
         })
+        if (status === 'success') await invalidateContractReads()
         return [tx, status]
     }
 
@@ -147,6 +166,7 @@ export default function useGreatLotto() {
             functionName: 'issueTicketWithSign',
             args: [{ ...issueParam, deadline }, sign.v, sign.r, sign.s],
         })
+        if (status === 'success') await invalidateContractReads()
         return [tx, status]
     }
 
@@ -165,6 +185,7 @@ export default function useGreatLotto() {
             args: [{ ...issueParam, deadline }, userRandomNumber],
             value,
         })
+        if (status === 'success') await invalidateContractReads()
         return [tx, status, { userRandomNumber, fee, value }]
     }
 
@@ -188,6 +209,7 @@ export default function useGreatLotto() {
             args: [{ ...issueParam, deadline }, sign.v, sign.r, sign.s, userRandomNumber],
             value,
         })
+        if (status === 'success') await invalidateContractReads()
         return [tx, status, { userRandomNumber, fee, value }]
     }
 
@@ -205,6 +227,7 @@ export default function useGreatLotto() {
             args: [tokenId, userRandomNumber],
             value,
         })
+        if (status === 'success') await invalidateContractReads()
         return [tx, status, { userRandomNumber, fee, value }]
     }
 
@@ -216,6 +239,7 @@ export default function useGreatLotto() {
             functionName: 'claimDebt',
             args: [tokenId],
         })
+        if (status === 'success') await invalidateContractReads()
         return [tx, status]
     }
 

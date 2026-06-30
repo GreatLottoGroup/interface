@@ -1,8 +1,10 @@
-import { useAccount, useConfig } from 'wagmi'
+import { useAccount, useChainId, useConfig } from 'wagmi'
 import { readContract } from 'wagmi/actions'
 import { keccak256, toBytes } from 'viem'
+import { useQueryClient } from '@tanstack/react-query'
 
 import useWrite from '@/launch/hooks/write'
+import { readKey, readKeyPrefix } from '@/launch/hooks/contracts/queryKeys'
 
 /**
  * Generic PARTNER_CONTRACT_ROLE wiring for any AccessControlPartnerContract.
@@ -23,13 +25,27 @@ const LOCAL_PARTNER_ROLE = keccak256(toBytes('PARTNER_CONTRACT_ROLE'))
 
 export default function usePartnerRole(address, abi) {
     const config = useConfig()
+    const chainId = useChainId()
+    const queryClient = useQueryClient()
     const { address: accountAddress } = useAccount()
     const { write, error, isLoading, isSuccess, isPending, isConfirm } = useWrite()
+
+    // Cache-backed read (cache-contract-reads-react-query, design D1). Both reads here are
+    // weak-time-sensitive (the role constant is immutable; hasRole changes only via grant/revoke
+    // which invalidate below), so neither needs a fresh read.
+    const cachedRead = (functionName, args = []) =>
+        queryClient.fetchQuery({
+            queryKey: readKey({ chainId, address, functionName, args }),
+            queryFn: () => readContract(config, { address, abi, functionName, args }),
+        })
+
+    const invalidateContractReads = () =>
+        queryClient.invalidateQueries({ queryKey: readKeyPrefix({ chainId, address }) })
 
     /** Resolve PARTNER_CONTRACT_ROLE — prefer from-chain getter, fall back to local hash. */
     const resolveRole = async () => {
         try {
-            const role = await readContract(config, { address, abi, functionName: 'PARTNER_CONTRACT_ROLE' })
+            const role = await cachedRead('PARTNER_CONTRACT_ROLE')
             if (role) return role
         } catch { /* getter absent — fall back */ }
         return LOCAL_PARTNER_ROLE
@@ -38,7 +54,7 @@ export default function usePartnerRole(address, abi) {
     /** hasRole(role, account) — check whether `account` already holds the partner role. */
     const hasRole = async (account) => {
         const role = await resolveRole()
-        return readContract(config, { address, abi, functionName: 'hasRole', args: [role, account] })
+        return cachedRead('hasRole', [role, account])
     }
 
     const grantRole = async (account) => {
@@ -50,6 +66,7 @@ export default function usePartnerRole(address, abi) {
             functionName: 'grantRole',
             args: [role, account],
         })
+        if (tx) await invalidateContractReads()
         return tx
     }
 
@@ -62,6 +79,7 @@ export default function usePartnerRole(address, abi) {
             functionName: 'revokeRole',
             args: [role, account],
         })
+        if (tx) await invalidateContractReads()
         return tx
     }
 

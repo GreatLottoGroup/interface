@@ -55,4 +55,31 @@ describe('usePermit.getSignMessage (EIP-2612)', () => {
         await result.current.getSignMessage(TOKEN, '0xspender', 1n, 1n)
         expect(signSpy.mock.calls[0][0].domain.version).toBe('1')
     })
+
+    // design D6: nonce is a fresh read (staleTime:0). Two permits in a row on the SAME hook
+    // instance / same QueryClient must re-read the nonce — the second signature must use the
+    // incremented on-chain nonce, NOT the first permit's cached value, or it would revert.
+    it('does NOT reuse a cached nonce across consecutive permits (D6 fresh read)', async () => {
+        // name/version are immutable (may be cached); nonce reads must go to chain each time.
+        readImpl.mockImplementation((req) => {
+            if (req.functionName === 'name') return Promise.resolve('USD Coin')
+            if (req.functionName === 'version') return Promise.resolve('2')
+            if (req.functionName === 'nonces') return Promise.resolve(nonceQueue.shift())
+            return Promise.resolve(undefined)
+        })
+        const nonceQueue = [5n, 6n] // chain nonce after 1st permit increments 5 → 6
+
+        const { result } = renderHookWithProviders(() => usePermit(), { chainId: 31337 })
+
+        await result.current.getSignMessage(TOKEN, '0xspender', 1n, 1n)
+        expect(signSpy.mock.calls[0][0].message.nonce).toBe(5n)
+
+        await result.current.getSignMessage(TOKEN, '0xspender', 1n, 1n)
+        // fresh read → 2nd nonce is 6n, not the cached 5n
+        expect(signSpy.mock.calls[1][0].message.nonce).toBe(6n)
+
+        // nonce was read from chain BOTH times (not served from cache)
+        const nonceReads = readImpl.mock.calls.filter((c) => c[0].functionName === 'nonces')
+        expect(nonceReads).toHaveLength(2)
+    })
 })

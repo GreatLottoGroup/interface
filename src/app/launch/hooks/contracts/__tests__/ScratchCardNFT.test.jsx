@@ -13,11 +13,25 @@ vi.mock('@/launch/hooks/deadline', () => ({
 }))
 const readContract = vi.fn(async () => 0n)
 vi.mock('wagmi/actions', () => ({ readContract: (_c, req) => readContract(req) }))
-vi.mock('wagmi', () => ({ useConfig: () => ({}), useAccount: () => ({ address: '0xacct' }) }))
+vi.mock('wagmi', () => ({
+    useConfig: () => ({}),
+    useChainId: () => 31337,
+    useAccount: () => ({ address: '0xacct' }),
+}))
+// React Query stub (cache-contract-reads-react-query): fetchQuery passes through to the
+// queryFn (no real cache) so the existing "readContract called with X" checks still hold.
+const fetchQuerySpy = vi.fn((opts) => opts.queryFn())
+const invalidateSpy = vi.fn(async () => {})
+vi.mock('@tanstack/react-query', () => ({
+    useQueryClient: () => ({ fetchQuery: fetchQuerySpy, invalidateQueries: invalidateSpy }),
+}))
 
 import useScratchCardNFT from '../ScratchCardNFT'
 
-beforeEach(() => { writeSpy.mockClear(); readContract.mockReset(); readContract.mockResolvedValue(0n) })
+beforeEach(() => {
+    writeSpy.mockClear(); readContract.mockReset(); readContract.mockResolvedValue(0n)
+    fetchQuerySpy.mockClear(); invalidateSpy.mockClear()
+})
 
 describe('useScratchCardNFT — reads', () => {
     it.each([

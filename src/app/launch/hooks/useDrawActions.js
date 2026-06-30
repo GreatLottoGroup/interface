@@ -2,9 +2,11 @@
 
 import { useAccount, useChainId, useConfig } from 'wagmi'
 import { readContract } from 'wagmi/actions'
+import { useQueryClient } from '@tanstack/react-query'
 
 import useWrite from '@/launch/hooks/write'
 import useDeadline from '@/launch/hooks/deadline'
+import { readKey } from '@/launch/hooks/contracts/queryKeys'
 import { generateUserRandomNumber } from '@/launch/lib/userRandom'
 import {
     buildRevealCall,
@@ -38,12 +40,19 @@ export default function useDrawActions({
 } = {}) {
     const config = useConfig()
     const chainId = useChainId()
+    const queryClient = useQueryClient()
     const { address: account } = useAccount()
     const { getDeadline } = useDeadline()
     const { write, error, isLoading, isSuccess, isPending, isConfirm, status } = useWrite()
 
+    // Fee feeds the retry tx value → fresh read (staleTime:0, design D6); routed through the
+    // shared cache so a co-located display read dedupes, but never served a stale 60s quote.
     const _readFee = async () => {
-        const f = await readContract(config, { address: contractAddress, abi, functionName: feeFn })
+        const f = await queryClient.fetchQuery({
+            queryKey: readKey({ chainId, address: contractAddress, functionName: feeFn }),
+            queryFn: () => readContract(config, { address: contractAddress, abi, functionName: feeFn }),
+            staleTime: 0,
+        })
         return typeof f === 'bigint' ? f : BigInt(f ?? 0)
     }
 

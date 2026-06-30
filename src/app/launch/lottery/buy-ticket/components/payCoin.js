@@ -19,15 +19,17 @@ export function usePayCoin(payCoin, setPayCoin) {
     const { getApproveSpender } = useAddress();
     const setGlobalToast = useContext(SetGlobalToastContext);
 
-    const updatePayCoin = async (t) => {
+    // `fresh:true` → bypass the 60s read cache (design D6). Required after an approve tx, where
+    // the allowance/balance re-read gates the spend: a stale value would mis-gate the decision.
+    const updatePayCoin = async (t, { fresh = false } = {}) => {
         let allowance, balance;
         const newPayCoin = { ...payCoin };
         if (!t || t === 'allowance') {
-            allowance = await getAllowance(getApproveSpender(payCoin.name), payCoin.address);
+            allowance = await getAllowance(getApproveSpender(payCoin.name), payCoin.address, { fresh });
             newPayCoin.allowance = allowance;
         }
         if (!t || t === 'balance') {
-            balance = await getBalance(null, payCoin.address);
+            balance = await getBalance(null, payCoin.address, { fresh });
             newPayCoin.balance = balance;
         }
         setPayCoin(newPayCoin);
@@ -66,7 +68,8 @@ export function usePayCoin(payCoin, setPayCoin) {
             const val = payCoin.balance;
             const tx = await increaseAllowance(getApproveSpender(payCoin.name), val, payCoin.address);
             if (!tx) return false;
-            const [, _a] = await updatePayCoin('allowance');
+            // D6: re-read fresh — the gate below depends on the post-approve allowance.
+            const [, _a] = await updatePayCoin('allowance', { fresh: true });
             if (_a < payAmount) {
                 setGlobalToast({ status: 'error', subTitle: t('toastSubject'), message: t('allowanceNotEnough') });
                 return false;
@@ -74,7 +77,11 @@ export function usePayCoin(payCoin, setPayCoin) {
             txPay = await payAction(payCoin, payAmount);
         }
 
-        if (txPay) await updatePayCoin();
+        // Fresh re-read after a spend (D6): the buy decremented balance/allowance on the ERC20
+        // coin contract, but the buy's write-success invalidation only clears the
+        // ScratchCard/GreatLotto/PrizePool contract prefix — never the coin address. Without
+        // {fresh:true} this would show the pre-spend balance for up to the 60s cache window.
+        if (txPay) await updatePayCoin(undefined, { fresh: true });
         return txPay;
     };
 
@@ -114,7 +121,8 @@ export function PayCoin({ payCoin, setPayCoin, setCurrentBlock }) {
         const approveSpender = getApproveSpender(payCoin.name);
         const tx = await increaseAllowance(approveSpender, val, payCoin.address);
         if (tx) {
-            const newCoin = { ...payCoin, allowance: await getAllowance(approveSpender, payCoin.address) };
+            // D6: fresh re-read right after approve — must reflect the new on-chain allowance.
+            const newCoin = { ...payCoin, allowance: await getAllowance(approveSpender, payCoin.address, { fresh: true }) };
             setPayCoin(newCoin);
             setCurrentBlock();
         }

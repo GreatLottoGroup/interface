@@ -10,7 +10,12 @@ vi.mock('@/launch/hooks/address', () => ({
 }))
 const readContract = vi.fn(async () => 0n)
 vi.mock('wagmi/actions', () => ({ readContract: (_c, req) => readContract(req) }))
-vi.mock('wagmi', () => ({ useConfig: () => ({}), useAccount: () => ({ address: '0xacct' }) }))
+vi.mock('wagmi', () => ({ useConfig: () => ({}), useChainId: () => 31337, useAccount: () => ({ address: '0xacct' }) }))
+const fetchQuerySpy = vi.fn((opts) => opts.queryFn())
+const invalidateSpy = vi.fn(async () => {})
+vi.mock('@tanstack/react-query', () => ({
+    useQueryClient: () => ({ fetchQuery: fetchQuerySpy, invalidateQueries: invalidateSpy }),
+}))
 
 import useGreatLottoNft from '../GreatLottoNft'
 

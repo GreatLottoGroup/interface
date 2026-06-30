@@ -52,7 +52,11 @@ export default function InvestmentDeposit({ onDeposited }) {
         if (!address || !tokenAddr || wholeAmount <= 0n || busy) return;
         setBusy(true);
         try {
-            const allowance = await getAllowance(PrizePoolContractAddress, tokenAddr);
+            // Fresh read (D6): this allowance gates whether we skip the approve. The GLC→PrizePool
+            // allowance is shared with the lottery buy flow and no write invalidates the coin
+            // prefix, so a 60s-stale-high value would skip a needed approve → investmentDeposit
+            // reverts. Must read live.
+            const allowance = await getAllowance(PrizePoolContractAddress, tokenAddr, { fresh: true });
             if (allowance < wantAmountWei) {
                 // useWrite never throws; a rejected/failed approve returns undefined
                 // and fires its own error toast. Bail before investmentDeposit (which

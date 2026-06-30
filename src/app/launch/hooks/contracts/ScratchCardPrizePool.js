@@ -1,9 +1,11 @@
-import { useAccount, useConfig } from 'wagmi'
+import { useAccount, useChainId, useConfig } from 'wagmi'
 import { readContract } from 'wagmi/actions'
+import { useQueryClient } from '@tanstack/react-query'
 
 import useWrite from '@/launch/hooks/write'
 import useAddress from '@/launch/hooks/address'
 
+import { readKey, readKeyPrefix } from '@/launch/hooks/contracts/queryKeys'
 import ScratchCardPrizePoolABI from '@/abi/ScratchCardPrizePool.json'
 
 /**
@@ -20,37 +22,33 @@ import ScratchCardPrizePoolABI from '@/abi/ScratchCardPrizePool.json'
  */
 export default function useScratchCardPrizePool() {
     const config = useConfig()
+    const chainId = useChainId()
+    const queryClient = useQueryClient()
     const { address: accountAddress } = useAccount()
     const { ScratchCardPrizePoolContractAddress, PrizePoolContractAddress } = useAddress()
     const { write, error, isLoading, isSuccess, isPending, isConfirm } = useWrite()
 
     const poolAddress = ScratchCardPrizePoolContractAddress || PrizePoolContractAddress
 
+    // Cache-backed read (cache-contract-reads-react-query, design D1).
+    const cachedRead = (functionName, args = []) =>
+        queryClient.fetchQuery({
+            queryKey: readKey({ chainId, address: poolAddress, functionName, args }),
+            queryFn: () => readContract(config, { address: poolAddress, abi: ScratchCardPrizePoolABI, functionName, args }),
+        })
+
+    // Precise unit (design D2): claimPayout / setSellBenefitRate change this pool's reads.
+    const invalidateContractReads = () =>
+        queryClient.invalidateQueries({ queryKey: readKeyPrefix({ chainId, address: poolAddress }) })
+
     // ============ Reads ============
 
-    const pendingPayoutOf = async (user) =>
-        readContract(config, {
-            address: poolAddress,
-            abi: ScratchCardPrizePoolABI,
-            functionName: 'pendingPayoutOf',
-            args: [user ?? accountAddress],
-        })
+    const pendingPayoutOf = async (user) => cachedRead('pendingPayoutOf', [user ?? accountAddress])
 
-    const getPrizePool = async (tokenId) =>
-        readContract(config, {
-            address: poolAddress,
-            abi: ScratchCardPrizePoolABI,
-            functionName: 'getPrizePool',
-            args: [tokenId],
-        })
+    const getPrizePool = async (tokenId) => cachedRead('getPrizePool', [tokenId])
 
     /** Current sell benefit rate (permille, uint16). */
-    const sellBenefitRate = async () =>
-        readContract(config, {
-            address: poolAddress,
-            abi: ScratchCardPrizePoolABI,
-            functionName: 'sellBenefitRate',
-        })
+    const sellBenefitRate = async () => cachedRead('sellBenefitRate')
 
     // ============ Writes ============
 
@@ -65,6 +63,7 @@ export default function useScratchCardPrizePool() {
             functionName: 'setSellBenefitRate',
             args: [rate],
         })
+        if (tx) await invalidateContractReads()
         return tx
     }
 
@@ -77,6 +76,7 @@ export default function useScratchCardPrizePool() {
             functionName: 'claimPayout',
             args: [],
         })
+        if (status === 'success') await invalidateContractReads()
         return [tx, status]
     }
 

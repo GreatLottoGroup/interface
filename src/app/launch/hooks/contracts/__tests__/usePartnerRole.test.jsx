@@ -8,7 +8,12 @@ vi.mock('@/launch/hooks/write', () => ({
 }))
 const readContract = vi.fn()
 vi.mock('wagmi/actions', () => ({ readContract: (_c, req) => readContract(req) }))
-vi.mock('wagmi', () => ({ useConfig: () => ({}), useAccount: () => ({ address: '0xadmin' }) }))
+vi.mock('wagmi', () => ({ useConfig: () => ({}), useChainId: () => 31337, useAccount: () => ({ address: '0xadmin' }) }))
+const fetchQuerySpy = vi.fn((opts) => opts.queryFn())
+const invalidateSpy = vi.fn(async () => {})
+vi.mock('@tanstack/react-query', () => ({
+    useQueryClient: () => ({ fetchQuery: fetchQuerySpy, invalidateQueries: invalidateSpy }),
+}))
 
 import usePartnerRole from '../usePartnerRole'
 

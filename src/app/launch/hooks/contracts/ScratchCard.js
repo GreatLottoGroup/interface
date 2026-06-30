@@ -1,5 +1,6 @@
-import { useAccount, useConfig } from 'wagmi'
+import { useAccount, useChainId, useConfig } from 'wagmi'
 import { readContract } from 'wagmi/actions'
+import { useQueryClient } from '@tanstack/react-query'
 
 import useWrite from '@/launch/hooks/write'
 import usePermit from '@/launch/hooks/permit'
@@ -9,6 +10,7 @@ import useDeadline from '@/launch/hooks/deadline'
 import ScratchCardABI from '@/abi/ScratchCard.json'
 import ScratchCardNFTABI from '@/abi/ScratchCardNFT.json'
 
+import { readKey, readKeyPrefix } from '@/launch/hooks/contracts/queryKeys'
 import { generateUserRandomNumber } from '@/launch/lib/userRandom'
 
 /**
@@ -26,9 +28,54 @@ import { generateUserRandomNumber } from '@/launch/lib/userRandom'
  */
 export default function useScratchCard() {
     const config = useConfig()
+    const chainId = useChainId()
+    const queryClient = useQueryClient()
     const { address: accountAddress } = useAccount()
-    const { ScratchCardContractAddress, getApproveSpender } = useAddress()
+    const {
+        ScratchCardContractAddress,
+        ScratchCardNFTContractAddress,
+        ScratchCardPrizePoolContractAddress,
+        PrizePoolContractAddress,
+        getApproveSpender,
+    } = useAddress()
     const { getDeadline } = useDeadline()
+
+    // Cache-backed read (cache-contract-reads-react-query, design D1): route every read
+    // through React Query's fetchQuery so display reads dedupe + hit the shared 60s cache,
+    // while keeping the imperative `await getter()` call shape pages already use.
+    //   - fresh:true → staleTime 0 (strong-time-sensitive write-feed reads, design D6)
+    //   - fresh:false (default) → inherits the 60s QueryClient default
+    const cachedRead = (functionName, args = [], { fresh = false } = {}) =>
+        queryClient.fetchQuery({
+            queryKey: readKey({ chainId, address: ScratchCardContractAddress, functionName, args }),
+            queryFn: () => readContract(config, {
+                address: ScratchCardContractAddress,
+                abi: ScratchCardABI,
+                functionName,
+                args,
+            }),
+            ...(fresh ? { staleTime: 0 } : {}),
+        })
+
+    // Invalidation unit for a ScratchCard card op (design D2). A buy/draw/stop/issue is ONE
+    // logical action that spans THREE deployed contracts: the card's own views live on
+    // ScratchCard (overview / remainingCards / pendingCount / awardRemaining), but the held/
+    // minted Card balance + enumeration live on the SEPARATE ScratchCardNFT contract, and the
+    // prize pool balance on the SEPARATE PrizePool. Invalidating only the ScratchCard prefix
+    // left NFT balanceOf / card lists (my-cards, manage-cards, buy-card) and pool reads stale
+    // for the 60s window (code-review round 2). Invalidate all three sibling prefixes.
+    const invalidateContractReads = () => {
+        const addrs = [
+            ScratchCardContractAddress,
+            ScratchCardNFTContractAddress,
+            ScratchCardPrizePoolContractAddress || PrizePoolContractAddress,
+        ]
+        return Promise.all(
+            addrs
+                .filter(Boolean)
+                .map((address) => queryClient.invalidateQueries({ queryKey: readKeyPrefix({ chainId, address }) }))
+        )
+    }
 
     const { write, error, isLoading, isSuccess, isPending, isConfirm } = useWrite()
     const permit = usePermit()
@@ -50,97 +97,38 @@ export default function useScratchCard() {
     }
 
     // ============ Reads — single ============
+    // All display reads go through cachedRead (shared 60s cache + dedupe).
 
-    const getCardOverview = async (tokenId) =>
-        readContract(config, {
-            address: ScratchCardContractAddress,
-            abi: ScratchCardABI,
-            functionName: 'getCardOverview',
-            args: [tokenId],
-        })
+    const getCardOverview = async (tokenId) => cachedRead('getCardOverview', [tokenId])
 
     /** Batch overview. Throws ErrorBatchTooLarge on-chain when length > 32. */
-    const getCardOverviewBatch = async (tokenIds) =>
-        readContract(config, {
-            address: ScratchCardContractAddress,
-            abi: ScratchCardABI,
-            functionName: 'getCardOverviewBatch',
-            args: [tokenIds],
-        })
+    const getCardOverviewBatch = async (tokenIds) => cachedRead('getCardOverviewBatch', [tokenIds])
 
-    const getPrizePool = async (tokenId) =>
-        readContract(config, {
-            address: ScratchCardContractAddress,
-            abi: ScratchCardABI,
-            functionName: 'getPrizePool',
-            args: [tokenId],
-        })
+    const getPrizePool = async (tokenId) => cachedRead('getPrizePool', [tokenId])
 
-    const remainingCards = async (tokenId) =>
-        readContract(config, {
-            address: ScratchCardContractAddress,
-            abi: ScratchCardABI,
-            functionName: 'remainingCards',
-            args: [tokenId],
-        })
+    const remainingCards = async (tokenId) => cachedRead('remainingCards', [tokenId])
 
-    const pendingCount = async (tokenId) =>
-        readContract(config, {
-            address: ScratchCardContractAddress,
-            abi: ScratchCardABI,
-            functionName: 'pendingCount',
-            args: [tokenId],
-        })
+    const pendingCount = async (tokenId) => cachedRead('pendingCount', [tokenId])
 
-    const awardRemaining = async (tokenId) =>
-        readContract(config, {
-            address: ScratchCardContractAddress,
-            abi: ScratchCardABI,
-            functionName: 'awardRemaining',
-            args: [tokenId],
-        })
+    const awardRemaining = async (tokenId) => cachedRead('awardRemaining', [tokenId])
 
     // pending draw + payout
-    const pendingDraw = async (sequenceNumber) =>
-        readContract(config, {
-            address: ScratchCardContractAddress,
-            abi: ScratchCardABI,
-            functionName: 'pendingDraw',
-            args: [sequenceNumber],
-        })
+    const pendingDraw = async (sequenceNumber) => cachedRead('pendingDraw', [sequenceNumber])
 
     // NOTE: pendingPayoutOf / pendingPayoutCoinOf / claimPayout moved to the
     // separate PrizePool (single-currency GLC, no isEth) — see
     // hooks/contracts/ScratchCardPrizePool.js.
 
-    // entropy fee for the next draw — fluctuates with provider config
-    const getEntropyFee = async () =>
-        readContract(config, {
-            address: ScratchCardContractAddress,
-            abi: ScratchCardABI,
-            functionName: 'getEntropyFee',
-        })
+    // entropy fee for the next draw — fluctuates with provider config and feeds the draw
+    // tx `value`. Strong-time-sensitive write-feed read → fresh (staleTime 0, design D6):
+    // a stale quote could under-fund the entropy request.
+    const getEntropyFee = async () => cachedRead('getEntropyFee', [], { fresh: true })
 
-    const callbackGasLimit = async () =>
-        readContract(config, {
-            address: ScratchCardContractAddress,
-            abi: ScratchCardABI,
-            functionName: 'callbackGasLimit',
-        })
+    const callbackGasLimit = async () => cachedRead('callbackGasLimit')
 
-    const entropyTimeout = async () =>
-        readContract(config, {
-            address: ScratchCardContractAddress,
-            abi: ScratchCardABI,
-            functionName: 'entropyTimeout',
-        })
+    const entropyTimeout = async () => cachedRead('entropyTimeout')
 
-    const entropyProvider = async () =>
-        readContract(config, {
-            address: ScratchCardContractAddress,
-            abi: ScratchCardABI,
-            functionName: 'entropyProvider',
-        })
+    const entropyProvider = async () => cachedRead('entropyProvider')
 
     // ============ Entropy governance writes (DEFAULT_ADMIN_ROLE) ============
 
@@ -152,6 +140,10 @@ export default function useScratchCard() {
             functionName: 'setEntropyProvider',
             args: [addr],
         })
+        // entropyProvider/callbackGasLimit/entropyTimeout getters are now 60s-cached; invalidate
+        // so the admin panel's post-write refresh shows the new value, not the stale cache
+        // (code-review round 2 sweep).
+        if (tx) await invalidateContractReads()
         return tx
     }
 
@@ -163,6 +155,7 @@ export default function useScratchCard() {
             functionName: 'setCallbackGasLimit',
             args: [newLimit],
         })
+        if (tx) await invalidateContractReads()
         return tx
     }
 
@@ -174,6 +167,7 @@ export default function useScratchCard() {
             functionName: 'setEntropyTimeout',
             args: [newTimeout],
         })
+        if (tx) await invalidateContractReads()
         return tx
     }
 
@@ -188,6 +182,9 @@ export default function useScratchCard() {
             functionName: 'issueScratchCard',
             args: [param],
         })
+        // Mints a new Card on the ScratchCardNFT contract → invalidate so the creator's card
+        // lists (manage-cards) and the global buy-card list pick it up (code-review round 2).
+        if (status === 'success') await invalidateContractReads()
         return [tx, status]
     }
 
@@ -207,6 +204,7 @@ export default function useScratchCard() {
             functionName: 'issueScratchCardWithSign',
             args: [{ ...issueParam, deadline }, sign.v, sign.r, sign.s],
         })
+        if (status === 'success') await invalidateContractReads()
         return [tx, status]
     }
 
@@ -221,6 +219,7 @@ export default function useScratchCard() {
             functionName: 'buyScratchCard',
             args: [param],
         })
+        if (status === 'success') await invalidateContractReads()
         return [tx, status]
     }
 
@@ -240,6 +239,7 @@ export default function useScratchCard() {
             functionName: 'buyScratchCardWithSign',
             args: [{ ...buyParam, deadline }, sign.v, sign.r, sign.s],
         })
+        if (status === 'success') await invalidateContractReads()
         return [tx, status]
     }
 
@@ -259,6 +259,7 @@ export default function useScratchCard() {
             args: [tokenId, quantity, userRandomNumber, deadline],
             value,
         })
+        if (status === 'success') await invalidateContractReads()
         return [tx, status, { userRandomNumber, fee, value }]
     }
 
@@ -276,6 +277,7 @@ export default function useScratchCard() {
             args: [{ ...buyParam, deadline }, userRandomNumber],
             value,
         })
+        if (status === 'success') await invalidateContractReads()
         return [tx, status, { userRandomNumber, fee, value }]
     }
 
@@ -300,6 +302,7 @@ export default function useScratchCard() {
             args: [{ ...buyParam, deadline }, userRandomNumber, sign.v, sign.r, sign.s],
             value,
         })
+        if (status === 'success') await invalidateContractReads()
         return [tx, status, { userRandomNumber, fee, value }]
     }
 
@@ -319,6 +322,7 @@ export default function useScratchCard() {
             functionName: 'stopCard',
             args: [tokenId, await getDeadline()],
         })
+        if (status === 'success') await invalidateContractReads()
         return [tx, status]
     }
 

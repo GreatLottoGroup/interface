@@ -3,6 +3,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useChainId, useConfig } from 'wagmi'
 import { readContract } from 'wagmi/actions'
+import { useQueryClient } from '@tanstack/react-query'
+
+import { readKey } from '@/launch/hooks/contracts/queryKeys'
 
 const DEFAULT_REFRESH_MS = 10_000
 
@@ -26,6 +29,7 @@ export default function useEntropyFee({
 } = {}) {
     const config = useConfig()
     const chainId = useChainId()
+    const queryClient = useQueryClient()
 
     const [fee, setFee] = useState(null)
     const [error, setError] = useState(null)
@@ -40,10 +44,15 @@ export default function useEntropyFee({
         setLoading(true)
         setError(null)
         try {
-            const f = await readContract(config, {
-                address: contractAddress,
-                abi,
-                functionName: feeFn,
+            // Route through the shared cache (cache-contract-reads-react-query) but as a FRESH
+            // read (staleTime:0, design D6): the fee feeds the draw tx value and this hook owns
+            // its own 10s polling cadence — it must never be served a stale 60s-cached quote.
+            // Writing through fetchQuery still populates the cache so a co-located display read
+            // of the same fee key dedupes against this poll.
+            const f = await queryClient.fetchQuery({
+                queryKey: readKey({ chainId, address: contractAddress, functionName: feeFn }),
+                queryFn: () => readContract(config, { address: contractAddress, abi, functionName: feeFn }),
+                staleTime: 0,
             })
             if (!aliveRef.current) return f
             setFee(typeof f === 'bigint' ? f : BigInt(f ?? 0))
@@ -56,7 +65,7 @@ export default function useEntropyFee({
         } finally {
             if (aliveRef.current) setLoading(false)
         }
-    }, [active, config, contractAddress, abi, feeFn])
+    }, [active, config, contractAddress, abi, feeFn, queryClient, chainId])
 
     useEffect(() => {
         aliveRef.current = true

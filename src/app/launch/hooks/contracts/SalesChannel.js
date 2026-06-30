@@ -1,29 +1,37 @@
 
-import { useAccount, useConfig } from 'wagmi'
+import { useAccount, useChainId, useConfig } from 'wagmi'
 import { readContract } from 'wagmi/actions'
+import { useQueryClient } from '@tanstack/react-query'
 import  useWrite  from '@/launch/hooks/write';
 
 import useAddress from "@/launch/hooks/address"
 import useDeadline from '@/launch/hooks/deadline'
 
+import { readKey, readKeyPrefix } from '@/launch/hooks/contracts/queryKeys'
 import SalesChannelABI from '@/abi/SalesChannel.json'
 
 export default function useSalesChannel() {
 
     const config = useConfig();
+    const chainId = useChainId();
+    const queryClient = useQueryClient();
     const { address: accountAddress } = useAccount()
     const { SalesChannelContractAddress } = useAddress();
     const { getDeadline } = useDeadline();
 
     const { write, error, isLoading, isSuccess, isPending, isConfirm } = useWrite()
 
-    // 统一只读调用 helper
-    const read = (functionName, args = []) => readContract(config, {
-        address: SalesChannelContractAddress,
-        abi: SalesChannelABI,
-        functionName,
-        args,
+    // 统一只读 helper — 经 React Query 缓存（cache-contract-reads-react-query, design D1）
+    const read = (functionName, args = []) => queryClient.fetchQuery({
+        queryKey: readKey({ chainId, address: SalesChannelContractAddress, functionName, args }),
+        queryFn: () => readContract(config, {
+            address: SalesChannelContractAddress, abi: SalesChannelABI, functionName, args,
+        }),
     });
+
+    // 精准失效单元（design D2）：register/changeName/withdraw 改变本合约读取。
+    const invalidateContractReads = () =>
+        queryClient.invalidateQueries({ queryKey: readKeyPrefix({ chainId, address: SalesChannelContractAddress }) });
 
     // ---- reads ----
 
@@ -63,6 +71,7 @@ export default function useSalesChannel() {
             functionName: 'registerChannel',
             args: [name, await getDeadline()],
         })
+        if (tx) await invalidateContractReads();
         return tx;
     }
 
@@ -74,6 +83,7 @@ export default function useSalesChannel() {
             functionName: 'changeChannelName',
             args: [name, await getDeadline()],
         })
+        if (tx) await invalidateContractReads();
         return tx;
     }
 
@@ -86,6 +96,7 @@ export default function useSalesChannel() {
             functionName: 'withdraw',
             args: [],
         })
+        if (tx) await invalidateContractReads();
         return tx;
     }
 

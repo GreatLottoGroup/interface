@@ -1,11 +1,13 @@
-import { useAccount, useConfig } from 'wagmi'
+import { useAccount, useChainId, useConfig } from 'wagmi'
 import { readContract } from 'wagmi/actions'
+import { useQueryClient } from '@tanstack/react-query'
 
 import useWrite from '@/launch/hooks/write'
 import usePermit from '@/launch/hooks/permit'
 import useAddress from '@/launch/hooks/address'
 import useDeadline from '@/launch/hooks/deadline'
 
+import { readKey, readKeyPrefix } from '@/launch/hooks/contracts/queryKeys'
 import PrizePoolABI from '@/abi/PrizePool.json'
 
 /**
@@ -15,34 +17,57 @@ import PrizePoolABI from '@/abi/PrizePool.json'
  */
 export default function usePrizePool() {
     const config = useConfig()
+    const chainId = useChainId()
+    const queryClient = useQueryClient()
     const { address: accountAddress } = useAccount()
     const { write, error, isLoading, isSuccess, isPending, isConfirm } = useWrite()
     const permit = usePermit()
-    const { PrizePoolContractAddress, getApproveSpender } = useAddress()
+    const { PrizePoolContractAddress, InvestmentPositionContractAddress, getApproveSpender } = useAddress()
     const { getDeadline } = useDeadline()
+
+    // Cache-backed read (cache-contract-reads-react-query, design D1).
+    const cachedRead = (functionName, args = []) =>
+        queryClient.fetchQuery({
+            queryKey: readKey({ chainId, address: PrizePoolContractAddress, functionName, args }),
+            queryFn: () => readContract(config, { address: PrizePoolContractAddress, abi: PrizePoolABI, functionName, args }),
+        })
+
+    // Precise unit (design D2): claim/deposit/redeem/setRate change this pool's pool/debt/
+    // position reads. Invalidate this contract's read prefix.
+    const invalidateContractReads = () =>
+        queryClient.invalidateQueries({ queryKey: readKeyPrefix({ chainId, address: PrizePoolContractAddress }) })
+
+    // Cross-contract invalidation (design D2): investment deposit/redeem/claimBenefit mint/burn/
+    // mutate the position NFT, but the position LIST + per-position reads live on the SEPARATE
+    // InvestmentPosition contract (different address → different queryKey prefix). Without this,
+    // a fresh deposit's NFT wouldn't appear until the 60s cache expired (caught by e2e
+    // 00-lottery-position). Invalidate BOTH the pool and the position contract on these writes.
+    const invalidatePositionReads = () => {
+        const tasks = [invalidateContractReads()]
+        if (InvestmentPositionContractAddress) {
+            tasks.push(queryClient.invalidateQueries({
+                queryKey: readKeyPrefix({ chainId, address: InvestmentPositionContractAddress }),
+            }))
+        }
+        return Promise.all(tasks)
+    }
 
     // ============ Pool / debt reads ============
 
-    const getNormalPoolBalance = async () =>
-        readContract(config, { address: PrizePoolContractAddress, abi: PrizePoolABI, functionName: 'getNormalPoolBalance' })
+    const getNormalPoolBalance = async () => cachedRead('getNormalPoolBalance')
 
-    const getRollingPoolBalance = async () =>
-        readContract(config, { address: PrizePoolContractAddress, abi: PrizePoolABI, functionName: 'getRollingPoolBalance' })
+    const getRollingPoolBalance = async () => cachedRead('getRollingPoolBalance')
 
-    const getTotalDebt = async () =>
-        readContract(config, { address: PrizePoolContractAddress, abi: PrizePoolABI, functionName: 'getTotalDebt' })
+    const getTotalDebt = async () => cachedRead('getTotalDebt')
 
-    const getDebt = async (tokenId) =>
-        readContract(config, { address: PrizePoolContractAddress, abi: PrizePoolABI, functionName: 'getDebt', args: [tokenId] })
+    const getDebt = async (tokenId) => cachedRead('getDebt', [tokenId])
 
-    const pendingPayoutOf = async (user) =>
-        readContract(config, { address: PrizePoolContractAddress, abi: PrizePoolABI, functionName: 'pendingPayoutOf', args: [user ?? accountAddress] })
+    const pendingPayoutOf = async (user) => cachedRead('pendingPayoutOf', [user ?? accountAddress])
 
     // ============ Admin (DEFAULT_ADMIN_ROLE) ============
 
     /** Current sell benefit rate (permille, uint16). */
-    const sellBenefitRate = async () =>
-        readContract(config, { address: PrizePoolContractAddress, abi: PrizePoolABI, functionName: 'sellBenefitRate' })
+    const sellBenefitRate = async () => cachedRead('sellBenefitRate')
 
     /** setSellBenefitRate(uint16 rate) — rate is permille (‰), ≤ 50. */
     const setSellBenefitRate = async (rate) => {
@@ -53,6 +78,7 @@ export default function usePrizePool() {
             functionName: 'setSellBenefitRate',
             args: [rate],
         })
+        if (tx) await invalidateContractReads()
         return tx
     }
 
@@ -66,6 +92,7 @@ export default function usePrizePool() {
             functionName: 'claimPayout',
             args: [],
         })
+        if (status === 'success') await invalidateContractReads()
         return [tx, status]
     }
 
@@ -81,6 +108,7 @@ export default function usePrizePool() {
             functionName: 'investmentDeposit',
             args: [token, amount, deadline ?? await getDeadline()],
         })
+        if (tx) await invalidatePositionReads()
         return tx
     }
 
@@ -98,6 +126,7 @@ export default function usePrizePool() {
             functionName: 'investmentDepositWithSign',
             args: [token, amount, deadline, sign.v, sign.r, sign.s],
         })
+        if (tx) await invalidatePositionReads()
         return tx
     }
 
@@ -110,6 +139,7 @@ export default function usePrizePool() {
             functionName: 'claimBenefit',
             args: [positionId],
         })
+        if (tx) await invalidatePositionReads()
         return tx
     }
 
@@ -122,16 +152,15 @@ export default function usePrizePool() {
             functionName: 'investmentRedeem',
             args: [positionId, deadline ?? await getDeadline()],
         })
+        if (tx) await invalidatePositionReads()
         return tx
     }
 
     // Total assets currently held by the contract pool.
-    const getContractPool = async () =>
-        readContract(config, { address: PrizePoolContractAddress, abi: PrizePoolABI, functionName: 'getContractPool' })
+    const getContractPool = async () => cachedRead('getContractPool')
 
     // Total remaining payable across all live positions.
-    const getTotalPoolRemaining = async () =>
-        readContract(config, { address: PrizePoolContractAddress, abi: PrizePoolABI, functionName: 'getTotalPoolRemaining' })
+    const getTotalPoolRemaining = async () => cachedRead('getTotalPoolRemaining')
 
     return {
         getNormalPoolBalance,

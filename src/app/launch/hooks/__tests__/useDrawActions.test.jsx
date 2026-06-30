@@ -24,6 +24,12 @@ vi.mock('@/launch/lib/manualReveal', () => ({
 const readContract = vi.fn(async () => 1000n)
 vi.mock('wagmi/actions', () => ({ readContract: (...a) => readContract(...a) }))
 vi.mock('wagmi', () => ({ useConfig: () => ({}), useChainId: () => 31337, useAccount: () => ({ address: '0xacct' }) }))
+// React Query stub (cache-contract-reads-react-query): fetchQuery passes through to queryFn
+// so the fee read still calls readContract; we capture opts to assert design D6 staleTime:0.
+const fetchQuerySpy = vi.fn((opts) => opts.queryFn())
+vi.mock('@tanstack/react-query', () => ({
+    useQueryClient: () => ({ fetchQuery: fetchQuerySpy, invalidateQueries: vi.fn() }),
+}))
 
 import useDrawActions from '../useDrawActions'
 
@@ -34,7 +40,7 @@ const INJECT = {
 }
 
 beforeEach(() => {
-    writeSpy.mockClear(); readContract.mockClear()
+    writeSpy.mockClear(); readContract.mockClear(); fetchQuerySpy.mockClear()
     fetchRevelation.mockClear(); simulateReveal.mockClear(); buildRevealCall.mockClear()
 })
 
@@ -52,6 +58,8 @@ describe('useDrawActions.retry', () => {
         expect(call.args[2]).toBe(8888n)          // deadline from useDeadline
         expect(call.value).toBe(1200n)            // fee 1000 × 1.2
         expect(meta.fee).toBe(1000n)
+        // D6: the fee read that feeds the retry value must be fresh (staleTime:0)
+        expect(fetchQuerySpy.mock.calls.at(-1)[0].staleTime).toBe(0)
     })
 
     it('honors caller overrides (userRandomNumber, deadline, fee, feeBudget)', async () => {

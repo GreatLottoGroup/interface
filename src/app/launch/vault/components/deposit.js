@@ -41,7 +41,9 @@ export default function VaultDeposit() {
         if (full || overCap || wantAssets <= 0n || busy) return;
         setBusy(true);
         try {
-            const allowance = await getAllowance(SalesVaultContractAddress, glc);
+            // Fresh read (D6): gates whether we skip the approve. No write invalidates the coin
+            // prefix, so a 60s-stale allowance could skip a needed approve → deposit reverts.
+            const allowance = await getAllowance(SalesVaultContractAddress, glc, { fresh: true });
             if (allowance < wantAssets) {
                 // useWrite never throws; a rejected/failed approve returns undefined
                 // and fires its own error toast. Bail before deposit (which would
