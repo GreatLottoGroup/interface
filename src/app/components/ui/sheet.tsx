@@ -9,7 +9,7 @@ export const SheetTrigger = DialogPrimitive.Trigger;
 export const SheetClose = DialogPrimitive.Close;
 
 const SheetOverlay = React.forwardRef<
-    React.ElementRef<typeof DialogPrimitive.Overlay>,
+    React.ComponentRef<typeof DialogPrimitive.Overlay>,
     React.ComponentPropsWithoutRef<typeof DialogPrimitive.Overlay>
 >(({ className, ...props }, ref) => (
     <DialogPrimitive.Overlay
@@ -26,9 +26,14 @@ const SheetOverlay = React.forwardRef<
 SheetOverlay.displayName = 'SheetOverlay';
 
 export const SheetContent = React.forwardRef<
-    React.ElementRef<typeof DialogPrimitive.Content>,
-    React.ComponentPropsWithoutRef<typeof DialogPrimitive.Content>
->(({ className, children, ...props }, ref) => (
+    React.ComponentRef<typeof DialogPrimitive.Content>,
+    React.ComponentPropsWithoutRef<typeof DialogPrimitive.Content> & {
+        // Accessible label. Radix requires a Dialog.Title inside every Content; sheet
+        // consumers render a plain heading (not a Radix Title), so we always emit an
+        // sr-only Radix Title here to satisfy the requirement without altering layout.
+        srTitle?: string;
+    }
+>(({ className, children, srTitle, ...props }, ref) => (
     <DialogPrimitive.Portal>
         <SheetOverlay />
         <DialogPrimitive.Content
@@ -45,6 +50,9 @@ export const SheetContent = React.forwardRef<
             )}
             {...props}
         >
+            <DialogPrimitive.Title className="sr-only">
+                {srTitle ?? 'Dialog'}
+            </DialogPrimitive.Title>
             <div className="mx-auto mt-2 mb-2 h-1 w-10 rounded-full bg-border-strong" />
             {children}
         </DialogPrimitive.Content>

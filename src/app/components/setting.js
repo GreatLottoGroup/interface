@@ -79,7 +79,7 @@ export default function Setting() {
         return (
             <Sheet open={open} onOpenChange={setOpen}>
                 <SheetTrigger asChild>{trigger}</SheetTrigger>
-                <SheetContent>{content}</SheetContent>
+                <SheetContent srTitle={t('select-language')}>{content}</SheetContent>
             </Sheet>
         );
     }

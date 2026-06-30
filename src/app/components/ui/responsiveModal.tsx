@@ -22,10 +22,12 @@ export default function ResponsiveModal({
 }) {
     const isMobile = useContext(IsMobileContext);
 
+    const srTitle = typeof title === 'string' ? title : 'Dialog';
+
     if (isMobile) {
         return (
             <Sheet open={open} onOpenChange={onOpenChange}>
-                <SheetContent className={contentClassName}>
+                <SheetContent className={contentClassName} srTitle={srTitle}>
                     {title && (
                         <div className="px-4 pt-2 pb-3 border-b border-border-subtle">
                             <h3 className="text-sm font-semibold">{title}</h3>
@@ -41,7 +43,7 @@ export default function ResponsiveModal({
 
     return (
         <Dialog open={open} onOpenChange={onOpenChange}>
-            <DialogContent className={contentClassName}>
+            <DialogContent className={contentClassName} hasTitle={!!title} srTitle={srTitle}>
                 {title && <DialogTitle className="mb-4">{title}</DialogTitle>}
                 {children}
             </DialogContent>

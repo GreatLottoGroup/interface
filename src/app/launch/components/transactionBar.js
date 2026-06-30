@@ -1,6 +1,6 @@
 'use client';
 
-import { useContext, useState } from 'react';
+import { useContext, useEffect, useState } from 'react';
 import { useConfig } from 'wagmi'
 import { watchChainId } from 'wagmi/actions'
 import { ChainIcon } from 'connectkit';
@@ -96,11 +96,17 @@ export default function TransactionBar({ transactions, checkTransactions, hasPen
 
     const hasPending = hasPendingTrans(transactions) > -1;
 
-    watchChainId(config, {
-        onChange() {
-            window.location.reload();
-        }
-    })
+    // watchChainId 返回 unwatch；必须在 effect 里订阅 + 清理。
+    // 原先写在 render body 里，每次渲染都注册一个新监听器且从不解绑 —— 监听器累积泄漏，
+    // 链切换时会触发 N 次 reload。
+    useEffect(() => {
+        const unwatch = watchChainId(config, {
+            onChange() {
+                window.location.reload();
+            }
+        });
+        return unwatch;
+    }, [config]);
 
     const trigger = (
         <Button variant="secondary" size="sm" className="relative">
@@ -137,7 +143,7 @@ export default function TransactionBar({ transactions, checkTransactions, hasPen
         return (
             <Sheet open={open} onOpenChange={setOpen}>
                 <SheetTrigger asChild>{trigger}</SheetTrigger>
-                <SheetContent>{content}</SheetContent>
+                <SheetContent srTitle="Transactions">{content}</SheetContent>
             </Sheet>
         )
     }

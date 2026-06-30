@@ -94,7 +94,7 @@ export default function CoinPicker({
         return (
             <Sheet open={open} onOpenChange={setOpen}>
                 <SheetTrigger asChild>{trigger}</SheetTrigger>
-                <SheetContent>
+                <SheetContent srTitle={sheetTitle}>
                     <div className="px-3 py-2 border-b border-border-subtle">
                         <span className="text-xs uppercase tracking-wider text-fg-muted">{sheetTitle}</span>
                     </div>

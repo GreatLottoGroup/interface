@@ -10,7 +10,7 @@ export const DialogTrigger = DialogPrimitive.Trigger;
 export const DialogClose = DialogPrimitive.Close;
 
 const DialogOverlay = React.forwardRef<
-    React.ElementRef<typeof DialogPrimitive.Overlay>,
+    React.ComponentRef<typeof DialogPrimitive.Overlay>,
     React.ComponentPropsWithoutRef<typeof DialogPrimitive.Overlay>
 >(({ className, ...props }, ref) => (
     <DialogPrimitive.Overlay
@@ -27,9 +27,15 @@ const DialogOverlay = React.forwardRef<
 DialogOverlay.displayName = 'DialogOverlay';
 
 export const DialogContent = React.forwardRef<
-    React.ElementRef<typeof DialogPrimitive.Content>,
-    React.ComponentPropsWithoutRef<typeof DialogPrimitive.Content>
->(({ className, children, ...props }, ref) => (
+    React.ComponentRef<typeof DialogPrimitive.Content>,
+    React.ComponentPropsWithoutRef<typeof DialogPrimitive.Content> & {
+        // Accessible label. Radix requires every Dialog.Content to contain a Dialog.Title.
+        // When consumers render their own visible <DialogTitle>, leave this unset and pass
+        // hasTitle so we skip the sr-only fallback (avoids a duplicate title).
+        srTitle?: string;
+        hasTitle?: boolean;
+    }
+>(({ className, children, srTitle, hasTitle, ...props }, ref) => (
     <DialogPrimitive.Portal>
         <DialogOverlay />
         <DialogPrimitive.Content
@@ -47,6 +53,11 @@ export const DialogContent = React.forwardRef<
             )}
             {...props}
         >
+            {!hasTitle && (
+                <DialogPrimitive.Title className="sr-only">
+                    {srTitle ?? 'Dialog'}
+                </DialogPrimitive.Title>
+            )}
             {children}
             <DialogPrimitive.Close
                 aria-label="Close"
@@ -64,7 +75,7 @@ export const DialogContent = React.forwardRef<
 DialogContent.displayName = 'DialogContent';
 
 export const DialogTitle = React.forwardRef<
-    React.ElementRef<typeof DialogPrimitive.Title>,
+    React.ComponentRef<typeof DialogPrimitive.Title>,
     React.ComponentPropsWithoutRef<typeof DialogPrimitive.Title>
 >(({ className, ...props }, ref) => (
     <DialogPrimitive.Title
@@ -76,7 +87,7 @@ export const DialogTitle = React.forwardRef<
 DialogTitle.displayName = 'DialogTitle';
 
 export const DialogDescription = React.forwardRef<
-    React.ElementRef<typeof DialogPrimitive.Description>,
+    React.ComponentRef<typeof DialogPrimitive.Description>,
     React.ComponentPropsWithoutRef<typeof DialogPrimitive.Description>
 >(({ className, ...props }, ref) => (
     <DialogPrimitive.Description
