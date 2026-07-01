@@ -6,7 +6,7 @@
 //  - RPC is forwarded through a Node-side exposeFunction, NOT fetched from the browser:
 //    `next dev` serves HTTPS, and a browser fetch to http://127.0.0.1:8545 is blocked as
 //    mixed content. The Node side has no such restriction.
-//  - The wallet is announced over EIP-6963 (and left on window.ethereum) so ConnectKit/wagmi
+//  - The wallet is announced over EIP-6963 (and left on window.ethereum) so RainbowKit/wagmi
 //    discover it.
 //  - window.__E2E_ADDRESSES__ overrides the static address book for chain 31337 (see
 //    src/app/launch/hooks/address.js), wiring the UI to this run's deployed contracts + GLC.

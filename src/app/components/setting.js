@@ -67,9 +67,8 @@ export default function Setting() {
     const trigger = (
         <Button
             variant="secondary"
-            size="icon"
+            size="sm"
             aria-label={t('global-settings')}
-            className="!h-9 !w-9 !min-h-9 !min-w-9"
         >
             <GearIcon size={16} />
         </Button>

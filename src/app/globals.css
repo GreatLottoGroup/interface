@@ -5,8 +5,8 @@
 /* ============================================================
    Tailwind v4 theme bridge.
    The real design-token variables live in styles/tokens.css and are
-   consumed directly by 150+ raw var() references and ConnectKit's
-   ckCustomTheme. We do NOT rename or restructure them. Instead these
+   consumed directly by 150+ raw var() references and RainbowKit's
+   theme (var() in [data-rk] scope). We do NOT rename or restructure them. Instead these
    @theme aliases expose each token to Tailwind's utility generator
    (--color-* / --radius-* / --shadow-* / --font-* namespaces), which
    also unlocks slash-opacity (e.g. bg-accent-cyan/15 → color-mix).
@@ -114,4 +114,89 @@
     background-position: center;
     background-repeat: no-repeat;
     background-size: 80%;
+}
+
+/* RainbowKit 官方 ConnectButton（header 链切换 + 账户按钮）拉齐站点自有 Button(secondary/sm)。
+   RainbowKit 尺寸/字号/边框写死在高优先级 vanilla-extract class（主题对象只有 colors/radii/shadows/
+   fonts/blurs，无 fontSize/height/border 字段），故只能 CSS 覆盖 + !important。
+   ⚠️ 作用域限定 `.rk-connect`（connectWalletButton.js 的包裹 div），**不波及 RainbowKit 弹窗**
+   （弹窗 portal 挂到 body，在 .rk-connect 之外）——否则会把弹窗里的钱包/操作按钮一起压变形。
+   目标：TRANSACTIONS = secondary/sm（h-8=32px / bg-overlay / border-border-strong /
+   text-[0.7rem]；hover:cyan 边框+字色+辉光 / focus:cyan ring）。
+   仅去掉「动效」（transition 过渡动画 + 按压 transform 缩放），hover/focus 的静态视觉保留。 */
+
+/* 字号：0.75rem */
+.rk-connect button,
+.rk-connect button * {
+    font-size: 0.75rem !important;
+}
+
+/* 高度 40→32px + 收内边距；边框补齐 border-strong（官方原为 0 none）；背景/圆角已与 token 一致。
+   transition:all —— 与 TRANSACTIONS(自有 Button 的 transition-all) 拉齐，保留 hover 过渡动画；
+   缩放动效单独用 transform:none 去掉（见下方）。 */
+.rk-connect button {
+    height: 32px !important;
+    min-height: 32px !important;
+    padding: 0 12px !important;
+    gap: 6px !important;
+    border: 1px solid var(--border-strong) !important;
+    box-shadow: none !important;
+    transition: all 0.15s !important;
+}
+
+/* 残留修复：账户段（第二个按钮）内层多一个 40px + 2px 边框的 wrapper div，露在 32px 按钮外
+   形成双框轮廓。把 button 直属 div 的独立边框/背景/高度抹平，让它贴合外层 button 边框。
+   （链按钮无此层，规则对它无副作用。） */
+.rk-connect button > div {
+    height: auto !important;
+    min-height: 0 !important;
+    border: none !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    padding: 0px !important; 
+}
+
+/* 头像/链 icon 外面那个圆形容器（RainbowKit 原 24×24）：缩到 20px。 */
+.rk-connect button:first-child > div > div:first-child,
+.rk-connect button:first-child > div > div:first-child > div,
+.rk-connect button:last-child > div > div > div:first-child,
+.rk-connect button:last-child > div > div > div:first-child > div,
+.rk-connect button:last-child > div > div > div:first-child > div > div {
+    width: 20px !important;
+    height: 20px !important;
+    min-width: 20px !important;
+    min-height: 20px !important;
+}
+.rk-connect button:first-child > div,
+.rk-connect button:last-child > div > div{
+    gap: 0px !important;
+}
+.rk-connect button:first-child > div > div:last-child,
+.rk-connect button:last-child > div > div > div:last-child > div {
+    margin-left: 6px !important;
+}
+
+.rk-connect button svg {
+    display: none;
+}
+
+/* hover / focus 视觉：保留向 secondary 拉齐的 cyan 边框 + cyan 字色 + 辉光（静态终态，非动画）。
+   仅去掉「动效」——上面 transition:none 已消除过渡动画，这里再禁掉按压 transform 缩放。 */
+.rk-connect button:hover {
+    border-color: var(--accent-cyan) !important;
+    color: var(--accent-cyan) !important;
+    box-shadow: var(--shadow-glow-cyan) !important;
+    transform: none !important;
+}
+.rk-connect button:focus-visible {
+    outline: none !important;
+    border-color: var(--accent-cyan) !important;
+    box-shadow: 0 0 0 2px var(--accent-cyan) !important;
+    transform: none !important;
+}
+/* RainbowKit 的按压缩放常挂在内层 div 上，一并禁掉（去动效，不动颜色/辉光） */
+.rk-connect button:active,
+.rk-connect button:active > div,
+.rk-connect button:hover > div {
+    transform: none !important;
 }

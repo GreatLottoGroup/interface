@@ -1,7 +1,7 @@
 /* ============================================================
    GreatLotto · Design Tokens
    Single source of truth for color, radius, shadow, typography.
-   Consumed by: Tailwind config, ConnectKit customTheme, raw CSS.
+   Consumed by: Tailwind config, RainbowKit theme (var() in [data-rk]), raw CSS.
    ============================================================ */
 
 :root {

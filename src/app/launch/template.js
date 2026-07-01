@@ -8,7 +8,7 @@ import Header from "@/components/header"
 import Footer from "./components/footer"
 import BottomNav from "./components/bottomNav";
 import TransactionBar from './components/transactionBar'
-import ConnectKitButtonCustom from './components/connectKitButtonCustom'
+import ConnectWalletButton from './components/connectWalletButton'
 
 import { isOwner } from '@/launch/hooks/globalVars'
 
@@ -63,7 +63,7 @@ export default function Template({ children }) {
             <SetTransactionContext.Provider value={setTransaction}>
                 <SetGlobalToastContext.Provider value={setGlobalToast}>
                     <Header navList={localizedNavList}>
-                        <ConnectKitButtonCustom />
+                        <ConnectWalletButton />
                         <TransactionBar
                             transactions={transactions}
                             checkTransactions={checkTransactions}
@@ -83,11 +83,11 @@ export default function Template({ children }) {
     return (
         <>
             <Header navList={localizedNavList}>
-                <ConnectKitButtonCustom />
+                <ConnectWalletButton />
             </Header>
             <BottomNav />
             <main className="mx-auto max-w-7xl px-4 md:px-8 grid place-items-center min-h-[60vh]">
-                <ConnectKitButtonCustom />
+                <ConnectWalletButton />
             </main>
             <Footer />
         </>

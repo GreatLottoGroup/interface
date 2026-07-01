@@ -17,6 +17,9 @@ vi.mock('wagmi/actions', () => ({
 }))
 // useConfig only needs to return *something*; we never touch its internals here.
 vi.mock('wagmi', () => ({ useConfig: () => ({}) }))
+// RainbowKit recent-tx registration is a wallet-UI side effect orthogonal to useWrite's
+// logic under test; stub the hook so we don't need a RainbowKitProvider in the wrapper.
+vi.mock('@rainbow-me/rainbowkit', () => ({ useAddRecentTransaction: () => vi.fn() }))
 // Keep the real viem (errorHandle needs BaseError et al.); only stub parseSignature.
 vi.mock('viem', async (importOriginal) => ({
     ...(await importOriginal()),

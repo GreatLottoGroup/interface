@@ -3,10 +3,9 @@
 import { useContext, useEffect, useState } from 'react';
 import { useConfig } from 'wagmi'
 import { watchChainId } from 'wagmi/actions'
-import { ChainIcon } from 'connectkit';
-import { RefreshCw, Trash2, Loader2, ExternalLink } from 'lucide-react';
+import { RefreshCw, Trash2, Loader2, ExternalLink, ReceiptText } from 'lucide-react';
 
-import { chains, getTxUrl } from '@/launch/hooks/globalVars'
+import { getTxUrl } from '@/launch/hooks/globalVars'
 import { IsMobileContext, IsDesktopContext } from '@/hooks/mediaQueryContext';
 import { Button } from '@/components/ui/button'
 import { Popover, PopoverTrigger, PopoverContent } from '@/components/ui/popover'
@@ -28,7 +27,7 @@ function StatusPill({ status }) {
     )
 }
 
-function TransactionsContent({ transactions, checkTransactions, delTransaction, chainId, chainName }) {
+function TransactionsContent({ transactions, checkTransactions, delTransaction, chainId }) {
     const reversed = [...transactions].reverse();
     return (
         <div className="flex flex-col">
@@ -88,7 +87,6 @@ export default function TransactionBar({ transactions, checkTransactions, hasPen
 
     const config = useConfig();
     const chainId = config.state.chainId;
-    const chainName = chains[chainId];
 
     const isMobile = useContext(IsMobileContext);
     const isDesktop = useContext(IsDesktopContext);
@@ -108,14 +106,11 @@ export default function TransactionBar({ transactions, checkTransactions, hasPen
         return unwatch;
     }, [config]);
 
+    // 交易列表独立入口：链身份（icon/名/切换）已由 header 的官方 ConnectButton 承担，
+    // 这里只做「交易列表」——纯交易图标 + pending 红点，不再显示链 icon / 链名。
     const trigger = (
-        <Button variant="secondary" size="sm" className="relative">
-            <span className="inline-flex items-center" aria-hidden>
-                <ChainIcon id={chainId} />
-            </span>
-            {isDesktop && (
-                <span className="capitalize ml-1">{chainName}</span>
-            )}
+        <Button variant="secondary" size="sm" className="relative" aria-label="Transactions">
+            <ReceiptText size={18} strokeWidth={2.2} aria-hidden />
             {hasPending && (
                 <span
                     aria-label="Pending transactions"
@@ -135,7 +130,6 @@ export default function TransactionBar({ transactions, checkTransactions, hasPen
             checkTransactions={checkTransactions}
             delTransaction={delTransaction}
             chainId={chainId}
-            chainName={chainName}
         />
     );
 

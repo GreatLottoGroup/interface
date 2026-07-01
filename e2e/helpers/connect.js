@@ -2,10 +2,13 @@ import { expect } from '@playwright/test'
 
 // Ensure the injected E2E wallet is connected.
 //
-// wagmi/ConnectKit auto-reconnects to our injected EIP-6963 provider on load (it answers
+// wagmi/RainbowKit auto-reconnects to our injected EIP-6963 provider on load (it answers
 // eth_accounts immediately), so usually the header already shows the address chip and there's
-// nothing to click. We only drive the ConnectKit modal if auto-connect didn't happen.
-const ADDRESS_CHIP = /0x[0-9a-fA-F]{4}/ // truncated address shown when connected, e.g. "0xf39F••••2266"
+// nothing to click. We only drive the RainbowKit modal if auto-connect didn't happen.
+// Truncated address shown when connected. RainbowKit's formatAddress yields
+// "0x" + 2 hex + "…" + 4 hex (e.g. "0xf3…2266") — only 2 hex chars after 0x,
+// unlike ConnectKit's 4 ("0xf39F…2266"). Match 2+ hex so both formats pass.
+const ADDRESS_CHIP = /0x[0-9a-fA-F]{2}/
 
 export async function connectWallet(page) {
   // Fast path: wagmi auto-reconnects to the injected provider. First navigation to a
