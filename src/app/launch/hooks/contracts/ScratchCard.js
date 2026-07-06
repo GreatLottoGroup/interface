@@ -14,6 +14,13 @@ import { readKey, readKeyPrefix } from '@/launch/hooks/contracts/queryKeys'
 import { generateUserRandomNumber } from '@/launch/lib/userRandom'
 
 /**
+ * Mirror of the on-chain IScratchCard.CardStatusFilter enum (card-status-paged-query).
+ * Used as the `status` arg to getCardOverviewsByStatus / listCardOverviewsByStatus.
+ *   All=不过滤 / Active=!paused&&!stopped / Paused=paused&&!stopped / Stopped=stopped
+ */
+export const CardStatusFilter = { All: 0, Active: 1, Paused: 2, Stopped: 3 }
+
+/**
  * Reads + writes for ScratchCard.sol.
  *
  * Issue / Buy / Draw paths follow the contract two-phase model:
@@ -35,8 +42,7 @@ export default function useScratchCard() {
         ScratchCardContractAddress,
         ScratchCardNFTContractAddress,
         ScratchCardPrizePoolContractAddress,
-        PrizePoolContractAddress,
-        getApproveSpender,
+        getScratchCardApproveSpender,
     } = useAddress()
     const { getDeadline } = useDeadline()
 
@@ -64,11 +70,14 @@ export default function useScratchCard() {
     // prize pool balance on the SEPARATE PrizePool. Invalidating only the ScratchCard prefix
     // left NFT balanceOf / card lists (my-cards, manage-cards, buy-card) and pool reads stale
     // for the 60s window (code-review round 2). Invalidate all three sibling prefixes.
+    // NB: the scratchcard pool is its OWN key — never fall back to PrizePoolContractAddress
+    // (that is the GreatLottoCore lottery pool, a different contract). Unset → skipped by
+    // .filter(Boolean) below.
     const invalidateContractReads = () => {
         const addrs = [
             ScratchCardContractAddress,
             ScratchCardNFTContractAddress,
-            ScratchCardPrizePoolContractAddress || PrizePoolContractAddress,
+            ScratchCardPrizePoolContractAddress,
         ]
         return Promise.all(
             addrs
@@ -101,8 +110,50 @@ export default function useScratchCard() {
 
     const getCardOverview = async (tokenId) => cachedRead('getCardOverview', [tokenId])
 
-    /** Batch overview. Throws ErrorBatchTooLarge on-chain when length > 32. */
+    /** Batch overview. Throws ErrorBatchTooLarge on-chain when length > 20. */
     const getCardOverviewBatch = async (tokenIds) => cachedRead('getCardOverviewBatch', [tokenIds])
+
+    /**
+     * Global by-status paged catalog query (card-status-paged-query).
+     * Returns { result: CardOverview[], nextCursor: bigint } for one page.
+     * `status` is a CardStatusFilter value (see export below); `limit` must be 1..20
+     * (MAX_OVERVIEW_BATCH) or the contract reverts ErrorBatchTooLarge.
+     *
+     * ⚠️ Termination contract: a page may return fewer than `limit` items (even 0)
+     * while more cards remain — the contract's MAX_STATUS_SCAN_WINDOW (256) bounds the
+     * scan, not the matches. NEVER treat `result.length < limit` as "done"; only
+     * `nextCursor` governs (exhausted when nextCursor >= totalCards()).
+     */
+    const getCardOverviewsByStatus = async (status, cursor, limit) => {
+        const [result, nextCursor] = await cachedRead('getCardOverviewsByStatus', [status, cursor, limit])
+        return { result, nextCursor }
+    }
+
+    /**
+     * Convenience: page through ALL cards matching `status`, accumulating the full set.
+     * Loops from cursor 0 with limit 20, appending each page and advancing to the
+     * returned nextCursor, until the cursor stops advancing (nextCursor <= cursor,
+     * which the contract returns only once cursor >= total). Sparse/empty pages are
+     * NOT an end signal (design D1) — the loop keeps going while the cursor advances.
+     * Analogous to listCreatorCardIds; acceptable for the issue counts expected on
+     * testnet rollout (event-log indexing is the follow-up for very large catalogs).
+     */
+    const listCardOverviewsByStatus = async (status) => {
+        const acc = []
+        let cursor = 0n
+        for (;;) {
+            const { result, nextCursor } = await getCardOverviewsByStatus(status, cursor, 20n)
+            if (result?.length) acc.push(...result)
+            // Termination + infinite-loop guard: the contract advances nextCursor past cursor
+            // while cursor < total and returns nextCursor == total once exhausted, so a
+            // non-advancing cursor means "done". BigInt() (not a null-coalesce) so a malformed
+            // return surfaces loudly to the caller's try/catch instead of a silent partial list.
+            const next = BigInt(nextCursor)
+            if (next <= cursor) break // reached/passed total → exhausted (empty page ≠ end)
+            cursor = next
+        }
+        return acc
+    }
 
     const getPrizePool = async (tokenId) => cachedRead('getPrizePool', [tokenId])
 
@@ -192,7 +243,7 @@ export default function useScratchCard() {
         const deadline = await resolveDeadline(issueParam.deadline)
         const sign = await permit.getSignMessage(
             issueParam.payToken,
-            getApproveSpender(issueParam.payToken),
+            getScratchCardApproveSpender(issueParam.payToken),
             totalCost,
             deadline,
         )
@@ -227,7 +278,7 @@ export default function useScratchCard() {
         const deadline = await resolveDeadline(buyParam.deadline)
         const sign = await permit.getSignMessage(
             buyParam.payToken,
-            getApproveSpender(buyParam.payToken),
+            getScratchCardApproveSpender(buyParam.payToken),
             totalCost,
             deadline,
         )
@@ -289,7 +340,7 @@ export default function useScratchCard() {
 
         const sign = await permit.getSignMessage(
             buyParam.payToken,
-            getApproveSpender(buyParam.payToken),
+            getScratchCardApproveSpender(buyParam.payToken),
             totalCost,
             deadline,
         )
@@ -330,6 +381,8 @@ export default function useScratchCard() {
         // reads
         getCardOverview,
         getCardOverviewBatch,
+        getCardOverviewsByStatus,
+        listCardOverviewsByStatus,
         getPrizePool,
         remainingCards,
         pendingCount,

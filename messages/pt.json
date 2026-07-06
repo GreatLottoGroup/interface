@@ -664,9 +664,7 @@
       "colRemaining": "Restante",
       "colSupply": "Oferta",
       "colPrice": "Preço",
-      "empty": "Nenhum cartão pausado ou parado.",
-      "creatorPlaceholder": "Endereço do emissor…",
-      "loadCreator": "Carregar por emissor"
+      "empty": "Nenhum cartão pausado ou parado."
     }
   },
   "Lottery": {

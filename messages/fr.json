@@ -664,9 +664,7 @@
       "colRemaining": "Restant",
       "colSupply": "Offre",
       "colPrice": "Prix",
-      "empty": "Aucune carte en pause ou arrêtée.",
-      "creatorPlaceholder": "Adresse de l'émetteur…",
-      "loadCreator": "Charger par émetteur"
+      "empty": "Aucune carte en pause ou arrêtée."
     }
   },
   "Lottery": {

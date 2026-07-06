@@ -664,9 +664,7 @@
       "colRemaining": "Restante",
       "colSupply": "Suministro",
       "colPrice": "Precio",
-      "empty": "Sin tarjetas pausadas o detenidas.",
-      "creatorPlaceholder": "Dirección del emisor…",
-      "loadCreator": "Cargar por emisor"
+      "empty": "Sin tarjetas pausadas o detenidas."
     }
   },
   "Lottery": {

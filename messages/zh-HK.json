@@ -664,9 +664,7 @@
       "colRemaining": "剩餘",
       "colSupply": "發行量",
       "colPrice": "價格",
-      "empty": "暫無暫停或停止的卡。",
-      "creatorPlaceholder": "發行人地址…",
-      "loadCreator": "按發行人載入"
+      "empty": "暫無暫停或停止的卡。"
     }
   },
   "Lottery": {

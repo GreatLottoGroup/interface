@@ -40,8 +40,8 @@ describe('useScratchCardNFT — reads', () => {
         ['isTicketId', (h) => h.isTicketId(1n), 'isTicketId'],
         ['balanceOf', (h) => h.balanceOf('0xo', 1n), 'balanceOf'],
         ['totalSupply', (h) => h.totalSupply(1n), 'totalSupply'],
-        ['totalSupplyOfCards', (h) => h.totalSupplyOfCards(), 'totalSupplyOfCards'],
-        ['tokenByIndexOfCards', (h) => h.tokenByIndexOfCards(0n), 'tokenByIndexOfCards'],
+        ['totalCards', (h) => h.totalCards(), 'totalCards'],
+        ['cardByIndex', (h) => h.cardByIndex(0n), 'cardByIndex'],
     ])('%s targets the NFT address', async (_n, call, fn) => {
         const { result } = renderHook(() => useScratchCardNFT())
         await call(result.current)

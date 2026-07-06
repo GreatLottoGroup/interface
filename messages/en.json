@@ -664,9 +664,7 @@
       "colRemaining": "Remaining",
       "colSupply": "Supply",
       "colPrice": "Price",
-      "empty": "No paused or stopped cards.",
-      "creatorPlaceholder": "Creator address...",
-      "loadCreator": "Load by creator"
+      "empty": "No paused or stopped cards."
     }
   },
   "Lottery": {

@@ -34,7 +34,7 @@
       "SalesChannelContractAddress": "0x81089c448A769524555F4E4388d1FAd6468Be530",
       "ScratchCardContractAddress": "0x2D37eEc8FEdb91bA13441056b57F8C2D1Fa5aBA7",
       "ScratchCardNFTContractAddress": "0xa55f156E6d99DF5fF6842f13049BCEb5f7360582",
-      "ScratchCardPrizePoolContractAddress": "0xe41cD002d54A3Fb0B91D5F49D20fDe03981D7eFF"
+      "ScratchCardPrizePoolContractAddress": "0x02b2E6435FAd77Af4ab6733Bd724C783448FF9e6"
     },
     "entropy": {
       "entropyAddress": "0xeF7a43b3d3C931f87C004b58aB83CDfb5d331FE7",

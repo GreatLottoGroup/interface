@@ -664,9 +664,7 @@
       "colRemaining": "残り",
       "colSupply": "発行数",
       "colPrice": "価格",
-      "empty": "一時停止または停止中のカードはありません。",
-      "creatorPlaceholder": "発行者アドレス…",
-      "loadCreator": "発行者で読み込み"
+      "empty": "一時停止または停止中のカードはありません。"
     }
   },
   "Lottery": {

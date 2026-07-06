@@ -664,9 +664,7 @@
       "colRemaining": "剩余",
       "colSupply": "发行量",
       "colPrice": "价格",
-      "empty": "暂无已暂停或已停止的卡片。",
-      "creatorPlaceholder": "发行人地址...",
-      "loadCreator": "按发行人查询"
+      "empty": "暂无已暂停或已停止的卡片。"
     }
   },
   "Lottery": {

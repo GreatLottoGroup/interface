@@ -14,7 +14,7 @@ vi.mock('@/launch/hooks/address', () => ({
         ScratchCardContractAddress: '0xSCRATCH',
         ScratchCardNFTContractAddress: '0xNFT',
         ScratchCardPrizePoolContractAddress: '0xSCPOOL',
-        getApproveSpender: () => '0xspender',
+        getScratchCardApproveSpender: () => '0xspender',
     }),
 }))
 vi.mock('@/launch/hooks/deadline', () => ({
@@ -41,7 +41,7 @@ vi.mock('@tanstack/react-query', () => ({
     useQueryClient: () => ({ fetchQuery: fetchQuerySpy, invalidateQueries: invalidateSpy }),
 }))
 
-import useScratchCard from '../ScratchCard'
+import useScratchCard, { CardStatusFilter } from '../ScratchCard'
 
 beforeEach(() => {
     writeSpy.mockClear(); readContract.mockClear(); getSignMessage.mockClear()
@@ -78,6 +78,57 @@ describe('useScratchCard — reads', () => {
     })
 })
 
+describe('useScratchCard — by-status paged catalog (card-status-paged-query)', () => {
+    it('CardStatusFilter mirrors the on-chain enum ordinals', () => {
+        expect(CardStatusFilter).toEqual({ All: 0, Active: 1, Paused: 2, Stopped: 3 })
+    })
+
+    it('getCardOverviewsByStatus targets ScratchCard, passes [status,cursor,limit], returns {result,nextCursor}', async () => {
+        readContract.mockResolvedValueOnce([[{ card: { tokenId: 7n } }], 5n])
+        const { result } = renderHook(() => useScratchCard())
+        const out = await result.current.getCardOverviewsByStatus(CardStatusFilter.Stopped, 4n, 20n)
+        const req = readContract.mock.calls[0][0]
+        expect(req.functionName).toBe('getCardOverviewsByStatus')
+        expect(req.address).toBe('0xSCRATCH')
+        expect(req.args).toEqual([3, 4n, 20n])
+        expect(out).toEqual({ result: [{ card: { tokenId: 7n } }], nextCursor: 5n })
+    })
+
+    it('listCardOverviewsByStatus pages until the cursor stops advancing, accumulating all', async () => {
+        readContract
+            .mockResolvedValueOnce([[{ card: { tokenId: 1n } }, { card: { tokenId: 2n } }], 2n]) // cursor 0 → 2
+            .mockResolvedValueOnce([[{ card: { tokenId: 3n } }], 3n])                             // cursor 2 → 3
+            .mockResolvedValueOnce([[], 3n])                                                      // cursor 3, no advance → stop
+        const { result } = renderHook(() => useScratchCard())
+        const all = await result.current.listCardOverviewsByStatus(CardStatusFilter.Active)
+        expect(all.map((o) => o.card.tokenId)).toEqual([1n, 2n, 3n])
+        const calls = readContract.mock.calls.map((c) => c[0])
+        expect(calls.map((c) => c.args)).toEqual([
+            [1, 0n, 20n], [1, 2n, 20n], [1, 3n, 20n],
+        ])
+    })
+
+    it('listCardOverviewsByStatus does NOT stop on a sparse empty page — only nextCursor governs (design D1)', async () => {
+        // The 256-scan-window can return 0 matches while more cards remain; terminating on
+        // result.length would silently drop the tail-matching card. Only nextCursor governs.
+        readContract
+            .mockResolvedValueOnce([[], 256n])                          // scanned a full window, 0 matches, cursor 0 → 256
+            .mockResolvedValueOnce([[{ card: { tokenId: 9n } }], 300n]) // match at the tail, cursor 256 → 300
+            .mockResolvedValueOnce([[], 300n])                          // cursor 300, no advance → stop
+        const { result } = renderHook(() => useScratchCard())
+        const all = await result.current.listCardOverviewsByStatus(CardStatusFilter.Paused)
+        expect(all.map((o) => o.card.tokenId)).toEqual([9n]) // did not give up after the empty first page
+        expect(readContract).toHaveBeenCalledTimes(3)
+    })
+
+    it('listCardOverviewsByStatus returns [] for an empty catalog (cursor 0 >= total)', async () => {
+        readContract.mockResolvedValueOnce([[], 0n]) // contract: cursor 0 >= total 0 → ([], 0)
+        const { result } = renderHook(() => useScratchCard())
+        expect(await result.current.listCardOverviewsByStatus(CardStatusFilter.Active)).toEqual([])
+        expect(readContract).toHaveBeenCalledTimes(1)
+    })
+})
+
 describe('useScratchCard — entropy governance writes', () => {
     it('setEntropyProvider / setCallbackGasLimit / setEntropyTimeout', async () => {
         const { result } = renderHook(() => useScratchCard())
@@ -111,6 +162,9 @@ describe('useScratchCard — issue / buy', () => {
         const { result } = renderHook(() => useScratchCard())
         const out = await result.current.issueScratchCardWithSign({ payToken: '0xtok', deadline: 0n }, 1000n)
         expect(getSignMessage).toHaveBeenCalled()
+        // permit spender MUST be the scratchcard pool (getScratchCardApproveSpender), never the
+        // lottery pool — getSignMessage(token, spender, totalCost, deadline).
+        expect(getSignMessage.mock.calls[0][1]).toBe('0xspender')
         expect(fnOf(0)).toBe('issueScratchCardWithSign')
         expect(argsOf(0).slice(1)).toEqual([27, '0xr', '0xs'])
         expect(out).toEqual(['0xtx', 'success'])

@@ -88,10 +88,11 @@ export default function useScratchCardNFT() {
     const tokenOfOwnerByIndexOfTickets = async (owner, index) =>
         cachedRead('tokenOfOwnerByIndexOfTickets', [owner ?? accountAddress, index])
 
-    // global enumeration
-    const totalSupplyOfCards = async () => cachedRead('totalSupplyOfCards')
+    // global enumeration (card-status-paged-query): registered at create, never removed —
+    // "all created cards" (incl. unsold / sold-out / stopped), NOT "cards with live supply".
+    const totalCards = async () => cachedRead('totalCards')
 
-    const tokenByIndexOfCards = async (index) => cachedRead('tokenByIndexOfCards', [index])
+    const cardByIndex = async (index) => cachedRead('cardByIndex', [index])
 
     // creator enumeration (M2 §7.1.1)
     const balanceOfCardsByCreator = async (creator) =>
@@ -180,8 +181,8 @@ export default function useScratchCardNFT() {
         balanceOfTickets,
         tokenOfOwnerByIndexOfCards,
         tokenOfOwnerByIndexOfTickets,
-        totalSupplyOfCards,
-        tokenByIndexOfCards,
+        totalCards,
+        cardByIndex,
         balanceOfCardsByCreator,
         tokenOfCreatorByIndex,
         listCreatorCardIds,

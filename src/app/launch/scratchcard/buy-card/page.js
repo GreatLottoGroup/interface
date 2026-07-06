@@ -10,7 +10,7 @@ import { cn } from '@/lib/cn';
 import { selectBase } from '@/launch/components/inputStyles';
 
 import useAddress from '@/launch/hooks/address';
-import useScratchCard from '@/launch/hooks/contracts/ScratchCard';
+import useScratchCard, { CardStatusFilter } from '@/launch/hooks/contracts/ScratchCard';
 import useScratchCardNFT from '@/launch/hooks/contracts/ScratchCardNFT';
 import { formatAmount } from '@/launch/hooks/globalVars';
 
@@ -19,23 +19,24 @@ import CardStatusBadge, { getCardStatus } from '@/launch/scratchcard/components/
 
 import { chunkedAll } from '@/launch/scratchcard/lib/rpcChunk';
 
-const BATCH_SIZE = 20;       // contract MAX_OVERVIEW_BATCH (> 20 reverts ErrorBatchTooLarge)
-const RPC_CONCURRENCY = 20;  // tokenByIndex fan-out limit (Alchemy free tier ≈ 25 cps)
+const RPC_CONCURRENCY = 20;  // SVG fan-out limit (Alchemy free tier ≈ 25 cps)
 
 /**
  * Browse all issued ScratchCards on this chain.
  *
- * MVP enumeration: `totalSupplyOfCards()` + `tokenByIndexOfCards(i)` × N, then
- * `getCardOverviewBatch` chunked to 32. Cheap for the issue counts expected on
- * testnet rollout. If the catalog grows past ~hundreds of cards, the follow-up
- * is to index `ScratchCardCreated` events into a paginated list (the event
- * already has `creator` indexed for that purpose).
+ * Data source: server-side `getCardOverviewsByStatus(Active, …)` paged to exhaustion
+ * (via listCardOverviewsByStatus). The contract enumerates ALL created cards (registered
+ * at create, never removed), so newly-issued unsold cards appear and sold-out-but-active
+ * cards stay — the old `totalSupplyOfCards`/`tokenByIndexOfCards` + client-side active
+ * filter missed both. Cheap for the issue counts expected on testnet rollout; if the
+ * catalog grows past ~hundreds of cards, the follow-up is to index `ScratchCardCreated`
+ * events into a paginated list (the event already has `creator` indexed for that purpose).
  */
 export default function ScratchCardExplore() {
     const t = useTranslations('ScratchCard');
     const { ScratchCardContractAddress, getTokenName, getTokenDecimals } = useAddress();
-    const { totalSupplyOfCards, tokenByIndexOfCards, getNftSVG } = useScratchCardNFT();
-    const { getCardOverviewBatch } = useScratchCard();
+    const { getNftSVG } = useScratchCardNFT();
+    const { listCardOverviewsByStatus } = useScratchCard();
 
     const [overviews, setOverviews] = useState([]);
     // tokenId string -> data:image/svg+xml;base64 URI (on-chain SVG, bulk-fetched)
@@ -51,22 +52,13 @@ export default function ScratchCardExplore() {
         setLoading(true);
         setError(null);
         try {
-            const total = await totalSupplyOfCards();
-            const n = Number(total ?? 0n);
-            if (n === 0) {
-                setOverviews([]);
-                return;
-            }
-            const indices = Array.from({ length: n }, (_, i) => BigInt(i));
-            // tokenByIndexOfCards × N: bounded concurrency to avoid RPC throttling
-            // when N grows. getCardOverviewBatch already coalesces in 32-item chunks
-            // server-side; we still stagger those calls in serial batches so a
-            // single explore load doesn't burst N/32 parallel requests.
-            const ids = await chunkedAll(indices, RPC_CONCURRENCY, (i) => tokenByIndexOfCards(i));
-            const chunks = [];
-            for (let i = 0; i < ids.length; i += BATCH_SIZE) chunks.push(ids.slice(i, i + BATCH_SIZE));
-            const results = await chunkedAll(chunks, RPC_CONCURRENCY, (c) => getCardOverviewBatch(c));
-            setOverviews(results.flat());
+            // Server-side by-status paging: pull ALL Active cards (paged to exhaustion,
+            // termination governed by nextCursor — see listCardOverviewsByStatus). Returns
+            // full CardOverview[] directly, so no separate tokenByIndex + getCardOverviewBatch.
+            const results = await listCardOverviewsByStatus(CardStatusFilter.Active);
+            setOverviews(results);
+            if (results.length === 0) return;
+            const ids = results.map((ov) => ov.card.tokenId);
             // Bulk-fetch on-chain SVGs with bounded concurrency, then pass each
             // data-URI down as a prop so per-card <CardSvgImage> doesn't burst N
             // parallel tokenURI reads on a large catalog.
@@ -90,7 +82,7 @@ export default function ScratchCardExplore() {
         } finally {
             setLoading(false);
         }
-    }, [ScratchCardContractAddress, totalSupplyOfCards, tokenByIndexOfCards, getCardOverviewBatch, getNftSVG]);
+    }, [ScratchCardContractAddress, listCardOverviewsByStatus, getNftSVG]);
 
     useEffect(() => { refresh(); /* eslint-disable-next-line */ }, [ScratchCardContractAddress]);
 
@@ -108,14 +100,10 @@ export default function ScratchCardExplore() {
         return { ov, card, status, coinName, decimals, winRate, topPrize };
     }), [overviews, getTokenName, getTokenDecimals]);
 
-    // Explore 只展示 Active 卡；暂停/停止卡的列表挪到管理界面。币种筛选已移除。
-    const filtered = useMemo(
-        () => enriched.filter((e) => e.status === 'active'),
-        [enriched],
-    );
-
+    // Explore 只展示 Active 卡：服务端 getCardOverviewsByStatus(Active,…) 已保证，无需再客户端 filter
+    // （design D4）。全局排序作用于翻完的全集。暂停/停止卡的列表在管理界面；币种筛选已移除。
     const sorted = useMemo(() => {
-        const arr = [...filtered];
+        const arr = [...enriched];
         switch (sortBy) {
             case 'price-asc':  arr.sort((a, b) => bigIntCmp(a.card.price, b.card.price)); break;
             case 'price-desc': arr.sort((a, b) => bigIntCmp(b.card.price, a.card.price)); break;
@@ -125,7 +113,7 @@ export default function ScratchCardExplore() {
             default:           arr.sort((a, b) => bigIntCmp(b.card.createdAt ?? 0n, a.card.createdAt ?? 0n));
         }
         return arr;
-    }, [filtered, sortBy]);
+    }, [enriched, sortBy]);
 
     if (!ScratchCardContractAddress) {
         return (
@@ -176,11 +164,6 @@ export default function ScratchCardExplore() {
                     view === 'grid'
                         ? <GridView items={sorted} t={t} svgById={svgById} />
                         : <ListView items={sorted} t={t} />
-                )}
-                {sorted.length === 0 && overviews.length > 0 && !loading && (
-                    <div className="py-10 text-center text-fg-muted text-sm">
-                        {t('explore.noMatch')}
-                    </div>
                 )}
             </Card>
         </div>

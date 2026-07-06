@@ -800,6 +800,19 @@
   },
   {
     "inputs": [],
+    "name": "MAX_STATUS_SCAN_WINDOW",
+    "outputs": [
+      {
+        "internalType": "uint256",
+        "name": "",
+        "type": "uint256"
+      }
+    ],
+    "stateMutability": "view",
+    "type": "function"
+  },
+  {
+    "inputs": [],
     "name": "MIN_CALLBACK_GAS",
     "outputs": [
       {
@@ -1436,6 +1449,134 @@
         "internalType": "struct IScratchCard.CardOverview[]",
         "name": "result",
         "type": "tuple[]"
+      }
+    ],
+    "stateMutability": "view",
+    "type": "function"
+  },
+  {
+    "inputs": [
+      {
+        "internalType": "enum IScratchCard.CardStatusFilter",
+        "name": "status",
+        "type": "uint8"
+      },
+      {
+        "internalType": "uint256",
+        "name": "cursor",
+        "type": "uint256"
+      },
+      {
+        "internalType": "uint256",
+        "name": "limit",
+        "type": "uint256"
+      }
+    ],
+    "name": "getCardOverviewsByStatus",
+    "outputs": [
+      {
+        "components": [
+          {
+            "components": [
+              {
+                "internalType": "string",
+                "name": "name",
+                "type": "string"
+              },
+              {
+                "internalType": "string",
+                "name": "image",
+                "type": "string"
+              },
+              {
+                "internalType": "string",
+                "name": "description",
+                "type": "string"
+              },
+              {
+                "internalType": "uint256",
+                "name": "price",
+                "type": "uint256"
+              },
+              {
+                "internalType": "uint256",
+                "name": "quantity",
+                "type": "uint256"
+              },
+              {
+                "internalType": "uint256[2][]",
+                "name": "awards",
+                "type": "uint256[2][]"
+              },
+              {
+                "internalType": "address",
+                "name": "creator",
+                "type": "address"
+              },
+              {
+                "internalType": "uint256",
+                "name": "tokenId",
+                "type": "uint256"
+              },
+              {
+                "internalType": "bool",
+                "name": "isPaused",
+                "type": "bool"
+              },
+              {
+                "internalType": "bool",
+                "name": "isStopped",
+                "type": "bool"
+              },
+              {
+                "internalType": "uint256",
+                "name": "totalSupply",
+                "type": "uint256"
+              },
+              {
+                "internalType": "uint256",
+                "name": "createdAt",
+                "type": "uint256"
+              },
+              {
+                "internalType": "uint16",
+                "name": "hue",
+                "type": "uint16"
+              }
+            ],
+            "internalType": "struct IScratchCardNFT.Card",
+            "name": "card",
+            "type": "tuple"
+          },
+          {
+            "internalType": "uint256",
+            "name": "prizePool",
+            "type": "uint256"
+          },
+          {
+            "internalType": "uint256",
+            "name": "remainingCards",
+            "type": "uint256"
+          },
+          {
+            "internalType": "uint256",
+            "name": "pendingCount",
+            "type": "uint256"
+          },
+          {
+            "internalType": "uint256[]",
+            "name": "awardRemaining",
+            "type": "uint256[]"
+          }
+        ],
+        "internalType": "struct IScratchCard.CardOverview[]",
+        "name": "result",
+        "type": "tuple[]"
+      },
+      {
+        "internalType": "uint256",
+        "name": "nextCursor",
+        "type": "uint256"
       }
     ],
     "stateMutability": "view",
