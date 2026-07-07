@@ -31,6 +31,12 @@ module.exports = defineConfig({
     url: 'http://localhost:3100',
     reuseExistingServer: !process.env.CI,
     timeout: 180_000,
-    env: { NEXT_PUBLIC_ENABLE_HARDHAT: 'true' },
+    // Point the app's hardhat RPC at the e2e anvil (a dedicated port, default 8546 — see
+    // chain.js E2E_ANVIL_PORT). Without this the app reads the hardhat default :8545, i.e. a
+    // developer's local dev chain, and the e2e run silently talks to the wrong chain.
+    env: {
+      NEXT_PUBLIC_ENABLE_HARDHAT: 'true',
+      NEXT_PUBLIC_HARDHAT_RPC_URL: `http://127.0.0.1:${process.env.E2E_ANVIL_PORT || 8546}`,
+    },
   },
 })

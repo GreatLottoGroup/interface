@@ -91,7 +91,7 @@ export default function MyCoinBase({ children }) {
             <div className="flex flex-col gap-4">
                 <div className="flex items-center gap-2 flex-wrap">
                     <span className="text-xs uppercase tracking-wider text-fg-muted">{t('balance')}</span>
-                    <span>{glc(coinBalance)}</span>
+                    <span data-testid="mycoin-balance">{glc(coinBalance)}</span>
                 </div>
 
                 <div className="flex flex-col gap-2">

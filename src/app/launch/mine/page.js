@@ -14,11 +14,17 @@ import { coinShow } from '@/launch/components/coinShow';
 import MyCoinBase from '@/launch/components/myCoinBase';
 
 function BalanceRow({ name, balance }) {
-    // coinShow(coinName, value, isFormat=true → 内部按代币 decimals 格式化原始 bigint)
+    // `balance` is a RAW wei bigint from getBalance. coinShow(coinName, value) with isFormat
+    // OMITTED scales it by the coin's decimals (formatAmount). Passing isFormat=true means "value
+    // is ALREADY in human units" → coinShow skips decimals and renders raw wei as a JS number →
+    // Number(1e25).toFixed(2) === "1e+25" (the bug this row used to show for GLC).
     return (
         <Metric label={name}>
-            <span className="font-mono text-sm tabular-nums text-fg">
-                {coinShow(name, balance, true)}
+            <span
+                data-testid={`wallet-balance-${name}`}
+                className="font-mono text-sm tabular-nums text-fg"
+            >
+                {coinShow(name, balance)}
             </span>
         </Metric>
     );

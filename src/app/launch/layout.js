@@ -12,7 +12,14 @@ import '@rainbow-me/rainbowkit/styles.css';
 
 import { LocaleContext } from '@/hooks/localeContext'
 
-hardhat.name = "Localhost 8545";
+// Local hardhat/anvil RPC. Defaults to the hardhat standard :8545 (a developer's local
+// deploy-local-and-sync chain). E2E overrides it via NEXT_PUBLIC_HARDHAT_RPC_URL so the app
+// reads the e2e anvil (a SEPARATE port, e.g. :8546) instead of the developer's :8545 chain —
+// keeping the e2e run fully isolated from local manual testing. Must be NEXT_PUBLIC_* to reach
+// the browser bundle (plain E2E_ANVIL_PORT is server-only and invisible to this client module).
+const hardhatRpcUrl = process.env.NEXT_PUBLIC_HARDHAT_RPC_URL || 'http://127.0.0.1:8545';
+hardhat.rpcUrls.default.http = [hardhatRpcUrl];
+hardhat.name = `Localhost ${new URL(hardhatRpcUrl).port || '8545'}`;
 
 arbitrum.rpcUrls.default.http = [
     'https://arb-mainnet.g.alchemy.com/v2/' + process.env.NEXT_PUBLIC_ALCHEMY_API_KEY,
