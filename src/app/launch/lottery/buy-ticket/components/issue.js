@@ -99,7 +99,10 @@ export default function Issue({
             if (drawImmediately) {
                 const result = await payExecute(
                     () => issueTicketAndDraw(issueParam, { fee }),
-                    () => issueTicketAndDrawWithSign(issueParam, totalPrize, { fee }),
+                    // permit path: sign for the WEI amount payExecute passes (parseAmount of the
+                    // whole totalPrize), NOT the whole totalPrize — the contract permits
+                    // getAmount(amount) wei, so a whole-token value → ERC2612InvalidSigner.
+                    (pc, amtWei) => issueTicketAndDrawWithSign(issueParam, amtWei, { fee }),
                     totalPrize,
                 );
                 const tx = Array.isArray(result) ? result[0] : result;
@@ -123,7 +126,8 @@ export default function Issue({
             } else {
                 const tx = await payExecute(
                     () => issueTicket(issueParam),
-                    () => issueTicketWithSign(issueParam, totalPrize),
+                    // permit path: sign for the WEI amount (see the draw branch above).
+                    (pc, amtWei) => issueTicketWithSign(issueParam, amtWei),
                     totalPrize,
                 );
                 if (tx) {

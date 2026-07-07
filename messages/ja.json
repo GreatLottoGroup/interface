@@ -3,8 +3,6 @@
     "global-settings": "全体設定",
     "select-language": "言語を選択する"
   },
-  "Home": {},
-  "App": {},
   "Nav": {
     "lottery": "宝くじ",
     "scratchcard": "スクラッチ",
@@ -196,27 +194,33 @@
       "confirmReveal": "すでに手動リビールを試しましたか？再抽選は現在のリクエストを破棄し、新しいエントロピー手数料がかかります。",
       "cancel": "キャンセル"
     },
-    "drawState": {},
     "drawProgress": {
       "seq": "seq",
       "card": "カード",
       "qty": "qty",
       "bonus": "ボーナス:",
       "requestTx": "リクエストtx",
-      "pending": {},
-      "drawn": {},
-      "failedClaimable": {},
-      "timedOutClaimable": {},
-      "timedOutClaimed": {},
-      "failedClaimed": {},
-      "unknown": {},
-      "recoverable": {}
+      "pending": {
+        "title": "抽選中…",
+        "body": "リクエストはオンチェーンで確定しました。Pyth Entropy からの乱数を待っています — 経過 {elapsed}。"
+      },
+      "drawn": {
+        "title": "抽選完了",
+        "body": "乱数が届き、チケットが発行されました。当選内容は下に表示されます。"
+      },
+      "unknown": {
+        "title": "状態を確認中…",
+        "body": "最新のオンチェーン状態を同期しています。通常はすぐに解消されます。"
+      },
+      "recoverable": {
+        "title": "対応が必要です",
+        "body": "抽選がタイムアウトしたか、コールバックが失敗しました。まず手動リビール（ガスのみ）をお試しください。解決しない場合は、新しいエントロピー手数料で再抽選してください。"
+      }
     },
     "explore": {
       "pageTitle": "スクラッチカードを探す",
       "subtitleCount": "{total} 件中 {shown} 件",
       "contractNotConfigured": "このチェーンではScratchCardコントラクトはまだ設定されていません。",
-      "filterAllCoins": "すべてのコイン",
       "sortNewest": "新着順",
       "sortPriceAsc": "価格 ↑",
       "sortPriceDesc": "価格 ↓",
@@ -225,7 +229,6 @@
       "viewGrid": "グリッド",
       "viewList": "リスト",
       "loading": "読み込み中…",
-      "noMatch": "現在のフィルタに一致するカードはありません。",
       "emptyTitle": "このチェーンではまだスクラッチカードが発行されていません。",
       "emptyHint": "最初の発行者になりましょう——<link>発行</link>へどうぞ。",
       "headerCard": "カード",
@@ -297,8 +300,6 @@
       "connectWallet": "ウォレットを接続してカードを表示してください。",
       "tabCards": "マイカード",
       "tabTickets": "マイチケット",
-      "tabInflight": "抽選中",
-      "tabPayouts": "受取待ち",
       "loading": "読み込み中…",
       "filterAll": "すべて",
       "filterWinning": "当選のみ",
@@ -336,8 +337,6 @@
       "step02Subtitle": "最大32の当選階層。ハズレ枚数は自動計算されます（数量 − sum(counts)）。",
       "step03Title": "確率と利益のプレビュー",
       "step03Subtitle": "賞金 × 数量 × 価格からライブ計算されます。オンチェーン呼び出しはありません。",
-      "step04Title": "カードデザイン",
-      "step04Subtitle": "カードのメタデータから自動生成されます。決定論的で——同じ入力からは常に同じカードがレンダリングされます。",
       "step05Title": "確認して発行",
       "step05Subtitle": "コストを確認し、オンチェーントランザクションを送信します。",
       "labelCardName": "カード名",
@@ -356,8 +355,6 @@
       "hintTotalCards": "発行するカードの総数",
       "coinPickerTitle": "支払いコインを選択（ステーブルコインのみ）",
       "previewMissing": "プレビューを表示するには、価格、数量、少なくとも1つの賞金階層を入力してください。",
-      "designNoteA": "MVPは自動生成のアートワークのみをサポートします。カードのSVGは<code>name + description + payToken + chainId + tokenId</code>からローカルでレンダリングされます。画像関連のものは何もアップロードされず、オンチェーンに保存されません。",
-      "designNoteB": "各カードの実際の<code>tokenId</code>は発行時に割り当てられるため、ここでのプレビューはプレースホルダーとして<code>0</code>を使用します。",
       "summaryUpfront": "前払いコスト（賞金プール）",
       "summaryUpfrontSub": "発行者が発行txでこれを支払います",
       "summaryQuantity": "総数量",
@@ -433,12 +430,6 @@
       "statDrawn": "抽選済み",
       "statPending": "処理待ち",
       "statPool": "プール"
-    },
-    "cardArt": {
-      "untitled": "無題",
-      "scratchHere": "ここを削る",
-      "topPrize": "最高賞金",
-      "ariaLabel": "スクラッチカード: {name}"
     }
   },
   "Vault": {
@@ -477,8 +468,6 @@
   "Investment": {
     "deposit": {
       "title": "ポジションを開く",
-      "contractPool": "コントラクトプール",
-      "totalPoolRemaining": "プール残高合計",
       "amountPlaceholder": "{coin} 数量",
       "coinFallback": "トークン",
       "openButton": "ポジションを開く",
@@ -539,19 +528,6 @@
       "toastNameRequired": "チャネル名を入力してください",
       "toastRegistered": "チャネルを登録しました",
       "toastNameUpdated": "チャネル名を更新しました"
-    },
-    "list": {
-      "title": "販売チャネル一覧",
-      "totalAccrued": "累計発生額",
-      "totalWithdrawn": "累計引出額",
-      "globalPending": "全体未確定額",
-      "channels": "チャネル",
-      "colId": "ID",
-      "colName": "名前",
-      "colAddress": "アドレス",
-      "empty": "まだチャネルはありません",
-      "prev": "前へ",
-      "next": "次へ"
     }
   },
   "Management": {

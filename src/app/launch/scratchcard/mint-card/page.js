@@ -16,6 +16,7 @@ import { parseAmount, formatAmount } from '@/launch/hooks/globalVars';
 import { SetGlobalToastContext } from '@/launch/hooks/globalToastContext';
 
 import CoinPicker from '@/launch/components/coinPicker';
+import PermitToggle from '@/launch/components/permitToggle';
 import WriteBtn from '@/launch/components/writeBtn';
 import { usePayCoin } from '@/launch/lottery/buy-ticket/components/payCoin';
 
@@ -91,7 +92,7 @@ export default function ScratchCardIssue() {
     const { address: accountAddress } = useAccount();
     const chainId = useChainId();
     const config = useConfig();
-    const { ScratchCardContractAddress, CoinList, getApproveSpender } = useAddress();
+    const { ScratchCardContractAddress, CoinList, getScratchCardApproveSpender } = useAddress();
     const { getAllowance, getBalance } = useCoin();
     const setGlobalToast = useContext(SetGlobalToastContext);
 
@@ -102,7 +103,7 @@ export default function ScratchCardIssue() {
         isPending: scIsPending,
     } = useScratchCard();
 
-    const { payExecute, isLoading: coinIsLoading, isPending: coinIsPending } = usePayCoin(payCoin, setPayCoin);
+    const { payExecute, isLoading: coinIsLoading, isPending: coinIsPending } = usePayCoin(payCoin, setPayCoin, { getSpender: getScratchCardApproveSpender });
 
     // pay-coin picker: all coins (incl. GLC), matching the Lottery issue form. CoinPicker
     // expects an array of coin names — use the CoinList keys directly.
@@ -115,7 +116,7 @@ export default function ScratchCardIssue() {
         }
         const data = { ...CoinList[key], name: key };
         if (data.address) {
-            data.allowance = await getAllowance(getApproveSpender(key), data.address);
+            data.allowance = await getAllowance(getScratchCardApproveSpender(key), data.address);
             data.balance = await getBalance(null, data.address);
         }
         setPayCoin(data);
@@ -403,6 +404,7 @@ export default function ScratchCardIssue() {
                         onChange={changeCoin}
                         sheetTitle={t('coinPickerTitle')}
                     />
+                    <PermitToggle payCoin={payCoin} setPayCoin={setPayCoin} className="mt-2" />
                 </div>
                 <div className="flex justify-end">
                     <WriteBtn

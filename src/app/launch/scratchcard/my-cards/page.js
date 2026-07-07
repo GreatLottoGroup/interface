@@ -42,7 +42,7 @@ export default function ScratchCardMyCard() {
     const chainId = useChainId();
     const config = useConfig();
     const {
-        ScratchCardContractAddress, ScratchCardPrizePoolContractAddress, PrizePoolContractAddress,
+        ScratchCardContractAddress, ScratchCardPrizePoolContractAddress,
         entropyAddress, entropyProvider, getTokenName, getTokenDecimals,
     } = useAddress();
     const setGlobalToast = useContext(SetGlobalToastContext);
@@ -55,7 +55,7 @@ export default function ScratchCardMyCard() {
         contractAddress: ScratchCardContractAddress,
         abi: [...ScratchCardABI, ...ScratchCardNFTABI],
         entropyAddress, entropyProvider,
-        payoutAddress: ScratchCardPrizePoolContractAddress || PrizePoolContractAddress,
+        payoutAddress: ScratchCardPrizePoolContractAddress,
         payoutAbi: ScratchCardPrizePoolABI,
         feeFn: 'getEntropyFee',
     });

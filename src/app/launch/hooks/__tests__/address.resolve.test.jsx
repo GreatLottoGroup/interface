@@ -8,6 +8,7 @@ import { renderHookWithProviders } from '../../../../../test/renderWithProviders
 describe('useAddress — address-arg resolution branches', () => {
   const glc = addressJson['31337'].contracts.GreatCoinContractAddress
   const prizePool = addressJson['31337'].contracts.PrizePoolContractAddress
+  const scPrizePool = addressJson['31337'].contracts.ScratchCardPrizePoolContractAddress
   const greatCoin = addressJson['31337'].contracts.GreatCoinContractAddress
   const usdc = addressJson['31337'].payToken.USDC
 
@@ -19,6 +20,16 @@ describe('useAddress — address-arg resolution branches', () => {
   it('getApproveSpender(non-GLC ERC20 address) → GreatCoin', () => {
     const { result } = renderHookWithProviders(() => useAddress(), { chainId: 31337 })
     expect(result.current.getApproveSpender(usdc)).toBe(greatCoin)
+  })
+
+  it('getScratchCardApproveSpender(GLC address) → ScratchCard PrizePool', () => {
+    const { result } = renderHookWithProviders(() => useAddress(), { chainId: 31337 })
+    expect(result.current.getScratchCardApproveSpender(glc)).toBe(scPrizePool)
+  })
+
+  it('getScratchCardApproveSpender(non-GLC ERC20 address) → GreatCoin (外币路径两场景一致)', () => {
+    const { result } = renderHookWithProviders(() => useAddress(), { chainId: 31337 })
+    expect(result.current.getScratchCardApproveSpender(usdc)).toBe(greatCoin)
   })
 
   it('getTokenName resolves a payToken address back to its symbol', () => {

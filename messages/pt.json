@@ -3,8 +3,6 @@
     "global-settings": "Configurações globais",
     "select-language": "Selecione o idioma"
   },
-  "Home": {},
-  "App": {},
   "Nav": {
     "lottery": "Loteria",
     "scratchcard": "Raspadinha",
@@ -196,27 +194,33 @@
       "confirmReveal": "Você já tentou a revelação manual? Sortear de novo abandona a solicitação atual e cobra uma nova taxa de Entropy.",
       "cancel": "Cancelar"
     },
-    "drawState": {},
     "drawProgress": {
       "seq": "seq",
       "card": "carta",
       "qty": "qty",
       "bonus": "Bônus:",
       "requestTx": "tx de solicitação",
-      "pending": {},
-      "drawn": {},
-      "failedClaimable": {},
-      "timedOutClaimable": {},
-      "timedOutClaimed": {},
-      "failedClaimed": {},
-      "unknown": {},
-      "recoverable": {}
+      "pending": {
+        "title": "Sorteando…",
+        "body": "Sua solicitação está confirmada on-chain. Aguardando o número aleatório do Pyth Entropy — {elapsed} decorridos."
+      },
+      "drawn": {
+        "title": "Sorteio concluído",
+        "body": "O número aleatório chegou e seus bilhetes foram cunhados. Seu prêmio é mostrado abaixo."
+      },
+      "unknown": {
+        "title": "Verificando status…",
+        "body": "Sincronizando o estado on-chain mais recente — normalmente resolve em um instante."
+      },
+      "recoverable": {
+        "title": "Ação necessária",
+        "body": "O sorteio expirou ou o callback falhou. Tente primeiro uma revelação manual (só gas); se ainda não resolver, sorteie de novo com uma nova taxa de Entropy."
+      }
     },
     "explore": {
       "pageTitle": "Explorar raspadinhas",
       "subtitleCount": "{shown} de {total}",
       "contractNotConfigured": "O contrato ScratchCard ainda não está configurado para esta rede.",
-      "filterAllCoins": "Todas as moedas",
       "sortNewest": "Mais recentes",
       "sortPriceAsc": "Preço ↑",
       "sortPriceDesc": "Preço ↓",
@@ -225,7 +229,6 @@
       "viewGrid": "Grade",
       "viewList": "Lista",
       "loading": "Carregando…",
-      "noMatch": "Nenhuma carta corresponde ao filtro atual.",
       "emptyTitle": "Nenhuma raspadinha foi emitida nesta rede ainda.",
       "emptyHint": "Seja o primeiro — vá para <link>Emitir</link>.",
       "headerCard": "Carta",
@@ -297,8 +300,6 @@
       "connectWallet": "Conecte sua carteira para ver suas cartas.",
       "tabCards": "Minhas cartas",
       "tabTickets": "Meus bilhetes",
-      "tabInflight": "Em andamento",
-      "tabPayouts": "Pagamentos",
       "loading": "Carregando…",
       "filterAll": "Todas",
       "filterWinning": "Só premiadas",
@@ -336,8 +337,6 @@
       "step02Subtitle": "Até 32 faixas premiadas. A contagem de vazias é derivada (quantidade − soma(contagens)).",
       "step03Title": "Prévia de probabilidade e lucro",
       "step03Subtitle": "Calculado ao vivo a partir de prêmios × quantidade × preço. Sem chamadas on-chain.",
-      "step04Title": "Design da carta",
-      "step04Subtitle": "Gerado automaticamente a partir dos metadados da carta. Determinístico — as mesmas entradas sempre renderizam a mesma carta.",
       "step05Title": "Confirmar e emitir",
       "step05Subtitle": "Revise os custos e envie a transação on-chain.",
       "labelCardName": "Nome da carta",
@@ -356,8 +355,6 @@
       "hintTotalCards": "total de cartas a emitir",
       "coinPickerTitle": "Selecione a moeda de pagamento (apenas stablecoin)",
       "previewMissing": "Preencha preço, quantidade e ao menos uma faixa de prêmio para ver a prévia.",
-      "designNoteA": "O MVP só suporta arte gerada automaticamente. O SVG da carta é renderizado localmente a partir de <code>name + description + payToken + chainId + tokenId</code>. Nada relacionado a imagem é carregado ou armazenado on-chain.",
-      "designNoteB": "O <code>tokenId</code> real de cada carta é atribuído no momento da emissão, então a prévia aqui usa <code>0</code> como espaço reservado.",
       "summaryUpfront": "Custo inicial (pool de prêmios)",
       "summaryUpfrontSub": "O emissor paga isso na tx de emissão",
       "summaryQuantity": "Quantidade total",
@@ -433,12 +430,6 @@
       "statDrawn": "Sorteadas",
       "statPending": "Pendentes",
       "statPool": "Pool"
-    },
-    "cardArt": {
-      "untitled": "Sem título",
-      "scratchHere": "RASPE AQUI",
-      "topPrize": "PRÊMIO MÁXIMO",
-      "ariaLabel": "Raspadinha: {name}"
     }
   },
   "Vault": {
@@ -477,8 +468,6 @@
   "Investment": {
     "deposit": {
       "title": "Abrir uma posição",
-      "contractPool": "Pool do contrato",
-      "totalPoolRemaining": "Total restante do pool",
       "amountPlaceholder": "Valor em {coin}",
       "coinFallback": "Token",
       "openButton": "Abrir posição",
@@ -539,19 +528,6 @@
       "toastNameRequired": "Por favor, insira um nome de canal",
       "toastRegistered": "Canal registrado",
       "toastNameUpdated": "Nome do canal atualizado"
-    },
-    "list": {
-      "title": "Lista de canais de vendas",
-      "totalAccrued": "Total acumulado",
-      "totalWithdrawn": "Total sacado",
-      "globalPending": "Pendente global",
-      "channels": "Canais",
-      "colId": "ID",
-      "colName": "Nome",
-      "colAddress": "Endereço",
-      "empty": "Nenhum canal ainda",
-      "prev": "Anterior",
-      "next": "Próximo"
     }
   },
   "Management": {

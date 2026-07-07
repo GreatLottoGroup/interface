@@ -12,13 +12,18 @@
 //    src/app/launch/hooks/address.js), wiring the UI to this run's deployed contracts + GLC.
 import { test as base, expect } from '@playwright/test'
 import { readFileSync } from 'node:fs'
-import { ANVIL_RPC, TEST_ACCOUNT } from '../setup/chain.js'
+import { ANVIL_RPC, TEST_ACCOUNT, TEST_ACCOUNT_2 } from '../setup/chain.js'
 import { ADDRESSES_PATH } from '../setup/deploy.js'
 
 const addresses = JSON.parse(readFileSync(ADDRESSES_PATH, 'utf8'))
 
 export const test = base.extend({
-  context: async ({ context }, use) => {
+  // Which anvil account the injected wallet connects as. Default #0 (owner/creator/investor);
+  // buyer specs opt into #1 with `test.use({ account: TEST_ACCOUNT_2 })`. anvil unlocks both,
+  // so forwarding eth_sendTransaction signs for whichever address is `from`.
+  account: [TEST_ACCOUNT, { option: true }],
+
+  context: async ({ context, account }, use) => {
     await context.exposeFunction('__anvilRpc', async (payload) => {
       const res = await fetch(ANVIL_RPC, {
         method: 'POST',
@@ -85,7 +90,7 @@ export const test = base.extend({
         window.__E2E_ADDRESSES__ = override
       },
       {
-        account: TEST_ACCOUNT,
+        account,
         override: {
           [addresses.chainId]: {
             payToken: addresses.payToken,
@@ -110,3 +115,4 @@ export const test = base.extend({
 
 export { expect }
 export { addresses }
+export { TEST_ACCOUNT, TEST_ACCOUNT_2 }

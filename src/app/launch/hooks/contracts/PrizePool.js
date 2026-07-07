@@ -112,12 +112,15 @@ export default function usePrizePool() {
         return tx
     }
 
-    // NOTE (future): EIP-2612 permit path. Not wired up this phase — the
-    // required path is plain approve + investmentDeposit. Kept for parity with
-    // the contract ABI; deposit() above is the supported entry point.
-    const investmentDepositWithSign = async (token, amount) => {
+    // EIP-2612 permit path (open-position). `amount` is WHOLE tokens (the contract scales via
+    // getAmount). `permitValue` is the WEI amount the ERC20 permit must authorize — it equals
+    // getAmount(token, amount) (GLC: amount×1e18, USDC: amount×1e6), which is exactly what
+    // PrizePoolBase._colletWithCoin permits on-chain. The signature MUST cover that wei value,
+    // NOT the whole-token count, or the permit reverts. Callers that know the token decimals
+    // pass permitValue; it falls back to `amount` only for legacy callers already passing wei.
+    const investmentDepositWithSign = async (token, amount, permitValue) => {
         const deadline = await getDeadline()
-        const sign = await permit.getSignMessage(token, getApproveSpender(token), amount, deadline)
+        const sign = await permit.getSignMessage(token, getApproveSpender(token), permitValue ?? amount, deadline)
         if (!sign) return false
         const [tx] = await write({
             account: accountAddress,

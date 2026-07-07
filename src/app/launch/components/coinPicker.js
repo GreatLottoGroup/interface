@@ -26,6 +26,7 @@ export default function CoinPicker({
     const trigger = (
         <button
             type="button"
+            data-testid="coin-picker"
             disabled={disabled || isLoading}
             className={cn(
                 'w-full h-10 pl-3 pr-3 rounded-md inline-flex items-center justify-between gap-2',

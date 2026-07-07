@@ -3,8 +3,6 @@
     "global-settings": "Paramètres globaux",
     "select-language": "Choisir la langue"
   },
-  "Home": {},
-  "App": {},
   "Nav": {
     "lottery": "Loterie",
     "scratchcard": "Carte à gratter",
@@ -196,27 +194,33 @@
       "confirmReveal": "Avez-vous déjà essayé la révélation manuelle ? Relancer abandonne la requête actuelle et facture de nouveaux frais d'entropie.",
       "cancel": "Annuler"
     },
-    "drawState": {},
     "drawProgress": {
       "seq": "seq",
       "card": "carte",
       "qty": "qty",
       "bonus": "Bonus :",
       "requestTx": "tx de requête",
-      "pending": {},
-      "drawn": {},
-      "failedClaimable": {},
-      "timedOutClaimable": {},
-      "timedOutClaimed": {},
-      "failedClaimed": {},
-      "unknown": {},
-      "recoverable": {}
+      "pending": {
+        "title": "Tirage en cours…",
+        "body": "Votre requête est confirmée on-chain. En attente du nombre aléatoire de Pyth Entropy — {elapsed} écoulées."
+      },
+      "drawn": {
+        "title": "Tirage terminé",
+        "body": "Le nombre aléatoire est arrivé et vos tickets ont été émis. Votre gain est affiché ci-dessous."
+      },
+      "unknown": {
+        "title": "Vérification du statut…",
+        "body": "Synchronisation du dernier état on-chain — cela se résout généralement en un instant."
+      },
+      "recoverable": {
+        "title": "Action requise",
+        "body": "Le tirage a expiré ou le callback a échoué. Essayez d'abord une révélation manuelle (gas seul) ; si le problème persiste, relancez avec de nouveaux frais d'entropie."
+      }
     },
     "explore": {
       "pageTitle": "Explorer les ScratchCards",
       "subtitleCount": "{shown} sur {total}",
       "contractNotConfigured": "Le contrat ScratchCard n'est pas encore configuré pour cette chaîne.",
-      "filterAllCoins": "Toutes les monnaies",
       "sortNewest": "Plus récentes",
       "sortPriceAsc": "Prix ↑",
       "sortPriceDesc": "Prix ↓",
@@ -225,7 +229,6 @@
       "viewGrid": "Grille",
       "viewList": "Liste",
       "loading": "Chargement…",
-      "noMatch": "Aucune carte ne correspond au filtre actuel.",
       "emptyTitle": "Aucune carte à gratter n'a encore été émise sur cette chaîne.",
       "emptyHint": "Soyez le premier — direction <link>Émettre</link>.",
       "headerCard": "Carte",
@@ -297,8 +300,6 @@
       "connectWallet": "Connectez votre wallet pour voir vos cartes.",
       "tabCards": "Mes cartes",
       "tabTickets": "Mes tickets",
-      "tabInflight": "En cours",
-      "tabPayouts": "Paiements",
       "loading": "Chargement…",
       "filterAll": "Tous",
       "filterWinning": "Gagnants seulement",
@@ -336,8 +337,6 @@
       "step02Subtitle": "Jusqu'à 32 paliers gagnants. Le nombre de cases vides est dérivé (quantité − somme(comptes)).",
       "step03Title": "Aperçu probabilité & profit",
       "step03Subtitle": "Calculé en direct à partir des gains × quantité × prix. Aucun appel on-chain.",
-      "step04Title": "Design de la carte",
-      "step04Subtitle": "Généré automatiquement à partir des métadonnées de la carte. Déterministe — les mêmes entrées produisent toujours la même carte.",
       "step05Title": "Confirmer & émettre",
       "step05Subtitle": "Vérifiez les coûts et soumettez la transaction on-chain.",
       "labelCardName": "Nom de la carte",
@@ -356,8 +355,6 @@
       "hintTotalCards": "nombre total de cartes à émettre",
       "coinPickerTitle": "Sélectionner la monnaie de paiement (stablecoin uniquement)",
       "previewMissing": "Renseignez le prix, la quantité et au moins un palier de gains pour voir l'aperçu.",
-      "designNoteA": "Le MVP ne prend en charge que l'illustration auto-générée. Le SVG de la carte est rendu localement à partir de <code>name + description + payToken + chainId + tokenId</code>. Rien lié à l'image n'est téléversé ni stocké on-chain.",
-      "designNoteB": "Le <code>tokenId</code> réel de chaque carte est attribué à l'émission, donc l'aperçu ici utilise <code>0</code> comme valeur fictive.",
       "summaryUpfront": "Coût initial (cagnotte)",
       "summaryUpfrontSub": "L'émetteur le paie à la tx d'émission",
       "summaryQuantity": "Quantité totale",
@@ -433,12 +430,6 @@
       "statDrawn": "Tirées",
       "statPending": "En attente",
       "statPool": "Cagnotte"
-    },
-    "cardArt": {
-      "untitled": "Sans titre",
-      "scratchHere": "GRATTEZ ICI",
-      "topPrize": "GROS LOT",
-      "ariaLabel": "Carte à gratter : {name}"
     }
   },
   "Vault": {
@@ -477,8 +468,6 @@
   "Investment": {
     "deposit": {
       "title": "Ouvrir une position",
-      "contractPool": "Pool du contrat",
-      "totalPoolRemaining": "Total restant du pool",
       "amountPlaceholder": "Montant en {coin}",
       "coinFallback": "Token",
       "openButton": "Ouvrir la position",
@@ -539,19 +528,6 @@
       "toastNameRequired": "Veuillez saisir un nom de canal",
       "toastRegistered": "Canal enregistré",
       "toastNameUpdated": "Nom du canal mis à jour"
-    },
-    "list": {
-      "title": "Liste des canaux de vente",
-      "totalAccrued": "Total accumulé",
-      "totalWithdrawn": "Total retiré",
-      "globalPending": "En attente global",
-      "channels": "Canaux",
-      "colId": "Id",
-      "colName": "Nom",
-      "colAddress": "Adresse",
-      "empty": "Pas encore de canal",
-      "prev": "Précédent",
-      "next": "Suivant"
     }
   },
   "Management": {

@@ -1,54 +1,53 @@
-// E2E (lottery #7, runs LAST — perturbs vault totalSupply/assets): redeem a partial share
-// position, then deposit again. The vault is minted full (100M shares) to the owner at deploy,
-// so maxDeposit is ~0 until a redeem frees cap — hence redeem-then-deposit ordering.
-import { test, expect } from './fixtures/wallet.js'
+// E2E (#11, runs LAST — perturbs vault supply): redeem an EXACT partial share amount, then
+// deposit again. This is the most direct "input N but sent as wei → tiny amount" guard: the vault
+// uses ERC4626 wei semantics, so redeeming "1000" must move EXACTLY 1000·1e18 shares (not 1000n).
+//   shares0 - after == 1000·1e18  (exact — a missing parseAmount would give a 1000n delta)
+//   GLC received   == previewRedeem(1000·1e18)  (exact)
+import { formatUnits } from 'viem'
+import { test, expect, addresses } from './fixtures/wallet.js'
 import { connectWallet } from './helpers/connect.js'
-import { addresses } from './fixtures/wallet.js'
-import { readVaultShares, glcBalance, waitFor } from './helpers/onchain.js'
+import { readVaultShares, readPreviewRedeem, glcBalance, waitFor } from './helpers/onchain.js'
 
-const REDEEM_SHARES = '1000' // partial, well within the owner's 100M
+const E18 = 10n ** 18n
+const REDEEM = 1000n
 
-test('redeem partial vault shares, then deposit again', async ({ page }) => {
-  const shares0 = await readVaultShares(addresses.testAccount)
-  expect(shares0).toBeGreaterThan(0n)
-  const bal0 = await glcBalance(addresses.testAccount)
+test('redeem exact vault shares, then deposit again (exact)', async ({ page }) => {
+  const acct = addresses.testAccount
+  const shares0 = await readVaultShares(acct)
+  expect(shares0).toBeGreaterThan(REDEEM * E18)
+  const bal0 = await glcBalance(acct)
+  const expectedAssets = await readPreviewRedeem(REDEEM * E18)
 
   await page.goto('/launch/vault')
   await connectWallet(page)
 
-  // ---- Redeem a partial amount ----
+  // ---- redeem 1000 shares (exact) ----
   await expect(page.getByText(/total assets/i).first()).toBeVisible({ timeout: 20_000 })
-  await page.getByPlaceholder(/GLSV shares/i).fill(REDEEM_SHARES)
+  // Page-display (D.11 / A.8): myShares renders as whole shares (large distinctive number).
+  await expect(page.getByText(formatUnits(shares0, 18), { exact: false }).first()).toBeVisible({ timeout: 20_000 })
+  await page.getByPlaceholder(/GLSV shares/i).fill(REDEEM.toString())
   await expect(page.getByText(/you receive/i).first()).toBeVisible()
+  // The "you receive" preview shows the exact assets out — matches on-chain previewRedeem, not dust.
+  await expect(page.getByText(formatUnits(expectedAssets, 18), { exact: false }).first())
+    .toBeVisible({ timeout: 20_000 })
   await page.getByRole('button', { name: /^redeem$/i }).click()
 
-  // On-chain: shares dropped (the definitive redeem signal). GLC received is
-  // assets-proportional — when the full suite runs, prior buys have funded the vault so the
-  // redeem returns GLC; standalone (empty vault) it can round to ~0, so assert non-decreasing.
-  const sharesAfterRedeem = await waitFor(() => readVaultShares(addresses.testAccount), (v) => v < shares0, { timeoutMs: 30_000 })
-  expect(sharesAfterRedeem).toBeLessThan(shares0)
-  expect(await glcBalance(addresses.testAccount)).toBeGreaterThanOrEqual(bal0)
+  await waitFor(() => readVaultShares(acct), (v) => v === shares0 - REDEEM * E18, { timeoutMs: 30_000, label: 'redeem shares' })
+  expect(await glcBalance(acct)).toBe(bal0 + expectedAssets) // exact assets out (not dust)
 
-  // ---- Deposit again into the freed cap (deposit auto-approves then deposits) ----
+  // ---- deposit again into the freed cap (exact) ----
   await page.reload()
   await connectWallet(page)
   await expect(page.getByText(/total assets/i).first()).toBeVisible({ timeout: 20_000 })
-  // Max fills the depositable GLC freed by the redeem. In an unfunded vault (standalone) the
-  // freed GLC rounds to ~0 → button stays disabled; the meaningful re-deposit assertion lives
-  // in the full-suite run where prior buys funded the vault.
+  const sharesBeforeDep = await readVaultShares(acct)
   const depositBtn = page.getByRole('button', { name: /^deposit$/i })
   await page.getByRole('button', { name: /^max$/i }).first().click()
   await page.waitForTimeout(500)
   if (await depositBtn.isEnabled()) {
     await depositBtn.click()
-    const sharesAfterDeposit = await waitFor(
-      () => readVaultShares(addresses.testAccount),
-      (v) => v > sharesAfterRedeem,
-      { timeoutMs: 30_000 },
-    )
-    expect(sharesAfterDeposit).toBeGreaterThan(sharesAfterRedeem)
+    await waitFor(() => readVaultShares(acct), (v) => v > sharesBeforeDep, { timeoutMs: 30_000, label: 'redeposit' })
+    expect(await readVaultShares(acct)).toBeGreaterThan(sharesBeforeDep)
   } else {
-    // Unfunded vault: nothing to re-deposit. The redeem half above already proved the flow.
-    test.info().annotations.push({ type: 'note', description: 'deposit skipped — vault unfunded (run full suite for the re-deposit leg)' })
+    test.info().annotations.push({ type: 'note', description: 'deposit skipped — no freed cap (unfunded vault standalone)' })
   }
 })

@@ -3,8 +3,6 @@
     "global-settings": "Global Settings",
     "select-language": "Select language"
   },
-  "Home": {},
-  "App": {},
   "Nav": {
     "lottery": "Lottery",
     "scratchcard": "ScratchCard",
@@ -196,27 +194,33 @@
       "confirmReveal": "Have you already tried manual reveal? Re-drawing abandons the current request and charges a new entropy fee.",
       "cancel": "Cancel"
     },
-    "drawState": {},
     "drawProgress": {
       "seq": "seq",
       "card": "card",
       "qty": "qty",
       "bonus": "Bonus:",
       "requestTx": "request tx",
-      "pending": {},
-      "drawn": {},
-      "failedClaimable": {},
-      "timedOutClaimable": {},
-      "timedOutClaimed": {},
-      "failedClaimed": {},
-      "unknown": {},
-      "recoverable": {}
+      "pending": {
+        "title": "Drawing…",
+        "body": "Your request is confirmed on-chain. Waiting for the random number from Pyth Entropy — {elapsed} elapsed."
+      },
+      "drawn": {
+        "title": "Draw complete",
+        "body": "The random number arrived and your tickets have been minted. Your prize is shown below."
+      },
+      "unknown": {
+        "title": "Checking status…",
+        "body": "Syncing the latest on-chain state — this usually clears in a moment."
+      },
+      "recoverable": {
+        "title": "Action needed",
+        "body": "The draw timed out or the callback failed. Try a manual reveal (gas only) first; if it still doesn't resolve, re-draw with a new entropy fee."
+      }
     },
     "explore": {
       "pageTitle": "Explore ScratchCards",
       "subtitleCount": "{shown} of {total}",
       "contractNotConfigured": "ScratchCard contract not configured for this chain yet.",
-      "filterAllCoins": "All coins",
       "sortNewest": "Newest",
       "sortPriceAsc": "Price ↑",
       "sortPriceDesc": "Price ↓",
@@ -225,7 +229,6 @@
       "viewGrid": "Grid",
       "viewList": "List",
       "loading": "Loading…",
-      "noMatch": "No cards match the current filter.",
       "emptyTitle": "No scratch cards have been issued on this chain yet.",
       "emptyHint": "Be the first — head to <link>Issue</link>.",
       "headerCard": "Card",
@@ -297,8 +300,6 @@
       "connectWallet": "Connect your wallet to view your cards.",
       "tabCards": "My Cards",
       "tabTickets": "My Tickets",
-      "tabInflight": "In-flight",
-      "tabPayouts": "Payouts",
       "loading": "Loading…",
       "filterAll": "All",
       "filterWinning": "Winning only",
@@ -336,8 +337,6 @@
       "step02Subtitle": "Up to 32 winning tiers. Empty count is derived (quantity − sum(counts)).",
       "step03Title": "Probability & profit preview",
       "step03Subtitle": "Live computed from awards × quantity × price. No on-chain calls.",
-      "step04Title": "Card design",
-      "step04Subtitle": "Auto-generated from card metadata. Deterministic — same inputs always render the same card.",
       "step05Title": "Confirm & issue",
       "step05Subtitle": "Review costs and submit the on-chain transaction.",
       "labelCardName": "Card name",
@@ -356,8 +355,6 @@
       "hintTotalCards": "total cards to issue",
       "coinPickerTitle": "Select pay coin (stablecoin only)",
       "previewMissing": "Fill in price, quantity and at least one award tier to see preview.",
-      "designNoteA": "MVP only supports auto-generated artwork. The card SVG is rendered locally from <code>name + description + payToken + chainId + tokenId</code>. Nothing image-related is uploaded or stored on-chain.",
-      "designNoteB": "Each card's actual <code>tokenId</code> is assigned at issue time, so the preview here uses <code>0</code> as a placeholder.",
       "summaryUpfront": "Upfront cost (prize pool)",
       "summaryUpfrontSub": "Issuer pays this on issue tx",
       "summaryQuantity": "Total quantity",
@@ -433,12 +430,6 @@
       "statDrawn": "Drawn",
       "statPending": "Pending",
       "statPool": "Pool"
-    },
-    "cardArt": {
-      "untitled": "Untitled",
-      "scratchHere": "SCRATCH HERE",
-      "topPrize": "TOP PRIZE",
-      "ariaLabel": "Scratch card: {name}"
     }
   },
   "Vault": {
@@ -477,8 +468,6 @@
   "Investment": {
     "deposit": {
       "title": "Open a Position",
-      "contractPool": "Contract Pool",
-      "totalPoolRemaining": "Total Pool Remaining",
       "amountPlaceholder": "{coin} amount",
       "coinFallback": "Token",
       "openButton": "Open Position",
@@ -539,19 +528,6 @@
       "toastNameRequired": "Please enter a channel name",
       "toastRegistered": "Channel registered",
       "toastNameUpdated": "Channel name updated"
-    },
-    "list": {
-      "title": "Sales Channel List",
-      "totalAccrued": "Total Accrued",
-      "totalWithdrawn": "Total Withdrawn",
-      "globalPending": "Global Pending",
-      "channels": "Channels",
-      "colId": "Id",
-      "colName": "Name",
-      "colAddress": "Address",
-      "empty": "No channels yet",
-      "prev": "Prev",
-      "next": "Next"
     }
   },
   "Management": {

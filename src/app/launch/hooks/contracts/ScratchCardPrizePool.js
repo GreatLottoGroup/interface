@@ -15,20 +15,24 @@ import ScratchCardPrizePoolABI from '@/abi/ScratchCardPrizePool.json'
  * contract. Payout fallback (`claimPayout`) and balances (`pendingPayoutOf`,
  * `getPrizePool`) live HERE, single-currency GLC — NO `isEth` parameter.
  *
- * Address resolves from `ScratchCardPrizePoolContractAddress`, falling back to the
- * generic `PrizePoolContractAddress` for current local environments where the
- * scratchcard pool is the only deployed pool. (C4 gives the lottery pool its own
- * key, so scratchcard must not rely on the generic key long-term.)
+ * Address resolves from `ScratchCardPrizePoolContractAddress` ONLY. There is no
+ * fallback to the generic `PrizePoolContractAddress` — that key points at the
+ * GreatLottoCore lottery pool, a different contract with different accounting.
+ * Falling back would silently route claimPayout / pendingPayoutOf / getPrizePool
+ * to the wrong pool (claimPayout/pendingPayoutOf share a signature, so it would
+ * NOT revert — a silent money bug). If the scratchcard pool address is unset for
+ * the active chain, reads/writes fail closed (visible) instead. The deploy sync
+ * (infrastructure skills/deploy-local-and-sync) populates this key per chain.
  */
 export default function useScratchCardPrizePool() {
     const config = useConfig()
     const chainId = useChainId()
     const queryClient = useQueryClient()
     const { address: accountAddress } = useAccount()
-    const { ScratchCardPrizePoolContractAddress, PrizePoolContractAddress } = useAddress()
+    const { ScratchCardPrizePoolContractAddress } = useAddress()
     const { write, error, isLoading, isSuccess, isPending, isConfirm } = useWrite()
 
-    const poolAddress = ScratchCardPrizePoolContractAddress || PrizePoolContractAddress
+    const poolAddress = ScratchCardPrizePoolContractAddress
 
     // Cache-backed read (cache-contract-reads-react-query, design D1).
     const cachedRead = (functionName, args = []) =>

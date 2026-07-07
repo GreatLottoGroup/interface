@@ -35,6 +35,21 @@ describe('useAddress (按 chainId 解析合约/代币地址)', () => {
     )
   })
 
+  it('getScratchCardApproveSpender: GLC → ScratchCard PrizePool (不是彩票池)', () => {
+    const { result } = renderHookWithProviders(() => useAddress(), { chainId: 31337 })
+    const c = addressJson['31337'].contracts
+    expect(result.current.getScratchCardApproveSpender('GLC')).toBe(c.ScratchCardPrizePoolContractAddress)
+    // 回归守卫:刮刮卡 GLC spender 绝不能是彩票池
+    expect(result.current.getScratchCardApproveSpender('GLC')).not.toBe(c.PrizePoolContractAddress)
+  })
+
+  it('getScratchCardApproveSpender: 外币 (USDC) → GreatCoin (与彩票场景一致)', () => {
+    const { result } = renderHookWithProviders(() => useAddress(), { chainId: 31337 })
+    expect(result.current.getScratchCardApproveSpender('USDC')).toBe(
+      addressJson['31337'].contracts.GreatCoinContractAddress,
+    )
+  })
+
   it('getTokenDecimals: USDC=6 / GLC=18', () => {
     const { result } = renderHookWithProviders(() => useAddress(), { chainId: 31337 })
     const usdc = addressJson['31337'].payToken.USDC
@@ -69,6 +84,8 @@ describe('useAddress (按 chainId 解析合约/代币地址)', () => {
     const { result } = renderHookWithProviders(() => useAddress(), { chainId: 421614 })
     expect(() => result.current.getApproveSpender('USDC')).not.toThrow()
     expect(() => result.current.getApproveSpender('GLC')).not.toThrow()
+    expect(() => result.current.getScratchCardApproveSpender('GLC')).not.toThrow()
+    expect(() => result.current.getScratchCardApproveSpender('USDC')).not.toThrow()
     expect(() => result.current.getTokenName('0x0000000000000000000000000000000000000001')).not.toThrow()
   })
 

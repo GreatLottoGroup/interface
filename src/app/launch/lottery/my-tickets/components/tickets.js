@@ -69,7 +69,7 @@ export default function Tickets() {
         if (!isConnected || !GreatLottoContractAddress) return
         setLoading(true)
         try {
-            const list = await nft.listTicketsByOwner(account)
+            const list = await nft.listAllTicketsByOwner(account)
             const arr = Array.isArray(list) ? list : []
             setTickets(arr)
             // debts for drawn tickets

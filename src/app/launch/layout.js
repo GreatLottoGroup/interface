@@ -7,7 +7,7 @@ import { http } from 'viem'
 import { arbitrum, arbitrumSepolia, base, baseSepolia, hardhat, mainnet } from 'wagmi/chains'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { getDefaultConfig, RainbowKitProvider, darkTheme } from '@rainbow-me/rainbowkit';
-import { injectedWallet, rabbyWallet, walletConnectWallet, coinbaseWallet } from '@rainbow-me/rainbowkit/wallets';
+import { metaMaskWallet, rainbowWallet, injectedWallet, rabbyWallet, walletConnectWallet, coinbaseWallet, base as baseWallet } from '@rainbow-me/rainbowkit/wallets';
 import '@rainbow-me/rainbowkit/styles.css';
 
 import { LocaleContext } from '@/hooks/localeContext'
@@ -77,6 +77,10 @@ const walletConnectProjectId =
 // 保留 Rabby / Coinbase / WalletConnect(WC 懒连接,仅扫码时初始化)。
 // injectedWallet 会捕获 MetaMask 扩展(它就是 window.ethereum 的注入方),故 MetaMask 用户
 // 走的是原生 injected 直连而非 SDK。
+// Coinbase 系并列两项:baseWallet(RainbowKit 新 `base` connector,底层 Base Account SDK,
+// 与首发 Base 链契合) + 经典 coinbaseWallet。后者在 rainbowkit 2.2.11 起标记 @deprecated
+// ("Use `base` instead",仅向后兼容、功能正常),此处保留以覆盖仍用经典 Coinbase Wallet 的用户;
+// 待其真正移除前再单独下线。`base` 与 wagmi/chains 的 `base` 链同名,故 `as baseWallet` 避冲突。
 const config = getDefaultConfig({
     appName: 'GreatLotto',
     projectId: walletConnectProjectId,
@@ -86,7 +90,8 @@ const config = getDefaultConfig({
     wallets: [
         {
             groupName: 'Popular',
-            wallets: [injectedWallet, rabbyWallet, coinbaseWallet, walletConnectWallet],
+            // coinbaseWallet 的删除线是 @deprecated 提示(仅 IDE hint,不影响 build/lint),有意保留,见上方注释。
+            wallets: [metaMaskWallet, rainbowWallet, rabbyWallet, baseWallet, coinbaseWallet, walletConnectWallet, injectedWallet],
         },
     ],
 })

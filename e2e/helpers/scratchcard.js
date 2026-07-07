@@ -1,15 +1,48 @@
 // Read the newest scratchcard tokenId created by an address, via the NFT's
 // creator enumeration (balanceOfCardsByCreator + tokenOfCreatorByIndex).
+import { readFileSync } from 'node:fs'
+import { dirname, join } from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { maxUint256 } from 'viem'
 import { makeClients } from '../setup/chain.js'
 import { addresses } from '../fixtures/wallet.js'
+
+const ABI_DIR = join(dirname(fileURLToPath(import.meta.url)), '..', '..', 'src', 'app', 'abi')
+const loadAbi = (name) => { const j = JSON.parse(readFileSync(join(ABI_DIR, name), 'utf8')); return j.abi || j }
+// Merged ABI so custom errors raised by the NFT during issue decode cleanly.
+const SCRATCH_WRITE_ABI = [...loadAbi('ScratchCard.json'), ...loadAbi('ScratchCardNFT.json')]
 
 const NFT_ABI = [
   { type: 'function', name: 'balanceOfCardsByCreator', stateMutability: 'view', inputs: [{ name: 'creator', type: 'address' }], outputs: [{ type: 'uint256' }] },
   { type: 'function', name: 'tokenOfCreatorByIndex', stateMutability: 'view', inputs: [{ name: 'creator', type: 'address' }, { name: 'index', type: 'uint256' }], outputs: [{ type: 'uint256' }] },
 ]
 
+const ERC20_APPROVE_ABI = [
+  { type: 'function', name: 'approve', stateMutability: 'nonpayable', inputs: [{ name: 's', type: 'address' }, { name: 'a', type: 'uint256' }], outputs: [{ type: 'bool' }] },
+]
+
 function nftAddr() {
   return addresses.contracts.ScratchCardNFTContractAddress
+}
+
+// Mint a scratch card directly via viem as the owner (#0) — used to set up cards for draw specs
+// that run as the independent buyer (#1). price/prize in WHOLE tokens (contract scales). Pays GLC.
+// Returns the new tokenId.
+export async function mintCardViem({ price = 1n, quantity = 10n, awards = [[1n, 9n]], name = 'E2E draw card' } = {}) {
+  const { walletClient, publicClient } = makeClients()
+  const glc = addresses.payToken.GLC
+  const spender = addresses.contracts.ScratchCardPrizePoolContractAddress
+  const scratch = addresses.contracts.ScratchCardContractAddress
+  // approve GLC → scratch PrizePool (covers the upfront prize-pool pull)
+  const ap = await walletClient.writeContract({ address: glc, abi: ERC20_APPROVE_ABI, functionName: 'approve', args: [spender, maxUint256] })
+  await publicClient.waitForTransactionReceipt({ hash: ap })
+  const before = await cardCountOf(addresses.testAccount)
+  const tx = await walletClient.writeContract({
+    address: scratch, abi: SCRATCH_WRITE_ABI, functionName: 'issueScratchCard',
+    args: [{ name, image: '', description: '', price, quantity, awards, payToken: glc, deadline: 10n ** 16n, hue: 0 }],
+  })
+  await publicClient.waitForTransactionReceipt({ hash: tx })
+  return waitForNewCard(before)
 }
 
 export async function cardCountOf(creator = addresses.testAccount) {
@@ -26,6 +59,17 @@ export async function latestCardTokenId(creator = addresses.testAccount) {
   return publicClient.readContract({
     address: nftAddr(), abi: NFT_ABI, functionName: 'tokenOfCreatorByIndex', args: [creator, count - 1n],
   })
+}
+
+// The most-recent `n` card tokenIds created by `creator` (newest last), via creator enumeration.
+export async function recentCardTokenIds(n, creator = addresses.testAccount) {
+  const { publicClient } = makeClients()
+  const count = Number(await cardCountOf(creator))
+  const start = Math.max(0, count - n)
+  const idx = Array.from({ length: count - start }, (_, i) => BigInt(start + i))
+  return Promise.all(idx.map((i) => publicClient.readContract({
+    address: nftAddr(), abi: NFT_ABI, functionName: 'tokenOfCreatorByIndex', args: [creator, i],
+  })))
 }
 
 // Poll until the creator's card count grows past `beforeCount`, then return the new tokenId.

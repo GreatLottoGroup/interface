@@ -10,13 +10,20 @@ import { parseAmount } from '@/launch/hooks/globalVars'
 import { coinShow } from '@/launch/components/coinShow'
 import CoinPicker from '@/launch/components/coinPicker'
 import WriteBtn from '@/launch/components/writeBtn'
-import { checkboxBase } from '@/launch/components/inputStyles'
+import { txHashOf } from '@/launch/lottery/buy-ticket/components/txResult'
+import PermitToggle from '@/launch/components/permitToggle'
 import { SetGlobalToastContext } from '@/launch/hooks/globalToastContext'
 
-export function usePayCoin(payCoin, setPayCoin) {
+export function usePayCoin(payCoin, setPayCoin, opts = {}) {
     const t = useTranslations('Lottery.buyTicket.pay');
     const { getAllowance, increaseAllowance, getBalance, error, isLoading, isSuccess, isPending, isConfirm } = useCoin();
     const { getApproveSpender } = useAddress();
+    // Which contract the ERC20 approve/allowance targets. Defaults to the lottery spender
+    // (GLC → core PrizePool). Scratchcard pages MUST pass getScratchCardApproveSpender so the
+    // approve path authorizes the SCRATCH PrizePool, not the lottery one — otherwise the approve
+    // goes to the wrong pool and issue/buy reverts ERC20InsufficientAllowance. (The permit path
+    // already resolves the spender inside its own hook; this fixes the plain-approve branch.)
+    const getSpender = opts.getSpender || getApproveSpender;
     const setGlobalToast = useContext(SetGlobalToastContext);
 
     // `fresh:true` → bypass the 60s read cache (design D6). Required after an approve tx, where
@@ -25,7 +32,7 @@ export function usePayCoin(payCoin, setPayCoin) {
         let allowance, balance;
         const newPayCoin = { ...payCoin };
         if (!t || t === 'allowance') {
-            allowance = await getAllowance(getApproveSpender(payCoin.name), payCoin.address, { fresh });
+            allowance = await getAllowance(getSpender(payCoin.name), payCoin.address, { fresh });
             newPayCoin.allowance = allowance;
         }
         if (!t || t === 'balance') {
@@ -66,7 +73,7 @@ export function usePayCoin(payCoin, setPayCoin) {
             txPay = await payPermitAction(payCoin, payAmount);
         } else {
             const val = payCoin.balance;
-            const tx = await increaseAllowance(getApproveSpender(payCoin.name), val, payCoin.address);
+            const tx = await increaseAllowance(getSpender(payCoin.name), val, payCoin.address);
             if (!tx) return false;
             // D6: re-read fresh — the gate below depends on the post-approve allowance.
             const [, _a] = await updatePayCoin('allowance', { fresh: true });
@@ -77,18 +84,28 @@ export function usePayCoin(payCoin, setPayCoin) {
             txPay = await payAction(payCoin, payAmount);
         }
 
+        // Write hooks return a [txHash, status, meta?] tuple, where txHash is `undefined` when
+        // the simulate/write failed (useWrite swallows the error). The actual success signal is
+        // that first element, not the tuple itself — a tuple is always truthy, so gating on it
+        // would report success even when nothing hit the chain. Unwrap for the truthiness checks.
+        const txHash = txHashOf(txPay);
+
         // Fresh re-read after a spend (D6): the buy decremented balance/allowance on the ERC20
         // coin contract, but the buy's write-success invalidation only clears the
         // ScratchCard/GreatLotto/PrizePool contract prefix — never the coin address. Without
         // {fresh:true} this would show the pre-spend balance for up to the 60s cache window.
-        if (txPay) await updatePayCoin(undefined, { fresh: true });
-        return txPay;
+        if (txHash) await updatePayCoin(undefined, { fresh: true });
+
+        // Callers that need status/meta (draw paths) still `Array.isArray(result)`-unwrap the
+        // tuple; plain callers `if (tx)` — so hand back the whole result on success, but a bare
+        // falsy value on failure so `if (tx)` correctly gates the success toast.
+        return txHash ? txPay : false;
     };
 
     return { updatePayCoin, payExecute, error, isLoading, isSuccess, isPending, isConfirm };
 }
 
-export function PayCoin({ payCoin, setPayCoin, setCurrentBlock }) {
+export function PayCoin({ payCoin, setPayCoin }) {
     const t = useTranslations('Lottery.buyTicket.pay');
     const { address: accountAddress } = useAccount();
 
@@ -124,7 +141,6 @@ export function PayCoin({ payCoin, setPayCoin, setCurrentBlock }) {
             // D6: fresh re-read right after approve — must reflect the new on-chain allowance.
             const newCoin = { ...payCoin, allowance: await getAllowance(approveSpender, payCoin.address, { fresh: true }) };
             setPayCoin(newCoin);
-            setCurrentBlock();
         }
     };
 
@@ -136,7 +152,6 @@ export function PayCoin({ payCoin, setPayCoin, setCurrentBlock }) {
 
     const allowanceDisplay = (payCoin?.allowance > payCoin?.balance) ? payCoin?.balance : payCoin?.allowance;
     const showIncreaseBtn = payCoin?.name && (payCoin?.allowance < payCoin?.balance) && !payCoin?.isPermit;
-    const canTogglePermit = payCoin?.isPermit && (payCoin?.allowance < payCoin?.balance);
 
     return (
         <div className="flex flex-col gap-4">
@@ -152,17 +167,9 @@ export function PayCoin({ payCoin, setPayCoin, setCurrentBlock }) {
                         sheetTitle={t('selectPayCoin')}
                     />
 
-                    {canTogglePermit && (
-                        <label className="mt-2 inline-flex items-center gap-2 cursor-pointer text-sm text-fg-secondary select-none">
-                            <input
-                                type="checkbox"
-                                checked={payCoin?.isPermit || false}
-                                onChange={(e) => setPayCoin({ ...payCoin, isPermit: e.target.checked })}
-                                className={checkboxBase}
-                            />
-                            <span>{t('usePermit')}</span>
-                        </label>
-                    )}
+                    {/* Shared toggle: gated on the COIN's permit capability, not the toggle's own
+                        value — so unchecking never hides it (the old inline toggle's bug). */}
+                    <PermitToggle payCoin={payCoin} setPayCoin={setPayCoin} className="mt-2" />
                 </div>
 
                 {/* Balance / Allowance */}

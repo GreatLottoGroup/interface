@@ -184,9 +184,11 @@
    仅去掉「动效」——上面 transition:none 已消除过渡动画，这里再禁掉按压 transform 缩放。 */
 .rk-connect button:hover {
     border-color: var(--accent-cyan) !important;
-    color: var(--accent-cyan) !important;
     box-shadow: var(--shadow-glow-cyan) !important;
     transform: none !important;
+}
+.rk-connect button:hover div{
+    color: var(--accent-cyan) !important;
 }
 .rk-connect button:focus-visible {
     outline: none !important;

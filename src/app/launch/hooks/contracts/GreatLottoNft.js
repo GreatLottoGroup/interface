@@ -64,12 +64,13 @@ export default function useGreatLottoNft() {
 
     /**
      * List the owner's tickets, preferring the C3 batch view
-     * `getTicketsByOwner(owner, offset, limit)` (limit ≤ 32). When the deployed
-     * ABI doesn't yet expose it (GreatLottoCore C3 not synced), fall back to
-     * per-token enumeration. The fallback is removed once the ABI is re-synced
-     * (no permanent double path — coordination doc tracks the sync).
+     * `getTicketsByOwner(owner, offset, limit)` (limit ≤ 20 — contract
+     * MAX_OWNER_QUERY_LIMIT, reverts GreatLottoNFTBatchTooLarge above it). When
+     * the deployed ABI doesn't yet expose it (GreatLottoCore C3 not synced),
+     * fall back to per-token enumeration. The fallback is removed once the ABI
+     * is re-synced (no permanent double path — coordination doc tracks the sync).
      */
-    const listTicketsByOwner = async (owner, offset = 0n, limit = 32n) => {
+    const listTicketsByOwner = async (owner, offset = 0n, limit = 20n) => {
         const who = owner || accountAddress
         try {
             return await cachedRead('getTicketsByOwner', [who, offset, limit])
@@ -87,12 +88,30 @@ export default function useGreatLottoNft() {
         }
     }
 
+    // Aggregate ALL of the owner's tickets across pages. The batch view caps each call at
+    // MAX_OWNER_QUERY_LIMIT (20) and returns exactly min(remaining, limit) items unpadded
+    // (empty past the end), so page until a short/empty page. my-tickets MUST show every
+    // ticket — a single capped call hid tickets #21+ (draw/claim on them was unreachable).
+    const listAllTicketsByOwner = async (owner) => {
+        const who = owner || accountAddress
+        const PAGE = 20n
+        const out = []
+        for (let offset = 0n; ; offset += PAGE) {
+            const page = await listTicketsByOwner(who, offset, PAGE)
+            const arr = Array.isArray(page) ? page : []
+            out.push(...arr)
+            if (arr.length < Number(PAGE)) break
+        }
+        return out
+    }
+
     return {
         getNftBalance,
         getNftToken,
         getNftTicket,
         getDrawState,
         listTicketsByOwner,
+        listAllTicketsByOwner,
         getNftSVG,
         getNFTSVGAddress,
         changeNFTSVGAddress,

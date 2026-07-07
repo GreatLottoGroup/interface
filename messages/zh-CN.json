@@ -3,8 +3,6 @@
     "global-settings": "全局设置",
     "select-language": "选择语言"
   },
-  "Home": {},
-  "App": {},
   "Nav": {
     "lottery": "彩票",
     "scratchcard": "刮刮卡",
@@ -196,27 +194,33 @@
       "confirmReveal": "你已经尝试过手动揭示了吗？重新抽奖会作废当前请求并收取新的 entropy fee。",
       "cancel": "取消"
     },
-    "drawState": {},
     "drawProgress": {
       "seq": "seq",
       "card": "card",
       "qty": "qty",
       "bonus": "奖金：",
       "requestTx": "请求 tx",
-      "pending": {},
-      "drawn": {},
-      "failedClaimable": {},
-      "timedOutClaimable": {},
-      "timedOutClaimed": {},
-      "failedClaimed": {},
-      "unknown": {},
-      "recoverable": {}
+      "pending": {
+        "title": "开奖中…",
+        "body": "请求已在链上确认，正在等待 Pyth Entropy 返回随机数 — 已过 {elapsed}。"
+      },
+      "drawn": {
+        "title": "开奖完成",
+        "body": "随机数已返回，奖票已铸造。中奖结果显示在下方。"
+      },
+      "unknown": {
+        "title": "状态确认中…",
+        "body": "正在同步最新链上状态，通常稍候即可恢复。"
+      },
+      "recoverable": {
+        "title": "需要处理",
+        "body": "开奖超时或回调失败。请先尝试手动揭示（仅 gas）；若仍未解决，可付新的 entropy fee 重新抽奖。"
+      }
     },
     "explore": {
       "pageTitle": "探索刮刮卡",
       "subtitleCount": "{total} 中的 {shown}",
       "contractNotConfigured": "刮刮卡合约尚未在此链上配置。",
-      "filterAllCoins": "全部币种",
       "sortNewest": "最新",
       "sortPriceAsc": "价格 ↑",
       "sortPriceDesc": "价格 ↓",
@@ -225,7 +229,6 @@
       "viewGrid": "网格",
       "viewList": "列表",
       "loading": "加载中…",
-      "noMatch": "没有符合当前筛选条件的卡片。",
       "emptyTitle": "此链上尚未发行任何刮刮卡。",
       "emptyHint": "成为第一个——前往<link>发行</link>。",
       "headerCard": "卡片",
@@ -297,8 +300,6 @@
       "connectWallet": "连接钱包以查看你的卡片。",
       "tabCards": "我的卡片",
       "tabTickets": "我的奖票",
-      "tabInflight": "开奖中",
-      "tabPayouts": "待领取",
       "loading": "加载中…",
       "filterAll": "全部",
       "filterWinning": "仅中奖",
@@ -336,8 +337,6 @@
       "step02Subtitle": "最多 32 个中奖档位。空奖数量由系统推导（数量 − sum(counts)）。",
       "step03Title": "概率与利润预览",
       "step03Subtitle": "由 奖级 × 数量 × 价格 实时计算，无链上调用。",
-      "step04Title": "卡面设计",
-      "step04Subtitle": "由卡片元数据自动生成。确定性——相同输入始终渲染相同卡面。",
       "step05Title": "确认并发行",
       "step05Subtitle": "核对成本并提交链上交易。",
       "labelCardName": "卡片名称",
@@ -356,8 +355,6 @@
       "hintTotalCards": "拟发行的卡片总数",
       "coinPickerTitle": "选择支付币种（仅限稳定币）",
       "previewMissing": "填写价格、数量及至少一个奖级以查看预览。",
-      "designNoteA": "MVP 仅支持自动生成的图样。卡面 SVG 由 <code>name + description + payToken + chainId + tokenId</code> 在本地渲染。任何图像相关内容都不会被上传或存储在链上。",
-      "designNoteB": "每张卡片真实的 <code>tokenId</code> 在发行时分配，因此此处预览使用 <code>0</code> 作为占位符。",
       "summaryUpfront": "预付成本（奖池）",
       "summaryUpfrontSub": "发行人在发行交易时支付",
       "summaryQuantity": "总数量",
@@ -433,12 +430,6 @@
       "statDrawn": "已开奖",
       "statPending": "待开奖",
       "statPool": "奖池"
-    },
-    "cardArt": {
-      "untitled": "未命名",
-      "scratchHere": "刮开此处",
-      "topPrize": "最高奖",
-      "ariaLabel": "刮刮卡：{name}"
     }
   },
   "Vault": {
@@ -477,8 +468,6 @@
   "Investment": {
     "deposit": {
       "title": "开仓",
-      "contractPool": "合约奖池",
-      "totalPoolRemaining": "奖池总剩余",
       "amountPlaceholder": "{coin} 数量",
       "coinFallback": "代币",
       "openButton": "开仓",
@@ -539,19 +528,6 @@
       "toastNameRequired": "请输入渠道名称",
       "toastRegistered": "渠道已注册",
       "toastNameUpdated": "渠道名称已更新"
-    },
-    "list": {
-      "title": "销售渠道列表",
-      "totalAccrued": "累计收益",
-      "totalWithdrawn": "累计已提取",
-      "globalPending": "全局待提取",
-      "channels": "渠道数",
-      "colId": "编号",
-      "colName": "名称",
-      "colAddress": "地址",
-      "empty": "暂无渠道",
-      "prev": "上一页",
-      "next": "下一页"
     }
   },
   "Management": {

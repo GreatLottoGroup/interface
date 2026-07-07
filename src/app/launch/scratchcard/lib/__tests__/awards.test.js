@@ -64,15 +64,15 @@ describe('validateAwards — mirrors AwardUtils.sol', () => {
         expect(r.code).toBe('ErrorAwardCountNotLessThanQuantity')
     })
 
-    it('rejects when length > 32', () => {
-        const big = Array.from({ length: 33 }, () => [1n, 1n])
+    it('rejects when length > 20', () => {
+        const big = Array.from({ length: 21 }, () => [1n, 1n])
         const r = validateAwards(big, 1000n)
         expect(r.ok).toBe(false)
         expect(r.code).toBe('ErrorAwardLengthExceedsLimit')
     })
 
-    it('accepts exactly 32 entries (boundary)', () => {
-        const list = Array.from({ length: 32 }, () => [1n, 1n])
+    it('accepts exactly 20 entries (boundary)', () => {
+        const list = Array.from({ length: 20 }, () => [1n, 1n])
         const r = validateAwards(list, 1000n)
         expect(r.ok).toBe(true)
     })
@@ -140,7 +140,7 @@ describe('calcStats', () => {
 })
 
 describe('MAX_AWARD_TIERS constant matches contract', () => {
-    it('equals 32', () => {
-        expect(MAX_AWARD_TIERS).toBe(32)
+    it('equals 20 (AwardUtils.sol MAX_AWARD_TIERS)', () => {
+        expect(MAX_AWARD_TIERS).toBe(20)
     })
 })

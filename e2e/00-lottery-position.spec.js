@@ -1,44 +1,87 @@
-// E2E (lottery #1): open an investment position, see its detail, and find it in the
-// owner management list. Opens a LARGE principal (benefitCap = principal×130%) so later
-// buy specs (02/03) accrue investor benefit without hitting the cap (keeps 05 non-flaky).
-import { test, expect } from './fixtures/wallet.js'
+// E2E (lottery #1): open investment positions across the payment matrix, asserting EXACT on-chain
+// amounts (not just >0). Opens 4 positions — one per {GLC,USDC}×{approve,permit} combo — which
+// also gives 02/03 several alive positions to accrue investor benefit into (multi-position, #13).
+//
+// Amount checks (the core of this suite):
+//   principal == P·1e18 (stored via getAmount, GLC 18-dec) — regardless of pay currency
+//   benefitCap == principal·1300/1000
+//   payer balance drops EXACTLY: GLC → P·1e18, USDC → P·1e6 (6-dec!) — catches wei/whole misunit
+import { formatUnits } from 'viem'
+import { test, expect, addresses } from './fixtures/wallet.js'
 import { connectWallet } from './helpers/connect.js'
-import { addresses } from './fixtures/wallet.js'
+import { setPermit } from './helpers/pay.js'
 import { positionCountOf, waitForNewPosition } from './helpers/position.js'
-import { readPosition } from './helpers/onchain.js'
+import { readPosition, glcBalance, usdcBalance } from './helpers/onchain.js'
 
-const PRINCIPAL = '100000' // 100k GLC — big enough that 02/03 buys never cap the benefit
+const E18 = 10n ** 18n
+const E6 = 10n ** 6n
 
-test('open a position, view its detail, and see it in the management list', async ({ page }) => {
+// One position per pay combo. Distinct principals so we can eyeball which is which on-chain.
+const CASES = [
+  { coin: 'GLC', permit: false, principal: 100000n },
+  { coin: 'GLC', permit: true, principal: 50000n },
+  { coin: 'USDC', permit: false, principal: 30000n },
+  { coin: 'USDC', permit: true, principal: 20000n },
+]
+
+test('open positions across the pay matrix with exact principal/cap/balance deltas', async ({ page }) => {
+  const acct = addresses.testAccount
   const before = await positionCountOf()
 
   await page.goto('/launch/lottery/open-position')
   await connectWallet(page)
 
-  // GLC is the only coin with a resolved local address → auto-selected. Deposit a large principal.
-  await page.getByPlaceholder(/amount/i).fill(PRINCIPAL)
-  await page.getByRole('button', { name: /open position/i }).click()
+  for (const c of CASES) {
+    const glc0 = await glcBalance(acct)
+    const usdc0 = await usdcBalance(acct)
+    const prevCount = await positionCountOf()
 
-  // Discover the new position id on-chain (deposit auto-approves PrizePool then mints the NFT).
-  const posId = await waitForNewPosition(before)
-  expect(posId).not.toBeNull()
+    // Select coin (open-position uses toggle buttons, not a picker), set auth, fill, submit.
+    await page.getByRole('button', { name: c.coin, exact: true }).click()
+    await setPermit(page, c.permit)
+    await page.getByPlaceholder(/amount/i).fill(c.principal.toString())
+    await page.getByRole('button', { name: /open position/i }).click()
 
-  // On-chain: principal recorded, position alive.
-  const pos = await readPosition(posId)
-  expect(pos.principal).toBeGreaterThan(0n)
-  expect(pos.alive).toBe(true)
+    const posId = await waitForNewPosition(prevCount)
+    expect(posId).not.toBeNull()
 
-  // UI detail: the gallery now shows a card; open it → Claim/Redeem buttons exist.
-  const card = page.getByRole('button', { name: new RegExp(`#${posId}\\b`) }).first()
+    // ---- exact on-chain amounts ----
+    const pos = await readPosition(posId)
+    expect(pos.principal).toBe(c.principal * E18)                 // stored in GLC-wei via getAmount
+    expect(pos.poolRemaining).toBe(c.principal * E18)
+    expect(pos.benefitCap).toBe((c.principal * E18 * 1300n) / 1000n)
+    expect(pos.alive).toBe(true)
+
+    // ---- exact payer balance delta (the misunit guard) ----
+    if (c.coin === 'GLC') {
+      expect(await glcBalance(acct)).toBe(glc0 - c.principal * E18)
+      expect(await usdcBalance(acct)).toBe(usdc0)                 // untouched
+    } else {
+      expect(await usdcBalance(acct)).toBe(usdc0 - c.principal * E6) // 6-dec!
+      expect(await glcBalance(acct)).toBe(glc0)                   // untouched
+    }
+  }
+
+  // ---- multi-position enumeration (#13) ----
+  expect(await positionCountOf()).toBe(before + CASES.length)
+
+  // UI: newest position card visible + detail controls present.
+  const latest = await waitForNewPosition(before + CASES.length - 1)
+  const card = page.getByRole('button', { name: new RegExp(`#${latest}\\b`) }).first()
   await expect(card).toBeVisible({ timeout: 20_000 })
   await card.click()
-  await expect(page.getByText(/principal/i).first()).toBeVisible({ timeout: 20_000 })
   await expect(page.getByRole('button', { name: /claim benefit/i })).toBeVisible()
   await expect(page.getByRole('button', { name: /redeem/i })).toBeVisible()
 
-  // Management list (account == NEXT_PUBLIC_OWNER_ADDRESS → page renders).
+  // Page-display amount (D.1 / A.8): the detail card renders principal as WHOLE tokens via
+  // formatAmount (a large, distinctive number like "20000"), NOT wei/dust or wrong-decimals.
+  const latestPrincipal = (await readPosition(latest)).principal
+  await expect(page.getByText(formatUnits(latestPrincipal, 18), { exact: true }).first())
+    .toBeVisible({ timeout: 20_000 })
+
+  // Management list renders for the owner.
   await page.goto('/launch/management/lottery')
-  await page.getByPlaceholder(/owner address/i).fill(addresses.testAccount)
+  await page.getByPlaceholder(/owner address/i).fill(acct)
   await page.getByRole('button', { name: /load by owner/i }).click()
-  await expect(page.getByText(new RegExp(`#${posId}\\b`)).first()).toBeVisible({ timeout: 20_000 })
+  await expect(page.getByText(new RegExp(`#${latest}\\b`)).first()).toBeVisible({ timeout: 20_000 })
 })

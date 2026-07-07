@@ -216,7 +216,12 @@ function MyTickets({ t, accountAddress, nft, getTokenName, getTokenDecimals }) {
                         const bonus = BigInt(entry.bonus ?? 0);
                         const decimals = getTokenDecimals(card.payToken) ?? 18;
                         const coinName = getTokenName(card.payToken) || 'USD';
-                        const fmt = (u) => formatAmount(BigInt(u ?? 0), decimals);
+                        // ticket.bonus is stored in WHOLE tokens (the award prize count the contract
+                        // scales by 10**decimals at payout via getAmount — see PrizePool.payBonus).
+                        // Format it as a whole-token amount (scale up then format), mirroring the
+                        // card page's fmtWhole. Formatting the raw whole value as wei would show
+                        // "0.000…001" dust for a 1-token prize.
+                        const fmt = (u) => formatAmount(BigInt(u ?? 0) * (10n ** BigInt(decimals)), decimals);
                         const isWinning = bonus > 0n;
                         return (
                             <div key={entry.tokenId.toString()} className={cn(

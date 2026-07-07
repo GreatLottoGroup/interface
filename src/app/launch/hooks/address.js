@@ -54,6 +54,19 @@ export default function useAddress() {
 
     const isGreatCoin = (addr) => safeIsAddressEqual(addr, addressPackage.contracts.GreatCoinContractAddress);
 
+    // approve / EIP-2612 permit spender resolution. Two token paths, mirroring
+    // PrizePoolBase._colletWithCoin:
+    //   - GLC: pool.safeTransferFrom(payer, pool, ...) → spender = the PrizePool doing the
+    //     collect. The lottery pool and the scratchcard pool are SEPARATE contracts, so the
+    //     GLC spender is context-specific and MUST be passed in explicitly (glcSpender).
+    //     It is never defaulted — a wrong default here silently approves the wrong pool.
+    //   - Foreign coin (USDC…): the shared GLC contract does coin.mint(token, ..., payer) →
+    //     spender = GreatCoinContractAddress, identical for both contexts.
+    const resolveApproveSpender = (name, glcSpender) => {
+        const isGlc = isAddress(name) ? isGreatCoin(name) : name === 'GLC';
+        return isGlc ? glcSpender : addressPackage.contracts.GreatCoinContractAddress;
+    };
+
     return {
         chainName: chains[chainId],
         addressPackage,
@@ -63,21 +76,11 @@ export default function useAddress() {
         ...addressPackage.payToken,
         entropyAddress: entropy.entropyAddress,
         entropyProvider: entropy.entropyProvider,
-        getApproveSpender: (name) => {
-            if(isAddress(name)){
-                if(isGreatCoin(name)){
-                    return addressPackage.contracts.PrizePoolContractAddress;
-                }else{
-                    return addressPackage.contracts.GreatCoinContractAddress;
-                }
-            }else{
-                if(name == 'GLC'){
-                    return addressPackage.contracts.PrizePoolContractAddress;
-                }else{
-                    return addressPackage.contracts.GreatCoinContractAddress;
-                }
-            }
-        },
+        // Lottery / GreatLottoCore context: GLC → the core PrizePool.
+        getApproveSpender: (name) => resolveApproveSpender(name, addressPackage.contracts.PrizePoolContractAddress),
+        // Scratchcard context: GLC → the SEPARATE ScratchCard PrizePool (never the lottery pool).
+        // buy / issue / buyAndDraw WithSign + the pay-coin allowance UIs must use this variant.
+        getScratchCardApproveSpender: (name) => resolveApproveSpender(name, addressPackage.contracts.ScratchCardPrizePoolContractAddress),
         getTokenName: (addr) => {
             let tokenName;
             if(isGreatCoin(addr)){

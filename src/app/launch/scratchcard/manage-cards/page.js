@@ -19,7 +19,7 @@ import CardStatusBadge, { getCardStatus } from '@/launch/scratchcard/components/
 import { deriveCardStats } from '@/launch/scratchcard/lib/cardStats';
 import { chunkedAll } from '@/launch/scratchcard/lib/rpcChunk';
 
-const BATCH_SIZE = 32; // contract MAX_OVERVIEW_BATCH
+const BATCH_SIZE = 20; // contract MAX_OVERVIEW_BATCH
 const BATCH_CONCURRENCY = 4; // keep batch reads under free RPC tier rate limits
 
 export default function ScratchCardManage() {
@@ -44,7 +44,7 @@ export default function ScratchCardManage() {
                 setOverviews([]);
                 return;
             }
-            // Chunk into BATCH_SIZE because contract reverts when length > 32
+            // Chunk into BATCH_SIZE because contract reverts when length > 20
             const chunks = [];
             for (let i = 0; i < ids.length; i += BATCH_SIZE) {
                 chunks.push(ids.slice(i, i + BATCH_SIZE));

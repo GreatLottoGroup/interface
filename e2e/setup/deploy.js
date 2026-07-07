@@ -9,10 +9,15 @@ import { existsSync, mkdirSync, rmSync } from 'node:fs'
 import { readFile, writeFile } from 'node:fs/promises'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { parseEther, maxUint256 } from 'viem'
+import { parseEther, parseUnits } from 'viem'
 import {
   ANVIL_RPC,
+  ARB_USDC,
+  FORK_BLOCK,
+  NO_FORK,
   TEST_ACCOUNT,
+  TEST_ACCOUNT_2,
+  dealUsdc,
   dumpState,
   killByPort,
   makeClients,
@@ -123,23 +128,30 @@ export async function runFullDeploy({ rpc = ANVIL_RPC } = {}) {
   hardhatDeploy(REPO.scratch, 'ignition/modules/ScratchCardLocal.js', scratchParamsRel)
   const scratch = await readDeployed(REPO.scratch)
 
-  // 4) Fund the test account with GLC and pre-approve both prize pools (issue + buy pull GLC).
-  const mint = await walletClient.writeContract({
-    address: glc, abi: erc20Abi, functionName: 'mintFor', args: [TEST_ACCOUNT, parseEther('10000000')],
-  })
-  await publicClient.waitForTransactionReceipt({ hash: mint })
-  for (const spender of [core.PrizePool, scratch.PrizePool]) {
-    const tx = await walletClient.writeContract({
-      address: glc, abi: erc20Abi, functionName: 'approve', args: [spender, maxUint256],
+  // 4) Fund BOTH accounts (#0 owner/creator/investor, #1 independent buyer) with GLC + USDC.
+  //    NO pre-approval of the prize pools — each payment flow does its own approve/permit so the
+  //    E2E actually exercises those paths (TEST-PLAN #1). GLC via mintFor (owner has admin role);
+  //    USDC via balance-slot overwrite on the fork (no whale — TEST-PLAN #2).
+  for (const to of [TEST_ACCOUNT, TEST_ACCOUNT_2]) {
+    const mint = await walletClient.writeContract({
+      address: glc, abi: erc20Abi, functionName: 'mintFor', args: [to, parseEther('10000000')],
     })
-    await publicClient.waitForTransactionReceipt({ hash: tx })
+    await publicClient.waitForTransactionReceipt({ hash: mint })
+  }
+  if (!NO_FORK) {
+    for (const to of [TEST_ACCOUNT, TEST_ACCOUNT_2]) {
+      const slot = await dealUsdc(to, parseUnits('10000000', 6), rpc)
+      console.log(`[e2e] dealt 10,000,000 USDC to ${to} (balance slot ${slot})`)
+    }
   }
 
   // 5) Resolved address book — mirrors interface/src/app/launch/address.json's 31337 shape,
   //    plus mockEntropy addresses the tests need to drive the Pyth callback.
   const addresses = {
     chainId: 31337,
-    payToken: { GLC: glc },
+    // GLC = our deployed test coin (18 dec). USDC = the real forked Arbitrum USDC (6 dec),
+    // already the GLC whitelist token → payable via GLC.mint(USDC,…). Omitted when NO_FORK.
+    payToken: NO_FORK ? { GLC: glc } : { GLC: glc, USDC: ARB_USDC },
     contracts: {
       GreatLottoContractAddress: core.GreatLotto,
       PrizePoolContractAddress: core.PrizePool,
@@ -192,6 +204,9 @@ export async function computeFingerprint() {
     h.update(p)
     h.update(await fileBytes(p))
   }
+  // Fork params affect the base chain state (real USDC presence) → invalidate the snapshot
+  // when they change, so a GLC-only (NO_FORK) snapshot is never reused for a forked run.
+  h.update(`fork:${NO_FORK ? 'none' : FORK_BLOCK}`)
   return h.digest('hex')
 }
 

@@ -1,48 +1,77 @@
-// E2E (scratchcard #2): buy cards WITHOUT drawing, attributed to a channel via ?chn=<id>
-// (enabled by the new scratchcard channel UI). A scratch buy splits profit at buy time too:
-// channelAccrued + vault assets both grow. Then the card shows as held (my-cards) and sold
-// (manage-cards). Depends on 01 (channel) + 06 (a mintable card).
-import { test, expect } from './fixtures/wallet.js'
+// E2E (scratchcard #2): buy cards (no draw) via a channel across the payment matrix (#9), with
+// EXACT splits. Buyer = #1 (isolated). One distinct card per {GLC,USDC}×{approve,permit} combo
+// (each card is qty-10; buying 3 leaves room). Per buy of q=3 (price 1 → amountByCoin=3e18):
+//   vault   += 50‰ = 1.5e17     (always exact)
+//   channel += 50‰ = 1.5e17
+//   buyer pays EXACTLY 3e18 GLC or 3e6 USDC (6-dec)
+//   buyer card balance += 3 (exact)
+// After buying, the card is held (my-cards) AND now appears in the buy-card explore list
+// (the first buy is what adds it to the on-chain global enumeration — see 06's note).
+// Depends on 01 (channel, #0) + 06 (4 mintable cards, #0).
+import { test, expect, addresses, TEST_ACCOUNT_2 } from './fixtures/wallet.js'
 import { connectWallet } from './helpers/connect.js'
-import { addresses } from './fixtures/wallet.js'
-import { latestCardTokenId } from './helpers/scratchcard.js'
+import { setPermit, selectCoin } from './helpers/pay.js'
 import { channelIdOf } from './helpers/channel.js'
-import { readVaultAssets, readChannelAccrued, readCardBalance, waitFor } from './helpers/onchain.js'
+import { recentCardTokenIds } from './helpers/scratchcard.js'
+import { readVaultAssets, readChannelAccrued, readCardBalance, glcBalance, usdcBalance, waitFor } from './helpers/onchain.js'
 
-const QTY = 3
+test.use({ account: TEST_ACCOUNT_2 }) // buyer = #1
 
-test('buy cards (no draw) via a channel; vault + channel profit accrue, card shows held/sold', async ({ page }) => {
-  const tokenId = await latestCardTokenId()
+const E18 = 10n ** 18n
+const E6 = 10n ** 6n
+const QTY = 3n
+const CASES = [
+  { coin: 'GLC', permit: false },
+  { coin: 'GLC', permit: true },
+  { coin: 'USDC', permit: false },
+  { coin: 'USDC', permit: true },
+]
+
+test('buy cards (no draw) across the pay matrix — vault/channel/buyer splits exact', async ({ page }) => {
+  const buyer = TEST_ACCOUNT_2
   const chnId = await channelIdOf(addresses.testAccount)
   expect(chnId).toBeGreaterThan(0n)
+  const cardIds = await recentCardTokenIds(4) // the 4 cards minted in 06
+  expect(cardIds.length).toBeGreaterThanOrEqual(4)
 
-  const va0 = await readVaultAssets()
-  const ch0 = await readChannelAccrued(chnId)
+  let lastBought
+  for (let i = 0; i < CASES.length; i++) {
+    const c = CASES[i]
+    const tokenId = cardIds[i]
+    lastBought = tokenId
+    const va0 = await readVaultAssets()
+    const ch0 = await readChannelAccrued(chnId)
+    const held0 = await readCardBalance(buyer, tokenId)
+    const glc0 = await glcBalance(buyer)
+    const usdc0 = await usdcBalance(buyer)
 
-  await page.goto(`/launch/scratchcard/card?tokenId=${tokenId}&chn=${chnId}`)
-  await connectWallet(page)
+    await page.goto(`/launch/scratchcard/card?tokenId=${tokenId}&chn=${chnId}`)
+    await connectWallet(page)
+    await expect(page.getByText(new RegExp(`#${chnId}\\b`)).first()).toBeVisible({ timeout: 20_000 })
+    await selectCoin(page, c.coin)
+    await page.waitForTimeout(800)
+    await setPermit(page, c.permit)
+    await page.getByRole('spinbutton').first().fill(String(QTY))
+    const buyBtn = page.getByRole('button', { name: /buy only/i })
+    await expect(buyBtn).toBeEnabled({ timeout: 20_000 })
+    await buyBtn.click()
 
-  // Channel chip renders (proves the new ?chn= attribution wiring on scratchcard).
-  await expect(page.getByText(new RegExp(`#${chnId}\\b`)).first()).toBeVisible({ timeout: 20_000 })
+    // ---- exact splits + holdings ----
+    await waitFor(() => readVaultAssets(), (v) => v === va0 + 15n * 10n ** 16n, { timeoutMs: 30_000, label: 'vault split' })
+    expect(await readChannelAccrued(chnId)).toBe(ch0 + 15n * 10n ** 16n)
+    expect(await readCardBalance(buyer, tokenId)).toBe(held0 + QTY)
+    if (c.coin === 'GLC') {
+      expect(await glcBalance(buyer)).toBe(glc0 - QTY * E18)
+      expect(await usdcBalance(buyer)).toBe(usdc0)
+    } else {
+      expect(await usdcBalance(buyer)).toBe(usdc0 - QTY * E6)
+      expect(await glcBalance(buyer)).toBe(glc0)
+    }
+  }
 
-  // The scratchcard card page auto-selects the first allowed pay coin (GLC locally) — no
-  // "select coin" prompt like the lottery page. Just set quantity and click "Buy only".
-  await expect(page.getByText(/\bGLC\b/).first()).toBeVisible({ timeout: 20_000 })
-  await page.getByRole('spinbutton').first().fill(String(QTY))
-  await page.getByRole('button', { name: /buy only/i }).click()
-
-  // On-chain: vault assets and channel accrual both grow (sell + channel slices).
-  const va1 = await waitFor(() => readVaultAssets(), (v) => v > va0)
-  const ch1 = await waitFor(() => readChannelAccrued(chnId), (v) => v > ch0)
-  expect(va1).toBeGreaterThan(va0)
-  expect(ch1).toBeGreaterThan(ch0)
-
-  // On-chain: the buyer now holds QTY cards of this kind.
-  expect(await readCardBalance(addresses.testAccount, tokenId)).toBeGreaterThanOrEqual(BigInt(QTY))
-
-  // UI: my-cards shows the held card; manage-cards shows a non-zero sold count.
+  // Held (my-cards) + now discoverable in buy-card (bought → in global enumeration, #9).
   await page.goto('/launch/scratchcard/my-cards')
-  await expect(page.getByText(new RegExp(`#${tokenId}\\b`)).first()).toBeVisible({ timeout: 20_000 })
-  await page.goto('/launch/scratchcard/manage-cards')
-  await expect(page.getByText(new RegExp(`#${tokenId}\\b`)).first()).toBeVisible({ timeout: 20_000 })
+  await expect(page.getByText(new RegExp(`#${lastBought}\\b`)).first()).toBeVisible({ timeout: 20_000 })
+  await page.goto('/launch/scratchcard/buy-card')
+  await expect(page.getByText(new RegExp(`#${lastBought}\\b`)).first()).toBeVisible({ timeout: 20_000 })
 })

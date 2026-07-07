@@ -2,7 +2,9 @@
 // Keep this file aligned 1:1 with on-chain validation: any change here MUST
 // have a matching change in AwardUtils.sol (and a test that breaks if either drifts).
 
-export const MAX_AWARD_TIERS = 32;
+// AwardUtils.sol: `uint256 internal constant MAX_AWARD_TIERS = 20;` — must match exactly,
+// or the client accepts 21–32 tiers that then revert on-chain (ErrorAwardLengthExceedsLimit).
+export const MAX_AWARD_TIERS = 20;
 
 /**
  * @typedef {[bigint, bigint]} AwardEntry  // [prize, count]

@@ -10,14 +10,15 @@ import useAddress from '@/launch/hooks/address';
 import useDeadline from '@/launch/hooks/deadline';
 import { SetGlobalToastContext } from '@/launch/hooks/globalToastContext';
 import { parseAmount } from '@/launch/hooks/globalVars';
+import PermitToggle from '@/launch/components/permitToggle';
 
 import { Button } from '@/components/ui/button';
 
 export default function InvestmentDeposit({ onDeposited }) {
     const { address } = useAccount();
     const t = useTranslations('Investment.deposit');
-    const { PrizePoolContractAddress, CoinList } = useAddress();
-    const { investmentDeposit } = usePrizePool();
+    const { PrizePoolContractAddress, CoinList, getApproveSpender } = useAddress();
+    const { investmentDeposit, investmentDepositWithSign } = usePrizePool();
     const { getAllowance, increaseAllowance } = useCoin();
     const { getDeadline } = useDeadline();
     const setGlobalToast = useContext(SetGlobalToastContext);
@@ -28,6 +29,7 @@ export default function InvestmentDeposit({ onDeposited }) {
     const [coin, setCoin] = useState(coins[0] || '');
     const [input, setInput] = useState('');
     const [busy, setBusy] = useState(false);
+    const [permit, setPermit] = useState(true); // EIP-2612 permit by default (no separate approve tx)
 
     // If the coin set arrives after first render, lock in a default.
     useEffect(() => {
@@ -43,8 +45,12 @@ export default function InvestmentDeposit({ onDeposited }) {
     // then derive BOTH views from it so the approve amount always matches what the contract
     // pulls — `wholeAmount` for investmentDeposit, `wantAmountWei` for the ERC20 approve.
     const wholeAmount = (() => {
-        const digits = String(input).trim().match(/^\d+/)?.[0]; // leading integer part only
-        return digits ? BigInt(digits) : 0n;
+        // Whole tokens only. Strip thousands separators, then require an ALL-digit string —
+        // anything else (a decimal like "1.5", scientific "1e3", stray text) is invalid → 0n →
+        // the button stays disabled. Never silently truncate to a leading integer: typing
+        // "1,000" must deposit 1000 (grouping stripped), and "1.5" must NOT quietly deposit 1.
+        const cleaned = String(input).trim().replace(/[,\s_]/g, '');
+        return /^\d+$/.test(cleaned) ? BigInt(cleaned) : 0n;
     })();
     const wantAmountWei = parseAmount(wholeAmount.toString(), decimals);
 
@@ -52,16 +58,32 @@ export default function InvestmentDeposit({ onDeposited }) {
         if (!address || !tokenAddr || wholeAmount <= 0n || busy) return;
         setBusy(true);
         try {
-            // Fresh read (D6): this allowance gates whether we skip the approve. The GLC→PrizePool
-            // allowance is shared with the lottery buy flow and no write invalidates the coin
-            // prefix, so a 60s-stale-high value would skip a needed approve → investmentDeposit
-            // reverts. Must read live.
-            const allowance = await getAllowance(PrizePoolContractAddress, tokenAddr, { fresh: true });
+            if (permit) {
+                // EIP-2612 permit path — no separate approve tx. Pass the WHOLE amount as the
+                // contract arg (it scales via getAmount) and the WEI amount (wantAmountWei ==
+                // getAmount(token, wholeAmount)) as the value the permit signature authorizes.
+                const tx = await investmentDepositWithSign(tokenAddr, wholeAmount, wantAmountWei);
+                if (tx) {
+                    setGlobalToast({ status: 'success', subTitle: t('toastSubject'), message: t('toastSuccess') });
+                    setInput('');
+                    onDeposited?.();
+                }
+                return;
+            }
+            // Approve path. Spender is token-specific (mirrors PrizePoolBase._colletWithCoin):
+            //   GLC  → the PrizePool pulls GLC directly       → spender = PrizePool
+            //   USDC → the GLC contract pulls USDC via mint() → spender = GLC contract
+            // getApproveSpender resolves this; hardcoding the PrizePool would break USDC deposits.
+            const spender = getApproveSpender(coin);
+            // Fresh read (D6): this allowance gates whether we skip the approve. The allowance is
+            // shared with the buy flow and no write invalidates the coin prefix, so a 60s-stale-high
+            // value would skip a needed approve → investmentDeposit reverts. Must read live.
+            const allowance = await getAllowance(spender, tokenAddr, { fresh: true });
             if (allowance < wantAmountWei) {
-                // useWrite never throws; a rejected/failed approve returns undefined
-                // and fires its own error toast. Bail before investmentDeposit (which
-                // would otherwise revert on insufficient allowance → a second toast).
-                const approved = await increaseAllowance(PrizePoolContractAddress, wantAmountWei, tokenAddr);
+                // useWrite never throws; a rejected/failed approve returns undefined and fires its
+                // own error toast. Bail before investmentDeposit (which would otherwise revert on
+                // insufficient allowance → a second toast).
+                const approved = await increaseAllowance(spender, wantAmountWei, tokenAddr);
                 if (!approved) return;
             }
             const deadline = await getDeadline();
@@ -103,6 +125,12 @@ export default function InvestmentDeposit({ onDeposited }) {
                 placeholder={t('amountPlaceholder', { coin: coin || t('coinFallback') })}
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
+            />
+
+            {/* Shared permit toggle (adapter: this page tracks a local `permit` bool). */}
+            <PermitToggle
+                payCoin={{ name: coin, isPermit: permit }}
+                setPayCoin={(pc) => setPermit(!!pc.isPermit)}
             />
 
             <Button disabled={!tokenAddr || wholeAmount <= 0n || busy} onClick={onDeposit}>

@@ -18,12 +18,20 @@ const loadAbi = (name) => {
 const SALES_CHANNEL_ABI = loadAbi('SalesChannel.json')
 const SALES_VAULT_ABI = loadAbi('SalesVault.json')
 const INVESTMENT_POSITION_ABI = loadAbi('InvestmentPosition.json')
-const PRIZE_POOL_ABI = loadAbi('PrizePool.json')
+const PRIZE_POOL_ABI = loadAbi('PrizePool.json')          // core (lottery) PrizePool
 const GLC_ABI = loadAbi('GreatLottoCoin.json')
 const SCRATCH_NFT_ABI = loadAbi('ScratchCardNFT.json')
+const SCRATCHCARD_ABI = loadAbi('ScratchCard.json')                 // getCardOverview
+const SCRATCH_PRIZEPOOL_ABI = loadAbi('ScratchCardPrizePool.json')  // getPrizePool (separate pool)
 
 const C = addresses.contracts
 const GLC = addresses.payToken.GLC
+const USDC = addresses.payToken.USDC                       // real forked Arbitrum USDC (6 dec)
+
+const ERC20_ABI = [
+  { type: 'function', name: 'balanceOf', stateMutability: 'view', inputs: [{ name: 'a', type: 'address' }], outputs: [{ type: 'uint256' }] },
+  { type: 'function', name: 'allowance', stateMutability: 'view', inputs: [{ name: 'o', type: 'address' }, { name: 's', type: 'address' }], outputs: [{ type: 'uint256' }] },
+]
 
 const ZERO = '0x0000000000000000000000000000000000000000'
 
@@ -45,6 +53,10 @@ export async function mintGLC(to, amountWei) {
 }
 
 export const glcBalance = (addr) => read(GLC, GLC_ABI, 'balanceOf', [addr])
+export const usdcBalance = (addr) => read(USDC, ERC20_ABI, 'balanceOf', [addr])
+// Allowance the payer has granted a spender (for spender-correctness assertions in the pay matrix).
+export const glcAllowance = (owner, spender) => read(GLC, ERC20_ABI, 'allowance', [owner, spender])
+export const usdcAllowance = (owner, spender) => read(USDC, ERC20_ABI, 'allowance', [owner, spender])
 
 // ---- SalesChannel ----
 
@@ -67,10 +79,25 @@ export async function readChannelById(id) {
 export const readVaultAssets = () => read(C.SalesVaultContractAddress, SALES_VAULT_ABI, 'totalAssets')
 export const readVaultTotalSupply = () => read(C.SalesVaultContractAddress, SALES_VAULT_ABI, 'totalSupply')
 export const readVaultShares = (addr) => read(C.SalesVaultContractAddress, SALES_VAULT_ABI, 'balanceOf', [addr])
+export const readPreviewRedeem = (shares) => read(C.SalesVaultContractAddress, SALES_VAULT_ABI, 'previewRedeem', [shares])
 export const readVaultValue = async (addr) => {
   const shares = await readVaultShares(addr)
   return read(C.SalesVaultContractAddress, SALES_VAULT_ABI, 'convertToAssets', [shares])
 }
+
+// ---- core (lottery) PrizePool aggregate pools (payout-source assertions) ----
+
+export const readContractPool = () => read(C.PrizePoolContractAddress, PRIZE_POOL_ABI, 'getContractPool')
+export const readTotalPoolRemaining = () => read(C.PrizePoolContractAddress, PRIZE_POOL_ABI, 'getTotalPoolRemaining')
+export const readTotalDebt = () => read(C.PrizePoolContractAddress, PRIZE_POOL_ABI, 'getTotalDebt')
+export const readDebt = (tokenId) => read(C.PrizePoolContractAddress, PRIZE_POOL_ABI, 'getDebt', [tokenId])
+
+// ---- ScratchCard single-card pool + overview ----
+
+// getPrizePool lives on the SEPARATE ScratchCard PrizePool (not the ScratchCard entry contract).
+export const readScratchPrizePool = (tokenId) => read(C.ScratchCardPrizePoolContractAddress, SCRATCH_PRIZEPOOL_ABI, 'getPrizePool', [tokenId])
+export const readScratchPendingPayout = (user) => read(C.ScratchCardPrizePoolContractAddress, SCRATCH_PRIZEPOOL_ABI, 'pendingPayoutOf', [user])
+export const readCardOverview = (tokenId) => read(C.ScratchCardContractAddress, SCRATCHCARD_ABI, 'getCardOverview', [tokenId])
 
 // ---- InvestmentPosition + PrizePool benefit ----
 
@@ -87,7 +114,9 @@ export const readCardBalance = (owner, tokenId) => read(C.ScratchCardNFTContract
 export const readTicketsCount = (owner) => read(C.ScratchCardNFTContractAddress, SCRATCH_NFT_ABI, 'balanceOfTickets', [owner])
 
 // Poll a read until `pred(value)` is true (profit accrual / state settles a tick after the tx).
-export async function waitFor(readFn, pred, { timeoutMs = 20_000, intervalMs = 400 } = {}) {
+// On timeout THROW with the last observed value (TEST-PLAN C.4) — a silent return-of-last made
+// the downstream expect() the point of failure, hiding that the poll never converged.
+export async function waitFor(readFn, pred, { timeoutMs = 20_000, intervalMs = 400, label = '' } = {}) {
   const deadline = Date.now() + timeoutMs
   let last
   while (Date.now() < deadline) {
@@ -95,5 +124,5 @@ export async function waitFor(readFn, pred, { timeoutMs = 20_000, intervalMs = 4
     if (pred(last)) return last
     await new Promise((r) => setTimeout(r, intervalMs))
   }
-  return last
+  throw new Error(`waitFor timed out after ${timeoutMs}ms${label ? ` [${label}]` : ''}; last value = ${last}`)
 }

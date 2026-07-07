@@ -19,6 +19,7 @@ import useScratchCardNFT from '@/launch/hooks/contracts/ScratchCardNFT';
 import useSalesChannel from '@/launch/hooks/contracts/SalesChannel';
 import { formatAmount, MaxDrawQuantity, getTxUrl, getAddressUrl, ScratchCardPayCoins, shortAddress } from '@/launch/hooks/globalVars';
 import CoinPicker from '@/launch/components/coinPicker';
+import PermitToggle from '@/launch/components/permitToggle';
 import { SetGlobalToastContext } from '@/launch/hooks/globalToastContext';
 
 import { getTransactionReceipt } from 'wagmi/actions';
@@ -74,8 +75,8 @@ function ScratchCardDetail() {
     const chainId = config.state.chainId;
     const { address: accountAddress, isConnected } = useAccount();
     const {
-        ScratchCardContractAddress, ScratchCardPrizePoolContractAddress, PrizePoolContractAddress,
-        entropyAddress, entropyProvider, getTokenName, getTokenDecimals, CoinList, getApproveSpender,
+        ScratchCardContractAddress, ScratchCardPrizePoolContractAddress,
+        entropyAddress, entropyProvider, getTokenName, getTokenDecimals, CoinList, getScratchCardApproveSpender,
     } = useAddress();
     const setGlobalToast = useContext(SetGlobalToastContext);
 
@@ -89,7 +90,7 @@ function ScratchCardDetail() {
         contractAddress: ScratchCardContractAddress,
         abi: [...ScratchCardABI, ...ScratchCardNFTABI],
         entropyAddress, entropyProvider,
-        payoutAddress: ScratchCardPrizePoolContractAddress || PrizePoolContractAddress,
+        payoutAddress: ScratchCardPrizePoolContractAddress,
         feeFn: 'getEntropyFee',
     });
     const [recoverBusy, setRecoverBusy] = useState(false);
@@ -174,7 +175,7 @@ function ScratchCardDetail() {
         try { return formatAmount(BigInt(whole) * (10n ** BigInt(decimals)), decimals); } catch { return String(whole); }
     }, [decimals]);
 
-    const { payExecute, updatePayCoin, isLoading: coinIsLoading, isPending: coinIsPending } = usePayCoin(payCoin, setPayCoin);
+    const { payExecute, updatePayCoin, isLoading: coinIsLoading, isPending: coinIsPending } = usePayCoin(payCoin, setPayCoin, { getSpender: getScratchCardApproveSpender });
 
     // Buyer-facing pay-coin picker (same allowed set as issue). The buyer chooses which coin to
     // pay in; default to the first allowed coin once connected.
@@ -187,7 +188,7 @@ function ScratchCardDetail() {
         const data = { ...CoinList[key], name: key };
         if (data.address && accountAddress) {
             try {
-                data.allowance = await getAllowance(getApproveSpender(key), data.address);
+                data.allowance = await getAllowance(getScratchCardApproveSpender(key), data.address);
                 data.balance = await getBalance(null, data.address);
             } catch { /* keep name + address; balance/allowance fill on refresh */ }
         }
@@ -526,6 +527,10 @@ function ScratchCardDetail() {
                         <div className="flex-1 max-w-[200px]">
                             <CoinPicker value={payCoin?.name || ''} options={buyCoinList} onChange={changeCoin} sheetTitle={t('card.metricPayToken')} />
                         </div>
+                    </div>
+
+                    <div className="mb-3">
+                        <PermitToggle payCoin={payCoin} setPayCoin={setPayCoin} />
                     </div>
 
                     <div className="flex items-center gap-3 mb-3">
