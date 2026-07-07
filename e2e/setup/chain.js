@@ -13,7 +13,7 @@ import { privateKeyToAccount } from 'viem/accounts'
 const FOUNDRY_BIN = `${process.env.HOME}/.foundry/bin`
 const ANVIL_BIN = existsSync(`${FOUNDRY_BIN}/anvil`) ? `${FOUNDRY_BIN}/anvil` : 'anvil'
 
-export const ANVIL_PORT = Number(process.env.E2E_ANVIL_PORT ?? 8545)
+export const ANVIL_PORT = Number(process.env.E2E_ANVIL_PORT ?? 8546)
 export const ANVIL_RPC = `http://127.0.0.1:${ANVIL_PORT}`
 
 // Anvil / Hardhat default account #0 — unlocked, so the node signs eth_sendTransaction for it.
