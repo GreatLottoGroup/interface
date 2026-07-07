@@ -65,10 +65,10 @@ function TransactionsContent({ transactions, checkTransactions, delTransaction, 
                         <li key={i}>
                             <Wrapper
                                 {...wrapperProps}
-                                className="flex items-center justify-between gap-3 px-3 py-2.5 hover:bg-bg-overlay group"
+                                className="flex items-center gap-3 px-3 py-2.5 hover:bg-bg-overlay group"
                             >
-                                <span className="text-sm capitalize truncate">{trans.action}</span>
-                                <span className="flex flex-col items-end gap-0.5 shrink-0">
+                                <span className="text-sm capitalize truncate flex-1 min-w-0">{trans.action}</span>
+                                <span className="flex flex-col items-end gap-0.5 shrink-0 text-right">
                                     <StatusPill status={trans.status} />
                                     <span className="text-[0.7rem] text-fg-muted font-mono">{trans.time}</span>
                                 </span>
