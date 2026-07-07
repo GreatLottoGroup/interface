@@ -48,11 +48,14 @@ const erc20Abi = [
   { type: 'function', name: 'balanceOf', stateMutability: 'view', inputs: [{ name: 'a', type: 'address' }], outputs: [{ type: 'uint256' }] },
 ]
 
-function hardhatDeploy(repoDir, modulePath, parametersPath) {
+function hardhatDeploy(repoDir, modulePath, parametersPath, rpc = ANVIL_RPC) {
   const r = spawnSync(
     'npx',
     ['hardhat', 'ignition', 'deploy', modulePath, '--network', 'localhost', '--parameters', parametersPath, '--reset'],
-    { cwd: repoDir, encoding: 'utf8', input: 'y\n', env: { ...process.env } },
+    // Point each repo's `localhost` network at the e2e anvil (rpc). Their hardhat.config reads
+    // HARDHAT_LOCALHOST_URL (default :8545), so without this the deploy targets :8545 (a dev
+    // chain) while the suite's anvil/reads are on the e2e port (:8546) → every read returns 0x.
+    { cwd: repoDir, encoding: 'utf8', input: 'y\n', env: { ...process.env, HARDHAT_LOCALHOST_URL: rpc } },
   )
   if (r.status !== 0) {
     throw new Error(`ignition deploy failed in ${repoDir} (${modulePath}):\n${r.stdout}\n${r.stderr}`)
@@ -95,7 +98,7 @@ export async function runFullDeploy({ rpc = ANVIL_RPC } = {}) {
   const { publicClient, walletClient, account } = makeClients(rpc)
   try {
   // 1) infrastructure (GLC / DaoCoin / DaoBenefitPool / SalesChannel)
-  hardhatDeploy(REPO.infra, 'ignition/modules/infrastructure.js', 'ignition/parameters/localhost.json')
+  hardhatDeploy(REPO.infra, 'ignition/modules/infrastructure.js', 'ignition/parameters/localhost.json', rpc)
   const infra = await readDeployed(REPO.infra)
   const glc = infra.GreatLottoCoinTest
   // sales-vault-replace-dao: DaoCoin / DaoBenefitPool removed from infrastructure;
@@ -113,7 +116,7 @@ export async function runFullDeploy({ rpc = ANVIL_RPC } = {}) {
     entropyProvider: ENTROPY_PROVIDER,
   }
   const coreParamsRel = await writeParams(REPO.core, 'GreatLottoCoreLocal', coreParams)
-  hardhatDeploy(REPO.core, 'ignition/modules/GreatLottoCoreLocal.js', coreParamsRel)
+  hardhatDeploy(REPO.core, 'ignition/modules/GreatLottoCoreLocal.js', coreParamsRel, rpc)
   const core = await readDeployed(REPO.core)
 
   // 3) ScratchCard — same infra addresses.
@@ -125,7 +128,7 @@ export async function runFullDeploy({ rpc = ANVIL_RPC } = {}) {
     entropyProvider: ENTROPY_PROVIDER,
   }
   const scratchParamsRel = await writeParams(REPO.scratch, 'ScratchCardLocalModule', scratchParams)
-  hardhatDeploy(REPO.scratch, 'ignition/modules/ScratchCardLocal.js', scratchParamsRel)
+  hardhatDeploy(REPO.scratch, 'ignition/modules/ScratchCardLocal.js', scratchParamsRel, rpc)
   const scratch = await readDeployed(REPO.scratch)
 
   // 4) Fund BOTH accounts (#0 owner/creator/investor, #1 independent buyer) with GLC + USDC.

@@ -19,7 +19,12 @@ import { LocaleContext } from '@/hooks/localeContext'
 // the browser bundle (plain E2E_ANVIL_PORT is server-only and invisible to this client module).
 const hardhatRpcUrl = process.env.NEXT_PUBLIC_HARDHAT_RPC_URL || 'http://127.0.0.1:8545';
 hardhat.rpcUrls.default.http = [hardhatRpcUrl];
-hardhat.name = `Localhost ${new URL(hardhatRpcUrl).port || '8545'}`;
+// Label the chain-selector chip with the port. Parse it defensively — a bad NEXT_PUBLIC_
+// value must never `throw` at module eval (that would white-screen the whole /launch route),
+// and this is only a cosmetic label, so `new URL()` (which throws on a schemeless value) is
+// the wrong tool here.
+const hardhatPort = hardhatRpcUrl.match(/:(\d+)(?:\/|$)/)?.[1];
+hardhat.name = hardhatPort ? `Localhost ${hardhatPort}` : 'Localhost';
 
 arbitrum.rpcUrls.default.http = [
     'https://arb-mainnet.g.alchemy.com/v2/' + process.env.NEXT_PUBLIC_ALCHEMY_API_KEY,

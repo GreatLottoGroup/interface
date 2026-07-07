@@ -120,13 +120,13 @@ export default function MyChannel() {
                             <span className="text-sm">{channelData.name}</span>
                         </Metric>
                         <Metric label={t('pending')}>
-                            <span className="font-mono text-sm text-accent-cyan">{formatAmount(channelData.pending, GreatCoinDecimals)} GLC</span>
+                            <span data-testid="channel-pending" className="font-mono text-sm text-accent-cyan">{formatAmount(channelData.pending, GreatCoinDecimals)} GLC</span>
                         </Metric>
                         <Metric label={t('accrued')}>
                             <span className="font-mono text-sm">{formatAmount(channelData.accrued, GreatCoinDecimals)} GLC</span>
                         </Metric>
                         <Metric label={t('withdrawn')}>
-                            <span className="font-mono text-sm text-fg-secondary">{formatAmount(channelData.withdrawn, GreatCoinDecimals)} GLC</span>
+                            <span data-testid="channel-withdrawn" className="font-mono text-sm text-fg-secondary">{formatAmount(channelData.withdrawn, GreatCoinDecimals)} GLC</span>
                         </Metric>
                     </MetricList>
                 )}

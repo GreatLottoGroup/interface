@@ -31,9 +31,14 @@ test('channel owner withdraws pending earnings (exact 1:1)', async ({ page }) =>
 
   // Page-display (D.4 / A.8): after withdraw, the channel card shows pending zeroed ("0 GLC")
   // and withdrawn reflecting the drained amount — exact whole-token strings, not wei/dust.
+  // Scope to each field's testid: .first() on a bare "0 GLC" would match ANY zeroed field on the
+  // card (accrued, another balance), passing even if the PENDING field failed to zero.
   await page.reload()
   await connectWallet(page)
-  await expect(page.getByText(`${formatUnits(wd0 + pend0, 18)} GLC`, { exact: true }).first())
-    .toBeVisible({ timeout: 20_000 })
-  await expect(page.getByText('0 GLC', { exact: true }).first()).toBeVisible({ timeout: 20_000 })
+  const withdrawnCell = page.getByTestId('channel-withdrawn')
+  await expect(withdrawnCell).toBeVisible({ timeout: 20_000 })
+  await expect(withdrawnCell).toHaveText(`${formatUnits(wd0 + pend0, 18)} GLC`)
+  const pendingCell = page.getByTestId('channel-pending')
+  await expect(pendingCell).toBeVisible({ timeout: 20_000 })
+  await expect(pendingCell).toHaveText('0 GLC')
 })

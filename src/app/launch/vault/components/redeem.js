@@ -64,13 +64,13 @@ export default function VaultRedeem() {
 
     return (
         <div className="space-y-2">
-            <p className="text-sm text-fg-secondary">{t('myShares')}: <span className="font-mono">{formatAmount(myShares, 18)}</span></p>
+            <p className="text-sm text-fg-secondary">{t('myShares')}: <span data-testid="vault-my-shares" className="font-mono">{formatAmount(myShares, 18)}</span></p>
             <input className="w-full rounded border border-border-subtle bg-bg-base px-3 py-2 font-mono"
                 placeholder={t('sharesPlaceholder')} value={input} onChange={(e) => setInput(e.target.value)} />
             <button type="button" className="text-xs text-accent-cyan underline"
                 onClick={() => setInput(formatAmount(myShares, 18))}>{t('max')}</button>
             {over && <p className="text-sm text-warning">{t('overShares')}</p>}
-            <p className="text-sm text-fg-secondary">{t('youReceive')} <span className="font-mono">{formatAmount(preview, 18)}</span> GLC</p>
+            <p className="text-sm text-fg-secondary">{t('youReceive')} <span data-testid="vault-you-receive" className="font-mono">{formatAmount(preview, 18)}</span> GLC</p>
             <Button disabled={over || wantShares <= 0n || busy} onClick={onRedeem}>{t('button')}</Button>
         </div>
     );

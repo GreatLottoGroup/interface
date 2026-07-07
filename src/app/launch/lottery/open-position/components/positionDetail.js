@@ -124,7 +124,7 @@ export default function PositionDetail({ id, onBack, onChanged }) {
                                 </span>
                             </Metric>
                             <Metric label={t('principal')}>
-                                <span className="font-mono text-fg">{formatAmount(pos.principal, 18)}</span>
+                                <span data-testid="position-principal" className="font-mono text-fg">{formatAmount(pos.principal, 18)}</span>
                             </Metric>
                             <Metric label={t('poolRemaining')}>
                                 <span className="font-mono text-fg">{formatAmount(pos.poolRemaining, 18)}</span>

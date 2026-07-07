@@ -23,13 +23,18 @@ test('redeem exact vault shares, then deposit again (exact)', async ({ page }) =
 
   // ---- redeem 1000 shares (exact) ----
   await expect(page.getByText(/total assets/i).first()).toBeVisible({ timeout: 20_000 })
-  // Page-display (D.11 / A.8): myShares renders as whole shares (large distinctive number).
-  await expect(page.getByText(formatUnits(shares0, 18), { exact: false }).first()).toBeVisible({ timeout: 20_000 })
+  // Page-display (D.11 / A.8): myShares renders as whole shares. Scope to the field's own testid
+  // + EXACT text — a raw-wei bug would substring-match "1000" inside "1000…000", and .first()
+  // could hit the identical totalShares row (sole depositor); both would mask a display bug.
+  const myShares = page.getByTestId('vault-my-shares')
+  await expect(myShares).toBeVisible({ timeout: 20_000 })
+  await expect(myShares).toHaveText(formatUnits(shares0, 18))
   await page.getByPlaceholder(/GLSV shares/i).fill(REDEEM.toString())
   await expect(page.getByText(/you receive/i).first()).toBeVisible()
   // The "you receive" preview shows the exact assets out — matches on-chain previewRedeem, not dust.
-  await expect(page.getByText(formatUnits(expectedAssets, 18), { exact: false }).first())
-    .toBeVisible({ timeout: 20_000 })
+  const youReceive = page.getByTestId('vault-you-receive')
+  await expect(youReceive).toBeVisible({ timeout: 20_000 })
+  await expect(youReceive).toHaveText(formatUnits(expectedAssets, 18))
   await page.getByRole('button', { name: /^redeem$/i }).click()
 
   await waitFor(() => readVaultShares(acct), (v) => v === shares0 - REDEEM * E18, { timeoutMs: 30_000, label: 'redeem shares' })

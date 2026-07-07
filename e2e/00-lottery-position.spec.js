@@ -75,9 +75,12 @@ test('open positions across the pay matrix with exact principal/cap/balance delt
 
   // Page-display amount (D.1 / A.8): the detail card renders principal as WHOLE tokens via
   // formatAmount (a large, distinctive number like "20000"), NOT wei/dust or wrong-decimals.
+  // Scope to the principal field's testid + EXACT text (.first() could otherwise match another
+  // position/field showing the same value). PositionDetail early-returns, so the id is unique.
   const latestPrincipal = (await readPosition(latest)).principal
-  await expect(page.getByText(formatUnits(latestPrincipal, 18), { exact: true }).first())
-    .toBeVisible({ timeout: 20_000 })
+  const principalCell = page.getByTestId('position-principal')
+  await expect(principalCell).toBeVisible({ timeout: 20_000 })
+  await expect(principalCell).toHaveText(formatUnits(latestPrincipal, 18))
 
   // Management list renders for the owner.
   await page.goto('/launch/management/lottery')
