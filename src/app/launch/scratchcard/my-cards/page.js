@@ -17,7 +17,7 @@ import useAddress from '@/launch/hooks/address';
 import useScratchCard from '@/launch/hooks/contracts/ScratchCard';
 import useScratchCardNFT from '@/launch/hooks/contracts/ScratchCardNFT';
 import useDrawActions from '@/launch/hooks/useDrawActions';
-import { formatAmount, MaxDrawQuantity, getTxUrl } from '@/launch/hooks/globalVars';
+import { formatWholeToken, MaxDrawQuantity, getTxUrl } from '@/launch/hooks/globalVars';
 import { SetGlobalToastContext } from '@/launch/hooks/globalToastContext';
 
 import ScratchCardABI from '@/abi/ScratchCard.json';
@@ -297,8 +297,6 @@ function MyCards({ t, accountAddress, config, nft, sc, fee, watcher, entropyProv
                     const card = ov.card;
                     const status = getCardStatus(card);
                     const coinName = getTokenName(card.payToken) || 'USD';
-                    const decimals = getTokenDecimals(card.payToken) ?? 18;
-                    const fmt = (u) => formatAmount(BigInt(u ?? 0), decimals);
                     return (
                         <div key={tokenId.toString()} className="rounded-lg border border-border-subtle bg-white/[0.02] flex flex-col">
                             <div className="p-3 pb-2"><CardSvgImage tokenId={tokenId} src={svgById[tokenId.toString()]} /></div>
@@ -312,7 +310,7 @@ function MyCards({ t, accountAddress, config, nft, sc, fee, watcher, entropyProv
                                 </div>
                                 <div className="text-xs text-fg-muted">
                                     {t('mine.cardsHeld')}: <span className="font-mono text-fg-secondary">{balance.toString()}</span> · {t('mine.cardsTopPrize')}:{' '}
-                                    <span className="font-mono text-fg-secondary">{fmt(topPrize(card.awards))} {coinName}</span>
+                                    <span className="font-mono text-fg-secondary">{formatWholeToken(topPrize(card.awards))} {coinName}</span>
                                 </div>
                                 <div className="flex items-center gap-2 flex-wrap mt-1">
                                     <WriteBtn

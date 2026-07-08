@@ -12,7 +12,7 @@ import { cn } from '@/lib/cn';
 import useAddress from '@/launch/hooks/address';
 import useScratchCard from '@/launch/hooks/contracts/ScratchCard';
 import useScratchCardNFT from '@/launch/hooks/contracts/ScratchCardNFT';
-import { formatAmount } from '@/launch/hooks/globalVars';
+import { formatAmount, formatWholeToken } from '@/launch/hooks/globalVars';
 
 import CardSvgImage from '@/launch/scratchcard/components/CardSvgImage';
 import CardStatusBadge, { getCardStatus } from '@/launch/scratchcard/components/CardStatusBadge';
@@ -140,6 +140,8 @@ function CardListItem({ t, overview, getTokenName, getTokenDecimals }) {
     const tokenId = card.tokenId;
     const coinName = getTokenName(card?.payToken) || 'USD';
     const decimals = getTokenDecimals(card?.payToken) ?? 18;
+    // wei formatter — ONLY for genuine wei amounts (prizePool). card.price is a whole-token
+    // integer and MUST use formatWholeToken (see globalVars).
     const formatTok = (units) => {
         if (units == null) return '—';
         try { return formatAmount(BigInt(units), decimals); } catch { return units.toString(); }
@@ -169,7 +171,7 @@ function CardListItem({ t, overview, getTokenName, getTokenDecimals }) {
                     <CardStatusBadge status={status} />
                 </div>
                 <div className="grid grid-cols-2 gap-x-3 gap-y-1 text-xs">
-                    <Stat label={t('manage.statPrice')}   value={`${formatTok(card.price)} ${coinName}`} />
+                    <Stat label={t('manage.statPrice')}   value={`${formatWholeToken(card.price)} ${coinName}`} />
                     <Stat label={t('manage.statTotal')}   value={card.quantity.toString()} />
                     <Stat label={t('manage.statSold')}    value={sold.toString()} />
                     <Stat label={t('manage.statBuyable')} value={buyable.toString()} />

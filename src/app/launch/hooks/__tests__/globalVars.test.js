@@ -6,6 +6,7 @@ import {
   shortAddress,
   formatAmount,
   parseAmount,
+  formatWholeToken,
   isOwner,
   errorHandle,
   PerBlockTime,
@@ -74,6 +75,32 @@ describe('formatAmount / parseAmount', () => {
   it('format / parse 互逆（GLC 18）', () => {
     const raw = 12_345_678_900_000_000_000n
     expect(parseAmount(formatAmount(raw))).toBe(raw)
+  })
+})
+
+describe('formatWholeToken（整数 token 面额显示，非 wei）', () => {
+  // 回归：card.price / 奖档奖金 / topPrize / EV 在链上以「整数 token 张数」存储（合约在
+  // 支付时经 getAmount 乘 10**decimals），并非 wei。历史上 manage/explore/my-cards 误用
+  // formatAmount（除 10**decimals）显示这些整数值，把面额 10 渲成 "0.00000000000000001" 尘埃。
+  it('整数原样显示，不做 decimals 缩放', () => {
+    expect(formatWholeToken(10n)).toBe('10')
+    expect(formatWholeToken(100n)).toBe('100')
+    expect(formatWholeToken(11000n)).toBe('11000')
+  })
+  it('接受 number / string 入参', () => {
+    expect(formatWholeToken(13)).toBe('13')
+    expect(formatWholeToken('77')).toBe('77')
+  })
+  it('0 显示 "0"，null/undefined 显示 "—"', () => {
+    expect(formatWholeToken(0n)).toBe('0')
+    expect(formatWholeToken(null)).toBe('—')
+    expect(formatWholeToken(undefined)).toBe('—')
+  })
+  it('与 wei 版 formatAmount 结果截然不同（尘埃 bug 的判据）', () => {
+    // 面额 10：整数版 "10"，wei 版把它当 wei 除以 1e18 → 尘埃，两者绝不相等。
+    expect(formatWholeToken(10n)).toBe('10')
+    expect(formatAmount(10n, 18)).not.toBe('10')
+    expect(formatAmount(10n, 18)).toContain('0.0000')
   })
 })
 

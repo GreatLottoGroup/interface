@@ -15,7 +15,7 @@ import { cn } from '@/lib/cn';
 import useAddress from '@/launch/hooks/address';
 import useScratchCard from '@/launch/hooks/contracts/ScratchCard';
 import useScratchCardNFT from '@/launch/hooks/contracts/ScratchCardNFT';
-import { formatAmount } from '@/launch/hooks/globalVars';
+import { formatAmount, formatWholeToken } from '@/launch/hooks/globalVars';
 import { SetGlobalToastContext } from '@/launch/hooks/globalToastContext';
 
 import CardSvgImage from '@/launch/scratchcard/components/CardSvgImage';
@@ -80,6 +80,8 @@ function ScratchCardManageDetail() {
 
     const coinName = card ? (getTokenName(card.payToken) || 'USD') : '';
     const decimals = card ? (getTokenDecimals(card.payToken) ?? 18) : 18;
+    // wei formatter — ONLY for genuine on-chain wei amounts (prizePool). card.price / award
+    // prizes are whole-token integers and MUST use formatWholeToken (see globalVars).
     const formatTok = useCallback((units) => {
         if (units == null) return '—';
         try { return formatAmount(BigInt(units), decimals); } catch { return units.toString(); }
@@ -229,7 +231,7 @@ function ScratchCardManageDetail() {
                             <span className="font-mono text-xs">{formatDate(card.createdAt)}</span>
                         </Metric>
                         <Metric label={t('manage.detailMetricPayToken')}><span>{coinName}</span></Metric>
-                        <Metric label={t('manage.detailMetricPrice')}><span className="font-mono">{formatTok(card.price)} {coinName}</span></Metric>
+                        <Metric label={t('manage.detailMetricPrice')}><span className="font-mono">{formatWholeToken(card.price)} {coinName}</span></Metric>
                         <Metric label={t('manage.detailMetricTotalQuantity')}><span className="font-mono">{card.quantity.toString()}</span></Metric>
                         <Metric label={t('manage.detailMetricSold')}><span className="font-mono">{sold.toString()}</span></Metric>
                         <Metric label={t('manage.detailMetricDrawn')}><span className="font-mono">{drawn.toString()}</span></Metric>
@@ -253,7 +255,7 @@ function ScratchCardManageDetail() {
                     emptyCount={emptyCount}
                     cardsRemaining={remaining}
                     awardRemaining={overview.awardRemaining}
-                    formatAmount={formatTok}
+                    formatAmount={formatWholeToken}
                 />
             </Card>
 

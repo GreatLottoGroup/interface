@@ -12,7 +12,7 @@ import { selectBase } from '@/launch/components/inputStyles';
 import useAddress from '@/launch/hooks/address';
 import useScratchCard, { CardStatusFilter } from '@/launch/hooks/contracts/ScratchCard';
 import useScratchCardNFT from '@/launch/hooks/contracts/ScratchCardNFT';
-import { formatAmount } from '@/launch/hooks/globalVars';
+import { formatAmount, formatWholeToken } from '@/launch/hooks/globalVars';
 
 import CardSvgImage from '@/launch/scratchcard/components/CardSvgImage';
 import CardStatusBadge, { getCardStatus } from '@/launch/scratchcard/components/CardStatusBadge';
@@ -229,8 +229,8 @@ function GridCard({ ov, card, status, coinName, decimals, winRate, topPrize, t, 
                     <CardStatusBadge status={status} />
                 </div>
                 <div className="grid grid-cols-2 gap-x-3 gap-y-1 text-xs">
-                    <Stat label={t('explore.statPrice')}     value={`${fmt(card.price)} ${coinName}`} />
-                    <Stat label={t('explore.statTopPrize')}  value={`${fmt(topPrize)} ${coinName}`} />
+                    <Stat label={t('explore.statPrice')}     value={`${formatWholeToken(card.price)} ${coinName}`} />
+                    <Stat label={t('explore.statTopPrize')}  value={`${formatWholeToken(topPrize)} ${coinName}`} />
                     <Stat label={t('explore.statRemaining')} value={ov.remainingCards.toString()} />
                     <Stat label={t('explore.statWinRate')}   value={`${(winRate * 100).toFixed(2)}%`} />
                 </div>
@@ -269,8 +269,8 @@ function ListView({ items, t }) {
                                     <div className="font-medium truncate max-w-[12rem]">{card.name || t('explore.cardFallback', { tokenId: card.tokenId })}</div>
                                     <div className="text-[0.7rem] text-fg-muted font-mono">#{card.tokenId.toString()}</div>
                                 </td>
-                                <td className="px-3 py-2 text-right font-mono">{fmt(card.price)} {coinName}</td>
-                                <td className="px-3 py-2 text-right font-mono">{fmt(topPrize)} {coinName}</td>
+                                <td className="px-3 py-2 text-right font-mono">{formatWholeToken(card.price)} {coinName}</td>
+                                <td className="px-3 py-2 text-right font-mono">{formatWholeToken(topPrize)} {coinName}</td>
                                 <td className="px-3 py-2 text-right font-mono">{ov.remainingCards.toString()}</td>
                                 <td className="px-3 py-2 text-right font-mono">{(winRate * 100).toFixed(2)}%</td>
                                 <td className="px-3 py-2 text-center"><CardStatusBadge status={status} /></td>
@@ -324,6 +324,8 @@ function bigIntCmp(a, b) {
     return 0;
 }
 
+// wei formatter — ONLY for genuine wei amounts (prizePool). card.price / top-prize are
+// whole-token integers and MUST use formatWholeToken (see globalVars).
 function formatTok(units, decimals) {
     if (units == null) return '—';
     try { return formatAmount(BigInt(units), decimals); } catch { return units.toString(); }

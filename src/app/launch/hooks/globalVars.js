@@ -118,6 +118,17 @@ const parseAmount = (amount, decimals) => {
     }
 }
 
+// Whole-token display formatter. A scratch-card's `price`, award prizes, top-prize and EV are
+// stored on-chain as INTEGER token counts — the contract scales them by 10**decimals internally
+// at spend time (via GreatLottoCoin.getAmount), so they are NOT wei. Render them as plain integers.
+// Do NOT route these through formatAmount(): that divides by 10**decimals and turns a 1-token
+// prize into "0.000000000000000001" dust (this was the manage/explore display bug). Genuine wei
+// amounts (prizePool, allowance, balance, pending payout) must keep using formatAmount().
+const formatWholeToken = (value) => {
+    if (value == null) return '—';
+    try { return BigInt(value).toString(); } catch { return String(value); }
+}
+
 const isOwner = (addr) => {
     return isAddressEqual(OwnerAddress, addr);
 }
@@ -185,6 +196,7 @@ export  {
     shortAddress,
     formatAmount,
     parseAmount,
+    formatWholeToken,
 
     errorHandle,
 
