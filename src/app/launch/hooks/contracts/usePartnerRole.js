@@ -4,6 +4,7 @@ import { keccak256, toBytes } from 'viem'
 import { useQueryClient } from '@tanstack/react-query'
 
 import useWrite from '@/launch/hooks/write'
+import useStableApi from '@/launch/hooks/useStableApi'
 import { readKey, readKeyPrefix } from '@/launch/hooks/contracts/queryKeys'
 
 /**
@@ -83,12 +84,12 @@ export default function usePartnerRole(address, abi) {
         return tx
     }
 
-    return {
+    return useStableApi({
         PARTNER_CONTRACT_ROLE: LOCAL_PARTNER_ROLE,
         resolveRole,
         hasRole,
         grantRole,
         revokeRole,
         error, isLoading, isSuccess, isPending, isConfirm,
-    }
+    })
 }

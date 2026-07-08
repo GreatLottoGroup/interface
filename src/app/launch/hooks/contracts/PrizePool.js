@@ -3,6 +3,7 @@ import { readContract } from 'wagmi/actions'
 import { useQueryClient } from '@tanstack/react-query'
 
 import useWrite from '@/launch/hooks/write'
+import useStableApi from '@/launch/hooks/useStableApi'
 import usePermit from '@/launch/hooks/permit'
 import useAddress from '@/launch/hooks/address'
 import useDeadline from '@/launch/hooks/deadline'
@@ -165,7 +166,7 @@ export default function usePrizePool() {
     // Total remaining payable across all live positions.
     const getTotalPoolRemaining = async () => cachedRead('getTotalPoolRemaining')
 
-    return {
+    return useStableApi({
         getNormalPoolBalance,
         getRollingPoolBalance,
         getTotalDebt,
@@ -186,5 +187,5 @@ export default function usePrizePool() {
         isSuccess: isSuccess || permit.isSuccess,
         isPending,
         isConfirm,
-    }
+    })
 }

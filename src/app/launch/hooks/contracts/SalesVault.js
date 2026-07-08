@@ -5,6 +5,7 @@ import { useQueryClient } from '@tanstack/react-query'
 import useAddress from '@/launch/hooks/address'
 import SalesVaultABI from '@/abi/SalesVault.json'
 import useWrite from '@/launch/hooks/write'
+import useStableApi from '@/launch/hooks/useStableApi'
 import { readKey, readKeyPrefix } from '@/launch/hooks/contracts/queryKeys'
 
 export default function useSalesVault() {
@@ -73,10 +74,10 @@ export default function useSalesVault() {
         return tx;
     };
 
-    return {
+    return useStableApi({
         SalesVaultContractAddress,
         sharesOf, totalSupply, totalAssets, convertToAssets, previewRedeem, maxMint, maxDeposit, assetAddress,
         deposit, mintShares, redeem, adminMint,
         error, isLoading, isSuccess, isPending, isConfirm,
-    };
+    });
 }

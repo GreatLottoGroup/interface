@@ -8,6 +8,7 @@ import useAddress from "@/launch/hooks/address"
 
 import GreatNftABI from '@/abi/GreatLottoNFT.json'
 import  useWrite  from '@/launch/hooks/write';
+import useStableApi from '@/launch/hooks/useStableApi'
 import { readKey, readKeyPrefix } from '@/launch/hooks/contracts/queryKeys'
 
 export default function useGreatLottoNft() {
@@ -105,7 +106,7 @@ export default function useGreatLottoNft() {
         return out
     }
 
-    return {
+    return useStableApi({
         getNftBalance,
         getNftToken,
         getNftTicket,
@@ -121,7 +122,7 @@ export default function useGreatLottoNft() {
         isSuccess,
         isPending,
         isConfirm,
-    }
+    })
 
 
 }

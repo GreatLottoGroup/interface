@@ -3,6 +3,7 @@ import { readContract } from 'wagmi/actions'
 import { useQueryClient } from '@tanstack/react-query'
 
 import useWrite from '@/launch/hooks/write'
+import useStableApi from '@/launch/hooks/useStableApi'
 import useAddress from '@/launch/hooks/address'
 
 import { readKey, readKeyPrefix } from '@/launch/hooks/contracts/queryKeys'
@@ -84,7 +85,7 @@ export default function useScratchCardPrizePool() {
         return [tx, status]
     }
 
-    return {
+    return useStableApi({
         poolAddress,
         pendingPayoutOf,
         getPrizePool,
@@ -96,5 +97,5 @@ export default function useScratchCardPrizePool() {
         isSuccess,
         isPending,
         isConfirm,
-    }
+    })
 }

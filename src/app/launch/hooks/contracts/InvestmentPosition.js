@@ -4,6 +4,7 @@ import { useQueryClient } from '@tanstack/react-query'
 
 import useAddress from '@/launch/hooks/address'
 import useWrite from '@/launch/hooks/write'
+import useStableApi from '@/launch/hooks/useStableApi'
 import InvestmentPositionABI from '@/abi/InvestmentPosition.json'
 import { readKey, readKeyPrefix } from '@/launch/hooks/contracts/queryKeys'
 
@@ -73,7 +74,7 @@ export default function useInvestmentPosition() {
         return tx
     }
 
-    return {
+    return useStableApi({
         InvestmentPositionContractAddress,
         getPositionsByOwner,
         getPosition,
@@ -82,5 +83,5 @@ export default function useInvestmentPosition() {
         getSVGAddress,
         changeSVGAddress,
         error, isLoading, isSuccess, isPending, isConfirm,
-    }
+    })
 }

@@ -3,6 +3,7 @@ import { readContract } from 'wagmi/actions'
 import { useQueryClient } from '@tanstack/react-query'
 
 import useWrite from '@/launch/hooks/write'
+import useStableApi from '@/launch/hooks/useStableApi'
 import usePermit from '@/launch/hooks/permit'
 import useAddress from '@/launch/hooks/address'
 import useDeadline from '@/launch/hooks/deadline'
@@ -377,7 +378,7 @@ export default function useScratchCard() {
         return [tx, status]
     }
 
-    return {
+    return useStableApi({
         // reads
         getCardOverview,
         getCardOverviewBatch,
@@ -412,7 +413,7 @@ export default function useScratchCard() {
         isSuccess: isSuccess || permit.isSuccess,
         isPending,
         isConfirm,
-    }
+    })
 }
 
 /**

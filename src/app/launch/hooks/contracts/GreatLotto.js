@@ -3,6 +3,7 @@ import { readContract } from 'wagmi/actions'
 import { useQueryClient } from '@tanstack/react-query'
 
 import useWrite from '@/launch/hooks/write'
+import useStableApi from '@/launch/hooks/useStableApi'
 import usePermit from '@/launch/hooks/permit'
 
 import useAddress from '@/launch/hooks/address'
@@ -243,7 +244,7 @@ export default function useGreatLotto() {
         return [tx, status]
     }
 
-    return {
+    return useStableApi({
         quoteTicket,
         getEntropyFee,
         getDebt,
@@ -265,7 +266,7 @@ export default function useGreatLotto() {
         isSuccess: isSuccess || permit.isSuccess,
         isPending,
         isConfirm,
-    }
+    })
 }
 
 /** 1.3× entropy fee buffer (provider fluctuation + callback OOG headroom). */

@@ -3,6 +3,7 @@ import { useAccount } from 'wagmi'
 import GreatCoinABI from '@/abi/GreatLottoCoin'
 import useWrite  from '@/launch/hooks/write';
 import useCoin  from '@/launch/hooks/coin';
+import useStableApi from '@/launch/hooks/useStableApi'
 
 export default function useGreatLottoCoin(coinAddr) {
 
@@ -31,7 +32,7 @@ export default function useGreatLottoCoin(coinAddr) {
         return tx;
     }
 
-    return {
+    return useStableApi({
         withdraw,
         recover,
 
@@ -42,7 +43,7 @@ export default function useGreatLottoCoin(coinAddr) {
         isSuccess,
         isPending,
         isConfirm,
-    }
+    })
 
 
 }

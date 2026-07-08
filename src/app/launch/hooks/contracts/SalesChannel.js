@@ -3,6 +3,7 @@ import { useAccount, useChainId, useConfig } from 'wagmi'
 import { readContract } from 'wagmi/actions'
 import { useQueryClient } from '@tanstack/react-query'
 import  useWrite  from '@/launch/hooks/write';
+import useStableApi from '@/launch/hooks/useStableApi'
 
 import useAddress from "@/launch/hooks/address"
 import useDeadline from '@/launch/hooks/deadline'
@@ -100,7 +101,7 @@ export default function useSalesChannel() {
         return tx;
     }
 
-    return {
+    return useStableApi({
 
         getChannelByAddr,
         getChannelById,
@@ -122,7 +123,7 @@ export default function useSalesChannel() {
         isPending,
         isConfirm,
 
-    }
+    })
 
 
 }
