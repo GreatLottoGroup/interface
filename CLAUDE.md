@@ -21,6 +21,10 @@ pnpm test:contract                           # 合约集成测试（需本机 an
 pnpm e2e                                     # Playwright 端到端（自动起 anvil + HTTP dev server:3100）
 pnpm e2e:ui                                  # Playwright 可视化排查
 pnpm e2e:deploy                              # 手动重生成 E2E 链快照
+pnpm e2e:coverage                            # E2E 跑一遍并出代码覆盖率（V8→monocart，报告 e2e/coverage/）
+pnpm coverage:unit                           # 单测覆盖率导出 monocart raw（供合并；不动 test:coverage 的门）
+pnpm coverage:merge                          # 合并 单测⋃E2E 覆盖率 → coverage-reports/merged/
+pnpm coverage:combined                       # 串跑 coverage:unit → e2e:coverage → coverage:merge
 ```
 
 > 包管理器：仓库使用 **pnpm**（`pnpm-lock.yaml` / `pnpm-workspace.yaml`）。首次安装与依赖变更请用 `pnpm install`。
@@ -46,6 +50,22 @@ pnpm e2e:deploy                              # 手动重生成 E2E 链快照
 - **第 3 层** 用 `test/contract/anvilFixture.js` 启停 anvil（默认端口 8546，避开生产 8545）。所有用例以 `describe.skipIf(!isAnvilAvailable())` 包裹，未装 foundry 时自动 skip。详见 [test/contract/README.md](test/contract/README.md)。
 - **第 4 层（E2E）** Playwright 真浏览器，覆盖彩票 / 刮刮卡两条核心流程的 happy-path（连钱包 → 购买/创建 → Pyth 回调 → 看到中奖）。`globalSetup` 自动起本地 anvil 31337（三仓 ignition 部署 + GLC mintFor + approve，快照存 `e2e/state/`，合约指纹不匹配自动重部署），`webServer` 自动起 HTTP dev server（端口 **3100**，非 HTTPS——避开混合内容拦截）。注入式无头钱包（EIP-1193/6963，wagmi 自动重连），RPC 经 `exposeFunction` 转 Node 侧 viem，`MockEntropy.mockReveal` 触发开奖回调。首次需 `pnpm exec playwright install chromium`。方案见 [doc/e2e-core-flows-plan.md](doc/e2e-core-flows-plan.md)，命令见 [README](README.md)。
 - 常见陷阱：`launch/hooks/globalVars.js` 在 import 时即读取 `process.env.NEXT_PUBLIC_OWNER_ADDRESS`，所以这些环境变量必须在 `test/setup.js` 顶部、任何业务模块 import 之前赋值。
+
+### 代码覆盖率（V8 + monocart，含 E2E 与合并）
+
+两条独立的覆盖率轨，都锁定在 `src/app/**`：
+
+- **单测门（不变）**：`pnpm test:coverage` 仍用 vitest 内置 v8 provider + `vitest.config.js` 里的 thresholds，作用域 = "逻辑层"（hooks/lib/contract hooks）。这是 CI 硬门，下面的覆盖率工具**不触碰**它。
+- **E2E 覆盖率**：`pnpm e2e:coverage`（= `E2E_COVERAGE=1` + 加内存 + `--retries=1`）。真浏览器跑一遍，用 Chromium V8 coverage 经 `next dev` 的 sourcemap 映射回源码，由 `monocart-coverage-reports` 出报告（`e2e/coverage/index.html` + `lcov.info`）。不设该 env 时 `pnpm e2e` 全程 no-op。管线：`e2e/setup/coverage.js`（共享 filters/sourcePath）→ `e2e/fixtures/wallet.js` 的 `page` fixture 起停 V8 → `global-teardown` 合并出报告。
+- **合并（单测 ⋃ E2E）**：`pnpm coverage:merge`（或 `coverage:combined` 串跑三步）。用 monocart 的 `raw` + `inputDir` 做真 V8 合并（非 lcov 文本拼），产物 `coverage-reports/merged/`。看"两条测试都没碰到的盲区"用这个。基线：E2E ≈ 77% 行 / 全套 25 spec 绿；合并 ≈ 91% 行。
+
+非显然点（改这套前必看）：
+
+- **`reportAnonymousScripts: true` 必开**：`next dev` 用 eval-source-map，每个模块是 eval 出的匿名脚本、map 内联；不开则只拿到外层 chunk、映射不回源码。
+- **作用域按 entry URL 收敛**：app 模块的 entry url 形如 `webpack-internal:///(app-pages-browser)/./src/app/...`，`entryFilter` 只留含 `/src/app/` 且非 `/node_modules/` 的 entry（否则 2000+ node_modules 污染分母）。
+- **`sourcePath` 统一 anchor 到 `src/app/`**：让单测的绝对路径与 E2E 的虚拟路径合并到同一 key，否则合并报告里同一文件会裂成两条。
+- **`vitest-monocart-coverage` 必须 pin `3.0.2`**：`4.x` 依赖 vitest 3 的 `environments` API，在本仓 vitest 2.1.9 上会 `TypeError: reading 'environments'` 崩。它只被 `vitest.coverage-merge.config.js`（合并专用 config，读 `mcr.config.mjs`）使用。
+- **内存**：`e2e:coverage` 带 `NODE_OPTIONS=--max-old-space-size=8192`——每张页面的 V8 list（含全部源码）巨大，`add()` 时不给堆 Playwright worker 会 SIGABRT 爆堆；加内存后 25 spec 稳定全绿且更快（无 GC 抖动）。
 
 ## 整体架构
 

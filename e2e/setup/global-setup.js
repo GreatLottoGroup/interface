@@ -6,6 +6,7 @@ import { join } from 'node:path'
 import { dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { dumpState, killByPort, startAnvil } from './chain.js'
+import { COVERAGE_ENABLED, cleanCoverageCache } from './coverage.js'
 import {
   ADDRESSES_PATH,
   MANIFEST_PATH,
@@ -21,6 +22,9 @@ const PID_FILE = join(dirname(fileURLToPath(import.meta.url)), '..', 'state', '.
 export default async function globalSetup() {
   mkdirSync(STATE_DIR, { recursive: true })
   killByPort()
+
+  // Wipe last run's per-test V8 data so the merged report reflects only this run.
+  if (COVERAGE_ENABLED) cleanCoverageCache()
 
   const fresh = await snapshotIsFresh()
   if (fresh) {

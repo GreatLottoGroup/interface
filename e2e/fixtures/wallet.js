@@ -14,6 +14,7 @@ import { test as base, expect } from '@playwright/test'
 import { readFileSync } from 'node:fs'
 import { ANVIL_RPC, TEST_ACCOUNT, TEST_ACCOUNT_2 } from '../setup/chain.js'
 import { ADDRESSES_PATH } from '../setup/deploy.js'
+import { COVERAGE_ENABLED, collectCoverage } from '../setup/coverage.js'
 
 const addresses = JSON.parse(readFileSync(ADDRESSES_PATH, 'utf8'))
 
@@ -109,7 +110,31 @@ export const test = base.extend({
       page.on('console', (m) => console.log(`[browser:${m.type()}]`, m.text()))
       page.on('pageerror', (e) => console.log('[pageerror]', e.message))
     }
+
+    // Opt-in V8 code coverage (E2E_COVERAGE=1). Start BEFORE the test navigates; keep it
+    // cumulative across the spec's route hops (resetOnNavigation:false), then hand the raw
+    // list to monocart's shared cache. Chromium-only — the suite runs a single chromium project.
+    //
+    // reportAnonymousScripts:true is REQUIRED here: `next dev` uses webpack's eval-source-map,
+    // so every module is an eval()'d anonymous script carrying its own inline (data-URI) source
+    // map. Without this flag Playwright reports only the outer chunk files (no usable maps) and
+    // monocart can't map coverage back to src/app/** — you'd get bundle-level noise instead.
+    if (COVERAGE_ENABLED) {
+      await page.coverage.startJSCoverage({ resetOnNavigation: false, reportAnonymousScripts: true })
+    }
+
     await use(page)
+
+    // Collect coverage defensively: a crashed page / monocart hiccup here must never turn an
+    // otherwise-passing test red (matches the try/catch guard in global-teardown).
+    if (COVERAGE_ENABLED) {
+      try {
+        const list = await page.coverage.stopJSCoverage()
+        await collectCoverage(list)
+      } catch (err) {
+        console.error('[e2e] coverage collection failed for this test:', err)
+      }
+    }
   },
 })
 
