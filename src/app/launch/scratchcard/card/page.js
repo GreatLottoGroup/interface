@@ -17,7 +17,7 @@ import useCoin from '@/launch/hooks/coin';
 import useScratchCard from '@/launch/hooks/contracts/ScratchCard';
 import useScratchCardNFT from '@/launch/hooks/contracts/ScratchCardNFT';
 import useSalesChannel from '@/launch/hooks/contracts/SalesChannel';
-import { formatAmount, MaxDrawQuantity, getTxUrl, getAddressUrl, ScratchCardPayCoins, shortAddress } from '@/launch/hooks/globalVars';
+import { formatAmount, MaxDrawQuantity, MaxBuyQuantity, getTxUrl, getAddressUrl, ScratchCardPayCoins, shortAddress } from '@/launch/hooks/globalVars';
 import CoinPicker from '@/launch/components/coinPicker';
 import PermitToggle from '@/launch/components/permitToggle';
 import { SetGlobalToastContext } from '@/launch/hooks/globalToastContext';
@@ -285,6 +285,11 @@ function ScratchCardDetail() {
             setGlobalToast({ status: 'error', subTitle: t('card.buyToastSubTitle'), message: buyDisabledReason });
             return;
         }
+        // 单独购买上限校验放在点击时（输入框硬上限也是 MaxBuyQuantity，此处为兜底）
+        if (quantity > MaxBuyQuantity) {
+            setGlobalToast({ status: 'error', subTitle: t('card.buyToastSubTitle'), message: t('card.qtyExceedsBuyMax', { n: MaxBuyQuantity }) });
+            return;
+        }
         setActionLoading(true);
         try {
             const buyParam = {
@@ -318,6 +323,8 @@ function ScratchCardDetail() {
             return;
         }
         if (quantity > MaxDrawQuantity) {
+            // 购买并开奖上限 10：报错并把输入框自动改回上限值
+            setQuantity(MaxDrawQuantity);
             setGlobalToast({ status: 'error', subTitle: t('card.buyAndDrawToastSubTitle'), message: t('card.qtyExceedsMax', { n: MaxDrawQuantity }) });
             return;
         }
@@ -476,8 +483,6 @@ function ScratchCardDetail() {
         );
     }
 
-    const maxBuy = Number(remaining > BigInt(MaxDrawQuantity) ? BigInt(MaxDrawQuantity) : remaining);
-
     return (
         <div className="py-2 space-y-5">
             <div className="flex items-center justify-between gap-3 flex-wrap">
@@ -535,8 +540,8 @@ function ScratchCardDetail() {
 
                     <div className="flex items-center gap-3 mb-3">
                         <span className="text-xs uppercase tracking-wider text-fg-muted w-20 shrink-0">{t('card.quantity')}</span>
-                        <QuantityStepper value={quantity} onChange={setQuantity} max={Math.max(1, maxBuy)} />
-                        <span className="text-xs text-fg-muted">{t('card.maxPerBuyAndDraw', { n: MaxDrawQuantity })}</span>
+                        <QuantityStepper value={quantity} onChange={setQuantity} max={MaxBuyQuantity} />
+                        <span className="text-xs text-fg-muted">{t('card.buyQtyHint', { buy: MaxBuyQuantity, draw: MaxDrawQuantity })}</span>
                     </div>
 
                     <MetricList className="mb-4">

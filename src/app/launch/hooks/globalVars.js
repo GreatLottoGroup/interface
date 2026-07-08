@@ -23,7 +23,10 @@ const chains = {
 }
 
 // ScratchCard 相关常量
-const MaxDrawQuantity = 10          // 与合约 ScratchCard.MAX_DRAW_QUANTITY 对齐
+const MaxDrawQuantity = 10          // 与合约 ScratchCard.MAX_DRAW_QUANTITY 对齐（购买并开奖上限）
+// 单独购买（不开奖）的前端上限：合约 buyScratchCard 不限量（仅受 remaining 约束），
+// 这里给纯 UI 的 100 张软上限。校验在点击按钮时进行，输入框硬上限也用此值。
+const MaxBuyQuantity = 100
 // 刮刮卡购买/发行支付币：GLC + USDC 两币（USDT/DAI/ETH 轨已下线），与全局 CoinList、彩票购买、
 // 刮刮卡发行页一致。⚠️ 不要再按 __E2E_ADDRESSES__ 分叉：历史上生产收窄为 ['USDC']、仅 E2E 放开 GLC，
 // 结果生产购买页只显示 USDC，而 E2E 用例（07 付款矩阵）跑在放开 GLC 的分支上、永远无法召回该差异。
@@ -188,6 +191,7 @@ export  {
     BottomNavHeight,
 
     MaxDrawQuantity,
+    MaxBuyQuantity,
     ScratchCardPayCoins,
 
     blockExplorers,
