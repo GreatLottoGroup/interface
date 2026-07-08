@@ -11,6 +11,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ```bash
 npx next dev --experimental-https            # 本地开发（HTTPS，证书在 ./certificates）
 npx next dev --experimental-https --hostname 172.23.146.12   # 指定主机名访问
+pnpm reveal:local                            # 本地链手动开奖（替 Pyth keeper 触发 mockReveal，见下）
+pnpm reveal:local -- --watch                 # 守护模式：轮询自动 reveal（draw 后数秒自动结算）
 npx next build                               # 构建（output: 'export'，产物为静态站点）
 npx next start                               # 启动构建后的产物
 pnpm lint                                   # ESLint（next/core-web-vitals + react-hooks + jsx-a11y）
@@ -34,6 +36,28 @@ pnpm coverage:combined                       # 串跑 coverage:unit → e2e:cove
 ### 关于 TypeScript
 
 **项目不做 TS 化。** `tsconfig.json` 保留只是为 Next.js 的 `paths` 别名服务，`strict: false` + `ignoreBuildErrors: true` 是有意保留的设定，不要当成"待还的债"。新写文件默认 `.js` / `.jsx`；不要建议 TS 迁移。运行时测试（`vitest`）就是 source of truth。
+
+### 本地手动测试开奖（local-reveal）
+
+本地链（chainId 31337）用 `MockEntropy` 桩替代真实 Pyth Entropy，**没有 provider/keeper 自动触发回调**——所以 `next dev` 里手动 draw（刮刮卡 `draw`/`buyAndDraw`、彩票 `requestDraw`）后 seq 永远停在 `requested`，不铸票、不结算。App 内的"手动 reveal"按钮走 Pyth fortuna，`PYTH_CHAIN_ID_MAP` 无 31337 条目 → 直接抛错；`retryRequest` 也只是再排一个没人回调的请求。**app 内没有任何办法推进本地开奖。**
+
+用 [scripts/local-reveal.mjs](scripts/local-reveal.mjs)（`pnpm reveal:local`）替 keeper 调 `MockEntropy.mockReveal`，一次覆盖**刮刮卡 + 彩票两条流程**：
+
+```bash
+pnpm reveal:local                              # 一次性：扫掉当前所有 pending 开奖（两条流程）
+pnpm reveal:local -- --watch                   # 守护：轮询自动 reveal（模拟 keeper，draw 后数秒自动结算）
+node scripts/local-reveal.mjs --flow lottery --seq 3      # 只 reveal 指定流程的某个 seq
+node scripts/local-reveal.mjs --flow scratchcard --fail 5 # markCallbackFailed → 该 seq 进 recoverable，可在 app 内点 re-draw 测恢复
+# 其它：--interval <秒>（watch 间隔，默认 3）、--rpc <url>（默认 :8545）、--key <0x..>（默认 hardhat #0）
+```
+
+reveal 后前端 DrawProgress/PendingDrawList 5s 轮询翻到 `drawn` 并显示出票/奖金。要点：
+
+- **两个 mock 的 `mockReveal` 首参语义不同**（已核对合约源码）：刮刮卡传 **ScratchCard 合约地址**（requester）；彩票传 **entropyProvider**（Core mock 内部转发给存储的 requester=GreatLotto）。脚本按流程自动分流。
+- **发现 pending**：枚举两个 mock 的 `nextSequenceNumber` + `getRequestV2`（`requester != 0` 即仍 pending，reveal 后归零天然去重），无需扫事件日志；retry 产生的新 seq 下一轮自动被拾起。
+- **地址来源**：刮刮卡 mock/合约 + provider 读 `src/app/launch/address.json[31337]`（app 自己的地址本）；彩票 mock 读 sibling `../GreatLottoCore/ignition/deployments/chain-31337/deployed_addresses.json`（运行时地址本不含 core mock）。缺哪条自动 warn 跳过。
+- **⚠️ 超时**：HardhatNetwork EDR 冷启动 + qty=10 开奖回调 ~1.1M gas，首个 tx 会超过 viem 默认 10s HTTP 超时 → 脚本已把 transport / receipt 超时拉到 60s。别把这个数调回去。
+- 与 e2e 的 `e2e/helpers/mockReveal.js` 不同源：那个依赖 `e2e/state` 地址 + :8546 anvil；本脚本读运行时地址本 + Core 部署产物，指向开发者的 :8545 dev 链，两者互不干扰。
 
 ## 测试体系（4 层）
 
