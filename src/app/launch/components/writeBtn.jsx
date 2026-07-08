@@ -36,6 +36,7 @@ export default function WriteBtn({
     className,
     hasLoadingProgress = true,
     disabled = false,
+    dataTestId,
 }) {
     const [cooldown, setCooldown] = useState(false);
 
@@ -57,6 +58,7 @@ export default function WriteBtn({
             variant={resolvedVariant}
             size={resolvedSize}
             disabled={isDisabled}
+            data-testid={dataTestId}
             onClick={() => {
                 if (isDisabled) return;
                 setPause();

@@ -4,16 +4,23 @@ import { cn } from '@/lib/cn';
 
 /**
  * Product-agnostic badge for the async-draw state machine. Renders one of the
- * EntropyConsumerBase-aligned statuses produced by useDrawWatcher:
- *   - 'requested'   : in flight, waiting for Pyth callback
- *   - 'recoverable' : timed out or callback failed → manual reveal / retry
- *   - 'drawn'       : fulfilled
+ * EntropyConsumerBase-aligned fine statuses produced by useDrawWatcher, plus the
+ * two coarse states used by ticket-list pages:
+ *   - 'pending'     : coarse — bought, not yet requested (待开奖)
+ *   - 'drawing'     : coarse — in flight (开奖中)
+ *   - 'requested'   : fine — in flight, waiting for Pyth callback
+ *   - 'recoverable' : fine — timed out or callback failed → manual reveal / retry
+ *   - 'drawn'       : fulfilled (已开奖)
  *   - 'unknown'     : transient race window
  *
  * i18n-agnostic: pass a `labels` map (e.g. translated strings) to override the
- * built-in fallback labels. No product namespace coupling lives here.
+ * built-in fallback labels. `labels` is OPTIONAL — consumers that render without
+ * it (e.g. scratchcard DrawProgress) keep the English DEFAULT_LABELS. No product
+ * namespace coupling lives here.
  */
 const STATUS_STYLES = {
+    pending:     'bg-accent-cyan/15 text-accent-cyan border-accent-cyan/30',
+    drawing:     'bg-warning/15 text-warning border-warning/30',
     requested:   'bg-warning/15 text-warning border-warning/30',
     recoverable: 'bg-danger/15 text-danger border-danger/30',
     drawn:       'bg-success/15 text-success border-success/30',
@@ -21,6 +28,8 @@ const STATUS_STYLES = {
 };
 
 const DOT_STYLES = {
+    pending:     'bg-accent-cyan',
+    drawing:     'bg-warning animate-pulse',
     requested:   'bg-warning animate-pulse',
     recoverable: 'bg-danger',
     drawn:       'bg-success',
@@ -28,6 +37,8 @@ const DOT_STYLES = {
 };
 
 const DEFAULT_LABELS = {
+    pending: 'Pending',
+    drawing: 'Drawing',
     requested: 'Requested',
     recoverable: 'Action needed',
     drawn: 'Drawn',

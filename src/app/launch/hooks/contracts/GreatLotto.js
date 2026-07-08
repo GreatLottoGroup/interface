@@ -260,6 +260,9 @@ export default function useGreatLotto() {
         issueTicketAndDrawWithSign,
         requestDraw,
         claimDebt,
+        // Exposed so event-driven refreshers (e.g. my-tickets' drawn→refresh, fired by an
+        // external Pyth callback that never ran a UI tx) can force-fresh the 3-contract reads.
+        invalidateContractReads,
 
         error: error || permit.error,
         isLoading: isLoading || permit.isLoading,

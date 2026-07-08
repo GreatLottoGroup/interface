@@ -7,6 +7,7 @@
 // short-pays → debt ~0.1 GLC. A second buy tops the pool up so the claim can pay. The CLAIM itself
 // is driven through the my-tickets UI (the user-facing action under test).
 import { test, expect, TEST_ACCOUNT_2 } from './fixtures/wallet.js'
+import { formatUnits } from 'viem'
 import { connectWallet } from './helpers/connect.js'
 import { twoFrontWinNumbers, losingNumbers, issueLottoTicketViem, requestDrawViem } from './helpers/lotto.js'
 import { revealSeq } from './helpers/mockReveal.js'
@@ -35,15 +36,17 @@ test('a short-paid win records debt, then the winner claims it via the UI', asyn
   const topUpSeq = await requestDrawViem(topUpId)
   await revealSeq({ flow: 'lottery', seq: topUpSeq })
 
-  // 4) Claim the debt through the UI.
+  // 4) Claim the debt through the UI. The card must SHOW the exact on-chain debt (UI ↔ chain).
   const bal0 = await glcBalance(buyer)
   await page.goto('/launch/lottery/my-tickets')
   await connectWallet(page)
-  const claimBtn = page.getByRole('button', { name: /claim debt/i }).first()
-  await expect(claimBtn).toBeVisible({ timeout: 20_000 })
-  await claimBtn.click()
+  const c = page.locator(`[data-testid="ticket-card"][data-token-id="${tokenId}"]`)
+  await expect(c.getByTestId('ticket-debt')).toHaveText(`${formatUnits(debt, 18)} GLC`, { timeout: 20_000 })
+  await expect(c.getByTestId('ticket-action-claim-debt')).toBeVisible()
+  await c.getByTestId('ticket-action-claim-debt').click()
 
-  // Debt cleared exactly; winner balance up by the claimed debt amount.
+  // Debt cleared exactly; winner balance up by the claimed debt amount; the debt row disappears.
   await waitFor(() => readDebt(tokenId), (v) => v === 0n, { timeoutMs: 30_000, label: 'debt cleared' })
   expect(await glcBalance(buyer)).toBe(bal0 + debt)
+  await expect(c.getByTestId('ticket-debt')).toHaveCount(0, { timeout: 20_000 })
 })

@@ -18,11 +18,12 @@ const BALL_VARIANT = {
     },
 };
 
-function Ball({ number, type = 'blue', isDraw }) {
+export function Ball({ number, type = 'blue', isDraw, testid }) {
     const variant = BALL_VARIANT[type] || BALL_VARIANT.blue;
 
     return (
         <span
+            data-testid={testid}
             className={cn(
                 'relative inline-flex items-center justify-center shrink-0 select-none',
                 'h-7 w-7 min-h-7 min-w-7 aspect-square box-border',

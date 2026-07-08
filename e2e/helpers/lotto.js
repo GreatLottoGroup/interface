@@ -68,6 +68,14 @@ export async function issueLottoTicketViem(numbers) {
   return publicClient.readContract({ address: nft, abi: GREATLOTTO_NFT_ABI, functionName: 'tokenOfOwnerByIndex', args: [TEST_ACCOUNT_2, bal - 1n] })
 }
 
+// Read the full on-chain Ticket struct (drawState, drawNumber, normalAward, topBonusAmount,
+// count, multiple…) for per-field UI↔chain cross-checks in my-tickets specs.
+export async function readLottoTicket(tokenId) {
+  const { publicClient } = makeClients()
+  const nft = addresses.contracts.GreatNftContractAddress
+  return publicClient.readContract({ address: nft, abi: GREATLOTTO_NFT_ABI, functionName: 'getTicket', args: [tokenId] })
+}
+
 // requestDraw a held ticket as #1 (pays entropy fee); returns the LottoDrawRequested seq.
 export async function requestDrawViem(tokenId) {
   const { walletClient, publicClient } = makeClients(undefined, TEST_PRIVATE_KEY_2)

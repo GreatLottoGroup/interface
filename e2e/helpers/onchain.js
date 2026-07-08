@@ -91,6 +91,8 @@ export const readContractPool = () => read(C.PrizePoolContractAddress, PRIZE_POO
 export const readTotalPoolRemaining = () => read(C.PrizePoolContractAddress, PRIZE_POOL_ABI, 'getTotalPoolRemaining')
 export const readTotalDebt = () => read(C.PrizePoolContractAddress, PRIZE_POOL_ABI, 'getTotalDebt')
 export const readDebt = (tokenId) => read(C.PrizePoolContractAddress, PRIZE_POOL_ABI, 'getDebt', [tokenId])
+// Unclaimed soft-pay balance for a user (my-tickets pending-payout banner ↔ chain).
+export const readLottoPendingPayout = (user) => read(C.PrizePoolContractAddress, PRIZE_POOL_ABI, 'pendingPayoutOf', [user])
 
 // ---- ScratchCard single-card pool + overview ----
 

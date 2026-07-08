@@ -1,0 +1,49 @@
+// Pure derivation of a lottery ticket's display status from its on-chain drawState
+// AND its async-draw watcher entry. Kept free of React/wagmi so it is unit-testable
+// in isolation.
+//
+// The two sources disagree during two refresh-lag windows, and deriving from
+// drawState alone is a real bug:
+//   - request→refresh: drawState still None but the watcher already has a pending
+//     entry → naive derivation re-shows the 开奖 button → DOUBLE-DRAW / wasted fee.
+//   - callback→refresh: drawState still Requested but the watcher flipped `drawn`
+//     → naive derivation is stuck at 开奖中.
+// So we take BOTH and let `drawn`/active-watch win over a stale drawState.
+//
+// The watchEntry MUST be the one matched to this ticket by tokenId (a None ticket's
+// on-chain sequenceNumber is 0, so seq-matching misses) — the container owns that map.
+
+// drawState enum (IGreatLottoNFT): 0 None, 1 Requested, 2 Drawn
+const DRAWN = 2;
+const REQUESTED = 1;
+
+const ACTIVE_WATCH = new Set(['requested', 'recoverable', 'unknown']);
+
+export function toBig(v) {
+    try { return BigInt(v ?? 0); } catch { return 0n; }
+}
+
+/**
+ * @param {{ drawState?: number|bigint|string }} ticket
+ * @param {{ status?: 'requested'|'recoverable'|'drawn'|'unknown' }|null} watchEntry
+ * @param {bigint|number|string} [debt=0n] outstanding debt for this ticket (getDebt)
+ * @returns {{ coarse: 'pending'|'drawing'|'drawn', fine: string, needsAction: boolean }}
+ */
+export function deriveTicketStatus(ticket, watchEntry, debt = 0n) {
+    const drawState = Number(ticket?.drawState ?? 0);
+    const w = watchEntry?.status;
+
+    let coarse;
+    if (drawState === DRAWN || w === 'drawn') coarse = 'drawn';
+    else if (drawState === REQUESTED || ACTIVE_WATCH.has(w)) coarse = 'drawing';
+    else coarse = 'pending';
+
+    // `fine` is the in-flight sub-state while drawing; for pending/drawn it mirrors coarse.
+    const fine = coarse === 'drawing' ? (w ?? 'requested') : coarse;
+
+    const needsAction = coarse === 'pending' || fine === 'recoverable' || toBig(debt) > 0n;
+
+    return { coarse, fine, needsAction };
+}
+
+export default deriveTicketStatus;
