@@ -24,10 +24,11 @@ const chains = {
 
 // ScratchCard 相关常量
 const MaxDrawQuantity = 10          // 与合约 ScratchCard.MAX_DRAW_QUANTITY 对齐
-// 仅支持 USDC（USDT/DAI/ETH 轨已下线）。E2E 本地链没有真实 USDC，只部署了 GreatLottoCoinTest(GLC)，
-// 故测试态(注入了 window.__E2E_ADDRESSES__ 时)额外放开 GLC 作发行/购买支付币；生产恒为 ['USDC']。
-const ScratchCardPayCoins =
-    (typeof globalThis !== 'undefined' && globalThis.__E2E_ADDRESSES__) ? ['USDC', 'GLC'] : ['USDC']
+// 刮刮卡购买/发行支付币：GLC + USDC 两币（USDT/DAI/ETH 轨已下线），与全局 CoinList、彩票购买、
+// 刮刮卡发行页一致。⚠️ 不要再按 __E2E_ADDRESSES__ 分叉：历史上生产收窄为 ['USDC']、仅 E2E 放开 GLC，
+// 结果生产购买页只显示 USDC，而 E2E 用例（07 付款矩阵）跑在放开 GLC 的分支上、永远无法召回该差异。
+// 现统一为两币且不随环境分叉，购买页两币可选、E2E 与生产同口径。
+const ScratchCardPayCoins = ['USDC', 'GLC']
 
 // 区块浏览器映射（按 chainId）
 const blockExplorers = {

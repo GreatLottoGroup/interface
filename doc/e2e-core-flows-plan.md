@@ -89,7 +89,7 @@ e2e/
 - 确定性地址使 core/scratchcard 合约地址与现有 `address.json` 31337 块一致；**唯一需覆盖的是 payToken（及 mock entropy）地址**。
 
 ### 5. 最小 app 改动（仅此一处，E2E 专用、生产无副作用）
-- [hooks/address.js](../src/app/launch/hooks/address.js)：解析后若存在 `globalThis.__E2E_ADDRESSES__`（仅 E2E 经 `addInitScript` 注入）则浅合并覆盖该 chainId 的 `payToken`/`contracts`。生产构建该全局恒为空，行为不变。
+- [hooks/address.js](../src/app/launch/hooks/address.js)：解析后若存在 `globalThis.__E2E_ADDRESSES__`（仅 E2E 经 `addInitScript` 注入）则浅合并覆盖该 chainId 的 `payToken`/`contracts`（**已限定仅 `chainId 31337` 生效**，杜绝误注入改写真实网络的合约/spender 地址）。生产构建该全局恒为空，行为不变。
 - wallet fixture 在 `addInitScript` 里把 `addresses.json` 的 31337 payToken（指向 mock USDC）注入为 `window.__E2E_ADDRESSES__`，修正本地无真实 USDC 的缺口。
 
 ### 6. 测试用例
@@ -137,7 +137,7 @@ e2e/
 - **浏览器**：本机仅缓存了 chromium 完整版，缺 chrome-headless-shell。playwright.config 用 `channel: 'chromium'`（完整 Chromium 新版 headless），免掉 headless-shell 依赖。
 - **dev server 走 HTTP**（`pnpm exec next dev`，非 `--experimental-https`）：HTTPS 页面 fetch http 的 anvil 会被混合内容拦截（wagmi 自身的合约读取也走 8545），HTTP 彻底规避。
 - **钱包自动连接**：wagmi/ConnectKit 借注入的 EIP-6963 provider 自动重连，页面通常已是已连接态；`connectWallet` 优先等地址芯片出现（30s），仅未连接才驱动模态。
-- **支付币 = GLC**：本地无真实 USDC，统一用 `GreatLottoCoinTest`（`mintFor` 充值）；`ScratchCardPayCoins` 经 `globalThis.__E2E_ADDRESSES__` 门控在测试态加入 GLC（生产恒 `['USDC']`）。
+- **支付币 = GLC + USDC**：`ScratchCardPayCoins` 恒为 `['USDC','GLC']`、生产与 E2E 同口径（**不再**按 `globalThis.__E2E_ADDRESSES__` 门控——历史上生产曾收窄为 `['USDC']`，使购买页只显示 USDC 且 E2E 无法召回，见 [globalVars.js](../src/app/launch/hooks/globalVars.js) 注释）；本地 GLC 用 `GreatLottoCoinTest`（`mintFor` 充值），USDC 经 fork 提供真实合约。
 - **approve**：deploy 预 approve 两个 PrizePool max（spender 是 PrizePool 非 ScratchCard）。
 
 ## E2E 发现并修复的真实生产 bug（单测/组件测试 mock 了合约，均无法发现）

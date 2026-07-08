@@ -10,6 +10,9 @@ const EMPTY_PACKAGE = {
     entropy: { entropyAddress: '', entropyProvider: '' },
 }
 
+// The only chain the E2E address override is allowed to touch (local hardhat/anvil).
+const LOCAL_CHAIN_ID = 31337
+
 const safeIsAddressEqual = (a, b) => {
     if (!a || !b) return false;
     if (!isAddress(a) || !isAddress(b)) return false;
@@ -21,10 +24,15 @@ export default function useAddress() {
     const chainId = useChainId()
 
     const staticPackage = AddressPackages[chainId] ?? EMPTY_PACKAGE
-    // E2E-only override: tests inject window.__E2E_ADDRESSES__ to point the UI at a freshly
-    // deployed local chain. Undefined in production builds, so behavior is unchanged there.
+    // E2E-only override: tests inject window.__E2E_ADDRESSES__ (via Playwright addInitScript) to
+    // point the UI at the freshly deployed LOCAL chain. Gated to chainId 31337 so a stray/injected
+    // global can never redirect a REAL network's contract or spender addresses (e.g. the
+    // USDC-approval spender GreatCoinContractAddress). Undefined in production builds anyway.
     const e2eOverride =
-        (typeof globalThis !== 'undefined' && globalThis.__E2E_ADDRESSES__ && globalThis.__E2E_ADDRESSES__[chainId]) || null
+        (chainId === LOCAL_CHAIN_ID
+            && typeof globalThis !== 'undefined'
+            && globalThis.__E2E_ADDRESSES__
+            && globalThis.__E2E_ADDRESSES__[chainId]) || null
     const addressPackage = e2eOverride
         ? {
               ...staticPackage,

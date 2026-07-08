@@ -11,6 +11,7 @@ import {
   PerBlockTime,
   GreatCoinDecimals,
   CoinList,
+  ScratchCardPayCoins,
 } from '../globalVars'
 
 describe('F(n) 阶乘', () => {
@@ -120,6 +121,18 @@ describe('CoinList', () => {
     for (const dropped of ['GLETH', 'WETH', 'USDT', 'DAI']) {
       expect(Object.keys(CoinList)).not.toContain(dropped)
     }
+  })
+})
+
+describe('ScratchCardPayCoins（刮刮卡购买/发行支付币）', () => {
+  // 回归：历史上该常量按 __E2E_ADDRESSES__ 分叉（E2E=['USDC','GLC']，生产=['USDC']），
+  // 导致生产购买页只显示 USDC，而 E2E 用例（07）跑在放开 GLC 的分支上、无法召回该差异。
+  // 现统一为两币，与全局 CoinList / 彩票购买 / 刮刮卡发行页一致，且不随环境分叉。
+  it('恒含 GLC + USDC 两币（不因 __E2E_ADDRESSES__ 分叉）', () => {
+    expect([...ScratchCardPayCoins].sort()).toEqual(['GLC', 'USDC'])
+  })
+  it('与全局 CoinList 的可选币集合一致', () => {
+    expect([...ScratchCardPayCoins].sort()).toEqual(Object.keys(CoinList).sort())
   })
 })
 

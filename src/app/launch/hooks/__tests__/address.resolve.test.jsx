@@ -79,4 +79,12 @@ describe('useAddress — E2E address override (window.__E2E_ADDRESSES__)', () =>
     const { result } = renderHookWithProviders(() => useAddress(), { chainId: 31337 })
     expect(result.current.ScratchCardContractAddress).not.toBe('0xOTHER')
   })
+
+  it('never applies the override on a REAL chain, even when that chain is active (31337-only gate)', () => {
+    // Hardening: a stray global on mainnet must not redirect real contract/spender addresses.
+    globalThis.__E2E_ADDRESSES__ = { 8453: { contracts: { ScratchCardContractAddress: '0xEVIL' } } }
+    const { result } = renderHookWithProviders(() => useAddress(), { chainId: 8453 })
+    expect(result.current.ScratchCardContractAddress).not.toBe('0xEVIL')
+    expect(result.current.ScratchCardContractAddress).toBe(addressJson['8453'].contracts.ScratchCardContractAddress)
+  })
 })

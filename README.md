@@ -66,7 +66,7 @@ pnpm e2e:deploy
 - **快照优先**：链状态存 `e2e/state/{anvil-state,addresses,manifest}.json`。`manifest` 是三仓合约的内容指纹——命中则用 `anvil_loadState` RPC 秒级加载；不匹配则全新 anvil 重部署并刷新快照。**改了任一仓合约重跑 `pnpm e2e` 会自动重部署**。
 - **钱包**：注入式无头钱包（`window.ethereum` EIP-1193 + EIP-6963 announce），wagmi/ConnectKit 自动重连，无需点 Connect。RPC 经 Playwright `exposeFunction` 转到 Node 侧 viem 执行。
 - **dev server 走 HTTP**（不加 `--experimental-https`）：HTTPS 页面 fetch http 的 anvil 会被混合内容拦截，HTTP 彻底规避。
-- **支付币 = GLC**：本地无真实 USDC，统一用 `GreatLottoCoinTest`（`mintFor` 充值）；`ScratchCardPayCoins` 经 `globalThis.__E2E_ADDRESSES__` 门控在测试态加入 GLC（生产恒 `['USDC']`）。
+- **支付币 = GLC + USDC**：`ScratchCardPayCoins` 恒为 `['USDC','GLC']`、生产与 E2E 同口径（**不再**按 `globalThis.__E2E_ADDRESSES__` 门控——历史上生产曾收窄为 `['USDC']`，使购买页只显示 USDC 且 E2E 无法召回，见 [globalVars.js](src/app/launch/hooks/globalVars.js) 注释）；本地 GLC 用 `GreatLottoCoinTest`（`mintFor` 充值），USDC 经 fork 提供真实合约。
 - **开奖回调**：测试侧从 request 事件解析 `sequenceNumber`，调 `MockEntropy.mockReveal(...)` 完成回调（ScratchCard 版首参 = requester，Core 版首参 = provider）。
 
 #### 排错
