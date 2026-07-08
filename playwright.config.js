@@ -12,7 +12,11 @@ module.exports = defineConfig({
   fullyParallel: false,
   workers: 1,
   retries: 0,
-  timeout: 120_000,
+  // Per-test ceiling. Headroom for a COLD `next dev` compile: the first `/launch/*` navigation
+  // compiles the whole launch shell (wagmi/rainbowkit/walletconnect) on demand, which alone can
+  // approach 2 min on a cold machine — a single-spec run would otherwise spuriously time out.
+  // For fast iterative runs, pre-warm with `pnpm e2e:fast <spec>` (compiles routes first, ~25-40s).
+  timeout: 180_000,
   expect: { timeout: 20_000 },
   reporter: [['list'], ['html', { open: 'never' }]],
   globalSetup: './e2e/setup/global-setup.js',

@@ -19,8 +19,10 @@ pnpm test:run                                # Vitest 单次跑
 pnpm test:coverage                           # 覆盖率报告（v8）
 pnpm test:contract                           # 合约集成测试（需本机 anvil）
 pnpm e2e                                     # Playwright 端到端（自动起 anvil + HTTP dev server:3100）
+pnpm e2e:fast <spec>                         # 预热 dev server 后再复用跑（单 spec 冷跑提速，~25-40s）；参数透传给 playwright
 pnpm e2e:ui                                  # Playwright 可视化排查
 pnpm e2e:deploy                              # 手动重生成 E2E 链快照
+pnpm e2e:kill                                # 安全清理残留 E2E 进程（按端口 8546/3100 + 精确路径杀，绝不误杀 next dev）
 pnpm e2e:coverage                            # E2E 跑一遍并出代码覆盖率（V8→monocart，报告 e2e/coverage/）
 pnpm coverage:unit                           # 单测覆盖率导出 monocart raw（供合并；不动 test:coverage 的门）
 pnpm coverage:merge                          # 合并 单测⋃E2E 覆盖率 → coverage-reports/merged/
@@ -48,7 +50,9 @@ pnpm coverage:combined                       # 串跑 coverage:unit → e2e:cove
 - **第 1、2 层共用** `vitest.config.js`（jsdom 环境）和 `test/setup.js`（注入 `NEXT_PUBLIC_*` 测试常量，polyfill `matchMedia` / `IntersectionObserver`）。
 - **第 2 层** 通过 `renderWithProviders(ui, { chainId, account })` 包装 `WagmiProvider + QueryClientProvider`，连接器用 `wagmi/connectors` 的 `mock`。多链相关测试传 `chainId` 即可，不要直接 import 真实的 `getDefaultConfig`。
 - **第 3 层** 用 `test/contract/anvilFixture.js` 启停 anvil（默认端口 8546，避开生产 8545）。所有用例以 `describe.skipIf(!isAnvilAvailable())` 包裹，未装 foundry 时自动 skip。详见 [test/contract/README.md](test/contract/README.md)。
-- **第 4 层（E2E）** Playwright 真浏览器，覆盖彩票 / 刮刮卡两条核心流程的 happy-path（连钱包 → 购买/创建 → Pyth 回调 → 看到中奖）。`globalSetup` 自动起本地 anvil 31337（三仓 ignition 部署 + GLC mintFor + approve，快照存 `e2e/state/`，合约指纹不匹配自动重部署），`webServer` 自动起 HTTP dev server（端口 **3100**，非 HTTPS——避开混合内容拦截）。注入式无头钱包（EIP-1193/6963，wagmi 自动重连），RPC 经 `exposeFunction` 转 Node 侧 viem，`MockEntropy.mockReveal` 触发开奖回调。首次需 `pnpm exec playwright install chromium`。方案见 [doc/e2e-core-flows-plan.md](doc/e2e-core-flows-plan.md)，命令见 [README](README.md)。
+- **第 4 层（E2E）** Playwright 真浏览器，覆盖彩票 / 刮刮卡两条核心流程的 happy-path（连钱包 → 购买/创建 → Pyth 回调 → 看到中奖）。`globalSetup` 自动起本地 anvil 31337（三仓 ignition 部署 + GLC mintFor + approve，快照存 `e2e/state/`，合约指纹不匹配自动重部署），`webServer` 自动起 HTTP dev server（端口 **3100**，非 HTTPS——避开混合内容拦截）。注入式无头钱包（EIP-1193/6963，wagmi 自动重连），RPC 经 `exposeFunction` 转 Node 侧 viem，`MockEntropy.mockReveal` 触发开奖回调。首次需 `pnpm exec playwright install chromium`。运行前 `~/.foundry/bin` 需在 PATH 上（globalSetup 起 anvil 用；本机可 `export PATH="$HOME/.foundry/bin:$PATH"`）。方案见 [doc/e2e-core-flows-plan.md](doc/e2e-core-flows-plan.md)，命令见 [README](README.md)。
+  - **断言的是渲染文本，不只是链上态**：只 readback `getCardOverview` 会漏掉纯显示 bug（如 whole-token 值被 wei 格式化器渲成尘埃）。回归 spec 需断言页面上出现的人类可读值（见 `e2e/18-scratch-display-values.spec.js`）。
+  - **冷编译提速 / 清理**：`next dev` 首次访问 `/launch/*` 会按需编译整个 launch shell（wagmi/rainbowkit/walletconnect），冷跑单 spec 可能逼近单测超时。用 **`pnpm e2e:fast <spec>`**：先起 dev server + 预热重路由，再让 playwright 经 `reuseExistingServer` 复用（跑完自动清理、复用已在跑的 server 时不杀）。跑崩留了残留进程 → **`pnpm e2e:kill`**（按端口 + 精确路径 `@playwright/test/cli.js` 杀；⚠️ 切勿 `pkill -f playwright`——next dev 的 pnpm 路径含 `@playwright+test` 会被误杀）。config 里 `timeout` 已给到 180s 兜底冷编译。
 - 常见陷阱：`launch/hooks/globalVars.js` 在 import 时即读取 `process.env.NEXT_PUBLIC_OWNER_ADDRESS`，所以这些环境变量必须在 `test/setup.js` 顶部、任何业务模块 import 之前赋值。
 
 ### 代码覆盖率（V8 + monocart，含 E2E 与合并）

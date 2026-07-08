@@ -17,6 +17,8 @@
     "e2e:headed": "playwright test --headed",
     "e2e:coverage": "E2E_COVERAGE=1 NODE_OPTIONS=--max-old-space-size=8192 playwright test --retries=1",
     "e2e:deploy": "node e2e/setup/deploy.js",
+    "e2e:fast": "node e2e/setup/warm-run.js",
+    "e2e:kill": "node e2e/setup/kill-stale.js",
     "coverage:unit": "vitest run --config vitest.coverage-merge.config.js",
     "coverage:merge": "node scripts/merge-coverage.mjs",
     "coverage:combined": "pnpm coverage:unit && pnpm e2e:coverage && pnpm coverage:merge"
