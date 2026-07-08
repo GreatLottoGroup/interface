@@ -12,12 +12,21 @@
 //
 // The watchEntry MUST be the one matched to this ticket by tokenId (a None ticket's
 // on-chain sequenceNumber is 0, so seq-matching misses) — the container owns that map.
+//
+// IMPORTANT — 'unknown' does NOT force drawing. 'unknown' means the watcher found NO on-chain
+// request for the stored seq (exists=false) and no fulfillment. For a None ticket that is a STALE
+// / orphaned localStorage entry (the pending bucket is keyed by chainId+address with no TTL, so it
+// survives a local chain reset) — treating it as 開奖中 would hide the 開獎 button forever with no
+// recovery. Only 'requested'/'recoverable' (both require the on-chain request to EXIST) override a
+// stale drawState=None to drawing; that is exactly the request→refresh window-1 double-draw guard
+// (addPending seeds an optimistic 'requested', never 'unknown').
 
 // drawState enum (IGreatLottoNFT): 0 None, 1 Requested, 2 Drawn
 const DRAWN = 2;
 const REQUESTED = 1;
 
-const ACTIVE_WATCH = new Set(['requested', 'recoverable', 'unknown']);
+// Statuses that reflect an actually-existing on-chain request (exists=true).
+const ACTIVE_ONCHAIN = new Set(['requested', 'recoverable']);
 
 export function toBig(v) {
     try { return BigInt(v ?? 0); } catch { return 0n; }
@@ -35,7 +44,7 @@ export function deriveTicketStatus(ticket, watchEntry, debt = 0n) {
 
     let coarse;
     if (drawState === DRAWN || w === 'drawn') coarse = 'drawn';
-    else if (drawState === REQUESTED || ACTIVE_WATCH.has(w)) coarse = 'drawing';
+    else if (drawState === REQUESTED || ACTIVE_ONCHAIN.has(w)) coarse = 'drawing';
     else coarse = 'pending';
 
     // `fine` is the in-flight sub-state while drawing; for pending/drawn it mirrors coarse.

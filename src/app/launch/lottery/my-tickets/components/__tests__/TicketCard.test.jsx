@@ -36,7 +36,7 @@ const baseTicket = (over = {}) => ({
 describe('TicketCard', () => {
     it('pending: shows the draw button, no drawn block; fires onRequestDraw', () => {
         const { onRequestDraw } = renderCard({ ticket: baseTicket({ drawState: 0 }), watchEntry: null })
-        expect(screen.getByTestId('ticket-status')).toHaveTextContent('Pending')
+        expect(screen.getByTestId('ticket-status')).toHaveTextContent('Waiting')
         expect(screen.queryByTestId('ticket-drawn-numbers')).toBeNull()
         expect(screen.queryByTestId('ticket-award')).toBeNull()
         fireEvent.click(screen.getByTestId('ticket-action-draw'))

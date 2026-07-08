@@ -29,7 +29,7 @@ test('待开奖 + NFT: a held (undrawn) ticket shows an NFT image and the draw a
   await openMyTickets(page)
   const c = card(page, tokenId)
   await expect(c).toBeVisible({ timeout: 30_000 })
-  await expect(c.getByTestId('ticket-status')).toHaveText('Pending')
+  await expect(c.getByTestId('ticket-status')).toHaveText('Waiting')
   await expect(c.getByTestId('ticket-action-draw')).toBeVisible()
   await expect(c.getByTestId('ticket-drawn-numbers')).toHaveCount(0)
   // NFT image present, src is the on-chain SVG data URI.
@@ -46,7 +46,7 @@ test('全状态迁移: draw → 开奖中 → 已开奖 with drawn numbers match
   await openMyTickets(page)
   const c = card(page, tokenId)
   await expect(c).toBeVisible({ timeout: 30_000 })
-  await expect(c.getByTestId('ticket-status')).toHaveText('Pending')
+  await expect(c.getByTestId('ticket-status')).toHaveText('Waiting')
 
   // UI-initiated draw (seeds the watcher's localStorage entry — required for the auto-refresh path).
   const fromBlock = await currentBlock()
@@ -173,4 +173,27 @@ test.skip('重试/recoverable: a failed callback surfaces Re-draw, which recover
   await page.reload()
   await connectWallet(page)
   await expect(card(page, tokenId).getByTestId('ticket-status')).toHaveText('Drawn', { timeout: 40_000 })
+})
+
+// Regression (the manual-testing bug this suite originally missed): a STALE / orphaned pending entry
+// in localStorage — e.g. a local anvil reset leaves one behind, since the bucket is keyed by
+// chainId+address with no TTL — must NOT mask a fresh None ticket as 开奖中 and hide its draw button.
+// The watcher classifies a non-existent on-chain request as 'unknown'; that must resolve to 待开奖.
+test('stale localStorage pending entry does not hide the draw button on a None ticket', async ({ page }) => {
+  const tokenId = await issueLottoTicketViem(losingNumbers()) // fresh, on-chain None
+  // Seed a bogus pending entry (a seq that never existed on-chain → watcher → 'unknown') BEFORE the
+  // app mounts, exactly as a leftover from a previous chain incarnation would appear.
+  const key = `lottery:pending:31337:${TEST_ACCOUNT_2.toLowerCase()}`
+  const entry = JSON.stringify([{
+    seq: '999999999', tokenId: tokenId.toString(),
+    requestedAt: 1_000_000_000, userRandomNumber: `0x${'11'.repeat(32)}`,
+  }])
+  await page.addInitScript(([k, v]) => { window.localStorage.setItem(k, v) }, [key, entry])
+
+  await openMyTickets(page)
+  const c = card(page, tokenId)
+  await expect(c).toBeVisible({ timeout: 30_000 })
+  // Must be 待开奖 with a usable draw action — NOT stuck 开奖中 from the stale entry.
+  await expect(c.getByTestId('ticket-status')).toHaveText('Waiting')
+  await expect(c.getByTestId('ticket-action-draw')).toBeVisible()
 })

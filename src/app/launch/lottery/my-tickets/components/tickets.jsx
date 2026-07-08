@@ -114,13 +114,31 @@ export default function Tickets() {
     useEffect(() => { refresh() }, [refresh])
 
     // tokenId → watch entry (match by tokenId, NOT seq: a None ticket's seq is 0).
+    // watched is newest-first (addPending unshifts), so keep the FIRST seen per tokenId — a fresh
+    // re-draw must not be shadowed by a stale/orphaned older entry for the same ticket.
     const watchByToken = useMemo(() => {
         const m = new Map()
         for (const w of watcher.watched) {
-            if (w.tokenId != null) m.set(String(w.tokenId), w)
+            if (w.tokenId != null && !m.has(String(w.tokenId))) m.set(String(w.tokenId), w)
         }
         return m
     }, [watcher.watched])
+
+    // GC orphaned pending entries: an entry the watcher classified 'unknown' (no on-chain request
+    // exists) sitting on a ticket that is on-chain None is stale — e.g. a local chain reset left it
+    // behind (bucket keyed by chainId+address, no TTL). Forget it so it can't mask 待开奖 as 开奖中.
+    // Conservative: only when the ticket is loaded AND None AND the status was really classified
+    // 'unknown' (not the pre-classify fallback), so genuine in-flight (drawState=1) is never touched.
+    useEffect(() => {
+        if (tickets.length === 0) return
+        const byId = new Map(tickets.map((tk) => [String(tk.tokenId), tk]))
+        for (const w of watcher.watched) {
+            if (watcher.statuses[w.seq]?.status !== 'unknown') continue
+            const tk = byId.get(String(w.tokenId))
+            if (tk && Number(tk.drawState) === STATE.NONE) watcher.forget(w.seq)
+        }
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [tickets, watcher.statuses])
 
     // Auto-refresh when a watched draw completes: re-read getTicket so the drawn
     // numbers/prize appear without a manual reload, and forget the settled entry

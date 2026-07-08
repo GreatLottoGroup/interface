@@ -57,6 +57,21 @@ describe('deriveTicketStatus', () => {
         expect(r.coarse).toBe('drawn')
     })
 
+    // Regression: a STALE / orphaned localStorage entry (on-chain request gone → watcher classifies
+    // 'unknown') on a None ticket must NOT be treated as 开奖中 — else the 开奖 button vanishes with no
+    // recovery. This is what a local anvil reset produced (pending bucket keyed by chainId+address,
+    // no TTL). 'unknown' means exists=false on-chain, so it can't be a genuine in-flight draw.
+    it('stale entry: drawState None + watch unknown → pending (draw button restored)', () => {
+        const r = deriveTicketStatus({ drawState: 0 }, { status: 'unknown' })
+        expect(r.coarse).toBe('pending')
+        expect(r.needsAction).toBe(true)
+    })
+
+    // But a genuinely-requested ticket (drawState=1) with a transient 'unknown' stays drawing.
+    it('drawState Requested + watch unknown → still drawing (not masked to pending)', () => {
+        expect(deriveTicketStatus({ drawState: 1 }, { status: 'unknown' }).coarse).toBe('drawing')
+    })
+
     it('tolerates bigint/string drawState and missing debt', () => {
         expect(deriveTicketStatus({ drawState: 2n }, null).coarse).toBe('drawn')
         expect(deriveTicketStatus({ drawState: '1' }, null).coarse).toBe('drawing')
