@@ -4,13 +4,14 @@ import Link from 'next/link';
 import { useSelectedLayoutSegment } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { cn } from '@/lib/cn';
+import InvestmentBadge from '@/launch/components/investmentBadge';
 
 const subNav = [
     { key: 'buyCard',     name: 'buy-card',     href: '/launch/scratchcard/buy-card' },
     { key: 'myCards',     name: 'my-cards',     href: '/launch/scratchcard/my-cards' },
     { key: 'myTickets',   name: 'my-tickets',   href: '/launch/scratchcard/my-tickets' },
-    { key: 'mintCard',    name: 'mint-card',    href: '/launch/scratchcard/mint-card', mobileHidden: true },
-    { key: 'manageCards', name: 'manage-cards', href: '/launch/scratchcard/manage-cards', mobileHidden: true },
+    { key: 'mintCard',    name: 'mint-card',    href: '/launch/scratchcard/mint-card', mobileHidden: true, investment: true },
+    { key: 'manageCards', name: 'manage-cards', href: '/launch/scratchcard/manage-cards', mobileHidden: true, investment: true },
 ];
 
 export default function ScratchCardLayout({ children }) {
@@ -35,7 +36,10 @@ export default function ScratchCardLayout({ children }) {
                                 'text-fg bg-bg-overlay shadow-[inset_0_0_0_1px_var(--border-subtle)]'
                         )}
                     >
-                        {t(item.key)}
+                        <span className="inline-flex items-center gap-1.5">
+                            {item.investment && <InvestmentBadge />}
+                            {t(item.key)}
+                        </span>
                     </Link>
                 ))}
             </nav>

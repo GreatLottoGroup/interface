@@ -16,7 +16,8 @@
     "buyCard": "Comprar tarjeta",
     "myCards": "Mis tarjetas",
     "mintCard": "Emitir tarjeta",
-    "manageCards": "Gestionar tarjetas"
+    "manageCards": "Gestionar tarjetas",
+    "investmentHint": "Función de inversión"
   },
   "Footer": {
     "copyright": "© 2026 GreatLotto Protocol",

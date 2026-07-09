@@ -16,7 +16,8 @@
     "buyCard": "カード購入",
     "myCards": "マイカード",
     "mintCard": "カード発行",
-    "manageCards": "カード管理"
+    "manageCards": "カード管理",
+    "investmentHint": "投資関連機能"
   },
   "Footer": {
     "copyright": "© 2026 GreatLotto Protocol",

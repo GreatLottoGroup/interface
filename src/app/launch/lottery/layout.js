@@ -4,11 +4,12 @@ import Link from 'next/link';
 import { useSelectedLayoutSegment } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { cn } from '@/lib/cn';
+import InvestmentBadge from '@/launch/components/investmentBadge';
 
 const subNav = [
     { key: 'buyTicket',    name: 'buy-ticket',    href: '/launch/lottery/buy-ticket' },
     { key: 'myTickets',    name: 'my-tickets',    href: '/launch/lottery/my-tickets' },
-    { key: 'openPosition', name: 'open-position', href: '/launch/lottery/open-position', mobileHidden: true },
+    { key: 'openPosition', name: 'open-position', href: '/launch/lottery/open-position', mobileHidden: true, investment: true },
 ];
 
 export default function LotteryLayout({ children }) {
@@ -33,7 +34,10 @@ export default function LotteryLayout({ children }) {
                                 'text-fg bg-bg-overlay shadow-[inset_0_0_0_1px_var(--border-subtle)]'
                         )}
                     >
-                        {t(item.key)}
+                        <span className="inline-flex items-center gap-1.5">
+                            {item.investment && <InvestmentBadge />}
+                            {t(item.key)}
+                        </span>
                     </Link>
                 ))}
             </nav>
