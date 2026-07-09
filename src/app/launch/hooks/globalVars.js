@@ -84,7 +84,8 @@ const CoinList = {
     },
     'GLC': {
         decimals: GreatCoinDecimals,
-        isPermit: true
+        isPermit: true,
+        icon: '/logo-mark.png'
     }
 }
 

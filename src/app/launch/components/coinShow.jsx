@@ -55,7 +55,7 @@ const _coinShow = (value, isFormat, fixed, coinName, tint, coinIcon, coinAddr, i
                     alt={coinName}
                     width={14}
                     height={14}
-                    className="rounded-full bg-white/10"
+                    className="rounded-full"
                 />
             )}
             {coinName}
@@ -113,7 +113,7 @@ const coinIcon = (coinName) => {
             className={cn(
                 'inline-grid place-items-center align-middle mr-2',
                 'h-[18px] w-[18px] rounded-full text-[10px] font-mono',
-                icon ? 'bg-white' : 'bg-accent-cyan/30 text-primary'
+                icon ? '' : 'bg-accent-cyan/30 text-primary'
             )}
         >
             {icon ? (
