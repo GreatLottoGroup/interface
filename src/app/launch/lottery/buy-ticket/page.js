@@ -6,7 +6,7 @@ import { Sparkles } from 'lucide-react'
 
 import { Multiple } from './components/multiple'
 import { BallSelect, BallGroup, sumCount } from './components/ball'
-import { PayCoin } from './components/payCoin'
+import { PayCoin } from '@/launch/components/payCoin'
 import Issue from './components/issue'
 import ChannelTag from '@/launch/components/channelTag'
 import { useChannelAttribution } from '@/launch/hooks/channelAttribution'

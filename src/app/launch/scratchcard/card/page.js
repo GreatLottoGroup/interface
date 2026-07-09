@@ -13,14 +13,11 @@ import WriteBtn from '@/launch/components/writeBtn';
 import { cn } from '@/lib/cn';
 
 import useAddress from '@/launch/hooks/address';
-import useCoin from '@/launch/hooks/coin';
 import useScratchCard from '@/launch/hooks/contracts/ScratchCard';
 import useScratchCardNFT from '@/launch/hooks/contracts/ScratchCardNFT';
 import { useChannelAttribution } from '@/launch/hooks/channelAttribution';
 import ChannelTag from '@/launch/components/channelTag';
 import { formatAmount, MaxDrawQuantity, MaxBuyQuantity, getTxUrl, getAddressUrl, ScratchCardPayCoins } from '@/launch/hooks/globalVars';
-import CoinPicker from '@/launch/components/coinPicker';
-import PermitToggle from '@/launch/components/permitToggle';
 import { SetGlobalToastContext } from '@/launch/hooks/globalToastContext';
 
 import { getTransactionReceipt } from 'wagmi/actions';
@@ -41,7 +38,7 @@ import PendingDrawList from '@/launch/scratchcard/components/PendingDrawList';
 import useDrawWatcher from '@/launch/scratchcard/hooks/useDrawWatcher';
 import useEntropyFee from '@/launch/scratchcard/hooks/useEntropyFee';
 
-import { usePayCoin } from '@/launch/lottery/buy-ticket/components/payCoin';
+import { usePayCoin, PayCoin } from '@/launch/components/payCoin';
 
 const STABLE_DECIMALS = 6;
 
@@ -80,7 +77,6 @@ function ScratchCardDetail() {
     } = useAddress();
     const setGlobalToast = useContext(SetGlobalToastContext);
 
-    const { getAllowance, getBalance } = useCoin();
     const sc = useScratchCard();
     const nft = useScratchCardNFT();
     const fee = useEntropyFee({ enabled: !!ScratchCardContractAddress });
@@ -149,33 +145,15 @@ function ScratchCardDetail() {
         try { return formatAmount(BigInt(whole) * (10n ** BigInt(decimals)), decimals); } catch { return String(whole); }
     }, [decimals]);
 
-    const { payExecute, updatePayCoin, isLoading: coinIsLoading, isPending: coinIsPending } = usePayCoin(payCoin, setPayCoin, { getSpender: getScratchCardApproveSpender });
+    const { payExecute, isLoading: coinIsLoading, isPending: coinIsPending } = usePayCoin(payCoin, setPayCoin, { getSpender: getScratchCardApproveSpender });
 
-    // Buyer-facing pay-coin picker (same allowed set as issue). The buyer chooses which coin to
-    // pay in; default to the first allowed coin once connected.
+    // Buyer-facing pay-coin picker (same allowed set as issue). Coin select + balance/allowance
+    // display + permit toggle + increase-allowance button are all in the shared <PayCoin> below;
+    // `autoSelectFirst` defaults to the first allowed coin once connected.
     const buyCoinList = useMemo(
         () => Object.keys(CoinList).filter((name) => ScratchCardPayCoins.includes(name)),
         [CoinList],
     );
-    const changeCoin = async (key) => {
-        if (!key) { setPayCoin({}); return; }
-        const data = { ...CoinList[key], name: key };
-        if (data.address && accountAddress) {
-            try {
-                data.allowance = await getAllowance(getScratchCardApproveSpender(key), data.address);
-                data.balance = await getBalance(null, data.address);
-            } catch { /* keep name + address; balance/allowance fill on refresh */ }
-        }
-        setPayCoin(data);
-    };
-    useEffect(() => {
-        // Re-select on account / chain change so a stale (wrong-chain) token address is never
-        // carried over — mirrors the issue page's reset. A manual pick survives plain re-renders
-        // (deps are stable) but is intentionally reset when the chain or account changes.
-        if (!accountAddress) { setPayCoin({}); return; }
-        if (buyCoinList.length) changeCoin(buyCoinList[0]);
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [accountAddress, chainId, buyCoinList.length]);
 
     // ---- derived numbers ----
     const remaining   = overview?.remainingCards ?? 0n;
@@ -500,15 +478,15 @@ function ScratchCardDetail() {
                         </div>
                     )}
 
-                    <div className="flex items-center gap-3 mb-3">
-                        <span className="text-xs uppercase tracking-wider text-fg-muted w-20 shrink-0">{t('card.metricPayToken')}</span>
-                        <div className="flex-1 max-w-[200px]">
-                            <CoinPicker value={payCoin?.name || ''} options={buyCoinList} onChange={changeCoin} sheetTitle={t('card.metricPayToken')} />
-                        </div>
-                    </div>
-
                     <div className="mb-3">
-                        <PermitToggle payCoin={payCoin} setPayCoin={setPayCoin} />
+                        <PayCoin
+                            payCoin={payCoin}
+                            setPayCoin={setPayCoin}
+                            getSpender={getScratchCardApproveSpender}
+                            options={buyCoinList}
+                            autoSelectFirst
+                            showPermit
+                        />
                     </div>
 
                     <div className="flex items-center gap-3 mb-3">
@@ -521,8 +499,6 @@ function ScratchCardDetail() {
                         <Metric label={t('card.metricPayToken')}><span className="font-mono">{coinName || '—'}</span></Metric>
                         <Metric label={t('card.metricUnitPrice')}><span className="font-mono">{fmtWhole(card.price)} {coinName}</span></Metric>
                         <Metric label={t('card.metricTotal')}><span className="font-mono">{fmtWhole(totalCost)} {coinName}</span></Metric>
-                        <Metric label={t('card.metricAllowance')}><span className="font-mono text-fg-muted">{payCoin?.allowance != null ? fmt(payCoin.allowance) : '—'}</span></Metric>
-                        <Metric label={t('card.metricBalance')}><span className="font-mono text-fg-muted">{payCoin?.balance != null ? fmt(payCoin.balance) : '—'}</span></Metric>
                     </MetricList>
 
                     <EntropyFeeHint

@@ -7,7 +7,7 @@ import { ArrowRight, Sparkles } from 'lucide-react';
 
 import useGreatLotto from '@/launch/hooks/contracts/GreatLotto'
 import useAddress from '@/launch/hooks/address'
-import { usePayCoin } from './payCoin'
+import { usePayCoin } from '@/launch/components/payCoin'
 import { sumCount } from './ball';
 import WriteBtn from '@/launch/components/writeBtn'
 import { SetGlobalToastContext } from '@/launch/hooks/globalToastContext'

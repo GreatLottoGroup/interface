@@ -1,7 +1,6 @@
 'use client';
 
-import { useContext, useEffect, useMemo, useState } from 'react';
-import { useAccount, useChainId, useConfig } from 'wagmi';
+import { useContext, useMemo, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { ArrowRight, Sparkles } from 'lucide-react';
 
@@ -10,15 +9,12 @@ import { cn } from '@/lib/cn';
 import { inputBase } from '@/launch/components/inputStyles';
 
 import useAddress from '@/launch/hooks/address';
-import useCoin from '@/launch/hooks/coin';
 import useScratchCard from '@/launch/hooks/contracts/ScratchCard';
 import { parseAmount, formatAmount } from '@/launch/hooks/globalVars';
 import { SetGlobalToastContext } from '@/launch/hooks/globalToastContext';
 
-import CoinPicker from '@/launch/components/coinPicker';
-import PermitToggle from '@/launch/components/permitToggle';
 import WriteBtn from '@/launch/components/writeBtn';
-import { usePayCoin } from '@/launch/lottery/buy-ticket/components/payCoin';
+import { usePayCoin, PayCoin } from '@/launch/components/payCoin';
 
 import AwardEditor from '@/launch/scratchcard/components/AwardEditor';
 import ProbabilityTable from '@/launch/scratchcard/components/ProbabilityTable';
@@ -89,11 +85,7 @@ export default function ScratchCardIssue() {
     const [hue, setHue] = useState(0); // 卡面主色相；0 = 自动（按 keccak256(tokenId,name) 派生）
     const [actionLoading, setActionLoading] = useState(false);
 
-    const { address: accountAddress } = useAccount();
-    const chainId = useChainId();
-    const config = useConfig();
     const { ScratchCardContractAddress, CoinList, getScratchCardApproveSpender } = useAddress();
-    const { getAllowance, getBalance } = useCoin();
     const setGlobalToast = useContext(SetGlobalToastContext);
 
     const {
@@ -105,28 +97,10 @@ export default function ScratchCardIssue() {
 
     const { payExecute, isLoading: coinIsLoading, isPending: coinIsPending } = usePayCoin(payCoin, setPayCoin, { getSpender: getScratchCardApproveSpender });
 
-    // pay-coin picker: all coins (incl. GLC), matching the Lottery issue form. CoinPicker
-    // expects an array of coin names — use the CoinList keys directly.
+    // pay-coin picker: all coins (incl. GLC), matching the Lottery issue form. Coin select +
+    // balance/allowance display + permit toggle + increase-allowance button are all in the shared
+    // <PayCoin> (STEP 04); it resets on account / chain change and reads allowance/balance internally.
     const payCoinList = useMemo(() => Object.keys(CoinList), [CoinList]);
-
-    const changeCoin = async (key) => {
-        if (!key) {
-            setPayCoin({});
-            return;
-        }
-        const data = { ...CoinList[key], name: key };
-        if (data.address) {
-            data.allowance = await getAllowance(getScratchCardApproveSpender(key), data.address);
-            data.balance = await getBalance(null, data.address);
-        }
-        setPayCoin(data);
-    };
-
-    useEffect(() => {
-        // Reset coin selection on account / chain change so we don't carry a
-        // stale token address from a different network.
-        setPayCoin({});
-    }, [accountAddress, chainId]);
 
     // ============ derived ============
     const decimals = payCoin?.decimals ?? STABLE_DECIMALS;
@@ -396,15 +370,14 @@ export default function ScratchCardIssue() {
                         ⚠ {formWarning}
                     </div>
                 )}
-                <div className="mb-4 flex flex-col gap-1.5">
-                    <label className="text-xs uppercase tracking-wider text-fg-muted">{t('labelPayToken')}</label>
-                    <CoinPicker
-                        value={payCoin.name || ''}
+                <div className="mb-4">
+                    <PayCoin
+                        payCoin={payCoin}
+                        setPayCoin={setPayCoin}
+                        getSpender={getScratchCardApproveSpender}
                         options={payCoinList}
-                        onChange={changeCoin}
-                        sheetTitle={t('coinPickerTitle')}
+                        showPermit
                     />
-                    <PermitToggle payCoin={payCoin} setPayCoin={setPayCoin} className="mt-2" />
                 </div>
                 <div className="flex justify-end">
                     <WriteBtn

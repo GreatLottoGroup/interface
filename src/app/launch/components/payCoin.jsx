@@ -2,7 +2,7 @@
 
 import { useContext, useState, useEffect } from 'react';
 import { useTranslations } from 'next-intl';
-import { useAccount } from 'wagmi'
+import { useAccount, useChainId } from 'wagmi'
 
 import useCoin from '@/launch/hooks/coin'
 import useAddress from '@/launch/hooks/address'
@@ -10,10 +10,14 @@ import { parseAmount } from '@/launch/hooks/globalVars'
 import { coinShow } from '@/launch/components/coinShow'
 import CoinPicker from '@/launch/components/coinPicker'
 import WriteBtn from '@/launch/components/writeBtn'
-import { txHashOf } from '@/launch/lottery/buy-ticket/components/txResult'
+import { txHashOf } from '@/launch/components/txResult'
 import PermitToggle from '@/launch/components/permitToggle'
 import { SetGlobalToastContext } from '@/launch/hooks/globalToastContext'
 
+// Shared payment orchestration hook. Runs a payment action, handling the
+// allowance / permit / increaseAllowance decision up front. `opts.getSpender`
+// retargets the ERC20 approve/allowance spender per contract context (lottery →
+// core PrizePool by default; scratchcard callers pass getScratchCardApproveSpender).
 export function usePayCoin(payCoin, setPayCoin, opts = {}) {
     const t = useTranslations('Lottery.buyTicket.pay');
     const { getAllowance, increaseAllowance, getBalance, error, isLoading, isSuccess, isPending, isConfirm } = useCoin();
@@ -69,7 +73,7 @@ export function usePayCoin(payCoin, setPayCoin, opts = {}) {
         let txPay;
         if (payCoin.allowance >= payAmount) {
             txPay = await payAction(payCoin, payAmount);
-        } else if (payCoin.isPermit) {
+        } else if (payCoin.isPermit && payPermitAction) {
             txPay = await payPermitAction(payCoin, payAmount);
         } else {
             const val = payCoin.balance;
@@ -105,17 +109,38 @@ export function usePayCoin(payCoin, setPayCoin, opts = {}) {
     return { updatePayCoin, payExecute, error, isLoading, isSuccess, isPending, isConfirm };
 }
 
-export function PayCoin({ payCoin, setPayCoin }) {
+/**
+ * Shared "PAY WITH" panel: coin picker + balance/allowance display + permit toggle +
+ * increase-allowance button. Reused by lottery buy, scratchcard mint/buy, open-position.
+ *
+ * Props:
+ *  - payCoin / setPayCoin: the caller-owned pay-coin object (see usePayCoin).
+ *  - getSpender: (coinName) => spender address for allowance read + approve. Defaults to the
+ *      lottery spender (getApproveSpender); scratchcard callers pass getScratchCardApproveSpender.
+ *  - options: coin-name array to offer. Defaults to all CoinList keys.
+ *  - autoSelectFirst: select the first option on mount / account / chain change (buy-card,
+ *      open-position). Otherwise starts empty (lottery, mint).
+ *  - showPermit: render the permit toggle (default true). Pass false where the target has no
+ *      EIP-2612 entrypoint.
+ */
+export function PayCoin({ payCoin, setPayCoin, getSpender, options, autoSelectFirst = false, showPermit = true }) {
     const t = useTranslations('Lottery.buyTicket.pay');
     const { address: accountAddress } = useAccount();
+    const chainId = useChainId();
 
     const { getAllowance, increaseAllowance, getBalance, isLoading, isPending } = useCoin();
     const { getApproveSpender, CoinList } = useAddress();
 
-    const [coinList, setCoinList] = useState([]);
-    const [isSelectLoading, setIsSelectLoading] = useState(false);
+    // Same spender fn the caller passes to usePayCoin — keeps the displayed allowance, the
+    // increase-allowance button, and payExecute's approve all targeting the SAME contract.
+    const spenderFn = getSpender || getApproveSpender;
+    // Default to every configured coin; callers pass a filtered list (e.g. ScratchCardPayCoins).
+    const coinList = options ?? Object.keys(CoinList);
+    // Stable dep key: only re-run the reset/auto-select effect when the option SET changes
+    // (chain switch / late address load), never on array-identity churn.
+    const optionKey = coinList.join(',');
 
-    const refreshCoinList = () => setCoinList(Object.keys(CoinList));
+    const [isSelectLoading, setIsSelectLoading] = useState(false);
 
     const changeCoin = async (coin) => {
         setIsSelectLoading(true);
@@ -125,8 +150,12 @@ export function PayCoin({ payCoin, setPayCoin }) {
                 return;
             }
             const coinData = { ...CoinList[coin], name: coin };
-            coinData.allowance = await getAllowance(getApproveSpender(coin), coinData.address);
-            coinData.balance   = await getBalance(null, coinData.address);
+            if (coinData.address && accountAddress) {
+                try {
+                    coinData.allowance = await getAllowance(spenderFn(coin), coinData.address);
+                    coinData.balance   = await getBalance(null, coinData.address);
+                } catch { /* keep name + address; balance/allowance fill on next refresh */ }
+            }
             setPayCoin(coinData);
         } finally {
             setIsSelectLoading(false);
@@ -135,7 +164,7 @@ export function PayCoin({ payCoin, setPayCoin }) {
 
     const increaseCoinAllowance = async () => {
         const val = payCoin.balance;
-        const approveSpender = getApproveSpender(payCoin.name);
+        const approveSpender = spenderFn(payCoin.name);
         const tx = await increaseAllowance(approveSpender, val, payCoin.address);
         if (tx) {
             // D6: fresh re-read right after approve — must reflect the new on-chain allowance.
@@ -145,10 +174,16 @@ export function PayCoin({ payCoin, setPayCoin }) {
     };
 
     useEffect(() => {
-        refreshCoinList();
-        setPayCoin({});
+        // Reset on account / chain change so a stale (wrong-chain) token address is never carried
+        // over. autoSelectFirst locks in the first coin (buy-card / open-position); otherwise the
+        // panel starts empty (lottery / mint) and waits for a manual pick.
+        if (autoSelectFirst && accountAddress && coinList.length) {
+            changeCoin(coinList[0]);
+        } else {
+            setPayCoin({});
+        }
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [accountAddress]);
+    }, [accountAddress, chainId, optionKey]);
 
     const allowanceDisplay = (payCoin?.allowance > payCoin?.balance) ? payCoin?.balance : payCoin?.allowance;
     const showIncreaseBtn = payCoin?.name && (payCoin?.allowance < payCoin?.balance) && !payCoin?.isPermit;
@@ -169,7 +204,7 @@ export function PayCoin({ payCoin, setPayCoin }) {
 
                     {/* Shared toggle: gated on the COIN's permit capability, not the toggle's own
                         value — so unchecking never hides it (the old inline toggle's bug). */}
-                    <PermitToggle payCoin={payCoin} setPayCoin={setPayCoin} className="mt-2" />
+                    {showPermit && <PermitToggle payCoin={payCoin} setPayCoin={setPayCoin} className="mt-2" />}
                 </div>
 
                 {/* Balance / Allowance */}
@@ -178,11 +213,11 @@ export function PayCoin({ payCoin, setPayCoin }) {
                         <>
                             <div className="flex items-center gap-2">
                                 <span className="text-xs uppercase tracking-wider text-fg-muted w-20 shrink-0">{t('balance')}</span>
-                                <span className="truncate">{coinShow(payCoin.name, payCoin.balance, null, payCoin.address)}</span>
+                                <span className="truncate" data-testid="pay-balance">{coinShow(payCoin.name, payCoin.balance, null, payCoin.address)}</span>
                             </div>
                             <div className="flex items-center gap-2">
                                 <span className="text-xs uppercase tracking-wider text-fg-muted w-20 shrink-0">{t('allowance')}</span>
-                                <span className="truncate">{coinShow(payCoin.name, allowanceDisplay, null, payCoin.address)}</span>
+                                <span className="truncate" data-testid="pay-allowance">{coinShow(payCoin.name, allowanceDisplay, null, payCoin.address)}</span>
                             </div>
                             {showIncreaseBtn && (
                                 <WriteBtn
@@ -191,6 +226,7 @@ export function PayCoin({ payCoin, setPayCoin }) {
                                     variant="secondary"
                                     size="sm"
                                     className="self-start mt-1"
+                                    dataTestId="increase-allowance-btn"
                                 >
                                     {t('increaseAllowance')}
                                 </WriteBtn>

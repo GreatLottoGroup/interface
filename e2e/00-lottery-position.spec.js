@@ -9,7 +9,7 @@
 import { formatUnits } from 'viem'
 import { test, expect, addresses } from './fixtures/wallet.js'
 import { connectWallet } from './helpers/connect.js'
-import { setPermit } from './helpers/pay.js'
+import { selectCoin, setPermit } from './helpers/pay.js'
 import { positionCountOf, waitForNewPosition } from './helpers/position.js'
 import { readPosition, glcBalance, usdcBalance } from './helpers/onchain.js'
 
@@ -36,8 +36,10 @@ test('open positions across the pay matrix with exact principal/cap/balance delt
     const usdc0 = await usdcBalance(acct)
     const prevCount = await positionCountOf()
 
-    // Select coin (open-position uses toggle buttons, not a picker), set auth, fill, submit.
-    await page.getByRole('button', { name: c.coin, exact: true }).click()
+    // Select coin via the shared CoinPicker (open-position now uses the shared <PayCoin> panel),
+    // let the async balance/allowance read settle so the permit toggle appears, set auth, fill, submit.
+    await selectCoin(page, c.coin)
+    await page.waitForTimeout(800)
     await setPermit(page, c.permit)
     await page.getByPlaceholder(/amount/i).fill(c.principal.toString())
     await page.getByRole('button', { name: /open position/i }).click()

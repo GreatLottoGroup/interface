@@ -6,7 +6,7 @@
 import { readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { makeClients } from '../setup/chain.js'
+import { makeClients, ANVIL_RPC } from '../setup/chain.js'
 import { addresses } from '../fixtures/wallet.js'
 
 const ABI_DIR = join(dirname(fileURLToPath(import.meta.url)), '..', '..', 'src', 'app', 'abi')
@@ -57,6 +57,35 @@ export const usdcBalance = (addr) => read(USDC, ERC20_ABI, 'balanceOf', [addr])
 // Allowance the payer has granted a spender (for spender-correctness assertions in the pay matrix).
 export const glcAllowance = (owner, spender) => read(GLC, ERC20_ABI, 'allowance', [owner, spender])
 export const usdcAllowance = (owner, spender) => read(USDC, ERC20_ABI, 'allowance', [owner, spender])
+
+// ---- Deterministic allowance control (pay-widget spec) --------------------------------------
+//
+// The chain is shared + serial with NO per-test reset, and the unified approve path grants the
+// FULL balance — so once a coin is approved, later cases silently hit the "allowance already
+// enough" branch instead of re-running approve/permit. `setAllowance(...,0)` re-arms the
+// approve/permit branch (and makes the increase-allowance button appear); `setAllowance(...,huge)`
+// forces the skip branch. Signs as the OWNER (per-account key), not just the unlocked #0 — buyer
+// flows must approve as #1.
+const COIN_ADDR = { GLC, USDC }
+const APPROVE_ABI = [
+  { type: 'function', name: 'approve', stateMutability: 'nonpayable', inputs: [{ name: 's', type: 'address' }, { name: 'v', type: 'uint256' }], outputs: [{ type: 'bool' }] },
+]
+
+// Resolve the ERC20 approve spender for a coin, mirroring the app's getApproveSpender /
+// getScratchCardApproveSpender: USDC → the GLC contract (it mints via coin.mint); GLC → the
+// collecting PrizePool (the lottery pool and scratchcard pool are SEPARATE contracts).
+export function approveSpender(coin, scope = 'lottery') {
+  if (coin === 'USDC') return C.GreatCoinContractAddress
+  return scope === 'scratch' ? C.ScratchCardPrizePoolContractAddress : C.PrizePoolContractAddress
+}
+
+export async function setAllowance(coin, ownerPrivKey, spender, valueWei) {
+  const { walletClient, publicClient } = makeClients(ANVIL_RPC, ownerPrivKey)
+  const hash = await walletClient.writeContract({
+    address: COIN_ADDR[coin], abi: APPROVE_ABI, functionName: 'approve', args: [spender, valueWei],
+  })
+  await publicClient.waitForTransactionReceipt({ hash })
+}
 
 // ---- SalesChannel ----
 
