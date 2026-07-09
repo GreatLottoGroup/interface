@@ -11,6 +11,7 @@ import { formatAmount } from '@/launch/hooks/globalVars';
 
 import { Button } from '@/components/ui/button';
 import Metric, { MetricList } from '@/launch/components/metric';
+import NftSvgImage from '@/launch/components/NftSvgImage';
 
 // ROI in basis points → percent string. (paidBenefit + poolRemaining) / principal.
 function roiPercent(p) {
@@ -102,10 +103,11 @@ export default function PositionDetail({ id, onBack, onChanged }) {
             <div className="flex flex-col md:flex-row gap-5">
                 <div className="md:w-1/2 rounded-lg border border-border-subtle bg-bg-base p-2 flex items-center justify-center">
                     {svg ? (
-                        <img
-                            alt={`Position #${id?.toString?.() ?? id}`}
-                            className="w-full max-w-sm"
+                        <NftSvgImage
                             src={`data:image/svg+xml;base64,${Buffer.from(svg).toString('base64')}`}
+                            alt={`Position #${id?.toString?.() ?? id}`}
+                            aspect="aspect-square"
+                            className="max-w-sm"
                         />
                     ) : (
                         <div className="py-12 text-fg-muted text-sm">{t('loadingArtwork')}</div>

@@ -1,60 +1,39 @@
 'use client';
 
-import { useState, useEffect } from 'react';
-
 import useScratchCardNFT from '@/launch/hooks/contracts/ScratchCardNFT';
+import NftSvgImage from '@/launch/components/NftSvgImage';
 import { cn } from '@/lib/cn';
 
 /**
- * Render a MINTED ScratchCard's on-chain SVG (from `tokenURI`).
+ * Render a MINTED ScratchCard's on-chain SVG (from `tokenURI`) with a
+ * click-to-enlarge lightbox.
  *
- * Two modes:
+ * Thin wrapper over the product-agnostic `NftSvgImage` (which owns the lightbox):
  *  - pass `src` (a `data:image/svg+xml;base64,...` URI) when the page already
  *    fetched the SVG in bulk (e.g. via `chunkedAll`) — no per-card RPC fires.
- *  - pass `tokenId` only — the component self-fetches via `getNftSVG`.
+ *  - pass `tokenId` only — self-fetches via `getNftSVG` (delegated to NftSvgImage's
+ *    `fetchSvg`), used only when no `src` is supplied.
  *
- * The container is `relative w-full max-w-md aspect-[5/3]` to match the
- * on-chain card aspect ratio.
+ * The container is `relative w-full max-w-md aspect-[5/3]` (NftSvgImage's default
+ * 5:3 + the `max-w-md` cap here) to match the on-chain card aspect ratio.
  *
  * NOTE: only for MINTED cards — a draft has no tokenId/tokenURI.
  */
 export default function CardSvgImage({ tokenId, src: srcProp, className }) {
     const { getNftSVG } = useScratchCardNFT();
-    const [src, setSrc] = useState(srcProp ?? null);
+    const idStr = tokenId != null ? (tokenId.toString?.() ?? String(tokenId)) : null;
 
-    useEffect(() => {
-        if (srcProp != null) { setSrc(srcProp); return; }
-        if (tokenId == null) return;
-        let alive = true;
-        (async () => {
-            try {
-                const svg = await getNftSVG(tokenId);
-                if (alive) setSrc(`data:image/svg+xml;base64,${Buffer.from(svg).toString('base64')}`);
-            } catch { /* leave placeholder */ }
-        })();
-        return () => { alive = false; };
-        // getNftSVG is recreated per render (hook return not memoized); key off
-        // the stable tokenId / srcProp instead to avoid a refetch loop.
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [tokenId?.toString?.() ?? String(tokenId), srcProp]);
-
-    const wrapClass = cn('relative w-full max-w-md aspect-[5/3]', className);
-
-    if (!src) {
-        return (
-            <div
-                className={cn(wrapClass, 'rounded-lg bg-bg-overlay/40 border border-border-subtle/60')}
-                aria-hidden
-            />
-        );
-    }
+    // key off idStr so a tokenId change on a non-remounting host (e.g. the detail
+    // pages that read tokenId from useSearchParams) forces NftSvgImage to remount
+    // and re-run its fetch — its fetch effect keys on srcProp only, so without this
+    // a self-fetch (`src` absent) would keep showing the previous card's artwork.
     return (
-        <div className={wrapClass}>
-            <img
-                alt={tokenId != null ? `Card #${tokenId.toString()}` : 'Scratch card'}
-                src={src}
-                className="absolute inset-0 w-full h-full rounded-lg shadow-lg object-contain"
-            />
-        </div>
+        <NftSvgImage
+            key={idStr ?? 'placeholder'}
+            src={srcProp}
+            fetchSvg={tokenId != null ? () => getNftSVG(tokenId) : undefined}
+            alt={idStr != null ? `Card #${idStr}` : 'Scratch card'}
+            className={cn('max-w-md', className)}
+        />
     );
 }

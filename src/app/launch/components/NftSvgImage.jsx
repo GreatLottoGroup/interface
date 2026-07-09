@@ -18,8 +18,13 @@ import { cn } from '@/lib/cn';
  * Clicking the image opens a portal lightbox with the enlarged SVG, closable via
  * Escape, backdrop click, or the × control; body scroll is locked while open.
  * No product-namespace coupling lives here.
+ *
+ * `aspect` sets the thumbnail box ratio (default `aspect-[5/3]` for scratch/lottery
+ * cards; pass e.g. `aspect-square` for near-square artwork like investment positions).
+ * `testId` overrides the clickable-image `data-testid` (default keeps the shared
+ * `ticket-nft-image` so existing unit/e2e selectors keep matching).
  */
-export default function NftSvgImage({ src: srcProp, fetchSvg, alt = 'NFT', className }) {
+export default function NftSvgImage({ src: srcProp, fetchSvg, alt = 'NFT', className, aspect = 'aspect-[5/3]', testId = 'ticket-nft-image' }) {
     const [src, setSrc] = useState(srcProp ?? null);
     const [open, setOpen] = useState(false);
 
@@ -61,7 +66,7 @@ export default function NftSvgImage({ src: srcProp, fetchSvg, alt = 'NFT', class
         };
     }, [open, close]);
 
-    const wrapClass = cn('relative w-full aspect-[5/3]', className);
+    const wrapClass = cn('relative w-full', aspect, className);
 
     if (!src) {
         return (
@@ -78,7 +83,7 @@ export default function NftSvgImage({ src: srcProp, fetchSvg, alt = 'NFT', class
                 type="button"
                 onClick={() => setOpen(true)}
                 aria-label={alt}
-                data-testid="ticket-nft-image"
+                data-testid={testId}
                 className={cn(wrapClass, 'block cursor-zoom-in rounded-lg overflow-hidden focus:outline-none focus:ring-2 focus:ring-accent-cyan/50')}
             >
                 {/* eslint-disable-next-line @next/next/no-img-element */}
