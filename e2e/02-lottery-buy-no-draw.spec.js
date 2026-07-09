@@ -52,7 +52,7 @@ test('buy (no draw) across the pay matrix — channel/vault/buyer splits exact',
     await connectWallet(page)
     await expect(page.getByText(new RegExp(`#${chnId}\\b`)).first()).toBeVisible({ timeout: 20_000 })
 
-    // Pick one combination, choose coin + auth, turn OFF draw-immediately, issue (buy only).
+    // Pick one combination, choose coin + auth, turn OFF draw-immediately, buy (no draw).
     await page.getByRole('button', { name: /^random$/i }).click()
     await page.getByRole('button', { name: /^confirm$/i }).click()
     await expect(page.getByText(/confirmed combinations/i)).toBeVisible()
@@ -62,7 +62,7 @@ test('buy (no draw) across the pay matrix — channel/vault/buyer splits exact',
     await page.waitForTimeout(800)
     await setPermit(page, c.permit)
     await setDrawImmediately(page, false)
-    await page.getByRole('button', { name: /^issue ticket$/i }).click()
+    await page.getByRole('button', { name: /^buy ticket$/i }).click()
 
     // ---- exact splits (poll channel accrual which settles a tick after the tx) ----
     await expect.poll(() => readChannelAccrued(chnId), { timeout: 30_000 }).toBe(ch0 + 5n * 10n ** 16n)

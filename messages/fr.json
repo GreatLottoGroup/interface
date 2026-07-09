@@ -267,7 +267,9 @@
       "metricAllowance": "Allowance",
       "metricBalance": "Solde",
       "buyAndDrawCta": "Acheter & tirer",
-      "buyOnlyCta": "Acheter seulement · tirer plus tard",
+      "drawImmediately": "Tirer immédiatement après l'achat",
+      "drawImmediatelyHint": "(paie des frais d'entropie Pyth ; le trop-perçu est remboursé automatiquement)",
+      "buyOnlyCta": "Acheter la carte",
       "drawHeldCta": "{n, plural, one {Tirer # carte détenue} other {Tirer # cartes détenues}}",
       "buyDisabledConnect": "Connectez votre wallet",
       "buyDisabledNotActive": "La carte n'est pas en vente actuellement",
@@ -707,19 +709,19 @@
         "balanceNotEnough": "solde insuffisant",
         "allowanceNotEnough": "autorisation insuffisante, veuillez réessayer"
       },
-      "drawImmediately": "Tirer immédiatement après l'émission",
+      "drawImmediately": "Tirer immédiatement après l'achat",
       "drawImmediatelyHint": "(paie des frais d'entropie Pyth ; le trop-perçu est remboursé automatiquement)",
       "issue": {
-        "issueAndDraw": "Émettre et tirer",
-        "issueTicket": "Émettre le ticket",
-        "subjectIssue": "Issue",
-        "subjectIssueAndDraw": "Issue & Draw",
+        "issueAndDraw": "Acheter et tirer",
+        "issueTicket": "Acheter le ticket",
+        "subjectIssue": "Acheter",
+        "subjectIssueAndDraw": "Acheter et tirer",
         "errPickOne": "Choisissez au moins une combinaison",
         "errMultipleRange": "Le multiplicateur est hors plage (1–100)",
         "errSelectCoin": "Sélectionnez une monnaie de paiement",
         "errCountMismatch": "Incohérence des mises : {count}",
         "drawRequested": "Tirage demandé · en attente du retour de Pyth",
-        "ticketIssued": "Ticket émis"
+        "ticketIssued": "Ticket acheté"
       }
     },
     "myTickets": {

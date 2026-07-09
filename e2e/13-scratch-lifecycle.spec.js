@@ -28,7 +28,7 @@ test('creator pauses then stops a card — remaining pool refunded exactly', asy
   await page.goto(`/launch/scratchcard/card?tokenId=${tokenId}`)
   await connectWallet(page)
   // The buy CTAs are disabled when the card is not active (status guard).
-  await expect(page.getByRole('button', { name: /buy only/i })).toBeDisabled({ timeout: 20_000 })
+  await expect(page.getByRole('button', { name: /buy & draw/i })).toBeDisabled({ timeout: 20_000 })
 
   // ---- stop & withdraw: full pool returned to creator (exact) ----
   const pool0 = await readScratchPrizePool(tokenId)

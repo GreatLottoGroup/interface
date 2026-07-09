@@ -267,7 +267,9 @@
       "metricAllowance": "Allowance",
       "metricBalance": "残高",
       "buyAndDrawCta": "購入して抽選",
-      "buyOnlyCta": "購入のみ · 後で抽選",
+      "drawImmediately": "購入後すぐに抽選",
+      "drawImmediatelyHint": "（Pyth エントロピー手数料が必要。過払い分は自動返金）",
+      "buyOnlyCta": "カードを購入",
       "drawHeldCta": "{n, plural, one {保有中の # 枚を抽選} other {保有中の # 枚を抽選}}",
       "buyDisabledConnect": "ウォレットを接続してください",
       "buyDisabledNotActive": "このカードは現在販売されていません",
@@ -707,19 +709,19 @@
         "balanceNotEnough": "残高が不足しています",
         "allowanceNotEnough": "承認額が不足しています。再度お試しください"
       },
-      "drawImmediately": "発行後すぐに抽選",
+      "drawImmediately": "購入後すぐに抽選",
       "drawImmediatelyHint": "（Pyth エントロピー手数料が必要。過払い分は自動返金）",
       "issue": {
-        "issueAndDraw": "発行して抽選",
-        "issueTicket": "チケットを発行",
-        "subjectIssue": "Issue",
-        "subjectIssueAndDraw": "Issue & Draw",
+        "issueAndDraw": "購入して抽選",
+        "issueTicket": "チケットを購入",
+        "subjectIssue": "購入",
+        "subjectIssueAndDraw": "購入して抽選",
         "errPickOne": "少なくとも 1 つの組み合わせを選んでください",
         "errMultipleRange": "倍率が範囲外です（1–100）",
         "errSelectCoin": "支払い通貨を選択してください",
         "errCountMismatch": "口数が一致しません：{count}",
         "drawRequested": "抽選をリクエストしました · Pyth コールバック待ち",
-        "ticketIssued": "チケットを発行しました"
+        "ticketIssued": "チケットを購入しました"
       }
     },
     "myTickets": {

@@ -9,7 +9,7 @@
 // Depends on 01 (channel registered, #0) + 06/07 (cards bought → discoverable in buy-card).
 import { test, expect, addresses, TEST_ACCOUNT_2 } from './fixtures/wallet.js'
 import { connectWallet } from './helpers/connect.js'
-import { selectCoin, setPermit } from './helpers/pay.js'
+import { selectCoin, setPermit, setDrawImmediately } from './helpers/pay.js'
 import { channelIdOf, ensureChannelRegistered } from './helpers/channel.js'
 import { readChannelAccrued, waitFor } from './helpers/onchain.js'
 
@@ -63,8 +63,9 @@ test.describe('attribution persistence (buyer = #1)', () => {
     await selectCoin(page, 'GLC')
     await page.waitForTimeout(600)
     await setPermit(page, false)
+    await setDrawImmediately(page, false)
     await page.getByRole('spinbutton').first().fill('1')
-    const buyBtn = page.getByRole('button', { name: /buy only/i })
+    const buyBtn = page.getByRole('button', { name: /^buy card$/i })
     await expect(buyBtn).toBeEnabled({ timeout: 20_000 })
     await buyBtn.click()
     await waitFor(() => readChannelAccrued(chnId), (v) => v > ch0, { timeoutMs: 30_000, label: 'channel accrual after Link-nav buy' })
@@ -81,7 +82,7 @@ test.describe('attribution persistence (buyer = #1)', () => {
     await connectWallet(page)
 
     // Buy UI resolved but no channel attributed → tag absent (zero chrome for organic visitors).
-    await expect(page.getByRole('button', { name: /buy only/i })).toBeVisible({ timeout: 20_000 })
+    await expect(page.getByRole('button', { name: /buy & draw/i })).toBeVisible({ timeout: 20_000 })
     await expect(page.getByTestId('channel-tag')).toHaveCount(0)
   })
 })

@@ -36,7 +36,7 @@ async function buyDrawReveal(page, buyer, combos = 1) {
 
   const b0 = await glcBalance(buyer)
   const fromBlock = await currentBlock()
-  await page.getByRole('button', { name: /issue & draw/i }).click()
+  await page.getByRole('button', { name: /buy & draw/i }).click()
   // Wait until the buy debit lands (GLC dropped by the 1e18 ticket price) — that's the pre-reveal
   // baseline. Then the reveal adds any prize on top.
   const b1 = await waitFor(() => glcBalance(buyer), (v) => v <= b0 - E18, { timeoutMs: 30_000, label: 'buy debit' })

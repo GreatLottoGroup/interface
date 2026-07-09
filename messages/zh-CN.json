@@ -267,7 +267,9 @@
       "metricAllowance": "授权额度",
       "metricBalance": "余额",
       "buyAndDrawCta": "购买并开奖",
-      "buyOnlyCta": "仅购买 · 稍后开奖",
+      "drawImmediately": "购买后立即开奖",
+      "drawImmediatelyHint": "（需支付 Pyth 熵费；多付部分自动退还）",
+      "buyOnlyCta": "购买卡片",
       "drawHeldCta": "{n, plural, one {开 # 张持有卡片} other {开 # 张持有卡片}}",
       "buyDisabledConnect": "连接你的钱包",
       "buyDisabledNotActive": "该卡片当前不可购买",
@@ -707,19 +709,19 @@
         "balanceNotEnough": "余额不足",
         "allowanceNotEnough": "授权额度不足，请重试"
       },
-      "drawImmediately": "发行后立即开奖",
+      "drawImmediately": "购买后立即开奖",
       "drawImmediatelyHint": "（需支付 Pyth 熵费；多付部分自动退还）",
       "issue": {
-        "issueAndDraw": "发行并开奖",
-        "issueTicket": "发行彩票",
-        "subjectIssue": "Issue",
-        "subjectIssueAndDraw": "Issue & Draw",
+        "issueAndDraw": "购买并开奖",
+        "issueTicket": "购买彩票",
+        "subjectIssue": "购买",
+        "subjectIssueAndDraw": "购买并开奖",
         "errPickOne": "请至少选择一个组合",
         "errMultipleRange": "倍数超出范围（1–100）",
         "errSelectCoin": "请选择支付币种",
         "errCountMismatch": "注数不匹配：{count}",
         "drawRequested": "已请求开奖 · 等待 Pyth 回调",
-        "ticketIssued": "彩票已发行"
+        "ticketIssued": "彩票已购买"
       }
     },
     "myTickets": {

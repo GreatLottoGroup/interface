@@ -5,7 +5,7 @@
 //   NO-WIN (1/10 card, buy&draw 1 until an empty slot): payout 0 → buyer net = -1 GLC ; pool unchanged
 import { test, expect, TEST_ACCOUNT_2 } from './fixtures/wallet.js'
 import { connectWallet } from './helpers/connect.js'
-import { setPermit, selectCoin } from './helpers/pay.js'
+import { setPermit, selectCoin, setDrawImmediately } from './helpers/pay.js'
 import { fulfillDraw, currentBlock } from './helpers/mockReveal.js'
 import { mintCardViem } from './helpers/scratchcard.js'
 import { readScratchPrizePool, glcBalance, waitFor } from './helpers/onchain.js'
@@ -20,6 +20,7 @@ async function buyAndDraw(page, tokenId, qty) {
   await selectCoin(page, 'GLC')
   await page.waitForTimeout(800)
   await setPermit(page, true)
+  await setDrawImmediately(page, true)
   await page.getByRole('spinbutton').first().fill(String(qty))
   const fromBlock = await currentBlock()
   await page.getByRole('button', { name: /buy & draw/i }).first().click()

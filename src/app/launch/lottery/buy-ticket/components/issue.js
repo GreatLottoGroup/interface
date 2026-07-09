@@ -2,8 +2,9 @@
 
 import { useContext, useState } from 'react';
 import { useTranslations } from 'next-intl';
+import { useRouter } from 'next/navigation';
 import { useAccount, useChainId, useConfig } from 'wagmi'
-import { ArrowRight, Sparkles } from 'lucide-react';
+import { ArrowRight, Sparkles, ShoppingCart } from 'lucide-react';
 
 import useGreatLotto from '@/launch/hooks/contracts/GreatLotto'
 import useAddress from '@/launch/hooks/address'
@@ -34,6 +35,7 @@ export default function Issue({
     drawImmediately,
 }) {
     const t = useTranslations('Lottery.buyTicket.issue')
+    const router = useRouter()
     const config = useConfig()
     const { address: accountAddress } = useAccount()
     const chainId = useChainId()
@@ -115,6 +117,7 @@ export default function Issue({
                     }).catch(() => {});
                     setNumberList([]);
                     setGlobalToast({ status: 'success', subTitle: t('subjectIssueAndDraw'), message: t('drawRequested') });
+                    router.push('/launch/lottery/my-tickets');
                 }
             } else {
                 const tx = await payExecute(
@@ -126,6 +129,7 @@ export default function Issue({
                 if (tx) {
                     setNumberList([]);
                     setGlobalToast({ status: 'success', subTitle: t('subjectIssue'), message: t('ticketIssued') });
+                    router.push('/launch/lottery/my-tickets');
                 }
             }
         } finally {
@@ -144,7 +148,7 @@ export default function Issue({
                 size="lg"
                 className="w-full md:w-auto md:min-w-[240px] md:px-8"
             >
-                {drawImmediately ? <Sparkles size={18} /> : null}
+                {drawImmediately ? <Sparkles size={18} /> : <ShoppingCart size={18} />}
                 <span>{drawImmediately ? t('issueAndDraw') : t('issueTicket')}</span>
                 <ArrowRight size={18} />
             </WriteBtn>

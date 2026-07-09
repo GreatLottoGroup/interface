@@ -10,7 +10,7 @@
 // Depends on 01 (channel, #0) + 06 (4 mintable cards, #0).
 import { test, expect, addresses, TEST_ACCOUNT_2 } from './fixtures/wallet.js'
 import { connectWallet } from './helpers/connect.js'
-import { setPermit, selectCoin } from './helpers/pay.js'
+import { setPermit, selectCoin, setDrawImmediately } from './helpers/pay.js'
 import { channelIdOf } from './helpers/channel.js'
 import { recentCardTokenIds } from './helpers/scratchcard.js'
 import { readVaultAssets, readChannelAccrued, readCardBalance, glcBalance, usdcBalance, waitFor } from './helpers/onchain.js'
@@ -51,8 +51,9 @@ test('buy cards (no draw) across the pay matrix — vault/channel/buyer splits e
     await selectCoin(page, c.coin)
     await page.waitForTimeout(800)
     await setPermit(page, c.permit)
+    await setDrawImmediately(page, false)
     await page.getByRole('spinbutton').first().fill(String(QTY))
-    const buyBtn = page.getByRole('button', { name: /buy only/i })
+    const buyBtn = page.getByRole('button', { name: /^buy card$/i })
     await expect(buyBtn).toBeEnabled({ timeout: 20_000 })
     await buyBtn.click()
 

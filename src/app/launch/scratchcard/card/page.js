@@ -3,13 +3,14 @@
 import { Suspense, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { useAccount, useConfig } from 'wagmi';
 import { useTranslations } from 'next-intl';
-import { useSearchParams } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { ArrowLeft, AlertTriangle, ShoppingCart, Sparkles, Minus, Plus } from 'lucide-react';
 
 import Card from '@/launch/components/card';
 import Metric, { MetricList } from '@/launch/components/metric';
 import WriteBtn from '@/launch/components/writeBtn';
+import { checkboxBase } from '@/launch/components/inputStyles';
 import { cn } from '@/lib/cn';
 
 import useAddress from '@/launch/hooks/address';
@@ -57,6 +58,7 @@ function SuspenseFallback() {
 
 function ScratchCardDetail() {
     const t = useTranslations('ScratchCard');
+    const router = useRouter();
     const searchParams = useSearchParams();
     const tokenIdStr = searchParams?.get('tokenId');
     const tokenId = useMemo(() => {
@@ -99,6 +101,9 @@ function ScratchCardDetail() {
     // Buy form state
     const [quantity, setQuantity] = useState(1);
     const [payCoin, setPayCoin] = useState({});
+    // Draw-immediately toggle (mirrors lottery buy-ticket): checked → buyAndDraw, unchecked → buy only.
+    // Default checked, keeping the historical "Buy & Draw as primary action" emphasis.
+    const [drawImmediately, setDrawImmediately] = useState(true);
 
     const refresh = useCallback(async () => {
         if (tokenId == null || !ScratchCardContractAddress) return;
@@ -223,6 +228,14 @@ function ScratchCardDetail() {
         : null;
     const buyDisabledReason = buyDisabledHard || buyLoadingSoft;
 
+    // Buy-and-draw caps quantity at MaxDrawQuantity (10); a plain buy allows up to MaxBuyQuantity (100).
+    const qtyMax = drawImmediately ? MaxDrawQuantity : MaxBuyQuantity;
+    const onToggleDraw = (checked) => {
+        setDrawImmediately(checked);
+        // Switching into draw mode with a too-large quantity: clamp to the draw cap.
+        if (checked && quantity > MaxDrawQuantity) setQuantity(MaxDrawQuantity);
+    };
+
     // ---- buy / buyAndDraw / draw existing ----
     // `card.price` and `totalCost` are already in token units (decimals applied
     // at issue time), so payExecute is invoked with `asUnits: true`.
@@ -259,7 +272,8 @@ function ScratchCardDetail() {
             );
             if (tx) {
                 setGlobalToast({ status: 'success', subTitle: t('card.buyToastSubTitle'), message: t('card.buySuccess') });
-                await refresh();
+                // Bought cards now sit in the wallet — jump to my-cards to see them.
+                router.push('/launch/scratchcard/my-cards');
             }
         } catch (e) {
             console.error(e);
@@ -315,7 +329,10 @@ function ScratchCardDetail() {
                     coin: coinSnapshot,
                 });
                 setGlobalToast({ status: 'success', subTitle: t('card.buyAndDrawToastSubTitle'), message: t('card.drawRequested') });
-                await refresh();
+                // Merged buy / buy&draw button — both paths land on my-cards. The in-flight draw
+                // is already persisted via watcher.addPending above, and my-cards renders its own
+                // PendingDrawList from the shared watcher, so draw progress stays visible there.
+                router.push('/launch/scratchcard/my-cards');
             }
         } catch (e) {
             console.error(e);
@@ -491,7 +508,7 @@ function ScratchCardDetail() {
 
                     <div className="flex items-center gap-3 mb-3">
                         <span className="text-xs uppercase tracking-wider text-fg-muted w-20 shrink-0">{t('card.quantity')}</span>
-                        <QuantityStepper value={quantity} onChange={setQuantity} max={MaxBuyQuantity} />
+                        <QuantityStepper value={quantity} onChange={setQuantity} max={qtyMax} />
                         <span className="text-xs text-fg-muted">{t('card.buyQtyHint', { buy: MaxBuyQuantity, draw: MaxDrawQuantity })}</span>
                     </div>
 
@@ -501,14 +518,28 @@ function ScratchCardDetail() {
                         <Metric label={t('card.metricTotal')}><span className="font-mono">{fmtWhole(totalCost)} {coinName}</span></Metric>
                     </MetricList>
 
-                    <EntropyFeeHint
-                        fee={fee.fee}
-                        withBuffer={fee.withBuffer}
-                        loading={fee.loading}
-                        error={fee.error}
-                        onRefresh={fee.refresh}
-                        className="mb-4"
-                    />
+                    <label className="mb-4 flex items-center gap-2.5 cursor-pointer select-none rounded-md border border-border-subtle bg-white/[0.02] p-3">
+                        <input
+                            type="checkbox"
+                            checked={drawImmediately}
+                            onChange={(e) => onToggleDraw(e.target.checked)}
+                            className={checkboxBase}
+                        />
+                        <Sparkles size={14} className="text-accent-cyan" />
+                        <span className="text-sm text-fg">{t('card.drawImmediately')}</span>
+                        <span className="text-xs text-fg-muted">{t('card.drawImmediatelyHint')}</span>
+                    </label>
+
+                    {drawImmediately && (
+                        <EntropyFeeHint
+                            fee={fee.fee}
+                            withBuffer={fee.withBuffer}
+                            loading={fee.loading}
+                            error={fee.error}
+                            onRefresh={fee.refresh}
+                            className="mb-4"
+                        />
+                    )}
 
                     {buyDisabledHard && (
                         <div className="mb-3 text-xs text-warning bg-warning/10 border border-warning/30 rounded px-3 py-2">
@@ -523,24 +554,18 @@ function ScratchCardDetail() {
 
                     <div className="flex flex-col gap-2">
                         <WriteBtn
-                            action={onBuyAndDraw}
+                            action={drawImmediately ? onBuyAndDraw : onBuy}
                             isLoading={isBusy}
                             disabled={!!buyDisabledReason}
                             variant="primary"
                             size="lg"
                             className={cn('justify-center', buyDisabledReason && 'opacity-50 cursor-not-allowed')}
                         >
-                            <Sparkles size={16} /> {t('card.buyAndDrawCta')} {quantity > 1 ? `× ${quantity}` : ''}
-                        </WriteBtn>
-                        <WriteBtn
-                            action={onBuy}
-                            isLoading={isBusy}
-                            disabled={!!buyDisabledReason}
-                            variant="secondary"
-                            size="md"
-                            className={cn('justify-center', buyDisabledReason && 'opacity-50 cursor-not-allowed')}
-                        >
-                            <ShoppingCart size={14} /> {t('card.buyOnlyCta')}
+                            {drawImmediately ? (
+                                <><Sparkles size={16} /> {t('card.buyAndDrawCta')} {quantity > 1 ? `× ${quantity}` : ''}</>
+                            ) : (
+                                <><ShoppingCart size={16} /> {t('card.buyOnlyCta')}</>
+                            )}
                         </WriteBtn>
                         {heldBalance > 0n && (
                             <WriteBtn

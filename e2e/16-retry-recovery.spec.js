@@ -5,7 +5,7 @@
 // Buyer = #1; card minted by #0 via helper (isolation).
 import { test, expect, TEST_ACCOUNT_2 } from './fixtures/wallet.js'
 import { connectWallet } from './helpers/connect.js'
-import { selectCoin, setPermit } from './helpers/pay.js'
+import { selectCoin, setPermit, setDrawImmediately } from './helpers/pay.js'
 import { mintCardViem } from './helpers/scratchcard.js'
 import { getRequestSeq, markCallbackFailed, waitForRetriedSeq, revealSeq, currentBlock } from './helpers/mockReveal.js'
 import { readTicketsCount as ticketsCount, waitFor } from './helpers/onchain.js'
@@ -23,6 +23,7 @@ test('a failed-callback draw is recovered via Re-draw (retryRequest) and complet
   await selectCoin(page, 'GLC')
   await page.waitForTimeout(800)
   await setPermit(page, true)
+  await setDrawImmediately(page, true)
   await page.getByRole('spinbutton').first().fill(String(QTY))
 
   const tickets0 = await ticketsCount(buyer)

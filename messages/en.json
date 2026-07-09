@@ -267,7 +267,9 @@
       "metricAllowance": "Allowance",
       "metricBalance": "Balance",
       "buyAndDrawCta": "Buy & Draw",
-      "buyOnlyCta": "Buy only · draw later",
+      "drawImmediately": "Draw immediately after buy",
+      "drawImmediatelyHint": "(pays a Pyth entropy fee; overpaid fee auto-refunds)",
+      "buyOnlyCta": "Buy Card",
       "drawHeldCta": "{n, plural, one {Draw # held card} other {Draw # held cards}}",
       "buyDisabledConnect": "Connect your wallet",
       "buyDisabledNotActive": "Card is not currently for sale",
@@ -707,19 +709,19 @@
         "balanceNotEnough": "balance is not enough",
         "allowanceNotEnough": "allowance is not enough, please try again"
       },
-      "drawImmediately": "Draw immediately after issue",
+      "drawImmediately": "Draw immediately after buy",
       "drawImmediatelyHint": "(pays a Pyth entropy fee; overpaid fee auto-refunds)",
       "issue": {
-        "issueAndDraw": "Issue & Draw",
-        "issueTicket": "Issue Ticket",
-        "subjectIssue": "Issue",
-        "subjectIssueAndDraw": "Issue & Draw",
+        "issueAndDraw": "Buy & Draw",
+        "issueTicket": "Buy Ticket",
+        "subjectIssue": "Buy",
+        "subjectIssueAndDraw": "Buy & Draw",
         "errPickOne": "Please pick at least one combination",
         "errMultipleRange": "Multiple is out of range (1–100)",
         "errSelectCoin": "Please select a pay coin",
         "errCountMismatch": "Count mismatch: {count}",
         "drawRequested": "Draw requested · waiting for Pyth callback",
-        "ticketIssued": "Ticket issued"
+        "ticketIssued": "Ticket purchased"
       }
     },
     "myTickets": {

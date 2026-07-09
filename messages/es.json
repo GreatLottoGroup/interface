@@ -267,7 +267,9 @@
       "metricAllowance": "Asignación (allowance)",
       "metricBalance": "Saldo",
       "buyAndDrawCta": "Comprar y sortear",
-      "buyOnlyCta": "Solo comprar · sortear después",
+      "drawImmediately": "Sortear inmediatamente tras comprar",
+      "drawImmediatelyHint": "(paga una tarifa de entropía de Pyth; el exceso se reembolsa automáticamente)",
+      "buyOnlyCta": "Comprar tarjeta",
       "drawHeldCta": "{n, plural, one {Sortear # tarjeta en posesión} other {Sortear # tarjetas en posesión}}",
       "buyDisabledConnect": "Conecta tu wallet",
       "buyDisabledNotActive": "La tarjeta no está en venta actualmente",
@@ -707,19 +709,19 @@
         "balanceNotEnough": "saldo insuficiente",
         "allowanceNotEnough": "aprobación insuficiente, inténtalo de nuevo"
       },
-      "drawImmediately": "Sortear inmediatamente tras emitir",
+      "drawImmediately": "Sortear inmediatamente tras comprar",
       "drawImmediatelyHint": "(paga una tarifa de entropía de Pyth; el exceso se reembolsa automáticamente)",
       "issue": {
-        "issueAndDraw": "Emitir y sortear",
-        "issueTicket": "Emitir boleto",
-        "subjectIssue": "Issue",
-        "subjectIssueAndDraw": "Issue & Draw",
+        "issueAndDraw": "Comprar y sortear",
+        "issueTicket": "Comprar boleto",
+        "subjectIssue": "Comprar",
+        "subjectIssueAndDraw": "Comprar y sortear",
         "errPickOne": "Elige al menos una combinación",
         "errMultipleRange": "El multiplicador está fuera de rango (1–100)",
         "errSelectCoin": "Selecciona una moneda de pago",
         "errCountMismatch": "Discrepancia de apuestas: {count}",
         "drawRequested": "Sorteo solicitado · esperando la respuesta de Pyth",
-        "ticketIssued": "Boleto emitido"
+        "ticketIssued": "Boleto comprado"
       }
     },
     "myTickets": {
