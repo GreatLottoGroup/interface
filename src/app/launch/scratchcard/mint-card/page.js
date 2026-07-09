@@ -2,6 +2,7 @@
 
 import { useContext, useMemo, useState } from 'react';
 import { useTranslations } from 'next-intl';
+import { useRouter } from 'next/navigation';
 import { ArrowRight, Sparkles } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
@@ -75,6 +76,7 @@ const inputCls = cn(inputBase, 'w-full px-3 py-2');
 
 export default function ScratchCardIssue() {
     const t = useTranslations('ScratchCard.issue');
+    const router = useRouter();
     // ============ form state ============
     const [name, setName] = useState('');
     const [description, setDescription] = useState('');
@@ -200,12 +202,13 @@ export default function ScratchCardIssue() {
 
             if (tx) {
                 setGlobalToast({ status: 'success', subTitle: t('toastSubTitle'), message: t('toastSuccess') });
-                // Reset for clarity (user navigates to manage to find it)
+                // Reset for clarity, then jump to manage-cards where the new card appears.
                 setName('');
                 setDescription('');
                 setPriceStr('');
                 setQuantityStr('');
                 setAwardRows([{ prize: '', count: '' }]);
+                router.push('/launch/scratchcard/manage-cards');
             }
         } finally {
             setActionLoading(false);
