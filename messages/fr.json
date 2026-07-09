@@ -294,8 +294,7 @@
       "liveRtp": "RTP en direct",
       "awardsTitle": "Gains & probabilité",
       "probabilityNote": "La probabilité <b>en direct</b> provient de la comptabilité de tirage sans remise du contrat (<code>awardRemaining</code> ÷ <code>remainingCards</code>). Elle change après chaque tirage — gagner un gros lot tôt <em>augmente</em> en réalité l'espérance des cartes suivantes s'il reste de plus petits gains.",
-      "yourInflightDraws": "Vos tirages en cours",
-      "channelLabel": "Canal"
+      "yourInflightDraws": "Vos tirages en cours"
     },
     "mine": {
       "pageTitle": "Mes ScratchCards",
@@ -529,7 +528,14 @@
       "toastWithdrawn": "Gains retirés",
       "toastNameRequired": "Veuillez saisir un nom de canal",
       "toastRegistered": "Canal enregistré",
-      "toastNameUpdated": "Nom du canal mis à jour"
+      "toastNameUpdated": "Nom du canal mis à jour",
+      "promoTitle": "Liens de promotion",
+      "promo_home": "Page d’accueil",
+      "promo_lottery": "Acheter des billets de loterie",
+      "promo_scratchcard": "Acheter des cartes à gratter",
+      "copyButton": "Copier",
+      "toastCopied": "Lien copié",
+      "toastCopyFailed": "Échec de la copie, copiez-le manuellement"
     }
   },
   "Management": {
@@ -700,9 +706,6 @@
         "toastSubject": "pay",
         "balanceNotEnough": "solde insuffisant",
         "allowanceNotEnough": "autorisation insuffisante, veuillez réessayer"
-      },
-      "channel": {
-        "label": "Canal"
       },
       "drawImmediately": "Tirer immédiatement après l'émission",
       "drawImmediatelyHint": "(paie des frais d'entropie Pyth ; le trop-perçu est remboursé automatiquement)",

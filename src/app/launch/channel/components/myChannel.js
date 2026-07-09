@@ -3,6 +3,7 @@
 import { useState, useEffect, useRef, useContext } from 'react'
 import { useAccount } from 'wagmi'
 import { useTranslations } from 'next-intl'
+import { Copy } from 'lucide-react'
 
 import useSalesChannel from '@/launch/hooks/contracts/SalesChannel'
 import { SetGlobalToastContext } from '@/launch/hooks/globalToastContext'
@@ -23,6 +24,10 @@ export default function MyChannel() {
     const [channelData, setChannelData] = useState({});
     const [busy, setBusy] = useState(false);
     const channelNameEl = useRef(null);
+
+    // origin for shareable promo links; resolved on mount (client-only, safe for static export).
+    const [origin, setOrigin] = useState('');
+    useEffect(() => { if (typeof window !== 'undefined') setOrigin(window.location.origin); }, []);
 
     const {
         getChannelByAddr,
@@ -97,6 +102,33 @@ export default function MyChannel() {
         }
     };
 
+    // Copy a promo link to the clipboard. Not a write tx — uses the Clipboard API with a
+    // legacy execCommand fallback for non-secure contexts / older browsers.
+    const copyLink = async (url) => {
+        let ok = false;
+        try {
+            if (navigator.clipboard?.writeText) {
+                await navigator.clipboard.writeText(url);
+                ok = true;
+            } else {
+                const ta = document.createElement('textarea');
+                ta.value = url;
+                ta.style.position = 'fixed';
+                ta.style.opacity = '0';
+                document.body.appendChild(ta);
+                ta.focus();
+                ta.select();
+                ok = document.execCommand('copy');
+                document.body.removeChild(ta);
+            }
+        } catch { ok = false; }
+        setGlobalToast({
+            status: ok ? 'success' : 'error',
+            subTitle: t('toastSubject'),
+            message: ok ? t('toastCopied') : t('toastCopyFailed'),
+        });
+    };
+
     useEffect(() => {
         let alive = true;
         refreshMyChannel(() => alive);
@@ -142,6 +174,41 @@ export default function MyChannel() {
                     >
                         {t('withdrawButton')}
                     </WriteBtn>
+                )}
+
+                {isRegistered && (
+                    <div className="flex flex-col gap-2">
+                        <span className="text-xs uppercase tracking-wider text-fg-muted">{t('promoTitle')}</span>
+                        {[
+                            { key: 'home', url: `${origin}?chn=${channelData.chnId}` },
+                            { key: 'lottery', url: `${origin}/launch/lottery/buy-ticket?chn=${channelData.chnId}` },
+                            { key: 'scratchcard', url: `${origin}/launch/scratchcard/buy-card?chn=${channelData.chnId}` },
+                        ].map(({ key, url }) => (
+                            <div key={key} className="flex flex-col gap-1">
+                                <span className="text-xs text-fg-secondary">{t(`promo_${key}`)}</span>
+                                <div className="flex items-center gap-2">
+                                    <input
+                                        type="text"
+                                        readOnly
+                                        value={url}
+                                        data-testid={`promo-link-${key}`}
+                                        onFocus={(e) => e.target.select()}
+                                        className={`${inputCls} flex-1 font-mono text-xs`}
+                                    />
+                                    <button
+                                        type="button"
+                                        onClick={() => copyLink(url)}
+                                        data-testid={`promo-copy-${key}`}
+                                        aria-label={t('copyButton')}
+                                        className="shrink-0 inline-flex items-center gap-1 rounded-md border border-border-subtle px-3 py-2 text-xs text-fg hover:bg-white/[0.04]"
+                                    >
+                                        <Copy size={14} />
+                                        <span className="hidden sm:inline">{t('copyButton')}</span>
+                                    </button>
+                                </div>
+                            </div>
+                        ))}
+                    </div>
                 )}
 
                 <div className="flex flex-col gap-2">

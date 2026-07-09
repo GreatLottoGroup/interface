@@ -294,8 +294,7 @@
       "liveRtp": "RTP en vivo",
       "awardsTitle": "Premios y probabilidad",
       "probabilityNote": "La probabilidad <b>en vivo</b> proviene de la contabilidad de sorteo sin reposición del contrato (<code>awardRemaining</code> ÷ <code>remainingCards</code>). Cambia tras cada sorteo: ganar un premio mayor pronto en realidad <em>aumenta</em> el valor esperado de las tarjetas posteriores si quedan premios menores.",
-      "yourInflightDraws": "Tus sorteos en curso",
-      "channelLabel": "Canal"
+      "yourInflightDraws": "Tus sorteos en curso"
     },
     "mine": {
       "pageTitle": "Mis ScratchCards",
@@ -529,7 +528,14 @@
       "toastWithdrawn": "Ganancias retiradas",
       "toastNameRequired": "Por favor, introduce un nombre de canal",
       "toastRegistered": "Canal registrado",
-      "toastNameUpdated": "Nombre del canal actualizado"
+      "toastNameUpdated": "Nombre del canal actualizado",
+      "promoTitle": "Enlaces de promoción",
+      "promo_home": "Página de inicio",
+      "promo_lottery": "Comprar lotería",
+      "promo_scratchcard": "Comprar rasca",
+      "copyButton": "Copiar",
+      "toastCopied": "Enlace copiado",
+      "toastCopyFailed": "Error al copiar, cópielo manualmente"
     }
   },
   "Management": {
@@ -700,9 +706,6 @@
         "toastSubject": "pay",
         "balanceNotEnough": "saldo insuficiente",
         "allowanceNotEnough": "aprobación insuficiente, inténtalo de nuevo"
-      },
-      "channel": {
-        "label": "Canal"
       },
       "drawImmediately": "Sortear inmediatamente tras emitir",
       "drawImmediatelyHint": "(paga una tarifa de entropía de Pyth; el exceso se reembolsa automáticamente)",

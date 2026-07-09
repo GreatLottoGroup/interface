@@ -8,7 +8,8 @@ import { Multiple } from './components/multiple'
 import { BallSelect, BallGroup, sumCount } from './components/ball'
 import { PayCoin } from './components/payCoin'
 import Issue from './components/issue'
-import Channel from './components/channel'
+import ChannelTag from '@/launch/components/channelTag'
+import { useChannelAttribution } from '@/launch/hooks/channelAttribution'
 
 import usePrizePool from '@/launch/hooks/contracts/PrizePool'
 import { PricePerCount, formatAmount } from '@/launch/hooks/globalVars'
@@ -62,7 +63,8 @@ export default function IssueTicket() {
     const [numberList, setNumberList] = useState([]);
     const [multiple, setMultiple] = useState(1);
     const [payCoin, setPayCoin] = useState({});
-    const [channel, setChannel] = useState(0);
+    // Shared, on-chain-validated channel attribution (survives navigation). BigInt (0n = none).
+    const { channelId, channelData } = useChannelAttribution();
     const [drawImmediately, setDrawImmediately] = useState(true);
 
     const { getContractPool, getTotalPoolRemaining } = usePrizePool();
@@ -126,7 +128,11 @@ export default function IssueTicket() {
                 <PayCoin payCoin={payCoin} setPayCoin={setPayCoin} />
 
                 <div className="mt-5 flex flex-col gap-3">
-                    <Channel channel={channel} setChannel={setChannel} />
+                    {channelId > 0n && channelData && (
+                        <div className="flex justify-end">
+                            <ChannelTag channelId={channelId} channelData={channelData} />
+                        </div>
+                    )}
 
                     <label className="flex items-center gap-2.5 cursor-pointer select-none rounded-md border border-border-subtle bg-white/[0.02] p-3">
                         <input
@@ -146,7 +152,7 @@ export default function IssueTicket() {
                         multiple={multiple}
                         payCoin={payCoin}
                         setPayCoin={setPayCoin}
-                        channel={channel}
+                        channelId={channelId}
                         drawImmediately={drawImmediately}
                     />
                 </div>

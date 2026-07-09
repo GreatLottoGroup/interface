@@ -294,8 +294,7 @@
       "liveRtp": "ライブRTP",
       "awardsTitle": "賞金と確率",
       "probabilityNote": "<b>ライブ</b>確率は、コントラクトの非復元抽選の会計（<code>awardRemaining</code> ÷ <code>remainingCards</code>）から算出されます。抽選のたびに変化します——小さな賞金が残っている場合、早い段階で最高賞金に当たると、実は後続カードの期待値が<em>上昇</em>します。",
-      "yourInflightDraws": "処理中のあなたの抽選",
-      "channelLabel": "チャネル"
+      "yourInflightDraws": "処理中のあなたの抽選"
     },
     "mine": {
       "pageTitle": "マイスクラッチカード",
@@ -529,7 +528,14 @@
       "toastWithdrawn": "収益を引き出しました",
       "toastNameRequired": "チャネル名を入力してください",
       "toastRegistered": "チャネルを登録しました",
-      "toastNameUpdated": "チャネル名を更新しました"
+      "toastNameUpdated": "チャネル名を更新しました",
+      "promoTitle": "プロモーションリンク",
+      "promo_home": "ホーム",
+      "promo_lottery": "宝くじを購入",
+      "promo_scratchcard": "スクラッチカードを購入",
+      "copyButton": "コピー",
+      "toastCopied": "リンクをコピーしました",
+      "toastCopyFailed": "コピーに失敗しました。手動でコピーしてください"
     }
   },
   "Management": {
@@ -700,9 +706,6 @@
         "toastSubject": "pay",
         "balanceNotEnough": "残高が不足しています",
         "allowanceNotEnough": "承認額が不足しています。再度お試しください"
-      },
-      "channel": {
-        "label": "チャネル"
       },
       "drawImmediately": "発行後すぐに抽選",
       "drawImmediatelyHint": "（Pyth エントロピー手数料が必要。過払い分は自動返金）",

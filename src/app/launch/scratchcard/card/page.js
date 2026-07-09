@@ -5,7 +5,7 @@ import { useAccount, useConfig } from 'wagmi';
 import { useTranslations } from 'next-intl';
 import { useSearchParams } from 'next/navigation';
 import Link from 'next/link';
-import { ArrowLeft, AlertTriangle, ShoppingCart, Sparkles, Minus, Plus, Megaphone } from 'lucide-react';
+import { ArrowLeft, AlertTriangle, ShoppingCart, Sparkles, Minus, Plus } from 'lucide-react';
 
 import Card from '@/launch/components/card';
 import Metric, { MetricList } from '@/launch/components/metric';
@@ -16,8 +16,9 @@ import useAddress from '@/launch/hooks/address';
 import useCoin from '@/launch/hooks/coin';
 import useScratchCard from '@/launch/hooks/contracts/ScratchCard';
 import useScratchCardNFT from '@/launch/hooks/contracts/ScratchCardNFT';
-import useSalesChannel from '@/launch/hooks/contracts/SalesChannel';
-import { formatAmount, MaxDrawQuantity, MaxBuyQuantity, getTxUrl, getAddressUrl, ScratchCardPayCoins, shortAddress } from '@/launch/hooks/globalVars';
+import { useChannelAttribution } from '@/launch/hooks/channelAttribution';
+import ChannelTag from '@/launch/components/channelTag';
+import { formatAmount, MaxDrawQuantity, MaxBuyQuantity, getTxUrl, getAddressUrl, ScratchCardPayCoins } from '@/launch/hooks/globalVars';
 import CoinPicker from '@/launch/components/coinPicker';
 import PermitToggle from '@/launch/components/permitToggle';
 import { SetGlobalToastContext } from '@/launch/hooks/globalToastContext';
@@ -65,11 +66,10 @@ function ScratchCardDetail() {
         try { return tokenIdStr != null && tokenIdStr !== '' ? BigInt(tokenIdStr) : null; } catch { return null; }
     }, [tokenIdStr]);
 
-    // Channel attribution from the URL `?chn=<id>` (mirrors lottery buy-ticket). When present
-    // and the channel exists on-chain, the buy/buyAndDraw paths credit that channel's profit
-    // share; absent/invalid → channelId 0 (channel slice folds into the sales/SalesVault slice).
-    const chnIdStr = searchParams?.get('chn');
-    const [channelData, setChannelData] = useState(null); // { id, addr, name } when resolved
+    // Channel attribution comes from the shared, on-chain-validated provider (survives
+    // client-side navigation via localStorage). channelId is a BigInt (0n = no channel);
+    // only a validated channel is ever exposed, so it's safe to thread into the buy params.
+    const { channelId, channelData } = useChannelAttribution();
 
     const config = useConfig();
     const chainId = config.state.chainId;
@@ -83,7 +83,6 @@ function ScratchCardDetail() {
     const { getAllowance, getBalance } = useCoin();
     const sc = useScratchCard();
     const nft = useScratchCardNFT();
-    const { getChannelById } = useSalesChannel();
     const fee = useEntropyFee({ enabled: !!ScratchCardContractAddress });
     const watcher = useDrawWatcher({ enabled: !!ScratchCardContractAddress });
     const actions = useDrawActions({
@@ -130,31 +129,6 @@ function ScratchCardDetail() {
     }, [tokenId, ScratchCardContractAddress, accountAddress, sc, nft, t]);
 
     useEffect(() => { refresh(); /* eslint-disable-next-line */ }, [tokenId, ScratchCardContractAddress, accountAddress]);
-
-    // Resolve `?chn=<id>` to a live channel (non-zero address). Only a resolved channel is
-    // threaded into the buy params; an absent/unknown channel leaves channelId 0.
-    useEffect(() => {
-        let alive = true;
-        (async () => {
-            const n = Number(chnIdStr);
-            if (!chnIdStr || Number.isNaN(n) || n <= 0 || !ScratchCardContractAddress) {
-                if (alive) setChannelData(null);
-                return;
-            }
-            try {
-                const [addr, name] = await getChannelById(n);
-                if (alive && addr && addr !== '0x0000000000000000000000000000000000000000') {
-                    setChannelData({ id: BigInt(n), addr, name });
-                } else if (alive) {
-                    setChannelData(null);
-                }
-            } catch { if (alive) setChannelData(null); }
-        })();
-        return () => { alive = false; };
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [chnIdStr, ScratchCardContractAddress]);
-
-    const channelId = channelData?.id ?? 0n;
 
     const card = overview?.card;
     const status = card ? getCardStatus(card) : 'unknown';
@@ -504,13 +478,9 @@ function ScratchCardDetail() {
                 </Card>
 
                 <Card title={t('card.buyTitle')} reload={refresh}>
-                    {channelData && (
-                        <div className="mb-3 flex items-center gap-2 px-3 py-2 rounded-md bg-bg-overlay border border-border-subtle">
-                            <Megaphone size={14} className="text-accent-cyan shrink-0" />
-                            <span className="text-xs text-fg-muted uppercase tracking-wider">{t('card.channelLabel')}</span>
-                            <span className="text-sm font-medium truncate">{channelData.name}</span>
-                            <span className="text-xs text-fg-muted font-mono">#{channelData.id.toString()}</span>
-                            <span className="text-xs text-fg-muted font-mono ml-auto">{shortAddress(channelData.addr)}</span>
+                    {channelId > 0n && channelData && (
+                        <div className="mb-3 flex justify-end">
+                            <ChannelTag channelId={channelId} channelData={channelData} />
                         </div>
                     )}
                     {status !== 'active' && (

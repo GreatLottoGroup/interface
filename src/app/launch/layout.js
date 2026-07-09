@@ -1,6 +1,6 @@
 'use client';
 
-import { useContext } from 'react';
+import { Suspense, useContext } from 'react';
 
 import { WagmiProvider } from 'wagmi'
 import { http } from 'viem'
@@ -11,6 +11,7 @@ import { metaMaskWallet, rainbowWallet, injectedWallet, rabbyWallet, walletConne
 import '@rainbow-me/rainbowkit/styles.css';
 
 import { LocaleContext } from '@/hooks/localeContext'
+import { ChannelAttributionProvider } from '@/launch/hooks/channelAttribution'
 
 // Local hardhat/anvil RPC. Defaults to the hardhat standard :8545 (a developer's local
 // deploy-local-and-sync chain). E2E overrides it via NEXT_PUBLIC_HARDHAT_RPC_URL so the app
@@ -222,7 +223,13 @@ export default function AppLayout({ children }) {
                 modalSize="wide"
                 showRecentTransactions={true}
             >
-                { children }
+                {/* Shared, on-chain-validated channel attribution for both buy flows.
+                    Suspense required: the provider reads useSearchParams (static export). */}
+                <Suspense fallback={null}>
+                    <ChannelAttributionProvider>
+                        { children }
+                    </ChannelAttributionProvider>
+                </Suspense>
             </RainbowKitProvider>
         </QueryClientProvider>
     </WagmiProvider>

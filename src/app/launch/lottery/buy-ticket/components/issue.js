@@ -30,7 +30,7 @@ export default function Issue({
     multiple,
     payCoin,
     setPayCoin,
-    channel,
+    channelId,
     drawImmediately,
 }) {
     const t = useTranslations('Lottery.buyTicket.issue')
@@ -84,7 +84,7 @@ export default function Issue({
                 numbers: numberList,
                 multiple,
                 token: payCoin.address,
-                channelId: channel,
+                channelId, // BigInt from useChannelAttribution (0n = no channel); validated upstream
                 deadline: 0n, // hook backfills via getDeadline
             };
 

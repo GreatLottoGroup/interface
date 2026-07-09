@@ -1,7 +1,9 @@
 'use client';
 
-import { useState } from 'react';
+import { Suspense, useState } from 'react';
 import './globals.css'
+
+import ChannelCapture from './components/channelCapture';
 
 import { fontSans, fontMono } from './styles/fonts';
 
@@ -54,6 +56,10 @@ export default function RootLayout({ children }) {
 
         </head>
         <body>
+            {/* Site-wide referral capture: persists `?chn=<id>` (incl. homepage) so the
+                sales-channel survives client-side navigation. Suspense required for
+                useSearchParams under static export. */}
+            <Suspense fallback={null}><ChannelCapture /></Suspense>
             <IsMobileContext.Provider value={isMobile}>
             <IsTabletContext.Provider value={isTablet}>
             <IsDesktopContext.Provider value={isDesktop}>

@@ -294,8 +294,7 @@
       "liveRtp": "实时 RTP",
       "awardsTitle": "奖级与概率",
       "probabilityNote": "<b>实时</b>概率来自合约的无放回抽样记账（<code>awardRemaining</code> ÷ <code>remainingCards</code>）。它在每次开奖后都会变化——若较小奖项仍在，早早中得最高奖实际上会<em>抬高</em>后续卡片的期望值。",
-      "yourInflightDraws": "你进行中的开奖",
-      "channelLabel": "渠道"
+      "yourInflightDraws": "你进行中的开奖"
     },
     "mine": {
       "pageTitle": "我的刮刮卡",
@@ -529,7 +528,14 @@
       "toastWithdrawn": "收益已提取",
       "toastNameRequired": "请输入渠道名称",
       "toastRegistered": "渠道已注册",
-      "toastNameUpdated": "渠道名称已更新"
+      "toastNameUpdated": "渠道名称已更新",
+      "promoTitle": "推广链接",
+      "promo_home": "首页",
+      "promo_lottery": "购买彩票",
+      "promo_scratchcard": "购买刮刮卡",
+      "copyButton": "复制",
+      "toastCopied": "链接已复制",
+      "toastCopyFailed": "复制失败，请手动复制"
     }
   },
   "Management": {
@@ -700,9 +706,6 @@
         "toastSubject": "pay",
         "balanceNotEnough": "余额不足",
         "allowanceNotEnough": "授权额度不足，请重试"
-      },
-      "channel": {
-        "label": "渠道"
       },
       "drawImmediately": "发行后立即开奖",
       "drawImmediatelyHint": "（需支付 Pyth 熵费；多付部分自动退还）",

@@ -294,8 +294,7 @@
       "liveRtp": "Live RTP",
       "awardsTitle": "Awards & probability",
       "probabilityNote": "<b>Live</b> probability comes from the contract's draw-without-replacement accounting (<code>awardRemaining</code> ÷ <code>remainingCards</code>). It changes after every draw — winning a top prize early actually <em>raises</em> later cards' expected value if smaller prizes remain.",
-      "yourInflightDraws": "Your in-flight draws",
-      "channelLabel": "Channel"
+      "yourInflightDraws": "Your in-flight draws"
     },
     "mine": {
       "pageTitle": "My ScratchCards",
@@ -529,7 +528,14 @@
       "toastWithdrawn": "Earnings withdrawn",
       "toastNameRequired": "Please enter a channel name",
       "toastRegistered": "Channel registered",
-      "toastNameUpdated": "Channel name updated"
+      "toastNameUpdated": "Channel name updated",
+      "promoTitle": "Promotion Links",
+      "promo_home": "Home page",
+      "promo_lottery": "Buy lottery tickets",
+      "promo_scratchcard": "Buy scratch cards",
+      "copyButton": "Copy",
+      "toastCopied": "Link copied",
+      "toastCopyFailed": "Copy failed, please copy manually"
     }
   },
   "Management": {
@@ -700,9 +706,6 @@
         "toastSubject": "pay",
         "balanceNotEnough": "balance is not enough",
         "allowanceNotEnough": "allowance is not enough, please try again"
-      },
-      "channel": {
-        "label": "Channel"
       },
       "drawImmediately": "Draw immediately after issue",
       "drawImmediatelyHint": "(pays a Pyth entropy fee; overpaid fee auto-refunds)",
