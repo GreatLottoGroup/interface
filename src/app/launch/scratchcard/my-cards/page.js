@@ -246,7 +246,8 @@ function MyCards({ t, accountAddress, config, nft, sc, fee, watcher, entropyProv
         const qty = balance > BigInt(MaxDrawQuantity) ? BigInt(MaxDrawQuantity) : balance;
         setActionBusy(true);
         try {
-            const result = await sc.draw(tokenId, qty, { fee: fee.fee, feeBudget: fee.withBuffer });
+            // Omit fee/feeBudget → fresh entropy quote read at submit (design D6).
+            const result = await sc.draw(tokenId, qty);
             const tx = Array.isArray(result) ? result[0] : result;
             const status = Array.isArray(result) ? result[1] : null;
             const meta = Array.isArray(result) ? result[2] : null;
@@ -258,7 +259,7 @@ function MyCards({ t, accountAddress, config, nft, sc, fee, watcher, entropyProv
                     abi: ScratchCardABI, eventName: 'ScratchCardDrawRequested',
                     addPending: watcher.addPending, kind: 'draw',
                     userRandomNumber: meta?.userRandomNumber, entropyProvider,
-                    paidFeeWei: fee.withBuffer, fallbackTokenId: tokenId, fallbackQuantity: Number(qty),
+                    paidFeeWei: meta?.value, fallbackTokenId: tokenId, fallbackQuantity: Number(qty),
                     coin: { payToken: card.payToken, decimals, name: coinName },
                 });
                 setGlobalToast({ status: 'success', subTitle: t('mine.drawToastSubTitle'), message: t('mine.drawSuccess') });

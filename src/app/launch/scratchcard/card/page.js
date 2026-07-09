@@ -341,9 +341,11 @@ function ScratchCardDetail() {
                 channelId,
                 deadline: 0n,
             };
+            // Omit fee/feeBudget → the tx reads a FRESH entropy quote at submit (design D6);
+            // `fee.fee` here is a display-only mount read (no background polling).
             const result = await payExecute(
-                () => sc.buyAndDraw(buyParam, { fee: fee.fee, feeBudget: fee.withBuffer }),
-                () => sc.buyAndDrawWithSign(buyParam, totalCostWei, { fee: fee.fee, feeBudget: fee.withBuffer }),
+                () => sc.buyAndDraw(buyParam),
+                () => sc.buyAndDrawWithSign(buyParam, totalCostWei),
                 totalCostWei,
                 { asUnits: true },
             );
@@ -356,7 +358,7 @@ function ScratchCardDetail() {
                     abi: ScratchCardABI, eventName: 'ScratchCardDrawRequested',
                     addPending: watcher.addPending, kind: 'buyAndDraw',
                     userRandomNumber: meta?.userRandomNumber, entropyProvider,
-                    paidFeeWei: fee.withBuffer,
+                    paidFeeWei: meta?.value,
                     fallbackTokenId: tokenId, fallbackQuantity: quantity,
                     coin: coinSnapshot,
                 });
@@ -381,7 +383,8 @@ function ScratchCardDetail() {
         }
         setActionLoading(true);
         try {
-            const result = await sc.draw(tokenId, BigInt(drawQty), { fee: fee.fee, feeBudget: fee.withBuffer });
+            // Omit fee/feeBudget → fresh entropy quote read at submit (design D6).
+            const result = await sc.draw(tokenId, BigInt(drawQty));
             const tx = Array.isArray(result) ? result[0] : result;
             const status = Array.isArray(result) ? result[1] : null;
             const meta = Array.isArray(result) ? result[2] : null;
@@ -391,7 +394,7 @@ function ScratchCardDetail() {
                     abi: ScratchCardABI, eventName: 'ScratchCardDrawRequested',
                     addPending: watcher.addPending, kind: 'draw',
                     userRandomNumber: meta?.userRandomNumber, entropyProvider,
-                    paidFeeWei: fee.withBuffer,
+                    paidFeeWei: meta?.value,
                     fallbackTokenId: tokenId, fallbackQuantity: drawQty,
                     coin: coinSnapshot,
                 });

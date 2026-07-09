@@ -7,7 +7,6 @@ import { ArrowRight, Sparkles } from 'lucide-react';
 
 import useGreatLotto from '@/launch/hooks/contracts/GreatLotto'
 import useAddress from '@/launch/hooks/address'
-import useEntropyFee from '@/launch/hooks/useEntropyFee'
 import { usePayCoin } from './payCoin'
 import { sumCount } from './ball';
 import WriteBtn from '@/launch/components/writeBtn'
@@ -38,7 +37,7 @@ export default function Issue({
     const config = useConfig()
     const { address: accountAddress } = useAccount()
     const chainId = useChainId()
-    const { GreatLottoContractAddress, entropyProvider } = useAddress()
+    const { entropyProvider } = useAddress()
 
     const {
         quoteTicket,
@@ -49,13 +48,6 @@ export default function Issue({
         isLoading: issueIsLoading,
         isPending: issueIsPending,
     } = useGreatLotto();
-
-    const { fee } = useEntropyFee({
-        contractAddress: GreatLottoContractAddress,
-        abi: GreatLottoABI,
-        feeFn: 'getEntropyFee',
-        enabled: !!GreatLottoContractAddress && drawImmediately,
-    });
 
     const {
         payExecute,
@@ -97,12 +89,13 @@ export default function Issue({
             };
 
             if (drawImmediately) {
+                // Omit fee → issueTicketAndDraw reads a FRESH entropy quote at submit (design D6).
                 const result = await payExecute(
-                    () => issueTicketAndDraw(issueParam, { fee }),
+                    () => issueTicketAndDraw(issueParam),
                     // permit path: sign for the WEI amount payExecute passes (parseAmount of the
                     // whole totalPrize), NOT the whole totalPrize — the contract permits
                     // getAmount(amount) wei, so a whole-token value → ERC2612InvalidSigner.
-                    (pc, amtWei) => issueTicketAndDrawWithSign(issueParam, amtWei, { fee }),
+                    (pc, amtWei) => issueTicketAndDrawWithSign(issueParam, amtWei),
                     totalPrize,
                 );
                 const tx = Array.isArray(result) ? result[0] : result;

@@ -181,7 +181,9 @@ export default function Tickets() {
     const onRequestDraw = async (tokenId) => {
         setBusy(true)
         try {
-            const [tx, status, meta] = await lotto.requestDraw(tokenId, { fee: fee.fee, feeBudget: fee.withBuffer })
+            // Omit fee/feeBudget → requestDraw reads a FRESH entropy quote at submit (design D6).
+            // The polled `fee.fee` (display only) can be minutes stale on this always-open page.
+            const [tx, status, meta] = await lotto.requestDraw(tokenId)
             if (tx && status === 'success') {
                 await persistPendingFromReceipt({
                     config, txHash: tx, abi: GreatLottoABI, eventName: 'LottoDrawRequested',

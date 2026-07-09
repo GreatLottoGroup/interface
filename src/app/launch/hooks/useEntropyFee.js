@@ -7,25 +7,31 @@ import { useQueryClient } from '@tanstack/react-query'
 
 import { readKey } from '@/launch/hooks/contracts/queryKeys'
 
-const DEFAULT_REFRESH_MS = 10_000
-
 /**
- * Product-agnostic Pyth Entropy fee reader. Caches the current fee (wei) and
- * auto-refreshes on an interval. Both scratchcard and lottery expose a NO-ARG
- * `entropyFee()` (inherited from EntropyConsumerBase) / `getEntropyFee()`.
+ * Product-agnostic Pyth Entropy fee reader. Reads the current fee (wei) ONCE on
+ * mount (and on chain switch) for DISPLAY; it does NOT poll by default. Both
+ * scratchcard and lottery expose a NO-ARG `entropyFee()` (inherited from
+ * EntropyConsumerBase) / `getEntropyFee()`.
+ *
+ * On-demand model (design D6): the quote that feeds a draw/retry tx `value` is
+ * read FRESH by the tx path itself — the draw/retry contract hooks fall back to
+ * a live `getEntropyFee()` read whenever no `fee`/`feeBudget` is passed. So the
+ * displayed quote never has to be kept live by a background interval (which used
+ * to fire an eth_call every 10s per page). Callers that still want a
+ * live-updating display can opt back into polling via `refreshMs > 0`; a manual
+ * `refresh()` is always exposed (e.g. behind a refresh button).
  *
  * Inject the contract via `{ contractAddress, abi, feeFn }`. `feeFn` defaults to
  * `entropyFee` (the base getter); pass `getEntropyFee` for contracts that wrap it.
  *
  * Returns both `fee` (raw provider quote, for display) and `withBuffer`
- * (fee × 1.2 via integer math, for the tx value — provider fee can tick up
- * between read and submit).
+ * (fee × 1.2 via integer math).
  *
  * @param {{ contractAddress?: string, abi?: any, feeFn?: string, refreshMs?: number, enabled?: boolean }} args
  */
 export default function useEntropyFee({
     contractAddress, abi, feeFn = 'entropyFee',
-    refreshMs = DEFAULT_REFRESH_MS, enabled = true,
+    refreshMs = 0, enabled = true,
 } = {}) {
     const config = useConfig()
     const chainId = useChainId()
