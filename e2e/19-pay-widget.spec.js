@@ -36,6 +36,15 @@ const DISPLAY_SITES = [
   { label: 'open position',  url: '/launch/lottery/open-position', scope: 'lottery' },
 ]
 
+test('PayCoin pre-selects USDC once a wallet connects (unified default)', async ({ page }) => {
+  test.skip(NO_FORK, 'USDC requires the Arbitrum fork (E2E_NO_FORK=1 → GLC only)')
+  await page.goto('/launch/lottery/buy-ticket')
+  await connectWallet(page)
+  // No manual pick — the shared panel defaults the selection to USDC on every payment site.
+  await expect(page.getByTestId('coin-picker')).toContainText('USDC', { timeout: 20_000 })
+  await expect(page.getByTestId('pay-balance')).toBeVisible()
+})
+
 for (const site of DISPLAY_SITES) {
   test(`PayCoin: GLC balance/allowance display + increase-allowance button — ${site.label}`, async ({ page }) => {
     const acct = addresses.testAccount

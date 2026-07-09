@@ -118,12 +118,15 @@ export function usePayCoin(payCoin, setPayCoin, opts = {}) {
  *  - getSpender: (coinName) => spender address for allowance read + approve. Defaults to the
  *      lottery spender (getApproveSpender); scratchcard callers pass getScratchCardApproveSpender.
  *  - options: coin-name array to offer. Defaults to all CoinList keys.
- *  - autoSelectFirst: select the first option on mount / account / chain change (buy-card,
- *      open-position). Otherwise starts empty (lottery, mint).
+ *  - defaultCoin: coin pre-selected once a wallet is connected (default 'USDC') — every payment
+ *      site opens with USDC selected. Falls back to autoSelectFirst / empty when it isn't offered.
+ *      Pass null to opt out of any default selection.
+ *  - autoSelectFirst: fallback when defaultCoin isn't in `options` — select the first option
+ *      instead of starting empty.
  *  - showPermit: render the permit toggle (default true). Pass false where the target has no
  *      EIP-2612 entrypoint.
  */
-export function PayCoin({ payCoin, setPayCoin, getSpender, options, autoSelectFirst = false, showPermit = true }) {
+export function PayCoin({ payCoin, setPayCoin, getSpender, options, defaultCoin = 'USDC', autoSelectFirst = false, showPermit = true }) {
     const t = useTranslations('Lottery.buyTicket.pay');
     const { address: accountAddress } = useAccount();
     const chainId = useChainId();
@@ -175,10 +178,15 @@ export function PayCoin({ payCoin, setPayCoin, getSpender, options, autoSelectFi
 
     useEffect(() => {
         // Reset on account / chain change so a stale (wrong-chain) token address is never carried
-        // over. autoSelectFirst locks in the first coin (buy-card / open-position); otherwise the
-        // panel starts empty (lottery / mint) and waits for a manual pick.
-        if (autoSelectFirst && accountAddress && coinList.length) {
-            changeCoin(coinList[0]);
+        // over, then pre-select the default coin once a wallet is connected. Preference:
+        //   1. defaultCoin (USDC) when it's offered → every payment site opens with USDC selected;
+        //   2. else the first option when autoSelectFirst is set (fallback for e.g. GLC-only sets);
+        //   3. else start empty and wait for a manual pick.
+        const target = (defaultCoin && coinList.includes(defaultCoin))
+            ? defaultCoin
+            : (autoSelectFirst && coinList.length ? coinList[0] : null);
+        if (target && accountAddress) {
+            changeCoin(target);
         } else {
             setPayCoin({});
         }
