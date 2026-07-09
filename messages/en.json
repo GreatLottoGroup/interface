@@ -770,7 +770,12 @@
   "Mine": {
     "walletBalances": {
       "title": "Wallet balances",
-      "noTokens": "No tokens configured for this chain. Switch network or wait for contract deployment."
+      "noTokens": "No tokens configured for this chain. Switch network or wait for contract deployment.",
+      "faucet": {
+        "title": "Testnet faucet",
+        "glc": "Get {amount} GLC",
+        "usdc": "USDC faucet ↗"
+      }
     },
     "coinBase": {
       "title": "My GreatLotto Coin",

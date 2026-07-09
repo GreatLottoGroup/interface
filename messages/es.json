@@ -770,7 +770,12 @@
   "Mine": {
     "walletBalances": {
       "title": "Saldos de billetera",
-      "noTokens": "No hay tokens configurados para esta cadena. Cambia de red o espera el despliegue del contrato."
+      "noTokens": "No hay tokens configurados para esta cadena. Cambia de red o espera el despliegue del contrato.",
+      "faucet": {
+        "title": "Faucet de testnet",
+        "glc": "Obtener {amount} GLC",
+        "usdc": "Faucet USDC ↗"
+      }
     },
     "coinBase": {
       "title": "Mi GreatLotto Coin",

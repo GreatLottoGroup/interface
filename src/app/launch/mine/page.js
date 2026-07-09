@@ -2,16 +2,25 @@
 
 import { useState, useEffect, useRef, useContext } from 'react';
 import { useTranslations } from 'next-intl';
-import { useAccount } from 'wagmi';
+import { useAccount, useChainId } from 'wagmi';
 
+import { parseAmount, isTestEnv } from '@/launch/hooks/globalVars';
 import useAddress from '@/launch/hooks/address';
 import useCoin from '@/launch/hooks/coin';
+import useGreatLottoCoin from '@/launch/hooks/contracts/GreatLottoCoin';
 import { SetGlobalToastContext } from '@/launch/hooks/globalToastContext';
 
 import Card from '@/launch/components/card';
 import Metric, { MetricList } from '@/launch/components/metric';
 import { coinShow } from '@/launch/components/coinShow';
+import WriteBtn from '@/launch/components/writeBtn';
+import { Button } from '@/components/ui/button';
 import MyCoinBase from '@/launch/components/myCoinBase';
+
+// 测试水龙头常量。GLC 直接经 mintFor 铸给当前钱包（仅测试链）；USDC 无 mint 入口，
+// 引导到 Circle 官方水龙头（跨链领测试 USDC）。
+const FAUCET_GLC_AMOUNT = '10000';
+const CIRCLE_USDC_FAUCET_URL = 'https://console.circle.com/faucet';
 
 function BalanceRow({ name, balance }) {
     // `balance` is a RAW wei bigint from getBalance. coinShow(coinName, value) with isFormat
@@ -33,21 +42,26 @@ function BalanceRow({ name, balance }) {
 export default function MinePage() {
     const t = useTranslations('Mine.walletBalances');
     const { address: accountAddress, isConnected } = useAccount();
-    const { CoinList, addressPackage } = useAddress();
+    const chainId = useChainId();
+    const { CoinList, addressPackage, GreatCoinContractAddress } = useAddress();
     const { getBalance } = useCoin();
+    const { mintFor, isLoading: isMinting, isPending: isMintPending } = useGreatLottoCoin(GreatCoinContractAddress);
     const setGlobalToast = useContext(SetGlobalToastContext);
 
     const [walletBalances, setWalletBalances] = useState({});
     const mountedRef = useRef(true);
 
     const tokenNames = Object.keys(CoinList).filter((n) => CoinList[n].address);
+    const showFaucet = isTestEnv(chainId);
 
-    const refresh = async () => {
+    // `fresh:true` forces a staleTime:0 re-read (bypasses the 60s balance cache) — used right
+    // after a faucet mint so the WALLET BALANCES card reflects the new balance immediately.
+    const refresh = async ({ fresh = false } = {}) => {
         if (!isConnected || !accountAddress) return;
         try {
             const next = {};
             for (const name of tokenNames) {
-                next[name] = await getBalance(accountAddress, CoinList[name].address);
+                next[name] = await getBalance(accountAddress, CoinList[name].address, { fresh });
             }
             if (!mountedRef.current) return;
             setWalletBalances(next);
@@ -55,6 +69,12 @@ export default function MinePage() {
             if (!mountedRef.current) return;
             setGlobalToast({ status: 'error', subTitle: 'balance', message: String(e?.message ?? e) });
         }
+    };
+
+    const glcFaucetExecute = async () => {
+        if (!accountAddress || !GreatCoinContractAddress) return;
+        const tx = await mintFor(accountAddress, parseAmount(FAUCET_GLC_AMOUNT));
+        if (tx) await refresh({ fresh: true });
     };
 
     useEffect(() => {
@@ -81,6 +101,37 @@ export default function MinePage() {
                             />
                         ))}
                     </MetricList>
+                )}
+
+                {showFaucet && (
+                    <div className="mt-4 pt-4 border-t border-white/[0.06] flex flex-col gap-2">
+                        <span className="text-xs uppercase tracking-wider text-fg-muted">
+                            {t('faucet.title')}
+                        </span>
+                        <div className="flex flex-wrap gap-2">
+                            {GreatCoinContractAddress && (
+                                <WriteBtn
+                                    action={glcFaucetExecute}
+                                    isLoading={isMinting || isMintPending}
+                                    variant="secondary"
+                                    size="sm"
+                                    dataTestId="faucet-glc"
+                                >
+                                    {t('faucet.glc', { amount: Number(FAUCET_GLC_AMOUNT).toLocaleString('en-US') })}
+                                </WriteBtn>
+                            )}
+                            <Button asChild variant="secondary" size="sm">
+                                <a
+                                    href={CIRCLE_USDC_FAUCET_URL}
+                                    target="_blank"
+                                    rel="noreferrer noopener"
+                                    data-testid="faucet-usdc"
+                                >
+                                    {t('faucet.usdc')}
+                                </a>
+                            </Button>
+                        </div>
+                    </div>
                 )}
             </Card>
 

@@ -22,6 +22,11 @@ const chains = {
     "31337":  "hardhat",
 }
 
+// 测试环境链：本地 hardhat（31337）+ 测试网（baseSepolia 84532 / arbitrumSepolia 421614）。
+// 仅这些链启用测试水龙头等「仅测试」能力；生产主网（base 8453 / arbitrum 42161）不在其列。
+const TestChainIds = new Set([31337, 84532, 421614]);
+const isTestEnv = (chainId) => TestChainIds.has(Number(chainId));
+
 // ScratchCard 相关常量
 const MaxDrawQuantity = 10          // 与合约 ScratchCard.MAX_DRAW_QUANTITY 对齐（购买并开奖上限）
 // 单独购买（不开奖）的前端上限：合约 buyScratchCard 不限量（仅受 remaining 约束），
@@ -173,6 +178,8 @@ const _errorHandle = (err, errType) => {
 
 export  {
     chains,
+    TestChainIds,
+    isTestEnv,
 
     PerBlockTime,
 

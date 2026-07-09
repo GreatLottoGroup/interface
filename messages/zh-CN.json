@@ -770,7 +770,12 @@
   "Mine": {
     "walletBalances": {
       "title": "钱包余额",
-      "noTokens": "本链未配置任何代币。请切换网络或等待合约部署。"
+      "noTokens": "本链未配置任何代币。请切换网络或等待合约部署。",
+      "faucet": {
+        "title": "测试水龙头",
+        "glc": "领取 {amount} GLC",
+        "usdc": "USDC 水龙头 ↗"
+      }
     },
     "coinBase": {
       "title": "我的 GreatLotto 币",

@@ -770,7 +770,12 @@
   "Mine": {
     "walletBalances": {
       "title": "Soldes du portefeuille",
-      "noTokens": "Aucun token configuré pour cette chaîne. Changez de réseau ou attendez le déploiement du contrat."
+      "noTokens": "Aucun token configuré pour cette chaîne. Changez de réseau ou attendez le déploiement du contrat.",
+      "faucet": {
+        "title": "Robinet testnet",
+        "glc": "Obtenir {amount} GLC",
+        "usdc": "Robinet USDC ↗"
+      }
     },
     "coinBase": {
       "title": "Mon GreatLotto Coin",
