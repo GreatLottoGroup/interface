@@ -611,7 +611,7 @@
     },
     "partnerRole": {
       "title": "Asignación del rol PARTNER",
-      "caveat": "grantRole solo acepta direcciones de CONTRATO (no EOA). Elige el contrato objetivo sobre el que conceder, luego introduce la dirección del contrato partner.",
+      "caveat": "grantRole solo acepta direcciones de CONTRATO (no EOA). Para cada contrato objetivo de abajo, introduce la dirección del contrato partner y luego concede o revoca el rol.",
       "accountPlaceholder": "Dirección del contrato partner...",
       "target": "Objetivo",
       "grant": "Conceder rol",

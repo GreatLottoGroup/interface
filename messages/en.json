@@ -611,7 +611,7 @@
     },
     "partnerRole": {
       "title": "PARTNER Role Wiring",
-      "caveat": "grantRole only accepts CONTRACT addresses (not EOA). Pick the target contract to grant ON, then enter the partner contract address.",
+      "caveat": "grantRole only accepts CONTRACT addresses (not EOA). For each target contract below, enter the partner contract address, then grant or revoke the role.",
       "accountPlaceholder": "Partner contract address...",
       "target": "Target",
       "grant": "Grant Role",

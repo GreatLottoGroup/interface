@@ -611,7 +611,7 @@
     },
     "partnerRole": {
       "title": "PARTNER 角色配置",
-      "caveat": "grantRole 仅接受合约地址（非 EOA）。先选择要授权的目标合约，再填入合作合约地址。",
+      "caveat": "grantRole 仅接受合约地址（非 EOA）。在下方每个目标合约填入合作合约地址后，授予或撤销角色。",
       "accountPlaceholder": "合作合约地址...",
       "target": "目标",
       "grant": "授予角色",

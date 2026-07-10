@@ -611,7 +611,7 @@
     },
     "partnerRole": {
       "title": "PARTNERロール設定",
-      "caveat": "grantRoleはCONTRACTアドレスのみを受け付けます（EOAは不可）。付与する対象コントラクトを選択し、パートナーコントラクトのアドレスを入力してください。",
+      "caveat": "grantRoleはCONTRACTアドレスのみを受け付けます（EOAは不可）。下記の各対象コントラクトにパートナーコントラクトのアドレスを入力し、ロールを付与または剥奪してください。",
       "accountPlaceholder": "パートナーコントラクトアドレス...",
       "target": "対象",
       "grant": "ロールを付与",
