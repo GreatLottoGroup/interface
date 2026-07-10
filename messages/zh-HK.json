@@ -453,7 +453,14 @@
       "statBuyable": "可購買",
       "statDrawn": "已開獎",
       "statPending": "待處理",
-      "statPool": "獎池"
+      "statPool": "獎池",
+      "earningsTitle": "我的分成",
+      "earningsAccrued": "累計入賬",
+      "earningsWithdrawn": "累計已提",
+      "earningsPending": "待提取",
+      "earningsWithdraw": "提取",
+      "earningsToastSubject": "創建者分成",
+      "earningsToastWithdrawn": "提取成功"
     }
   },
   "Vault": {
@@ -672,6 +679,11 @@
       "colSupply": "發行量",
       "colPrice": "價格",
       "empty": "暫無暫停或停止的卡。"
+    },
+    "scratchcardEarnings": {
+      "title": "創建者分成",
+      "totalAccrued": "累計入賬",
+      "totalWithdrawn": "累計已提"
     }
   },
   "Lottery": {

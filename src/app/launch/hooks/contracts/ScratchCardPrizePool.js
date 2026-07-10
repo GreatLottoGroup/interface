@@ -55,6 +55,19 @@ export default function useScratchCardPrizePool() {
     /** Current sell benefit rate (permille, uint16). */
     const sellBenefitRate = async () => cachedRead('sellBenefitRate')
 
+    // ---- creator earnings ledger (pull payment; all amounts are wei / GLC 18-decimals) ----
+
+    /** Per-card creator earnings available to withdraw (accrued - withdrawn), wei. */
+    const creatorPendingOf = async (tokenId) => cachedRead('creatorPendingOf', [tokenId])
+    /** Per-card creator earnings ever accrued (incl. withdrawn), wei. */
+    const creatorAccruedOf = async (tokenId) => cachedRead('creatorAccruedOf', [tokenId])
+    /** Per-card creator earnings ever withdrawn, wei. */
+    const creatorWithdrawnOf = async (tokenId) => cachedRead('creatorWithdrawnOf', [tokenId])
+    /** Platform-wide total creator earnings accrued (Σ creatorAccruedOf), wei. */
+    const creatorTotalAccrued = async () => cachedRead('creatorTotalAccrued')
+    /** Platform-wide total creator earnings withdrawn (Σ creatorWithdrawnOf), wei. */
+    const creatorTotalWithdrawn = async () => cachedRead('creatorTotalWithdrawn')
+
     // ============ Writes ============
 
     // ============ Admin (DEFAULT_ADMIN_ROLE) ============
@@ -85,13 +98,32 @@ export default function useScratchCardPrizePool() {
         return [tx, status]
     }
 
+    /** Creator withdraws one card's accrued sale earnings (creator-only; reverts if not creator / nothing pending). */
+    const withdrawCreator = async (tokenId) => {
+        const [tx, status] = await write({
+            account: accountAddress,
+            address: poolAddress,
+            abi: ScratchCardPrizePoolABI,
+            functionName: 'withdrawCreator',
+            args: [tokenId],
+        })
+        if (status === 'success') await invalidateContractReads()
+        return [tx, status]
+    }
+
     return useStableApi({
         poolAddress,
         pendingPayoutOf,
         getPrizePool,
         sellBenefitRate,
+        creatorPendingOf,
+        creatorAccruedOf,
+        creatorWithdrawnOf,
+        creatorTotalAccrued,
+        creatorTotalWithdrawn,
         setSellBenefitRate,
         claimPayout,
+        withdrawCreator,
         error,
         isLoading,
         isSuccess,

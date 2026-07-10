@@ -453,7 +453,14 @@
       "statBuyable": "Compráveis",
       "statDrawn": "Sorteadas",
       "statPending": "Pendentes",
-      "statPool": "Pool"
+      "statPool": "Pool",
+      "earningsTitle": "Meus Ganhos",
+      "earningsAccrued": "Total Acumulado",
+      "earningsWithdrawn": "Total Sacado",
+      "earningsPending": "Disponível para Saque",
+      "earningsWithdraw": "Sacar",
+      "earningsToastSubject": "Ganhos do Criador",
+      "earningsToastWithdrawn": "Saque efetuado"
     }
   },
   "Vault": {
@@ -672,6 +679,11 @@
       "colSupply": "Oferta",
       "colPrice": "Preço",
       "empty": "Nenhum cartão pausado ou parado."
+    },
+    "scratchcardEarnings": {
+      "title": "Ganhos do Criador",
+      "totalAccrued": "Total Acumulado",
+      "totalWithdrawn": "Total Sacado"
     }
   },
   "Lottery": {

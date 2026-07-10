@@ -453,7 +453,14 @@
       "statBuyable": "Achetables",
       "statDrawn": "Tirées",
       "statPending": "En attente",
-      "statPool": "Cagnotte"
+      "statPool": "Cagnotte",
+      "earningsTitle": "Mes Gains",
+      "earningsAccrued": "Total cumulé",
+      "earningsWithdrawn": "Total retiré",
+      "earningsPending": "Disponible au retrait",
+      "earningsWithdraw": "Retirer",
+      "earningsToastSubject": "Gains du créateur",
+      "earningsToastWithdrawn": "Retrait effectué"
     }
   },
   "Vault": {
@@ -672,6 +679,11 @@
       "colSupply": "Offre",
       "colPrice": "Prix",
       "empty": "Aucune carte en pause ou arrêtée."
+    },
+    "scratchcardEarnings": {
+      "title": "Gains des créateurs",
+      "totalAccrued": "Total cumulé",
+      "totalWithdrawn": "Total retiré"
     }
   },
   "Lottery": {

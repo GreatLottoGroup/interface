@@ -58,7 +58,37 @@ describe('useScratchCardPrizePool — separate PrizePool, single-currency', () =
         expect(writeSpy.mock.calls[0][0].args).toEqual([50n])
     })
 
-    it('poolAddress resolves to a deployed address (falls back to generic PrizePool)', () => {
+    it('creator per-card ledger reads thread the tokenId', async () => {
+        const { result } = renderHookWithProviders(() => useScratchCardPrizePool(), { chainId: 31337 })
+        await result.current.creatorPendingOf(3n)
+        await result.current.creatorAccruedOf(3n)
+        await result.current.creatorWithdrawnOf(3n)
+        expect(readImpl.mock.calls.map((c) => c[0].functionName)).toEqual([
+            'creatorPendingOf', 'creatorAccruedOf', 'creatorWithdrawnOf',
+        ])
+        readImpl.mock.calls.forEach((c) => expect(c[0].args).toEqual([3n]))
+    })
+
+    it('creator platform totals read with no args', async () => {
+        const { result } = renderHookWithProviders(() => useScratchCardPrizePool(), { chainId: 31337 })
+        await result.current.creatorTotalAccrued()
+        await result.current.creatorTotalWithdrawn()
+        expect(readImpl.mock.calls[0][0].functionName).toBe('creatorTotalAccrued')
+        expect(readImpl.mock.calls[0][0].args).toEqual([])
+        expect(readImpl.mock.calls[1][0].functionName).toBe('creatorTotalWithdrawn')
+        expect(readImpl.mock.calls[1][0].args).toEqual([])
+    })
+
+    it('withdrawCreator(tokenId) writes withdrawCreator and returns [tx, status]', async () => {
+        const { result } = renderHookWithProviders(() => useScratchCardPrizePool(), { chainId: 31337 })
+        const [tx, status] = await result.current.withdrawCreator(3n)
+        expect(tx).toBe('0xtxhash')
+        expect(status).toBe('success')
+        expect(writeSpy.mock.calls[0][0].functionName).toBe('withdrawCreator')
+        expect(writeSpy.mock.calls[0][0].args).toEqual([3n])
+    })
+
+    it('poolAddress resolves to the deployed scratchcard pool address (no generic fallback)', () => {
         const { result } = renderHookWithProviders(() => useScratchCardPrizePool(), { chainId: 31337 })
         expect(result.current.poolAddress).toMatch(/^0x[0-9a-fA-F]{40}$/)
     })

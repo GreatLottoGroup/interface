@@ -130,6 +130,16 @@ export const readScratchPrizePool = (tokenId) => read(C.ScratchCardPrizePoolCont
 export const readScratchPendingPayout = (user) => read(C.ScratchCardPrizePoolContractAddress, SCRATCH_PRIZEPOOL_ABI, 'pendingPayoutOf', [user])
 export const readCardOverview = (tokenId) => read(C.ScratchCardContractAddress, SCRATCHCARD_ABI, 'getCardOverview', [tokenId])
 
+// ---- creator sale-earnings ledger (pull payment; all wei / GLC 18-dec) ----
+export const readCreatorPending = (tokenId) => read(C.ScratchCardPrizePoolContractAddress, SCRATCH_PRIZEPOOL_ABI, 'creatorPendingOf', [tokenId])
+export const readCreatorAccrued = (tokenId) => read(C.ScratchCardPrizePoolContractAddress, SCRATCH_PRIZEPOOL_ABI, 'creatorAccruedOf', [tokenId])
+export const readCreatorWithdrawn = (tokenId) => read(C.ScratchCardPrizePoolContractAddress, SCRATCH_PRIZEPOOL_ABI, 'creatorWithdrawnOf', [tokenId])
+export const readCreatorTotalAccrued = () => read(C.ScratchCardPrizePoolContractAddress, SCRATCH_PRIZEPOOL_ABI, 'creatorTotalAccrued', [])
+export const readCreatorTotalWithdrawn = () => read(C.ScratchCardPrizePoolContractAddress, SCRATCH_PRIZEPOOL_ABI, 'creatorTotalWithdrawn', [])
+// benefit rates (permille) — compute the exact retained creator net with the same integer floors as the contract
+export const readScratchChannelRate = () => read(C.ScratchCardPrizePoolContractAddress, SCRATCH_PRIZEPOOL_ABI, 'channelBenefitRate', [])
+export const readScratchSellRate = () => read(C.ScratchCardPrizePoolContractAddress, SCRATCH_PRIZEPOOL_ABI, 'sellBenefitRate', [])
+
 // ---- InvestmentPosition + PrizePool benefit ----
 
 export const readPositionBenefit = (id) => read(C.PrizePoolContractAddress, PRIZE_POOL_ABI, 'getAccruedBenefit', [id])

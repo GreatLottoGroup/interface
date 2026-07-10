@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { maxUint256 } from 'viem'
-import { makeClients } from '../setup/chain.js'
+import { makeClients, TEST_PRIVATE_KEY_2 } from '../setup/chain.js'
 import { addresses } from '../fixtures/wallet.js'
 
 const ABI_DIR = join(dirname(fileURLToPath(import.meta.url)), '..', '..', 'src', 'app', 'abi')
@@ -43,6 +43,22 @@ export async function mintCardViem({ price = 1n, quantity = 10n, awards = [[1n, 
   })
   await publicClient.waitForTransactionReceipt({ hash: tx })
   return waitForNewCard(before)
+}
+
+// Buy `quantity` of a card via viem as an INDEPENDENT buyer (#1 by default) — isolates the
+// creator's (#0) GLC balance so "creator not paid on buy" can be asserted exactly. Pays GLC.
+export async function buyCardViem({ tokenId, quantity = 1n, channelId = 0n, buyerKey = TEST_PRIVATE_KEY_2 } = {}) {
+  const { walletClient, publicClient } = makeClients(undefined, buyerKey)
+  const glc = addresses.payToken.GLC
+  const spender = addresses.contracts.ScratchCardPrizePoolContractAddress
+  const scratch = addresses.contracts.ScratchCardContractAddress
+  const ap = await walletClient.writeContract({ address: glc, abi: ERC20_APPROVE_ABI, functionName: 'approve', args: [spender, maxUint256] })
+  await publicClient.waitForTransactionReceipt({ hash: ap })
+  const tx = await walletClient.writeContract({
+    address: scratch, abi: SCRATCH_WRITE_ABI, functionName: 'buyScratchCard',
+    args: [{ tokenId, quantity, payToken: glc, channelId, deadline: 10n ** 16n }],
+  })
+  await publicClient.waitForTransactionReceipt({ hash: tx })
 }
 
 export async function cardCountOf(creator = addresses.testAccount) {

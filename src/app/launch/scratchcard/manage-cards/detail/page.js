@@ -15,7 +15,8 @@ import { cn } from '@/lib/cn';
 import useAddress from '@/launch/hooks/address';
 import useScratchCard from '@/launch/hooks/contracts/ScratchCard';
 import useScratchCardNFT from '@/launch/hooks/contracts/ScratchCardNFT';
-import { formatAmount, formatWholeToken } from '@/launch/hooks/globalVars';
+import useScratchCardPrizePool from '@/launch/hooks/contracts/ScratchCardPrizePool';
+import { formatAmount, formatWholeToken, GreatCoinDecimals } from '@/launch/hooks/globalVars';
 import { SetGlobalToastContext } from '@/launch/hooks/globalToastContext';
 
 import CardSvgImage from '@/launch/scratchcard/components/CardSvgImage';
@@ -50,8 +51,14 @@ function ScratchCardManageDetail() {
 
     const { getCardOverview, stopCard, isLoading: scIsLoading, isPending: scIsPending } = useScratchCard();
     const { pauseCard, unpauseCard, isLoading: nftIsLoading, isPending: nftIsPending } = useScratchCardNFT();
+    const {
+        creatorAccruedOf, creatorWithdrawnOf, creatorPendingOf, withdrawCreator,
+        isLoading: ppIsLoading, isPending: ppIsPending,
+    } = useScratchCardPrizePool();
 
     const [overview, setOverview] = useState(null);
+    // Creator sale-earnings ledger for THIS card (wei / GLC 18-decimals). Read alongside the overview.
+    const [earnings, setEarnings] = useState({ accrued: 0n, withdrawn: 0n, pending: 0n });
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState(null);
     const [actionLoading, setActionLoading] = useState(false);
@@ -70,7 +77,19 @@ function ScratchCardManageDetail() {
         } finally {
             setLoading(false);
         }
-    }, [tokenId, ScratchCardContractAddress, getCardOverview, t]);
+        // Creator earnings are auxiliary: read them separately so a PrizePool ledger read failure
+        // (older pool, transient RPC) NEVER blanks the core card view (SVG / stats / actions).
+        try {
+            const [accrued, withdrawn, pending] = await Promise.all([
+                creatorAccruedOf(tokenId),
+                creatorWithdrawnOf(tokenId),
+                creatorPendingOf(tokenId),
+            ]);
+            setEarnings({ accrued, withdrawn, pending });
+        } catch (e) {
+            console.error('[creator earnings] read failed (non-fatal)', e);
+        }
+    }, [tokenId, ScratchCardContractAddress, getCardOverview, creatorAccruedOf, creatorWithdrawnOf, creatorPendingOf, t]);
 
     useEffect(() => { refresh(); /* eslint-disable-next-line */ }, [tokenId, ScratchCardContractAddress]);
 
@@ -137,6 +156,29 @@ function ScratchCardManageDetail() {
     const onUnpause = wrap(t('manage.detailToastUnpause'), () => unpauseCard(tokenId));
     const onStop = wrap(t('manage.detailToastStop'), () => stopCard(tokenId));
 
+    // Withdraw this card's accrued creator earnings (creator-only, single card).
+    const onWithdrawEarnings = async () => {
+        const subject = t('manage.earningsToastSubject');
+        if (!isCreator) {
+            setGlobalToast({ status: 'error', subTitle: subject, message: t('manage.detailErrNotCreator') });
+            return;
+        }
+        setActionLoading(true);
+        try {
+            // gate on status (not just tx): a mined-but-reverted tx must not read "Withdrawal successful"
+            const [, status] = await withdrawCreator(tokenId);
+            if (status === 'success') {
+                setGlobalToast({ status: 'success', subTitle: subject, message: t('manage.earningsToastWithdrawn') });
+                await refresh();
+            }
+        } catch (e) {
+            console.error(e);
+            setGlobalToast({ status: 'error', subTitle: subject, message: e?.shortMessage || e?.message || t('manage.detailToastFailed') });
+        } finally {
+            setActionLoading(false);
+        }
+    };
+
     const stopBlocker = (() => {
         if (status === 'stopped') return t('manage.detailStopBlockerStopped');
         if (status === 'active') return t('manage.detailStopBlockerActive');
@@ -145,7 +187,7 @@ function ScratchCardManageDetail() {
         return null;
     })();
 
-    const isBusy = actionLoading || scIsLoading || scIsPending || nftIsLoading || nftIsPending;
+    const isBusy = actionLoading || scIsLoading || scIsPending || nftIsLoading || nftIsPending || ppIsLoading || ppIsPending;
 
     // ============ render ============
     if (!ScratchCardContractAddress) {
@@ -258,6 +300,39 @@ function ScratchCardManageDetail() {
                     formatAmount={formatWholeToken}
                 />
             </Card>
+
+            {isCreator && (
+                <Card title={t('manage.earningsTitle')}>
+                    <MetricList>
+                        <Metric label={t('manage.earningsAccrued')}>
+                            <span data-testid="creator-accrued" className="font-mono text-sm">
+                                {formatAmount(earnings.accrued, GreatCoinDecimals)} GLC
+                            </span>
+                        </Metric>
+                        <Metric label={t('manage.earningsWithdrawn')}>
+                            <span data-testid="creator-withdrawn" className="font-mono text-sm text-fg-secondary">
+                                {formatAmount(earnings.withdrawn, GreatCoinDecimals)} GLC
+                            </span>
+                        </Metric>
+                        <Metric label={t('manage.earningsPending')}>
+                            <span data-testid="creator-pending" className="font-mono text-sm text-accent-cyan">
+                                {formatAmount(earnings.pending, GreatCoinDecimals)} GLC
+                            </span>
+                        </Metric>
+                    </MetricList>
+                    <WriteBtn
+                        action={onWithdrawEarnings}
+                        isLoading={isBusy}
+                        disabled={!(earnings.pending > 0n)}
+                        variant="primary"
+                        size="md"
+                        className="w-full mt-4"
+                        dataTestId="creator-withdraw-btn"
+                    >
+                        {t('manage.earningsWithdraw')}
+                    </WriteBtn>
+                </Card>
+            )}
 
             {isCreator && (
                 <Card title={t('manage.detailActionsTitle')}>

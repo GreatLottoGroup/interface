@@ -453,7 +453,14 @@
       "statBuyable": "可购买",
       "statDrawn": "已开奖",
       "statPending": "待开奖",
-      "statPool": "奖池"
+      "statPool": "奖池",
+      "earningsTitle": "我的分成",
+      "earningsAccrued": "累计入账",
+      "earningsWithdrawn": "累计已提",
+      "earningsPending": "待提取",
+      "earningsWithdraw": "提取",
+      "earningsToastSubject": "创建者分成",
+      "earningsToastWithdrawn": "提取成功"
     }
   },
   "Vault": {
@@ -672,6 +679,11 @@
       "colSupply": "发行量",
       "colPrice": "价格",
       "empty": "暂无已暂停或已停止的卡片。"
+    },
+    "scratchcardEarnings": {
+      "title": "创建者分成",
+      "totalAccrued": "累计入账",
+      "totalWithdrawn": "累计已提"
     }
   },
   "Lottery": {

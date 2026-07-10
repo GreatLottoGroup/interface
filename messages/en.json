@@ -453,7 +453,14 @@
       "statBuyable": "Buyable",
       "statDrawn": "Drawn",
       "statPending": "Pending",
-      "statPool": "Pool"
+      "statPool": "Pool",
+      "earningsTitle": "My Earnings",
+      "earningsAccrued": "Total Accrued",
+      "earningsWithdrawn": "Total Withdrawn",
+      "earningsPending": "Available to Withdraw",
+      "earningsWithdraw": "Withdraw",
+      "earningsToastSubject": "Creator Earnings",
+      "earningsToastWithdrawn": "Withdrawal successful"
     }
   },
   "Vault": {
@@ -672,6 +679,11 @@
       "colSupply": "Supply",
       "colPrice": "Price",
       "empty": "No paused or stopped cards."
+    },
+    "scratchcardEarnings": {
+      "title": "Creator Earnings",
+      "totalAccrued": "Total Accrued",
+      "totalWithdrawn": "Total Withdrawn"
     }
   },
   "Lottery": {

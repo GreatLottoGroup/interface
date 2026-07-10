@@ -453,7 +453,14 @@
       "statBuyable": "購入可能",
       "statDrawn": "抽選済み",
       "statPending": "処理待ち",
-      "statPool": "プール"
+      "statPool": "プール",
+      "earningsTitle": "私の収益",
+      "earningsAccrued": "累計計上額",
+      "earningsWithdrawn": "累計出金額",
+      "earningsPending": "出金可能額",
+      "earningsWithdraw": "出金",
+      "earningsToastSubject": "クリエイター収益",
+      "earningsToastWithdrawn": "出金しました"
     }
   },
   "Vault": {
@@ -672,6 +679,11 @@
       "colSupply": "発行数",
       "colPrice": "価格",
       "empty": "一時停止または停止中のカードはありません。"
+    },
+    "scratchcardEarnings": {
+      "title": "クリエイター収益",
+      "totalAccrued": "累計計上額",
+      "totalWithdrawn": "累計出金額"
     }
   },
   "Lottery": {
