@@ -55,4 +55,32 @@ export function deriveTicketStatus(ticket, watchEntry, debt = 0n) {
     return { coarse, fine, needsAction };
 }
 
+/**
+ * Per-tab item counts for the filter badges. Unlike scratchcard's disjoint three-source
+ * `counts()`, the lottery is a single enriched list — `all` is the total and each coarse
+ * bucket is tallied from `e.coarse`.
+ * @param {Array<{coarse?: 'pending'|'drawing'|'drawn'}>} enriched
+ * @returns {{ all: number, pending: number, drawing: number, drawn: number }}
+ */
+export function countByCoarse(enriched) {
+    const c = { all: 0, pending: 0, drawing: 0, drawn: 0 };
+    for (const e of enriched ?? []) {
+        c.all += 1;
+        if (c[e?.coarse] != null) c[e.coarse] += 1;
+    }
+    return c;
+}
+
+/**
+ * Whether any watched draw is still in flight EXCLUDING the given just-settled seqs.
+ * Gates the auto-switch to `drawn`: only switch when this was the last in-flight draw,
+ * so concurrent draws don't steal focus. Verbatim mirror of scratchcard's helper.
+ * @param {Array<{status?: string, seq?: string}>} watched
+ * @param {string[]} [excludeSeqs=[]]
+ */
+export function hasOtherInFlight(watched, excludeSeqs = []) {
+    const excluded = new Set(excludeSeqs.map(String));
+    return (watched ?? []).some((w) => w?.status !== 'drawn' && !excluded.has(String(w.seq)));
+}
+
 export default deriveTicketStatus;

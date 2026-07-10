@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
 
-import { deriveTicketStatus } from '../ticketStatus'
+import { deriveTicketStatus, countByCoarse, hasOtherInFlight } from '../ticketStatus'
 
 // drawState enum (IGreatLottoNFT): 0 None, 1 Requested, 2 Drawn
 describe('deriveTicketStatus', () => {
@@ -76,5 +76,42 @@ describe('deriveTicketStatus', () => {
         expect(deriveTicketStatus({ drawState: 2n }, null).coarse).toBe('drawn')
         expect(deriveTicketStatus({ drawState: '1' }, null).coarse).toBe('drawing')
         expect(deriveTicketStatus({}, null).coarse).toBe('pending')
+    })
+})
+
+describe('countByCoarse', () => {
+    it('tallies all as the total and each bucket by coarse', () => {
+        const enriched = [
+            { coarse: 'pending' }, { coarse: 'drawing' }, { coarse: 'drawn' }, { coarse: 'pending' },
+        ]
+        expect(countByCoarse(enriched)).toEqual({ all: 4, pending: 2, drawing: 1, drawn: 1 })
+    })
+
+    it('empty / nullish → all zeros', () => {
+        expect(countByCoarse([])).toEqual({ all: 0, pending: 0, drawing: 0, drawn: 0 })
+        expect(countByCoarse(undefined)).toEqual({ all: 0, pending: 0, drawing: 0, drawn: 0 })
+    })
+
+    it('counts an unknown/missing coarse toward all only (never crashes)', () => {
+        expect(countByCoarse([{ coarse: 'bogus' }, {}])).toEqual({ all: 2, pending: 0, drawing: 0, drawn: 0 })
+    })
+})
+
+describe('hasOtherInFlight', () => {
+    it('ignores the just-settled seqs (last-in-flight gate)', () => {
+        const watched = [
+            { seq: '1', status: 'drawn' },
+            { seq: '2', status: 'requested' },
+        ]
+        // seq 1 just settled; seq 2 still in flight → there IS another in flight
+        expect(hasOtherInFlight(watched, ['1'])).toBe(true)
+        // both settled → nothing else in flight
+        expect(hasOtherInFlight([{ seq: '1', status: 'drawn' }, { seq: '2', status: 'drawn' }], ['1', '2'])).toBe(false)
+        // single settled, nothing else → false (safe to auto-switch)
+        expect(hasOtherInFlight([{ seq: '1', status: 'drawn' }], ['1'])).toBe(false)
+    })
+
+    it('tolerates nullish watched', () => {
+        expect(hasOtherInFlight(undefined, ['1'])).toBe(false)
     })
 })

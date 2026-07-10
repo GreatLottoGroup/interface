@@ -52,10 +52,14 @@ test('全状态迁移: draw → 开奖中 → 已开奖 with drawn numbers match
   const fromBlock = await currentBlock()
   await c.getByTestId('ticket-action-draw').click()
   await expect(c.getByTestId('ticket-status')).toHaveText('Drawing', { timeout: 30_000 })
+  // 规则 a: a draw initiated from the all tab does NOT switch the active tab.
+  await expect(page.getByTestId('ticket-filter-all')).toHaveAttribute('aria-selected', 'true')
 
   // Fulfil the Pyth callback; the page auto-refreshes on the drawn transition (no manual reload).
   await fulfillDraw({ flow: 'lottery', fromBlock })
   await expect(c.getByTestId('ticket-status')).toHaveText('Drawn', { timeout: 40_000 })
+  // 规则 a: callback completion likewise leaves the all tab active (never jumps to drawn).
+  await expect(page.getByTestId('ticket-filter-all')).toHaveAttribute('aria-selected', 'true')
 
   // Drawn numbers on the page == on-chain drawNumber (per ball, in array order).
   const chain = await readLottoTicket(tokenId)
@@ -128,6 +132,30 @@ test('筛选 Tab: pending / drawing / drawn tabs scope to the right tickets', as
   await expect(card(page, drawn)).toBeVisible()
   await expect(card(page, pending)).toHaveCount(0)
   await expect(card(page, inflight)).toHaveCount(0)
+})
+
+// Auto-switch (mirrors scratchcard 08/09): from the 待开奖 tab a UI draw jumps to 开奖中 (rule b),
+// and the Pyth callback (this being the only/last in-flight draw) jumps 开奖中 → 已开奖 (rule c).
+// (The all-tab-does-not-switch case — rule a — is asserted in the 全状态迁移 test above.)
+test('自动跳转: 待开奖 tab 发起开奖跳 开奖中，回调完成跳 已开奖', async ({ page }) => {
+  const tokenId = await issueLottoTicketViem(losingNumbers()) // held, on-chain None
+
+  await openMyTickets(page)
+  const c = card(page, tokenId)
+  await expect(c).toBeVisible({ timeout: 30_000 })
+
+  // 规则 b: on the 待开奖 tab, a UI-initiated draw auto-switches to 开奖中.
+  await page.getByTestId('ticket-filter-pending').click()
+  await expect(page.getByTestId('ticket-filter-pending')).toHaveAttribute('aria-selected', 'true')
+  const fromBlock = await currentBlock()
+  await c.getByTestId('ticket-action-draw').click()
+  await expect(page.getByTestId('ticket-filter-drawing')).toHaveAttribute('aria-selected', 'true', { timeout: 30_000 })
+  await expect(c.getByTestId('ticket-status')).toHaveText('Drawing', { timeout: 30_000 })
+
+  // 规则 c: still on 开奖中, fulfilling the callback (last in-flight draw) auto-switches to 已开奖.
+  await fulfillDraw({ flow: 'lottery', fromBlock })
+  await expect(page.getByTestId('ticket-filter-drawn')).toHaveAttribute('aria-selected', 'true', { timeout: 40_000 })
+  await expect(c.getByTestId('ticket-status')).toHaveText('Drawn', { timeout: 40_000 })
 })
 
 // SKIPPED — lottery `recoverable` is not reachable in the LOCAL e2e deploy: the interface address

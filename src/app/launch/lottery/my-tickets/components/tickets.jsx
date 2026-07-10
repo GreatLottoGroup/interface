@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useCallback, useContext, useMemo } from 'react'
+import { useState, useEffect, useCallback, useContext, useMemo, useRef } from 'react'
 import { useTranslations } from 'next-intl'
 import { useAccount, useChainId, useConfig } from 'wagmi'
 import { getTransactionReceipt } from 'wagmi/actions'
@@ -23,7 +23,7 @@ import WriteBtn from '@/launch/components/writeBtn'
 import { chunkedAll } from '@/launch/scratchcard/lib/rpcChunk'
 
 import TicketCard from './TicketCard'
-import { deriveTicketStatus } from '../lib/ticketStatus'
+import { deriveTicketStatus, hasOtherInFlight, countByCoarse } from '../lib/ticketStatus'
 
 import GreatLottoABI from '@/abi/GreatLotto.json'
 import PrizePoolABI from '@/abi/PrizePool.json'
@@ -71,6 +71,11 @@ export default function Tickets() {
     const [busy, setBusy] = useState(false)
     const [pendingPayout, setPendingPayout] = useState(0n)
     const [filter, setFilter] = useState('all')
+    // refs mirror latest state for the async drawnKey effect (avoid stale-closure reads).
+    const filterRef = useRef(filter)
+    filterRef.current = filter
+    const watchedRef = useRef(watcher.watched)
+    watchedRef.current = watcher.watched
 
     const toast = (status, message) => setGlobalToast?.({ status, subTitle: t('title'), message })
 
@@ -149,8 +154,9 @@ export default function Tickets() {
     )
     useEffect(() => {
         if (!drawnKey) return
+        const settled = drawnKey.split(',')
         // Forget first so drawnKey clears immediately → this effect can't re-fire during the async refresh.
-        drawnKey.split(',').forEach((seq) => watcher.forget(seq))
+        settled.forEach((seq) => watcher.forget(seq))
         ;(async () => {
             // The drawn transition came from an EXTERNAL Pyth callback (no UI tx → nothing invalidated
             // the 60s-cached reads, layout.js staleTime:60_000). Force-fresh the 3-contract reads
@@ -158,6 +164,13 @@ export default function Tickets() {
             // drawState=Requested and the card sticks at 开奖中 with no drawn numbers/prize (design D2).
             try { await lotto.invalidateContractReads?.() } catch { /* best-effort */ }
             await refresh()
+            // Auto-switch to 已开奖 ONLY when the user is still on 开奖中 AND this was the last
+            // in-flight draw (don't yank focus while sibling draws are pending). The all/其它 tab
+            // stays put. Mirrors scratchcard's dk effect (CardHub.jsx). hasOtherInFlight excludes
+            // `settled` by seq, so it's correct whether or not watchedRef reflects the forget yet.
+            if (filterRef.current === 'drawing' && !hasOtherInFlight(watchedRef.current, settled)) {
+                setFilter('drawn')
+            }
         })()
         // fire only when the drawn set changes.
         // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -170,6 +183,8 @@ export default function Tickets() {
         const { coarse, needsAction } = deriveTicketStatus(tk, watchEntry, debt)
         return { tk, key, watchEntry, debt, coarse, needsAction, src: srcByToken[key] ?? null }
     }), [tickets, watchByToken, debtByToken, srcByToken])
+
+    const tabCounts = useMemo(() => countByCoarse(enriched), [enriched])
 
     const filtered = useMemo(() => {
         const list = filter === 'all' ? enriched : enriched.filter((e) => e.coarse === filter)
@@ -194,6 +209,11 @@ export default function Tickets() {
                 }).catch(() => {})
                 toast('success', t('drawSuccess'))
                 await refresh()
+                // Auto-switch 待开奖 → 开奖中 only when the user is STILL on the pending tab —
+                // read the live filter via ref (not a value captured before the ~2s tx) so we
+                // don't yank focus if they navigated away mid-draw. all/其它 tab stays put; this
+                // ticket is now 开奖中 in the 全量 view. Symmetric with the drawnKey rule-c switch.
+                if (filterRef.current === 'pending') setFilter('drawing')
             }
         } catch (e) {
             toast('error', e?.shortMessage || e?.message || t('drawFailed'))
@@ -275,12 +295,15 @@ export default function Tickets() {
                 </div>
             )}
 
-            <div className="mb-3 inline-flex items-center gap-1">
+            <div className="mb-3 inline-flex items-center gap-1" role="tablist">
                 {FILTERS.map((v) => (
                     <button
                         key={v}
                         type="button"
+                        role="tab"
                         data-testid={`ticket-filter-${v}`}
+                        aria-selected={filter === v}
+                        data-active={filter === v ? 'true' : undefined}
                         onClick={() => setFilter(v)}
                         className={cn(
                             'px-2.5 py-1 rounded text-xs',
@@ -289,7 +312,8 @@ export default function Tickets() {
                                 : 'text-fg-secondary hover:text-fg hover:bg-bg-overlay/60',
                         )}
                     >
-                        {t(`filter${v.charAt(0).toUpperCase()}${v.slice(1)}`)}
+                        {t(`filter${v.charAt(0).toUpperCase()}${v.slice(1)}`)}{' '}
+                        <span className="font-mono text-fg-muted">({tabCounts[v]})</span>
                     </button>
                 ))}
             </div>
