@@ -296,7 +296,9 @@
       "liveRtp": "Live RTP",
       "awardsTitle": "Awards & probability",
       "probabilityNote": "<b>Live</b> probability comes from the contract's draw-without-replacement accounting (<code>awardRemaining</code> ÷ <code>remainingCards</code>). It changes after every draw — winning a top prize early actually <em>raises</em> later cards' expected value if smaller prizes remain.",
-      "yourInflightDraws": "Your in-flight draws"
+      "yourInflightDraws": "Your in-flight draws",
+      "drawInMine": "Draw in My Cards",
+      "drawRequestedUntracked": "Draw submitted — tracking may lag; check the Drawn tab."
     },
     "mine": {
       "pageTitle": "My ScratchCards",
@@ -330,6 +332,25 @@
         "notice": "Push transfers from the contract (won bonus or claimed refund) sometimes fail when the recipient is a smart-account / multi-sig that can't auto-receive. The contract records the debt here for you to pull manually. EOAs almost never see anything in this list.",
         "empty": "No pending payouts.",
         "stablecoin": "Stablecoin"
+      },
+      "filterWaiting": "Waiting",
+      "filterDrawing": "Drawing",
+      "filterDrawn": "Drawn",
+      "waitingEmpty": "No cards to draw. Buy a card to get started.",
+      "drawingEmpty": "No draws in progress.",
+      "drawnEmpty": "No drawn tickets yet.",
+      "pausedCantDraw": "Paused — can't draw right now.",
+      "stoppedCantDraw": "Stopped — no longer drawable.",
+      "ticketNftAlt": "Ticket #{tokenId}",
+      "drawRequestedUntracked": "Draw submitted — tracking may lag; check the Drawn tab.",
+      "drawGate": {
+        "title": "Scratch to draw",
+        "quantity": "Quantity",
+        "all": "All ({n})",
+        "feeOnlyNote": "Already owned · draw pays only the entropy fee (card price was paid at purchase).",
+        "scratchLabel": "Scratch to draw × {n}",
+        "submitting": "Drawing…",
+        "openCta": "Draw"
       }
     },
     "issue": {

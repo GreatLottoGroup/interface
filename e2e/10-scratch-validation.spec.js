@@ -9,6 +9,7 @@
 // (disabled button + visible error), NOT let a guaranteed-to-revert tx through.
 import { test, expect } from './fixtures/wallet.js'
 import { connectWallet } from './helpers/connect.js'
+import { selectCoin } from './helpers/pay.js'
 
 test('issue form blocks submit when sum(award counts) >= quantity', async ({ page }) => {
   await page.goto('/launch/scratchcard/mint-card')
@@ -16,8 +17,10 @@ test('issue form blocks submit when sum(award counts) >= quantity', async ({ pag
 
   // Minimal valid basics so the only hard error is the awards constraint.
   await page.getByPlaceholder('Lucky Star').fill('E2E Invalid Awards Card')
-  await page.getByRole('button', { name: /select coin/i }).click()
-  await page.getByRole('button', { name: /\bGLC\b/ }).click()
+  // Coin selection lives in STEP 04 (a CoinPicker, not a "select coin" button); pick GLC via the
+  // shared helper. A coin MUST be chosen before the awards error can surface — formError checks
+  // `!payCoin.name` (errPayCoinMissing) ahead of the awards validation.
+  await selectCoin(page, 'GLC')
   await page.getByPlaceholder('1.00').fill('1')
 
   // quantity = 10, but a single tier with count 10 → sum(counts) == quantity (not < ).

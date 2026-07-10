@@ -296,7 +296,9 @@
       "liveRtp": "实时 RTP",
       "awardsTitle": "奖级与概率",
       "probabilityNote": "<b>实时</b>概率来自合约的无放回抽样记账（<code>awardRemaining</code> ÷ <code>remainingCards</code>）。它在每次开奖后都会变化——若较小奖项仍在，早早中得最高奖实际上会<em>抬高</em>后续卡片的期望值。",
-      "yourInflightDraws": "你进行中的开奖"
+      "yourInflightDraws": "你进行中的开奖",
+      "drawInMine": "去「我的刮刮卡」开奖",
+      "drawRequestedUntracked": "开奖已提交——进度追踪可能延迟，请查看「已开奖」。"
     },
     "mine": {
       "pageTitle": "我的刮刮卡",
@@ -330,6 +332,25 @@
         "notice": "当收款方是无法自动接收的智能账户 / 多签时，合约的推送转账（中奖奖金或已领退款）有时会失败。合约会在此记录欠款供你手动领取。EOA 账户几乎不会在此列表看到任何内容。",
         "empty": "无待领款项。",
         "stablecoin": "稳定币"
+      },
+      "filterWaiting": "待开奖",
+      "filterDrawing": "开奖中",
+      "filterDrawn": "已开奖",
+      "waitingEmpty": "暂无可开奖的卡片，先去购买一张吧。",
+      "drawingEmpty": "没有进行中的开奖。",
+      "drawnEmpty": "还没有已开奖的奖票。",
+      "pausedCantDraw": "已暂停，暂不可开奖。",
+      "stoppedCantDraw": "已停售，不可开奖。",
+      "ticketNftAlt": "奖票 #{tokenId}",
+      "drawRequestedUntracked": "开奖已提交——进度追踪可能延迟，请查看「已开奖」。",
+      "drawGate": {
+        "title": "刮开开奖",
+        "quantity": "开奖张数",
+        "all": "全开（{n}）",
+        "feeOnlyNote": "已持有 · 开奖仅支付 entropy fee（卡价购买时已付）。",
+        "scratchLabel": "刮开开奖 × {n}",
+        "submitting": "开奖中…",
+        "openCta": "开奖"
       }
     },
     "issue": {

@@ -6,10 +6,11 @@ import { useTranslations } from 'next-intl';
 import { cn } from '@/lib/cn';
 import InvestmentBadge from '@/launch/components/investmentBadge';
 
+// my-tickets 已并入 my-cards 的 Drawn filter（openspec: scratchcard-draw-reveal-redesign）；
+// 旧 /scratchcard/my-tickets 保留为客户端重定向 stub，不再作为子导航入口。
 const subNav = [
     { key: 'buyCard',     name: 'buy-card',     href: '/launch/scratchcard/buy-card' },
     { key: 'myCards',     name: 'my-cards',     href: '/launch/scratchcard/my-cards' },
-    { key: 'myTickets',   name: 'my-tickets',   href: '/launch/scratchcard/my-tickets' },
     { key: 'mintCard',    name: 'mint-card',    href: '/launch/scratchcard/mint-card', mobileHidden: true, investment: true },
     { key: 'manageCards', name: 'manage-cards', href: '/launch/scratchcard/manage-cards', mobileHidden: true, investment: true },
 ];

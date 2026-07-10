@@ -296,7 +296,9 @@
       "liveRtp": "ライブRTP",
       "awardsTitle": "賞金と確率",
       "probabilityNote": "<b>ライブ</b>確率は、コントラクトの非復元抽選の会計（<code>awardRemaining</code> ÷ <code>remainingCards</code>）から算出されます。抽選のたびに変化します——小さな賞金が残っている場合、早い段階で最高賞金に当たると、実は後続カードの期待値が<em>上昇</em>します。",
-      "yourInflightDraws": "処理中のあなたの抽選"
+      "yourInflightDraws": "処理中のあなたの抽選",
+      "drawInMine": "マイカードで抽選",
+      "drawRequestedUntracked": "抽選を送信しました。反映が遅れる場合があります。「抽選済み」タブをご確認ください。"
     },
     "mine": {
       "pageTitle": "マイスクラッチカード",
@@ -330,6 +332,25 @@
         "notice": "コントラクトからのプッシュ送金（当選ボーナスや請求済み返金）は、受取人が自動受信できないスマートアカウント／マルチシグの場合に失敗することがあります。コントラクトはここに債務を記録し、手動で引き出せるようにします。EOAの場合、このリストに何かが表示されることはほとんどありません。",
         "empty": "処理待ちの払い出しはありません。",
         "stablecoin": "ステーブルコイン"
+      },
+      "filterWaiting": "抽選待ち",
+      "filterDrawing": "抽選中",
+      "filterDrawn": "抽選済み",
+      "waitingEmpty": "抽選できるカードがありません。カードを購入してください。",
+      "drawingEmpty": "進行中の抽選はありません。",
+      "drawnEmpty": "抽選済みのチケットはまだありません。",
+      "pausedCantDraw": "一時停止中 — 現在は抽選できません。",
+      "stoppedCantDraw": "停止済み — 抽選できません。",
+      "ticketNftAlt": "チケット #{tokenId}",
+      "drawRequestedUntracked": "抽選を送信しました。反映が遅れる場合があります。「抽選済み」タブをご確認ください。",
+      "drawGate": {
+        "title": "スクラッチして抽選",
+        "quantity": "数量",
+        "all": "すべて（{n}）",
+        "feeOnlyNote": "保有済み · 抽選には entropy 手数料のみが必要です（カード代金は購入時に支払い済み）。",
+        "scratchLabel": "スクラッチして抽選 × {n}",
+        "submitting": "抽選中…",
+        "openCta": "抽選"
       }
     },
     "issue": {

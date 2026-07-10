@@ -34,8 +34,10 @@ test('a failed-callback draw is recovered via Re-draw (retryRequest) and complet
   const seq = await getRequestSeq({ flow: 'scratchcard', fromBlock: fromBlock1 })
   await markCallbackFailed({ flow: 'scratchcard', seq })
 
-  // Reload so the watcher reclassifies the pending (localStorage-backed) → recoverable.
-  await page.reload()
+  // Recovery lives on the my-cards Drawing tab now (the purchase page no longer hosts in-flight /
+  // recovery UI, openspec change). Navigate there; the watcher reclassifies the localStorage-backed
+  // pending → recoverable and PendingDrawList surfaces the Re-draw action.
+  await page.goto('/launch/scratchcard/my-cards?tab=drawing')
   await connectWallet(page)
 
   // Re-draw (retryRequest): two-step confirm — click "Re-draw", then confirm "Re-draw".

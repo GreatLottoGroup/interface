@@ -296,7 +296,9 @@
       "liveRtp": "RTP ao vivo",
       "awardsTitle": "Prêmios e probabilidade",
       "probabilityNote": "A probabilidade <b>ao vivo</b> vem da contabilidade de sorteio sem reposição do contrato (<code>awardRemaining</code> ÷ <code>remainingCards</code>). Ela muda após cada sorteio — ganhar um prêmio máximo cedo na verdade <em>aumenta</em> o valor esperado das cartas seguintes se restarem prêmios menores.",
-      "yourInflightDraws": "Seus sorteios em andamento"
+      "yourInflightDraws": "Seus sorteios em andamento",
+      "drawInMine": "Sortear em Meus cartões",
+      "drawRequestedUntracked": "Sorteio enviado — o acompanhamento pode atrasar; veja a aba Sorteados."
     },
     "mine": {
       "pageTitle": "Minhas raspadinhas",
@@ -330,6 +332,25 @@
         "notice": "Transferências push do contrato (bônus ganho ou reembolso resgatado) às vezes falham quando o destinatário é uma conta inteligente / multi-assinatura que não consegue receber automaticamente. O contrato registra a dívida aqui para você sacar manualmente. EOAs quase nunca veem algo nesta lista.",
         "empty": "Nenhum pagamento pendente.",
         "stablecoin": "Stablecoin"
+      },
+      "filterWaiting": "Aguardando",
+      "filterDrawing": "Sorteando",
+      "filterDrawn": "Sorteados",
+      "waitingEmpty": "Nenhuma carta para sortear. Compre uma carta para começar.",
+      "drawingEmpty": "Nenhum sorteio em andamento.",
+      "drawnEmpty": "Ainda não há bilhetes sorteados.",
+      "pausedCantDraw": "Pausada — não é possível sortear agora.",
+      "stoppedCantDraw": "Encerrada — não é mais possível sortear.",
+      "ticketNftAlt": "Bilhete #{tokenId}",
+      "drawRequestedUntracked": "Sorteio enviado — o acompanhamento pode atrasar; veja a aba Sorteados.",
+      "drawGate": {
+        "title": "Raspe para sortear",
+        "quantity": "Quantidade",
+        "all": "Todas ({n})",
+        "feeOnlyNote": "Já em posse · o sorteio paga apenas a taxa de entropy (o preço da carta foi pago na compra).",
+        "scratchLabel": "Raspe para sortear × {n}",
+        "submitting": "Sorteando…",
+        "openCta": "Sortear"
       }
     },
     "issue": {

@@ -81,3 +81,18 @@ export async function waitForNewCard(beforeCount, { creator = addresses.testAcco
   }
   throw new Error('[scratchcard] new card did not appear in time')
 }
+
+// ---- UI-driving helper (Playwright page) ----
+// From the my-cards WAITING tab, open a held card's DrawGate and fire the batched draw by
+// activating the scratch gesture's keyboard-accessible reveal button. A real canvas
+// scratch-drag (>55% erased) isn't reliably simulable headless, so we drive the a11y
+// fallback trigger (data-testid card-action-draw-confirm) — same onReveal → draw path.
+export async function drawHeldViaGate(page, { tokenId, all = true } = {}) {
+  const card = tokenId != null
+    ? page.locator(`[data-testid="scratch-card"][data-token-id="${tokenId}"]`)
+    : page.locator('[data-testid="scratch-card"]').first()
+  await card.getByTestId('card-action-open-gate').click()
+  if (all) await page.getByRole('button', { name: /^all \(/i }).click()
+  // dispatchEvent bypasses the sr-only visibility gate (focus-CSS un-hides it for real users).
+  await page.getByTestId('card-action-draw-confirm').dispatchEvent('click')
+}

@@ -39,8 +39,12 @@ test('scratch win pays directly (no soft-fail → pending stays 0); claim surfac
   await waitFor(() => readScratchPrizePool(tokenId), (v) => v < pool0, { timeoutMs: 40_000, label: 'payout drained pool' })
   expect(await readScratchPendingPayout(buyer)).toBe(0n) // no soft-fail with GLC
 
-  // The my-tickets "Pending payouts" surface reflects the empty state (read + claim UI wired).
-  await page.goto('/launch/scratchcard/my-tickets')
+  // Pending payouts moved into the my-cards CardHub top banner (openspec change), which renders
+  // ONLY when there's an outstanding payout. With a direct-paid win, pendingPayoutOf==0, so the
+  // banner (and its amount testid) must be absent — the empty state.
+  await page.goto('/launch/scratchcard/my-cards')
   await connectWallet(page)
-  await expect(page.getByText(/no pending payouts/i).first()).toBeVisible({ timeout: 20_000 })
+  await expect(page.getByTestId('card-filter-waiting')).toBeVisible({ timeout: 20_000 }) // hub loaded
+  await expect(page.getByTestId('pending-payout-amount')).toHaveCount(0)
+  await expect(page.getByTestId('action-claim-payout')).toHaveCount(0)
 })

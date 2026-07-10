@@ -5,7 +5,7 @@ import { useAccount, useConfig } from 'wagmi';
 import { useTranslations } from 'next-intl';
 import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
-import { ArrowLeft, AlertTriangle, ShoppingCart, Sparkles, Minus, Plus } from 'lucide-react';
+import { ArrowLeft, AlertTriangle, ShoppingCart, Sparkles } from 'lucide-react';
 
 import Card from '@/launch/components/card';
 import Metric, { MetricList } from '@/launch/components/metric';
@@ -18,25 +18,21 @@ import useScratchCard from '@/launch/hooks/contracts/ScratchCard';
 import useScratchCardNFT from '@/launch/hooks/contracts/ScratchCardNFT';
 import { useChannelAttribution } from '@/launch/hooks/channelAttribution';
 import ChannelTag from '@/launch/components/channelTag';
-import { formatAmount, MaxDrawQuantity, MaxBuyQuantity, getTxUrl, getAddressUrl, ScratchCardPayCoins } from '@/launch/hooks/globalVars';
+import { formatAmount, MaxDrawQuantity, MaxBuyQuantity, getAddressUrl, ScratchCardPayCoins } from '@/launch/hooks/globalVars';
 import { SetGlobalToastContext } from '@/launch/hooks/globalToastContext';
 
-import { getTransactionReceipt } from 'wagmi/actions';
-import { decodeEventLog } from 'viem';
-
-import useDrawActions from '@/launch/hooks/useDrawActions';
 import { persistPendingFromReceipt } from '@/launch/lib/drawReceipt';
+import { addPending as addPendingLs } from '@/launch/lib/pendingDraws';
 
 import ScratchCardABI from '@/abi/ScratchCard.json';
-import ScratchCardNFTABI from '@/abi/ScratchCardNFT.json';
 
 import CardSvgImage from '@/launch/scratchcard/components/CardSvgImage';
 import CardStatusBadge, { getCardStatus } from '@/launch/scratchcard/components/CardStatusBadge';
 import ProbabilityTable from '@/launch/scratchcard/components/ProbabilityTable';
 import EntropyFeeHint from '@/launch/scratchcard/components/EntropyFeeHint';
-import PendingDrawList from '@/launch/scratchcard/components/PendingDrawList';
+import QuantityStepper from '@/launch/scratchcard/components/QuantityStepper';
 
-import useDrawWatcher from '@/launch/scratchcard/hooks/useDrawWatcher';
+import { STORAGE_PREFIX } from '@/launch/scratchcard/hooks/useDrawWatcher';
 import useEntropyFee from '@/launch/scratchcard/hooks/useEntropyFee';
 
 import { usePayCoin, PayCoin } from '@/launch/components/payCoin';
@@ -74,23 +70,14 @@ function ScratchCardDetail() {
     const chainId = config.state.chainId;
     const { address: accountAddress, isConnected } = useAccount();
     const {
-        ScratchCardContractAddress, ScratchCardPrizePoolContractAddress,
-        entropyAddress, entropyProvider, getTokenName, getTokenDecimals, CoinList, getScratchCardApproveSpender,
+        ScratchCardContractAddress, entropyProvider,
+        getTokenName, getTokenDecimals, CoinList, getScratchCardApproveSpender,
     } = useAddress();
     const setGlobalToast = useContext(SetGlobalToastContext);
 
     const sc = useScratchCard();
     const nft = useScratchCardNFT();
     const fee = useEntropyFee({ enabled: !!ScratchCardContractAddress });
-    const watcher = useDrawWatcher({ enabled: !!ScratchCardContractAddress });
-    const actions = useDrawActions({
-        contractAddress: ScratchCardContractAddress,
-        abi: [...ScratchCardABI, ...ScratchCardNFTABI],
-        entropyAddress, entropyProvider,
-        payoutAddress: ScratchCardPrizePoolContractAddress,
-        feeFn: 'getEntropyFee',
-    });
-    const [recoverBusy, setRecoverBusy] = useState(false);
 
     const [overview, setOverview] = useState(null);
     const [loading, setLoading] = useState(false);
@@ -102,8 +89,18 @@ function ScratchCardDetail() {
     const [quantity, setQuantity] = useState(1);
     const [payCoin, setPayCoin] = useState({});
     // Draw-immediately toggle (mirrors lottery buy-ticket): checked → buyAndDraw, unchecked → buy only.
-    // Default checked, keeping the historical "Buy & Draw as primary action" emphasis.
+    // Default checked, keeping the historical "Buy & Draw as primary action" emphasis. buyAndDraw does
+    // NOT add a scratch gesture (design D1) — the scratch ritual lives on my-cards for held cards.
     const [drawImmediately, setDrawImmediately] = useState(true);
+
+    // Persist an in-flight buyAndDraw straight to the shared localStorage bucket (no watcher hook
+    // mounted here — the purchase page carries NO draw-progress UI, design §5). my-cards' watcher
+    // reads the same bucket on mount. localStorage write is synchronous, so it lands before we
+    // router.push to my-cards.
+    const persistBuyAndDraw = useCallback(
+        (entry) => addPendingLs(STORAGE_PREFIX, chainId, accountAddress, entry),
+        [chainId, accountAddress],
+    );
 
     const refresh = useCallback(async () => {
         if (tokenId == null || !ScratchCardContractAddress) return;
@@ -198,12 +195,6 @@ function ScratchCardDetail() {
         return Number(sumExpected) / Number(denom);
     }, [card, overview, remaining]);
 
-    // ---- pending draws list scoped to THIS card ----
-    const pendingForThisCard = useMemo(() => {
-        if (tokenId == null) return [];
-        return watcher.watched.filter((e) => e.tokenId === tokenId.toString());
-    }, [watcher.watched, tokenId]);
-
     // ---- form validation ----
     // totalCost is in WHOLE tokens (card.price is whole-token). totalCostWei is the actual
     // amount pulled on-chain (contract scales via getAmount) — used for balance/allowance checks.
@@ -236,7 +227,7 @@ function ScratchCardDetail() {
         if (checked && quantity > MaxDrawQuantity) setQuantity(MaxDrawQuantity);
     };
 
-    // ---- buy / buyAndDraw / draw existing ----
+    // ---- buy / buyAndDraw ----
     // `card.price` and `totalCost` are already in token units (decimals applied
     // at issue time), so payExecute is invoked with `asUnits: true`.
     const coinSnapshot = useMemo(() => ({
@@ -272,8 +263,8 @@ function ScratchCardDetail() {
             );
             if (tx) {
                 setGlobalToast({ status: 'success', subTitle: t('card.buyToastSubTitle'), message: t('card.buySuccess') });
-                // Bought cards now sit in the wallet — jump to my-cards to see them.
-                router.push('/launch/scratchcard/my-cards');
+                // Bought cards now sit in the wallet — jump to my-cards waiting tab to draw them.
+                router.push('/launch/scratchcard/my-cards?tab=waiting');
             }
         } catch (e) {
             console.error(e);
@@ -316,23 +307,28 @@ function ScratchCardDetail() {
                 { asUnits: true },
             );
             const tx = Array.isArray(result) ? result[0] : result;
-            const status = Array.isArray(result) ? result[1] : null;
+            const txStatus = Array.isArray(result) ? result[1] : null;
             const meta = Array.isArray(result) ? result[2] : null;
-            if (tx && status === 'success') {
-                await persistPendingFromReceipt({
+            if (tx && txStatus === 'success') {
+                // Persist straight to the shared bucket (no watcher hook here) so my-cards picks it up.
+                const persisted = await persistPendingFromReceipt({
                     config, txHash: tx,
                     abi: ScratchCardABI, eventName: 'ScratchCardDrawRequested',
-                    addPending: watcher.addPending, kind: 'buyAndDraw',
+                    addPending: persistBuyAndDraw, kind: 'buyAndDraw',
                     userRandomNumber: meta?.userRandomNumber, entropyProvider,
                     paidFeeWei: meta?.value,
                     fallbackTokenId: tokenId, fallbackQuantity: quantity,
                     coin: coinSnapshot,
                 });
-                setGlobalToast({ status: 'success', subTitle: t('card.buyAndDrawToastSubTitle'), message: t('card.drawRequested') });
-                // Merged buy / buy&draw button — both paths land on my-cards. The in-flight draw
-                // is already persisted via watcher.addPending above, and my-cards renders its own
-                // PendingDrawList from the shared watcher, so draw progress stays visible there.
-                router.push('/launch/scratchcard/my-cards');
+                // Null persist (receipt decode failed): the seq isn't tracked in the Drawing tab —
+                // self-heal via the on-chain Drawn tab instead of landing on an empty drawing tab (F12).
+                if (persisted) {
+                    setGlobalToast({ status: 'success', subTitle: t('card.buyAndDrawToastSubTitle'), message: t('card.drawRequested') });
+                    router.push('/launch/scratchcard/my-cards?tab=drawing');
+                } else {
+                    setGlobalToast({ status: 'success', subTitle: t('card.buyAndDrawToastSubTitle'), message: t('card.drawRequestedUntracked') });
+                    router.push('/launch/scratchcard/my-cards?tab=drawn');
+                }
             }
         } catch (e) {
             console.error(e);
@@ -342,98 +338,7 @@ function ScratchCardDetail() {
         }
     };
 
-    const onDrawExisting = async () => {
-        if (!isConnected) return;
-        if (heldBalance === 0n) return;
-        const drawQty = Number(heldBalance > BigInt(MaxDrawQuantity) ? BigInt(MaxDrawQuantity) : heldBalance);
-        if (fee.fee == null) {
-            setGlobalToast({ status: 'error', subTitle: t('card.drawToastSubTitle'), message: t('card.feeNotLoaded') });
-            return;
-        }
-        setActionLoading(true);
-        try {
-            // Omit fee/feeBudget → fresh entropy quote read at submit (design D6).
-            const result = await sc.draw(tokenId, BigInt(drawQty));
-            const tx = Array.isArray(result) ? result[0] : result;
-            const status = Array.isArray(result) ? result[1] : null;
-            const meta = Array.isArray(result) ? result[2] : null;
-            if (tx && status === 'success') {
-                await persistPendingFromReceipt({
-                    config, txHash: tx,
-                    abi: ScratchCardABI, eventName: 'ScratchCardDrawRequested',
-                    addPending: watcher.addPending, kind: 'draw',
-                    userRandomNumber: meta?.userRandomNumber, entropyProvider,
-                    paidFeeWei: meta?.value,
-                    fallbackTokenId: tokenId, fallbackQuantity: drawQty,
-                    coin: coinSnapshot,
-                });
-                setGlobalToast({ status: 'success', subTitle: t('card.drawToastSubTitle'), message: t('card.drawRequested') });
-                await refresh();
-            }
-        } catch (e) {
-            console.error(e);
-            setGlobalToast({ status: 'error', subTitle: t('card.drawToastSubTitle'), message: e?.shortMessage || e?.message || t('card.claimGenericFailure') });
-        } finally {
-            setActionLoading(false);
-        }
-    };
-
-    // ---- recovery handlers passed to PendingDrawList ----
-    // Manual reveal (gas only) must be attempted before re-draw; only forget the
-    // local entry once a tx CONFIRMS successfully.
-    const onReveal = async (entry) => {
-        setRecoverBusy(true);
-        try {
-            const [tx, status] = await actions.reveal(entry);
-            if (tx && status === 'success') {
-                setGlobalToast({ status: 'success', subTitle: t('card.drawToastSubTitle'), message: t('card.drawRequested') });
-                watcher.forget(entry.seq);
-                await refresh();
-            }
-        } catch (e) {
-            setGlobalToast({ status: 'error', subTitle: t('card.drawToastSubTitle'), message: e?.shortMessage || e?.message || t('card.claimGenericFailure') });
-        } finally {
-            setRecoverBusy(false);
-        }
-    };
-    const onRetry = async (entry) => {
-        setRecoverBusy(true);
-        try {
-            const [tx, status, meta] = await actions.retry(entry.seq);
-            if (tx && status === 'success') {
-                let newSeq;
-                try {
-                    const receipt = await getTransactionReceipt(config, { hash: tx });
-                    for (const log of receipt.logs) {
-                        try {
-                            const dec = decodeEventLog({ abi: ScratchCardABI, data: log.data, topics: log.topics, eventName: 'RequestRetried', strict: false });
-                            if (dec?.eventName === 'RequestRetried' && dec.args?.newSequenceNumber != null) {
-                                newSeq = dec.args.newSequenceNumber.toString();
-                                break;
-                            }
-                        } catch { /* not this event */ }
-                    }
-                } catch { /* best-effort */ }
-                watcher.forget(entry.seq);
-                if (newSeq) {
-                    watcher.addPending({
-                        ...entry, seq: newSeq, requestedAt: Math.floor(Date.now() / 1000),
-                        userRandomNumber: meta?.newUserRandomNumber ?? entry.userRandomNumber,
-                        entropyProvider: entry.entropyProvider ?? entropyProvider, kind: 'retry',
-                    });
-                }
-                setGlobalToast({ status: 'success', subTitle: t('card.drawToastSubTitle'), message: t('card.drawRequested') });
-                await refresh();
-            }
-        } catch (e) {
-            setGlobalToast({ status: 'error', subTitle: t('card.drawToastSubTitle'), message: e?.shortMessage || e?.message || t('card.claimGenericFailure') });
-        } finally {
-            setRecoverBusy(false);
-        }
-    };
-
     const isBusy = actionLoading || sc.isLoading || sc.isPending || coinIsLoading || coinIsPending;
-    const txExplorer = (hash) => getTxUrl(chainId, hash);
 
     // ---- render guards ----
     if (!ScratchCardContractAddress) return <FallbackCard title={t('card.pageTitleFallback')} message={t('card.contractNotConfigured')} />;
@@ -491,7 +396,8 @@ function ScratchCardDetail() {
                                     b: (chunks) => <span className="font-mono">{chunks}</span>,
                                 })}
                             </span>
-                            <Link href="/launch/scratchcard/my-cards" className="underline hover:text-fg whitespace-nowrap">{t('card.openInMine')}</Link>
+                            {/* Purchase page carries no draw flow (design §5) — held cards are drawn on my-cards. */}
+                            <Link href="/launch/scratchcard/my-cards?tab=waiting" className="underline hover:text-fg whitespace-nowrap">{t('card.drawInMine')}</Link>
                         </div>
                     )}
 
@@ -567,17 +473,6 @@ function ScratchCardDetail() {
                                 <><ShoppingCart size={16} /> {t('card.buyOnlyCta')}</>
                             )}
                         </WriteBtn>
-                        {heldBalance > 0n && (
-                            <WriteBtn
-                                action={onDrawExisting}
-                                isLoading={isBusy}
-                                variant="secondary"
-                                size="md"
-                                className="justify-center"
-                            >
-                                <Sparkles size={14} /> {t('card.drawHeldCta', { n: Number(heldBalance > BigInt(MaxDrawQuantity) ? BigInt(MaxDrawQuantity) : heldBalance) })}
-                            </WriteBtn>
-                        )}
                     </div>
                 </Card>
             </div>
@@ -627,53 +522,6 @@ function ScratchCardDetail() {
                     })}
                 </div>
             </Card>
-
-            {pendingForThisCard.length > 0 && (
-                <Card title={t('card.yourInflightDraws')}>
-                    <PendingDrawList
-                        entries={pendingForThisCard}
-                        onReveal={onReveal}
-                        onRetry={onRetry}
-                        onForget={watcher.forget}
-                        busy={isBusy || recoverBusy}
-                        txExplorer={txExplorer}
-                        formatBonus={fmtWhole}
-                    />
-                </Card>
-            )}
-        </div>
-    );
-}
-
-function QuantityStepper({ value, onChange, max = 10 }) {
-    return (
-        <div className="inline-flex items-stretch border border-border-subtle rounded overflow-hidden">
-            <button
-                type="button"
-                onClick={() => onChange(Math.max(1, value - 1))}
-                disabled={value <= 1}
-                className="px-2 py-1 hover:bg-bg-overlay/60 disabled:opacity-40"
-            >
-                <Minus size={12} />
-            </button>
-            <input
-                type="number"
-                value={value}
-                onChange={(e) => {
-                    const n = parseInt(e.target.value, 10);
-                    if (Number.isNaN(n)) return;
-                    onChange(Math.max(1, Math.min(max, n)));
-                }}
-                className="w-12 text-center bg-bg-overlay/40 text-sm font-mono"
-            />
-            <button
-                type="button"
-                onClick={() => onChange(Math.min(max, value + 1))}
-                disabled={value >= max}
-                className="px-2 py-1 hover:bg-bg-overlay/60 disabled:opacity-40"
-            >
-                <Plus size={12} />
-            </button>
         </div>
     );
 }
@@ -702,4 +550,3 @@ function formatDate(secs) {
         return d.toISOString().replace('T', ' ').slice(0, 16) + ' UTC';
     } catch { return '—'; }
 }
-

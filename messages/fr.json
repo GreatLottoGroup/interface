@@ -296,7 +296,9 @@
       "liveRtp": "RTP en direct",
       "awardsTitle": "Gains & probabilité",
       "probabilityNote": "La probabilité <b>en direct</b> provient de la comptabilité de tirage sans remise du contrat (<code>awardRemaining</code> ÷ <code>remainingCards</code>). Elle change après chaque tirage — gagner un gros lot tôt <em>augmente</em> en réalité l'espérance des cartes suivantes s'il reste de plus petits gains.",
-      "yourInflightDraws": "Vos tirages en cours"
+      "yourInflightDraws": "Vos tirages en cours",
+      "drawInMine": "Tirer dans Mes cartes",
+      "drawRequestedUntracked": "Tirage envoyé — le suivi peut être différé ; consultez l’onglet Tirés."
     },
     "mine": {
       "pageTitle": "Mes ScratchCards",
@@ -330,6 +332,25 @@
         "notice": "Les transferts push depuis le contrat (bonus gagné ou remboursement réclamé) échouent parfois lorsque le destinataire est un smart-account / multi-sig incapable de recevoir automatiquement. Le contrat enregistre la dette ici pour que vous la retiriez manuellement. Les EOA ne voient presque jamais rien dans cette liste.",
         "empty": "Aucun paiement en attente.",
         "stablecoin": "Stablecoin"
+      },
+      "filterWaiting": "En attente",
+      "filterDrawing": "En cours",
+      "filterDrawn": "Tirés",
+      "waitingEmpty": "Aucune carte à tirer. Achetez une carte pour commencer.",
+      "drawingEmpty": "Aucun tirage en cours.",
+      "drawnEmpty": "Aucun ticket tiré pour le moment.",
+      "pausedCantDraw": "En pause — tirage impossible pour le moment.",
+      "stoppedCantDraw": "Arrêtée — tirage impossible.",
+      "ticketNftAlt": "Ticket #{tokenId}",
+      "drawRequestedUntracked": "Tirage envoyé — le suivi peut être différé ; consultez l’onglet Tirés.",
+      "drawGate": {
+        "title": "Grattez pour tirer",
+        "quantity": "Quantité",
+        "all": "Toutes ({n})",
+        "feeOnlyNote": "Déjà détenue · le tirage ne paie que les frais d’entropy (le prix de la carte a été payé à l’achat).",
+        "scratchLabel": "Grattez pour tirer × {n}",
+        "submitting": "Tirage en cours…",
+        "openCta": "Tirer"
       }
     },
     "issue": {

@@ -394,6 +394,11 @@ export default function useScratchCard() {
         entropyTimeout,
         entropyProvider,
 
+        // cache control — exposed so pages driven by EXTERNAL Pyth callbacks (e.g. the
+        // my-cards drawnKey effect) can force-fresh the 3-contract reads before re-reading.
+        // Mirrors GreatLotto's exported invalidateContractReads.
+        invalidateContractReads,
+
         // writes
         setEntropyProvider,
         setCallbackGasLimit,

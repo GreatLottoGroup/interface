@@ -39,13 +39,13 @@ test('buy & draw a 9/10 card — 9 wins, exact net -1 GLC, pool cleared', async 
   await waitFor(() => glcBalance(buyer), (v) => v === g0 - 1n * E18, { timeoutMs: 40_000, label: 'buy&draw net' })
   expect(await readScratchPrizePool(tokenId)).toBe(0n) // all 9 winning slots consumed
 
-  await expect(page.getByText(/drawn/i).first()).toBeVisible({ timeout: 40_000 })
-  await expect(page.getByText(/bonus/i).first()).toBeVisible({ timeout: 40_000 })
+  // buy&draw routed to my-cards?tab=drawing (need-9); after the callback the drawnKey effect
+  // auto-switches to the Drawn tab. The Drawn filter renders the Ticket NFT + whole-token prize.
+  await expect(page.getByTestId('card-filter-drawn')).toHaveAttribute('aria-selected', 'true', { timeout: 40_000 })
+  await expect(page.getByTestId('ticket-nft-image').first()).toBeVisible({ timeout: 30_000 })
 
-  // Page-display (#11, mirrors 08's #10 guard): my-tickets renders winners as WHOLE tokens and
-  // NEVER the wei-dust string — the E.2 display fix must hold on the buy&draw path too.
-  await page.goto('/launch/scratchcard/my-tickets')
-  await connectWallet(page)
+  // Page-display (#11, mirrors 08's #10 guard): winners render as WHOLE tokens (drawn-ticket-award)
+  // and NEVER the wei-dust string — the E.2 display fix must hold on the buy&draw path too.
   await expect(page.getByText(/winner/i).first()).toBeVisible({ timeout: 30_000 })
   await expect(page.getByText('0.000000000000000001', { exact: false })).toHaveCount(0)
 })

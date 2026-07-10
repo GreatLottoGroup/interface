@@ -32,10 +32,11 @@ const BRUSH_BASE_FRACTION = 0.18;
 const BRUSH_MIN_PX = 12;
 const BRUSH_MAX_PX = 36;
 
-function FoilCover({ label, disabled, onReveal, className }) {
+function FoilCover({ label, disabled, onReveal, className, revealTestId }) {
     return (
         <button
             type="button"
+            data-testid={revealTestId}
             onClick={() => !disabled && onReveal?.()}
             disabled={disabled}
             className={cn(
@@ -58,7 +59,7 @@ function FoilCover({ label, disabled, onReveal, className }) {
     );
 }
 
-export default function ScratchOverlay({ children, onReveal, label = 'Scratch to reveal', className, disabled }) {
+export default function ScratchOverlay({ children, onReveal, label = 'Scratch to reveal', className, disabled, revealTestId }) {
     const containerRef = useRef(null);
     const canvasRef = useRef(null);
     const sizeRef = useRef({ w: 0, h: 0, dpr: 1 });
@@ -284,6 +285,7 @@ export default function ScratchOverlay({ children, onReveal, label = 'Scratch to
                             so sighted and screen-reader users get identical strings. */}
                         <button
                             type="button"
+                            data-testid={revealTestId}
                             onClick={triggerReveal}
                             disabled={disabled}
                             aria-label={label}
@@ -293,7 +295,7 @@ export default function ScratchOverlay({ children, onReveal, label = 'Scratch to
                         </button>
                     </>
                 ) : (
-                    <FoilCover label={label} disabled={disabled} onReveal={triggerReveal} />
+                    <FoilCover label={label} disabled={disabled} onReveal={triggerReveal} revealTestId={revealTestId} />
                 )
             )}
         </div>

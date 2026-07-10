@@ -296,7 +296,9 @@
       "liveRtp": "RTP en vivo",
       "awardsTitle": "Premios y probabilidad",
       "probabilityNote": "La probabilidad <b>en vivo</b> proviene de la contabilidad de sorteo sin reposición del contrato (<code>awardRemaining</code> ÷ <code>remainingCards</code>). Cambia tras cada sorteo: ganar un premio mayor pronto en realidad <em>aumenta</em> el valor esperado de las tarjetas posteriores si quedan premios menores.",
-      "yourInflightDraws": "Tus sorteos en curso"
+      "yourInflightDraws": "Tus sorteos en curso",
+      "drawInMine": "Sortear en Mis tarjetas",
+      "drawRequestedUntracked": "Sorteo enviado — el seguimiento puede tardar; revisa la pestaña Sorteados."
     },
     "mine": {
       "pageTitle": "Mis ScratchCards",
@@ -330,6 +332,25 @@
         "notice": "Las transferencias push del contrato (bonificación ganada o reembolso reclamado) a veces fallan cuando el destinatario es una smart-account / multifirma que no puede recibir de forma automática. El contrato registra aquí la deuda para que la retires manualmente. Las EOA casi nunca ven nada en esta lista.",
         "empty": "No hay pagos pendientes.",
         "stablecoin": "Stablecoin"
+      },
+      "filterWaiting": "En espera",
+      "filterDrawing": "Sorteando",
+      "filterDrawn": "Sorteados",
+      "waitingEmpty": "No hay tarjetas para sortear. Compra una tarjeta para empezar.",
+      "drawingEmpty": "No hay sorteos en curso.",
+      "drawnEmpty": "Aún no hay boletos sorteados.",
+      "pausedCantDraw": "En pausa — no se puede sortear ahora.",
+      "stoppedCantDraw": "Detenida — ya no se puede sortear.",
+      "ticketNftAlt": "Boleto #{tokenId}",
+      "drawRequestedUntracked": "Sorteo enviado — el seguimiento puede tardar; revisa la pestaña Sorteados.",
+      "drawGate": {
+        "title": "Rasca para sortear",
+        "quantity": "Cantidad",
+        "all": "Todas ({n})",
+        "feeOnlyNote": "Ya en posesión · el sorteo solo paga la tarifa de entropy (el precio de la tarjeta se pagó en la compra).",
+        "scratchLabel": "Rasca para sortear × {n}",
+        "submitting": "Sorteando…",
+        "openCta": "Sortear"
       }
     },
     "issue": {

@@ -296,7 +296,9 @@
       "liveRtp": "即時 RTP",
       "awardsTitle": "獎級與機率",
       "probabilityNote": "<b>即時</b>機率來自合約的不放回抽樣記賬（<code>awardRemaining</code> ÷ <code>remainingCards</code>）。它在每次開獎後都會變動——若小額獎仍在，提早中得最高獎反而會<em>抬升</em>後續卡的期望值。",
-      "yourInflightDraws": "你進行中的開獎"
+      "yourInflightDraws": "你進行中的開獎",
+      "drawInMine": "去「我的刮刮卡」開獎",
+      "drawRequestedUntracked": "開獎已提交——進度追蹤可能延遲，請查看「已開獎」。"
     },
     "mine": {
       "pageTitle": "我的刮刮卡",
@@ -330,6 +332,25 @@
         "notice": "當收款方是無法自動接收的智能賬戶 / 多簽時，合約的推送轉賬（中獎獎金或已領退款）有時會失敗。合約會在此記錄欠款供你手動提取。EOA 幾乎不會在此列表看到任何項目。",
         "empty": "沒有待處理派彩。",
         "stablecoin": "穩定幣"
+      },
+      "filterWaiting": "待開獎",
+      "filterDrawing": "開獎中",
+      "filterDrawn": "已開獎",
+      "waitingEmpty": "暫無可開獎的卡片，先去購買一張吧。",
+      "drawingEmpty": "沒有進行中的開獎。",
+      "drawnEmpty": "還沒有已開獎的獎票。",
+      "pausedCantDraw": "已暫停，暫不可開獎。",
+      "stoppedCantDraw": "已停售，不可開獎。",
+      "ticketNftAlt": "獎票 #{tokenId}",
+      "drawRequestedUntracked": "開獎已提交——進度追蹤可能延遲，請查看「已開獎」。",
+      "drawGate": {
+        "title": "刮開開獎",
+        "quantity": "開獎張數",
+        "all": "全開（{n}）",
+        "feeOnlyNote": "已持有 · 開獎僅支付 entropy fee（卡價購買時已付）。",
+        "scratchLabel": "刮開開獎 × {n}",
+        "submitting": "開獎中…",
+        "openCta": "開獎"
       }
     },
     "issue": {
