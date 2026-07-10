@@ -285,7 +285,7 @@ export default function Tickets() {
     const feeStr = fee.fee != null ? formatUnits(fee.fee, GLC_DECIMALS) : null
 
     return (
-        <Card title={t('title')} subTitle={t('ticketsCount', { n: tickets.length })} reload={refresh}>
+        <Card title={t('title')} reload={refresh}>
             {pendingPayout > 0n && (
                 <div className="mb-4 rounded-md border border-warning/40 bg-warning/5 p-3 flex items-center justify-between gap-3 flex-wrap">
                     <span className="text-sm text-warning">
