@@ -86,11 +86,14 @@ const usd     = (value, isFormat) => amount(value, isFormat, '$');
 const usdc    = (value, isFormat, coinAddr) => _coinShow(value, isFormat, 2, 'USDC',   'primary', null, coinAddr);
 const glc     = (value, isFormat, coinAddr) => _coinShow(value, isFormat, 2, 'GLC',    'info',    null, coinAddr);
 
-const amount = (value, isFormat, coinName, info) => {
+// `fixed` overrides the decimal places (default 2 for a labeled amount, unrounded otherwise).
+// Tiny native amounts — e.g. the Pyth entropy fee (~0.00005 ETH) — need more places than 2,
+// which would collapse them to "0.00".
+const amount = (value, isFormat, coinName, info, fixed) => {
     if (coinName) {
-        return _coinShow(value, isFormat, 2, coinName, 'dark', null, null, info);
+        return _coinShow(value, isFormat, fixed ?? 2, coinName, 'dark', null, null, info);
     }
-    return _coinShow(value, isFormat, null, null, null, null, null, info);
+    return _coinShow(value, isFormat, fixed ?? null, null, null, null, null, info);
 };
 
 const coinShow = (coinName, value, isFormat, coinAddr) => {

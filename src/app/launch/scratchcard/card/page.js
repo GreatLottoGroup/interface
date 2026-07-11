@@ -29,13 +29,14 @@ import ScratchCardABI from '@/abi/ScratchCard.json';
 import CardSvgImage from '@/launch/scratchcard/components/CardSvgImage';
 import CardStatusBadge, { getCardStatus } from '@/launch/scratchcard/components/CardStatusBadge';
 import ProbabilityTable from '@/launch/scratchcard/components/ProbabilityTable';
-import EntropyFeeHint from '@/launch/scratchcard/components/EntropyFeeHint';
+import EntropyFeeHint from '@/launch/components/EntropyFeeHint';
 import QuantityStepper from '@/launch/scratchcard/components/QuantityStepper';
 
 import { STORAGE_PREFIX } from '@/launch/scratchcard/hooks/useDrawWatcher';
 import useEntropyFee from '@/launch/scratchcard/hooks/useEntropyFee';
 
 import { usePayCoin, PayCoin } from '@/launch/components/payCoin';
+import { usd } from '@/launch/components/coinShow';
 
 const STABLE_DECIMALS = 6;
 
@@ -135,11 +136,6 @@ function ScratchCardDetail() {
     // come from the selected payCoin, not the card.
     const coinName = payCoin?.name || '';
     const decimals = payCoin?.decimals ?? STABLE_DECIMALS;
-    // wei formatter — for on-chain wei amounts (allowance / balance / prizePool).
-    const fmt = useCallback((units) => {
-        if (units == null) return '—';
-        try { return formatAmount(BigInt(units), decimals); } catch { return units.toString(); }
-    }, [decimals]);
     // whole-token formatter — card.price / awards / totalCost are stored as WHOLE TOKENS
     // on-chain (the contract scales by 10**decimals internally), so scale up before formatting.
     const fmtWhole = useCallback((whole) => {
@@ -378,11 +374,6 @@ function ScratchCardDetail() {
                 </Card>
 
                 <Card title={t('card.buyTitle')} reload={refresh}>
-                    {channelId > 0n && channelData && (
-                        <div className="mb-3 flex justify-end">
-                            <ChannelTag channelId={channelId} channelData={channelData} />
-                        </div>
-                    )}
                     {status !== 'active' && (
                         <div className="mb-3 px-3 py-2 rounded text-xs text-warning bg-warning/10 border border-warning/30">
                             {t('card.notForSale', { status: t(`common.${status}`) })}
@@ -404,12 +395,15 @@ function ScratchCardDetail() {
                     <div className="flex items-center gap-3 mb-3">
                         <span className="text-xs uppercase tracking-wider text-fg-muted w-20 shrink-0">{t('card.quantity')}</span>
                         <QuantityStepper value={quantity} onChange={setQuantity} max={qtyMax} />
-                        <span className="text-xs text-fg-muted">{t('card.buyQtyHint', { buy: MaxBuyQuantity, draw: MaxDrawQuantity })}</span>
                     </div>
 
                     <MetricList className="mb-4">
-                        <Metric label={t('card.metricUnitPrice')}><span className="font-mono">{fmtWhole(card.price)} $</span></Metric>
-                        <Metric label={t('card.metricTotal')}><span className="font-mono">{fmtWhole(totalCost)} $</span></Metric>
+                        {/* Price/total are intentionally shown in a FIXED "$" (USD), decoupled from
+                            the selected pay coin — do NOT follow coinName here. Whole-token values →
+                            isFormat=true so coinShow renders them as-is (never ÷10**decimals, which
+                            would dust a "10" into "0.0000…01"). */}
+                        <Metric label={t('card.metricUnitPrice')}>{usd(card.price, true)}</Metric>
+                        <Metric label={t('card.metricTotal')}>{usd(totalCost, true)}</Metric>
                     </MetricList>
 
                     <div className="mb-3">
@@ -472,6 +466,13 @@ function ScratchCardDetail() {
                             )}
                         </WriteBtn>
                     </div>
+
+                    {channelId > 0n && channelData && (
+                        <div className="mt-3 flex justify-end">
+                            <ChannelTag channelId={channelId} channelData={channelData} />
+                        </div>
+                    )}
+
                 </Card>
             </div>
 
@@ -495,7 +496,10 @@ function ScratchCardDetail() {
                     <Metric label={t('card.pendingDraws')}>
                         <span className={cn('font-mono', pending > 0n && 'text-warning')}>{pending.toString()}</span>
                     </Metric>
-                    <Metric label={t('card.prizePool')}><span className="font-mono">{fmt(overview.prizePool)} $</span></Metric>
+                    {/* prizePool is a GLC WEI amount (18-dec, funded at issue — NOT the buyer's pay
+                        coin) → isFormat=false so coinShow scales by GreatCoinDecimals(18), matching
+                        the manage/detail/buy-card pages. Shown in fixed "$" like price/total. */}
+                    <Metric label={t('card.prizePool')}>{usd(overview.prizePool, false)}</Metric>
                     {liveRtp != null && (
                         <Metric label={t('card.liveRtp')}>
                             <span className="font-mono">{(liveRtp * 100).toFixed(2)}%</span>

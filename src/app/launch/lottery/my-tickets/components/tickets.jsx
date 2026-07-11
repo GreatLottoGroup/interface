@@ -20,6 +20,7 @@ import { cn } from '@/lib/cn'
 
 import Card from '@/launch/components/card'
 import WriteBtn from '@/launch/components/writeBtn'
+import EntropyFeeHint from '@/launch/components/EntropyFeeHint'
 import { chunkedAll } from '@/launch/scratchcard/lib/rpcChunk'
 
 import TicketCard from './TicketCard'
@@ -186,6 +187,14 @@ export default function Tickets() {
 
     const tabCounts = useMemo(() => countByCoarse(enriched), [enriched])
 
+    // Show the entropy-fee hint only when a fee-incurring action is available: a pending
+    // ticket (requestDraw) or a recoverable in-flight draw (retry). Reveal/claimDebt cost no
+    // entropy fee, and a drawing ticket only carries needsAction when it's recoverable.
+    const showFeeHint = useMemo(
+        () => enriched.some((e) => e.coarse === 'pending' || (e.coarse === 'drawing' && e.needsAction)),
+        [enriched],
+    )
+
     const filtered = useMemo(() => {
         const list = filter === 'all' ? enriched : enriched.filter((e) => e.coarse === filter)
         // Surface actionable tickets (待开奖 / recoverable / has-debt) first; Array.sort is stable so
@@ -293,6 +302,17 @@ export default function Tickets() {
                     </span>
                     <WriteBtn dataTestId="action-claim-payout" action={onClaimPayout} isLoading={busy} variant="primary" size="sm">{t('claimPayout')}</WriteBtn>
                 </div>
+            )}
+
+            {showFeeHint && (
+                <EntropyFeeHint
+                    fee={fee.fee}
+                    withBuffer={fee.withBuffer}
+                    loading={fee.loading}
+                    error={fee.error}
+                    onRefresh={fee.refresh}
+                    className="mb-4"
+                />
             )}
 
             <div className="mb-3 inline-flex items-center gap-1" role="tablist">

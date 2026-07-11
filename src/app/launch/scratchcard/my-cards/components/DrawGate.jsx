@@ -8,7 +8,7 @@ import { cn } from '@/lib/cn';
 import CardSvgImage from '@/launch/scratchcard/components/CardSvgImage';
 import QuantityStepper from '@/launch/scratchcard/components/QuantityStepper';
 import ScratchOverlay from '@/launch/scratchcard/components/ScratchOverlay';
-import EntropyFeeHint from '@/launch/scratchcard/components/EntropyFeeHint';
+import EntropyFeeHint from '@/launch/components/EntropyFeeHint';
 
 /**
  * Draw gate for a held card (openspec change: scratchcard-draw-reveal-redesign).

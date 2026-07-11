@@ -66,11 +66,13 @@ test('displayed price / prize are human whole-token values, not wei dust', async
   await expect(page.getByText('77 USD', { exact: true }).first()).toBeVisible()   // top prize
   await expect(page.getByText(DUST)).toHaveCount(0)
 
-  // ---- 4) buyer DETAIL (card/page.js — already correct; guard against regression) ----
-  // Coin here is the buyer-selected pay coin (GLC/USDC), not the "USD" fallback. NB: no page-wide
-  // DUST check here — this page legitimately shows the tiny ETH entropy fee ("0.0000…") via
-  // EntropyFeeHint. Positive assertions (price metric + awards prize cell) prove no dust instead.
+  // ---- 4) buyer DETAIL (card/page.js — guard against the wei-dust regression) ----
+  // Price/total here are intentionally shown in a FIXED "$" (decoupled from the selected pay
+  // coin), rendered via coinShow → a "13.00$" chip (value + "$" in adjacent spans, no separator).
+  // \s* tolerates the no-space split; "13.00" (2 zeros) is NOT wei dust (DUST needs 6+ zeros).
+  // NB: no page-wide DUST check here — this page legitimately shows the tiny ETH entropy fee
+  // ("0.0000…") via EntropyFeeHint. The positive price/prize assertions prove no dust instead.
   await page.goto(`/launch/scratchcard/card/?tokenId=${tokenId}`)
-  await expect(page.getByText(/^13 (GLC|USDC)$/).first()).toBeVisible()          // unit price metric
+  await expect(page.getByText(/^13\.00\s*\$$/).first()).toBeVisible()             // unit price metric (coinShow "$" chip)
   await expect(page.getByRole('cell', { name: '77', exact: true })).toBeVisible() // awards table prize
 })

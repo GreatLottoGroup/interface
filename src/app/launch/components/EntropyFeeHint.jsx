@@ -1,8 +1,8 @@
 'use client';
 
 import { Info, RefreshCw } from 'lucide-react';
-import { formatEther } from 'viem';
 import { cn } from '@/lib/cn';
+import { amount } from '@/launch/components/coinShow';
 
 /**
  * Display the current Pyth Entropy fee with the 1.2× buffer the contract
@@ -49,11 +49,11 @@ export default function EntropyFeeHint({ fee, withBuffer, loading, error, onRefr
             ) : fee == null ? (
                 <span className="text-fg-muted font-mono">—</span>
             ) : (
-                <div className="grid grid-cols-2 gap-x-3 gap-y-1 font-mono">
+                <div className="grid grid-cols-2 items-center gap-x-3 gap-y-1.5 font-mono">
                     <span className="text-fg-muted">Quote</span>
-                    <span className="text-right">{formatEth(fee)} ETH</span>
+                    <span className="text-right">{amount(fee, false, 'ETH', undefined, 6)}</span>
                     <span className="text-fg-muted">Sent (×1.2 buffer)</span>
-                    <span className="text-right">{formatEth(withBuffer)} ETH</span>
+                    <span className="text-right">{amount(withBuffer, false, 'ETH', undefined, 6)}</span>
                 </div>
             )}
             <div className="mt-2 text-[0.65rem] text-fg-muted leading-relaxed">
@@ -62,9 +62,4 @@ export default function EntropyFeeHint({ fee, withBuffer, loading, error, onRefr
             </div>
         </div>
     );
-}
-
-function formatEth(wei) {
-    if (wei == null) return '—';
-    try { return Number(formatEther(BigInt(wei))).toFixed(6); } catch { return '—'; }
 }

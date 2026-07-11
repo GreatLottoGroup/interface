@@ -9,13 +9,18 @@ import { BallSelect, BallGroup, sumCount } from './components/ball'
 import { PayCoin } from '@/launch/components/payCoin'
 import Issue from './components/issue'
 import ChannelTag from '@/launch/components/channelTag'
+import EntropyFeeHint from '@/launch/components/EntropyFeeHint'
 import { useChannelAttribution } from '@/launch/hooks/channelAttribution'
 
 import usePrizePool from '@/launch/hooks/contracts/PrizePool'
+import useAddress from '@/launch/hooks/address'
+import useEntropyFee from '@/launch/hooks/useEntropyFee'
 import { PricePerCount, formatAmount } from '@/launch/hooks/globalVars'
 import { amount, usd } from '@/launch/components/coinShow'
 import { checkboxBase } from '@/launch/components/inputStyles'
 import { cn } from '@/lib/cn'
+
+import GreatLottoABI from '@/abi/GreatLotto.json'
 
 function StepHeader({ index, title, subtitle, right, stepLabel }) {
     return (
@@ -67,6 +72,12 @@ export default function IssueTicket() {
     const { channelId, channelData } = useChannelAttribution();
     const [drawImmediately, setDrawImmediately] = useState(true);
 
+    // Native Pyth entropy fee shown only when buying-and-drawing in the same tx (mirrors
+    // scratchcard's buy page). The fee that actually funds the tx is read FRESH at submit
+    // (design D6, see Issue → issueTicketAndDraw); this quote is display-only.
+    const { GreatLottoContractAddress } = useAddress();
+    const fee = useEntropyFee({ contractAddress: GreatLottoContractAddress, abi: GreatLottoABI, feeFn: 'getEntropyFee', enabled: !!GreatLottoContractAddress });
+
     const { getContractPool, getTotalPoolRemaining } = usePrizePool();
     const [pool, setPool] = useState({ contract: 0n, remaining: 0n });
     useEffect(() => {
@@ -93,7 +104,6 @@ export default function IssueTicket() {
             <Section>
                 <div className="mb-4">
                     <span className="text-[0.78rem] font-semibold uppercase tracking-[0.18em] text-fg leading-none">{t('prizePool.title')}</span>
-                    <p className="mt-1.5 text-sm text-fg-secondary">{t('prizePool.subtitle')}</p>
                 </div>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                     <StatCard label={t('prizePool.totalPool')} value={`${formatAmount(totalPool, 18)} GLC`} />
@@ -103,7 +113,7 @@ export default function IssueTicket() {
 
             {/* STEP 01 · pick numbers */}
             <Section>
-                <StepHeader stepLabel={t('step.label', { index: '01' })} title={t('step.pickNumbers')} subtitle={t('step.pickNumbersSub')} />
+                <StepHeader stepLabel={t('step.label', { index: '01' })} title={t('step.pickNumbers')} subtitle='' />
                 <BallSelect numberList={numberList} setNumberList={setNumberList} />
                 {numberList.length > 0 && (
                     <div className="mt-5"><BallGroup numberList={numberList} setNumberList={setNumberList} /></div>
@@ -128,11 +138,6 @@ export default function IssueTicket() {
                 <PayCoin payCoin={payCoin} setPayCoin={setPayCoin} />
 
                 <div className="mt-5 flex flex-col gap-3">
-                    {channelId > 0n && channelData && (
-                        <div className="flex justify-end">
-                            <ChannelTag channelId={channelId} channelData={channelData} />
-                        </div>
-                    )}
 
                     <label className="flex items-center gap-2.5 cursor-pointer select-none rounded-md border border-border-subtle bg-white/[0.02] p-3">
                         <input
@@ -145,6 +150,16 @@ export default function IssueTicket() {
                         <span className="text-sm text-fg">{t('drawImmediately')}</span>
                     </label>
 
+                    {drawImmediately && (
+                        <EntropyFeeHint
+                            fee={fee.fee}
+                            withBuffer={fee.withBuffer}
+                            loading={fee.loading}
+                            error={fee.error}
+                            onRefresh={fee.refresh}
+                        />
+                    )}
+
                     <Issue
                         numberList={numberList}
                         setNumberList={setNumberList}
@@ -154,6 +169,12 @@ export default function IssueTicket() {
                         channelId={channelId}
                         drawImmediately={drawImmediately}
                     />
+
+                    {channelId > 0n && channelData && (
+                        <div className="flex justify-end">
+                            <ChannelTag channelId={channelId} channelData={channelData} />
+                        </div>
+                    )}
                 </div>
             </Section>
         </div>
