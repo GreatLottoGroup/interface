@@ -663,12 +663,17 @@
     },
     "lotteryAdmin": {
       "title": "Investment Positions",
+      "colPreview": "Preview",
       "colId": "Position",
       "colOwner": "Owner",
       "colShares": "Shares",
       "empty": "No positions.",
-      "loadOwner": "Load by owner",
-      "ownerPlaceholder": "Owner address..."
+      "colStatus": "Status",
+      "statusAlive": "Live",
+      "statusFrozen": "Frozen",
+      "prev": "Prev",
+      "next": "Next",
+      "pageInfo": "Page {page} / {pages} · {total} total"
     },
     "scratchcardAdmin": {
       "title": "Paused / Stopped Cards",

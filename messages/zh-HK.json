@@ -663,12 +663,17 @@
     },
     "lotteryAdmin": {
       "title": "投資倉位",
+      "colPreview": "縮圖",
       "colId": "倉位",
       "colOwner": "持有人",
       "colShares": "本金",
       "empty": "暫無倉位。",
-      "loadOwner": "按持有人載入",
-      "ownerPlaceholder": "持有人地址…"
+      "colStatus": "狀態",
+      "statusAlive": "有效",
+      "statusFrozen": "凍結",
+      "prev": "上一頁",
+      "next": "下一頁",
+      "pageInfo": "第 {page} / {pages} 頁 · 共 {total} 個"
     },
     "scratchcardAdmin": {
       "title": "暫停／停止的卡",

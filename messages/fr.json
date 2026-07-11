@@ -663,12 +663,17 @@
     },
     "lotteryAdmin": {
       "title": "Positions d'investissement",
+      "colPreview": "Aperçu",
       "colId": "Position",
       "colOwner": "Propriétaire",
       "colShares": "Principal",
       "empty": "Aucune position.",
-      "loadOwner": "Charger par propriétaire",
-      "ownerPlaceholder": "Adresse du propriétaire…"
+      "colStatus": "Statut",
+      "statusAlive": "Active",
+      "statusFrozen": "Gelée",
+      "prev": "Précédent",
+      "next": "Suivant",
+      "pageInfo": "Page {page} / {pages} · {total} au total"
     },
     "scratchcardAdmin": {
       "title": "Cartes en pause / arrêtées",

@@ -7,6 +7,7 @@ import useWrite from '@/launch/hooks/write'
 import useStableApi from '@/launch/hooks/useStableApi'
 import InvestmentPositionABI from '@/abi/InvestmentPosition.json'
 import { readKey, readKeyPrefix } from '@/launch/hooks/contracts/queryKeys'
+import { chunkedAll } from '@/launch/scratchcard/lib/rpcChunk'
 
 /**
  * Reads for the InvestmentPosition ERC721 (position-NFT investment model).
@@ -41,6 +42,27 @@ export default function useInvestmentPosition() {
     }
     const getPosition = (id) => read('getPosition', [id])
     const getPositions = (ids) => read('getPositions', [ids])
+
+    // Global paged list of ALL live positions — admin view (no owner filter).
+    // The contract's getPositionsGlobal(offset, limit) enumerates the
+    // [offset, offset+limit) global indices and returns their tokenIds paired
+    // with ledgers in a single read (limit ≤ MAX_QUERY_LIMIT = 20). We still
+    // fetch totalSupply() for the caller's page-count math, and fan out ownerOf
+    // per item (the Position struct carries no owner) — bounded by chunkedAll to
+    // stay under free-tier RPC rate limits.
+    // Returns { total, ids, positions, owners } — arrays are index-paired
+    // (ids[i] ↔ positions[i] ↔ owners[i]).
+    // Caveat: ERC721Enumerable reindexes on burn (swap-and-pop), so global
+    // indices can shift between page turns if positions are burned meanwhile.
+    const listPositionsPaged = async (offset = 0n, limit = 20n) => {
+        const [total, [ids, positions]] = await Promise.all([
+            read('totalSupply'),
+            read('getPositionsGlobal', [offset, limit]),
+        ])
+        if (ids.length === 0) return { total, ids: [], positions: [], owners: [] }
+        const owners = await chunkedAll([...ids], 20, (id) => read('ownerOf', [id]))
+        return { total, ids: [...ids], positions: [...positions], owners: [...owners] }
+    }
 
     // Decode the on-chain tokenURI to raw SVG bytes — mirrors
     // GreatLottoNft.getNftSVG exactly (data:application/json;base64 → JSON →
@@ -77,6 +99,7 @@ export default function useInvestmentPosition() {
     return useStableApi({
         InvestmentPositionContractAddress,
         getPositionsByOwner,
+        listPositionsPaged,
         getPosition,
         getPositions,
         getPositionSVG,

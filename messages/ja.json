@@ -663,12 +663,17 @@
     },
     "lotteryAdmin": {
       "title": "投資ポジション",
+      "colPreview": "プレビュー",
       "colId": "ポジション",
       "colOwner": "保有者",
       "colShares": "元本",
       "empty": "ポジションがありません。",
-      "loadOwner": "保有者で読み込み",
-      "ownerPlaceholder": "保有者アドレス…"
+      "colStatus": "状態",
+      "statusAlive": "有効",
+      "statusFrozen": "凍結",
+      "prev": "前へ",
+      "next": "次へ",
+      "pageInfo": "ページ {page} / {pages} · 全 {total} 件"
     },
     "scratchcardAdmin": {
       "title": "一時停止／停止中のカード",

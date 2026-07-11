@@ -663,12 +663,17 @@
     },
     "lotteryAdmin": {
       "title": "Posições de investimento",
+      "colPreview": "Pré-visualização",
       "colId": "Posição",
       "colOwner": "Proprietário",
       "colShares": "Principal",
       "empty": "Nenhuma posição.",
-      "loadOwner": "Carregar por proprietário",
-      "ownerPlaceholder": "Endereço do proprietário…"
+      "colStatus": "Estado",
+      "statusAlive": "Ativa",
+      "statusFrozen": "Congelada",
+      "prev": "Anterior",
+      "next": "Próxima",
+      "pageInfo": "Página {page} / {pages} · {total} no total"
     },
     "scratchcardAdmin": {
       "title": "Cartões pausados / parados",

@@ -12,7 +12,7 @@ test('non-owner is blocked from the management pages', async ({ page }) => {
     await connectWallet(page)
     // The owner-only guard renders instead of the management content.
     await expect(page.getByText(/owner only/i).first()).toBeVisible({ timeout: 20_000 })
-    // And the owner-only controls must NOT render (e.g. the "load by owner" lottery control).
-    await expect(page.getByPlaceholder(/owner address/i)).toHaveCount(0)
+    // And the owner-only content must NOT render (e.g. the lottery admin "Investment Positions" table).
+    await expect(page.getByText(/investment positions/i)).toHaveCount(0)
   }
 })

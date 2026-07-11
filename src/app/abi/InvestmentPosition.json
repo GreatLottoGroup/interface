@@ -548,7 +548,7 @@
   },
   {
     "inputs": [],
-    "name": "MAX_OWNER_QUERY_LIMIT",
+    "name": "MAX_QUERY_LIMIT",
     "outputs": [
       {
         "internalType": "uint256",
@@ -811,6 +811,72 @@
       }
     ],
     "name": "getPositionsByOwner",
+    "outputs": [
+      {
+        "internalType": "uint256[]",
+        "name": "ids",
+        "type": "uint256[]"
+      },
+      {
+        "components": [
+          {
+            "internalType": "uint256",
+            "name": "principal",
+            "type": "uint256"
+          },
+          {
+            "internalType": "uint256",
+            "name": "poolRemaining",
+            "type": "uint256"
+          },
+          {
+            "internalType": "uint256",
+            "name": "accruedBenefit",
+            "type": "uint256"
+          },
+          {
+            "internalType": "uint256",
+            "name": "paidBenefit",
+            "type": "uint256"
+          },
+          {
+            "internalType": "uint256",
+            "name": "benefitCap",
+            "type": "uint256"
+          },
+          {
+            "internalType": "uint64",
+            "name": "createdAt",
+            "type": "uint64"
+          },
+          {
+            "internalType": "bool",
+            "name": "alive",
+            "type": "bool"
+          }
+        ],
+        "internalType": "struct IInvestmentPosition.Position[]",
+        "name": "out",
+        "type": "tuple[]"
+      }
+    ],
+    "stateMutability": "view",
+    "type": "function"
+  },
+  {
+    "inputs": [
+      {
+        "internalType": "uint256",
+        "name": "offset",
+        "type": "uint256"
+      },
+      {
+        "internalType": "uint256",
+        "name": "limit",
+        "type": "uint256"
+      }
+    ],
+    "name": "getPositionsGlobal",
     "outputs": [
       {
         "internalType": "uint256[]",

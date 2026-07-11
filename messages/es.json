@@ -663,12 +663,17 @@
     },
     "lotteryAdmin": {
       "title": "Posiciones de inversión",
+      "colPreview": "Vista previa",
       "colId": "Posición",
       "colOwner": "Propietario",
       "colShares": "Principal",
       "empty": "Sin posiciones.",
-      "loadOwner": "Cargar por propietario",
-      "ownerPlaceholder": "Dirección del propietario…"
+      "colStatus": "Estado",
+      "statusAlive": "Activa",
+      "statusFrozen": "Congelada",
+      "prev": "Anterior",
+      "next": "Siguiente",
+      "pageInfo": "Página {page} / {pages} · {total} en total"
     },
     "scratchcardAdmin": {
       "title": "Tarjetas pausadas / detenidas",
