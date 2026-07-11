@@ -15,8 +15,8 @@ import { useChannelAttribution } from '@/launch/hooks/channelAttribution'
 import usePrizePool from '@/launch/hooks/contracts/PrizePool'
 import useAddress from '@/launch/hooks/address'
 import useEntropyFee from '@/launch/hooks/useEntropyFee'
-import { PricePerCount, formatAmount } from '@/launch/hooks/globalVars'
-import { amount, usd } from '@/launch/components/coinShow'
+import { PricePerCount } from '@/launch/hooks/globalVars'
+import { amount, usd, glc } from '@/launch/components/coinShow'
 import { checkboxBase } from '@/launch/components/inputStyles'
 import { cn } from '@/lib/cn'
 
@@ -106,8 +106,8 @@ export default function IssueTicket() {
                     <span className="text-[0.78rem] font-semibold uppercase tracking-[0.18em] text-fg leading-none">{t('prizePool.title')}</span>
                 </div>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                    <StatCard label={t('prizePool.totalPool')} value={`${formatAmount(totalPool, 18)} GLC`} />
-                    <StatCard label={t('prizePool.jackpotPool')} value={`${formatAmount(jackpotPool, 18)} GLC`} />
+                    <StatCard label={t('prizePool.totalPool')} value={glc(totalPool)} />
+                    <StatCard label={t('prizePool.jackpotPool')} value={glc(jackpotPool)} />
                 </div>
             </Section>
 

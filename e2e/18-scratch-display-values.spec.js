@@ -54,9 +54,12 @@ test('displayed price / prize are human whole-token values, not wei dust', async
   await expect(page.getByText(DUST)).toHaveCount(0)
 
   // ---- 2) manage-cards DETAIL (the reported screenshot page) ----
+  // All amounts here now render via coinShow: PRICE is a "<coin>" chip (value + coin label in
+  // adjacent spans → "13.00USD", 2-decimals, no separator); the awards-table prize is a fixed
+  // "$" chip ("77.00$"). \s* tolerates the no-space split; 2 zeros is NOT wei dust (needs 6+).
   await page.goto(`/launch/scratchcard/manage-cards/detail/?tokenId=${tokenId}`)
-  await expect(page.getByText('13 USD', { exact: true })).toBeVisible()   // PRICE metric
-  await expect(page.getByRole('cell', { name: '77', exact: true })).toBeVisible() // awards table prize
+  await expect(page.getByText(/^13\.00\s*USD$/)).toBeVisible()   // PRICE metric (coinShow coin chip)
+  await expect(page.getByRole('cell', { name: /^77\.00\s*\$$/ })).toBeVisible() // awards table prize ("$" chip)
   await expect(page.getByText(DUST)).toHaveCount(0)
 
   // ---- 3) buy-card EXPLORE (Active list, visible right after mint) ----
@@ -74,5 +77,5 @@ test('displayed price / prize are human whole-token values, not wei dust', async
   // ("0.0000…") via EntropyFeeHint. The positive price/prize assertions prove no dust instead.
   await page.goto(`/launch/scratchcard/card/?tokenId=${tokenId}`)
   await expect(page.getByText(/^13\.00\s*\$$/).first()).toBeVisible()             // unit price metric (coinShow "$" chip)
-  await expect(page.getByRole('cell', { name: '77', exact: true })).toBeVisible() // awards table prize
+  await expect(page.getByRole('cell', { name: /^77\.00\s*\$$/ })).toBeVisible()   // awards table prize (coinShow "$" chip)
 })

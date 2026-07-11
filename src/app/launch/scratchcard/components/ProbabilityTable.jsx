@@ -1,6 +1,7 @@
 'use client';
 
 import { cn } from '@/lib/cn';
+import { usd } from '@/launch/components/coinShow';
 
 /**
  * Read-only table showing per-tier probability + EV.
@@ -14,7 +15,10 @@ import { cn } from '@/lib/cn';
  * @param {bigint} props.emptyCount
  * @param {bigint} [props.cardsRemaining]      — live remaining cards (buyer mode)
  * @param {bigint[]} [props.awardRemaining]    — live per-tier remaining counts (buyer mode)
- * @param {(amount: bigint) => string} [props.formatAmount]   — display helper for prize / EV
+ * @param {(amount: bigint) => string} [props.formatAmount]   — display helper for prize / EV.
+ *        Callers pass a unit-aware formatter (whole-token vs wei differs per page); the prize
+ *        column wraps its RESULT in a `$` coinShow chip, so this must return a human-readable
+ *        numeric string (which it already does at every call site).
  */
 export default function ProbabilityTable({
     tiers,
@@ -57,7 +61,10 @@ export default function ProbabilityTable({
                         return (
                             <tr key={i} className="border-b border-border-subtle/60 last:border-b-0">
                                 <td className="px-3 py-2 font-mono text-fg-muted">{i + 1}</td>
-                                <td className="px-3 py-2 text-right font-mono">{formatAmount(t.prize)}</td>
+                                {/* PRIZE is denominated in the card's stablecoin — render the
+                                    unit-normalized string in a "$" coinShow chip. isFormat=true
+                                    because formatAmount already produced a human-readable value. */}
+                                <td className="px-3 py-2 text-right">{usd(formatAmount(t.prize), true)}</td>
                                 <td className="px-3 py-2 text-right font-mono">{t.count.toString()}</td>
                                 {isLive && (
                                     <td className="px-3 py-2 text-right font-mono">

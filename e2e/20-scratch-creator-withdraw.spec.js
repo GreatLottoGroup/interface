@@ -16,6 +16,14 @@ import {
   readScratchChannelRate, readScratchSellRate,
 } from './helpers/onchain.js'
 
+// The creator-earnings cells render via coinShow `glc()`: a 2-decimal, thousands-grouped value
+// span immediately followed by a "GLC" name span (no separator) → textContent "4.50GLC".
+// Mirror that exactly so toHaveText matches the rendered chip.
+function glcChipText(wei) {
+  const [int, dec] = Number(formatUnits(wei, 18)).toFixed(2).split('.')
+  return `${int.replace(/\B(?=(\d{3})+(?!\d))/g, ',')}.${dec}GLC`
+}
+
 test('creator earnings: buy credits exact net (creator unpaid), then UI withdraw 1:1', async ({ page }) => {
   const creator = addresses.testAccount // connected wallet (#0) == card creator
   const pool = addresses.contracts.ScratchCardPrizePoolContractAddress
@@ -56,10 +64,10 @@ test('creator earnings: buy credits exact net (creator unpaid), then UI withdraw
   await page.goto(`/launch/scratchcard/manage-cards/detail/?tokenId=${tokenId.toString()}`)
   await connectWallet(page)
 
-  // display: pending shows the exact net (whole-token GLC string, no wei/dust)
+  // display: pending shows the exact net as a coinShow GLC chip (2-decimals, no wei/dust)
   const pendingCell = page.getByTestId('creator-pending')
   await expect(pendingCell).toBeVisible({ timeout: 20_000 })
-  await expect(pendingCell).toHaveText(`${formatUnits(net, 18)} GLC`)
+  await expect(pendingCell).toHaveText(glcChipText(net))
 
   const withdrawBtn = page.getByTestId('creator-withdraw-btn')
   await expect(withdrawBtn).toBeEnabled({ timeout: 20_000 })
@@ -76,6 +84,6 @@ test('creator earnings: buy credits exact net (creator unpaid), then UI withdraw
   await connectWallet(page)
   const pendingCell2 = page.getByTestId('creator-pending')
   await expect(pendingCell2).toBeVisible({ timeout: 20_000 })
-  await expect(pendingCell2).toHaveText('0 GLC')
-  await expect(page.getByTestId('creator-withdrawn')).toHaveText(`${formatUnits(withdrawn0 + net, 18)} GLC`)
+  await expect(pendingCell2).toHaveText(glcChipText(0n))
+  await expect(page.getByTestId('creator-withdrawn')).toHaveText(glcChipText(withdrawn0 + net))
 })

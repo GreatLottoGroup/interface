@@ -33,6 +33,18 @@ const InfoIcon = () => (
     <Info size={12} className="opacity-50 ml-0.5 align-middle inline" />
 );
 
+// Insert a thousands separator into the integer part of a plain decimal string,
+// preserving any fractional part and sign. Non-numeric strings (e.g. shortened
+// addresses routed through address(), or ranges) fail the regex and pass through
+// untouched, so grouping never corrupts a non-amount value.
+const groupThousands = (str) => {
+    if (typeof str !== 'string' || !/^-?\d+(\.\d+)?$/.test(str)) return str;
+    const neg = str.startsWith('-');
+    const [intPart, decPart] = (neg ? str.slice(1) : str).split('.');
+    const grouped = intPart.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+    return (neg ? '-' : '') + grouped + (decPart != null ? '.' + decPart : '');
+};
+
 const _coinShow = (value, isFormat, fixed, coinName, tint, coinIcon, coinAddr, info) => {
     if (value && !isFormat) {
         value = formatAmount(value, CoinList[coinName]?.decimals || GreatCoinDecimals);
@@ -43,6 +55,8 @@ const _coinShow = (value, isFormat, fixed, coinName, tint, coinIcon, coinAddr, i
     if (fixed > 0) {
         value = Number(value).toFixed(fixed);
     }
+
+    value = groupThousands(value);
 
     coinIcon = coinIcon || CoinList[coinName]?.icon;
     const tintCls = TINT[tint] || TINT.dark;
@@ -131,6 +145,8 @@ const coinIcon = (coinName) => {
 export {
     glc,
     usd,
+    usdc,
     amount, coinShow, address,
     coinIcon,
+    groupThousands,
 };

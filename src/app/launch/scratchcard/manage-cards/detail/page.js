@@ -16,8 +16,9 @@ import useAddress from '@/launch/hooks/address';
 import useScratchCard from '@/launch/hooks/contracts/ScratchCard';
 import useScratchCardNFT from '@/launch/hooks/contracts/ScratchCardNFT';
 import useScratchCardPrizePool from '@/launch/hooks/contracts/ScratchCardPrizePool';
-import { formatAmount, formatWholeToken, GreatCoinDecimals } from '@/launch/hooks/globalVars';
+import { formatAmount, formatWholeToken } from '@/launch/hooks/globalVars';
 import { SetGlobalToastContext } from '@/launch/hooks/globalToastContext';
+import { coinShow, glc } from '@/launch/components/coinShow';
 
 import CardSvgImage from '@/launch/scratchcard/components/CardSvgImage';
 import CardStatusBadge, { getCardStatus } from '@/launch/scratchcard/components/CardStatusBadge';
@@ -272,8 +273,7 @@ function ScratchCardManageDetail() {
                         <Metric label={t('manage.detailMetricCreated')}>
                             <span className="font-mono text-xs">{formatDate(card.createdAt)}</span>
                         </Metric>
-                        <Metric label={t('manage.detailMetricPayToken')}><span>{coinName}</span></Metric>
-                        <Metric label={t('manage.detailMetricPrice')}><span className="font-mono">{formatWholeToken(card.price)} {coinName}</span></Metric>
+                        <Metric label={t('manage.detailMetricPrice')}>{coinShow(coinName, formatWholeToken(card.price), true)}</Metric>
                         <Metric label={t('manage.detailMetricTotalQuantity')}><span className="font-mono">{card.quantity.toString()}</span></Metric>
                         <Metric label={t('manage.detailMetricSold')}><span className="font-mono">{sold.toString()}</span></Metric>
                         <Metric label={t('manage.detailMetricDrawn')}><span className="font-mono">{drawn.toString()}</span></Metric>
@@ -285,7 +285,7 @@ function ScratchCardManageDetail() {
                             </span>
                         </Metric>
                         <Metric label={t('manage.detailMetricPrizePool')}>
-                            <span className="font-mono">{formatTok(overview.prizePool)} {coinName}</span>
+                            {coinShow(coinName, formatTok(overview.prizePool), true)}
                         </Metric>
                     </MetricList>
                 </Card>
@@ -305,19 +305,13 @@ function ScratchCardManageDetail() {
                 <Card title={t('manage.earningsTitle')}>
                     <MetricList>
                         <Metric label={t('manage.earningsAccrued')}>
-                            <span data-testid="creator-accrued" className="font-mono text-sm">
-                                {formatAmount(earnings.accrued, GreatCoinDecimals)} GLC
-                            </span>
+                            <span data-testid="creator-accrued">{glc(earnings.accrued)}</span>
                         </Metric>
                         <Metric label={t('manage.earningsWithdrawn')}>
-                            <span data-testid="creator-withdrawn" className="font-mono text-sm text-fg-secondary">
-                                {formatAmount(earnings.withdrawn, GreatCoinDecimals)} GLC
-                            </span>
+                            <span data-testid="creator-withdrawn">{glc(earnings.withdrawn)}</span>
                         </Metric>
                         <Metric label={t('manage.earningsPending')}>
-                            <span data-testid="creator-pending" className="font-mono text-sm text-accent-cyan">
-                                {formatAmount(earnings.pending, GreatCoinDecimals)} GLC
-                            </span>
+                            <span data-testid="creator-pending">{glc(earnings.pending)}</span>
                         </Metric>
                     </MetricList>
                     <WriteBtn
