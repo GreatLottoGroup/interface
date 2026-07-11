@@ -401,6 +401,17 @@ function ScratchCardDetail() {
                         </div>
                     )}
 
+                    <div className="flex items-center gap-3 mb-3">
+                        <span className="text-xs uppercase tracking-wider text-fg-muted w-20 shrink-0">{t('card.quantity')}</span>
+                        <QuantityStepper value={quantity} onChange={setQuantity} max={qtyMax} />
+                        <span className="text-xs text-fg-muted">{t('card.buyQtyHint', { buy: MaxBuyQuantity, draw: MaxDrawQuantity })}</span>
+                    </div>
+
+                    <MetricList className="mb-4">
+                        <Metric label={t('card.metricUnitPrice')}><span className="font-mono">{fmtWhole(card.price)} $</span></Metric>
+                        <Metric label={t('card.metricTotal')}><span className="font-mono">{fmtWhole(totalCost)} $</span></Metric>
+                    </MetricList>
+
                     <div className="mb-3">
                         <PayCoin
                             payCoin={payCoin}
@@ -412,18 +423,6 @@ function ScratchCardDetail() {
                         />
                     </div>
 
-                    <div className="flex items-center gap-3 mb-3">
-                        <span className="text-xs uppercase tracking-wider text-fg-muted w-20 shrink-0">{t('card.quantity')}</span>
-                        <QuantityStepper value={quantity} onChange={setQuantity} max={qtyMax} />
-                        <span className="text-xs text-fg-muted">{t('card.buyQtyHint', { buy: MaxBuyQuantity, draw: MaxDrawQuantity })}</span>
-                    </div>
-
-                    <MetricList className="mb-4">
-                        <Metric label={t('card.metricPayToken')}><span className="font-mono">{coinName || '—'}</span></Metric>
-                        <Metric label={t('card.metricUnitPrice')}><span className="font-mono">{fmtWhole(card.price)} {coinName}</span></Metric>
-                        <Metric label={t('card.metricTotal')}><span className="font-mono">{fmtWhole(totalCost)} {coinName}</span></Metric>
-                    </MetricList>
-
                     <label className="mb-4 flex items-center gap-2.5 cursor-pointer select-none rounded-md border border-border-subtle bg-white/[0.02] p-3">
                         <input
                             type="checkbox"
@@ -433,7 +432,6 @@ function ScratchCardDetail() {
                         />
                         <Sparkles size={14} className="text-accent-cyan" />
                         <span className="text-sm text-fg">{t('card.drawImmediately')}</span>
-                        <span className="text-xs text-fg-muted">{t('card.drawImmediatelyHint')}</span>
                     </label>
 
                     {drawImmediately && (
@@ -470,7 +468,7 @@ function ScratchCardDetail() {
                             {drawImmediately ? (
                                 <><Sparkles size={16} /> {t('card.buyAndDrawCta')} {quantity > 1 ? `× ${quantity}` : ''}</>
                             ) : (
-                                <><ShoppingCart size={16} /> {t('card.buyOnlyCta')}</>
+                                <><ShoppingCart size={16} /> {t('card.buyOnlyCta')} {quantity > 1 ? `× ${quantity}` : ''}</>
                             )}
                         </WriteBtn>
                     </div>
@@ -497,7 +495,7 @@ function ScratchCardDetail() {
                     <Metric label={t('card.pendingDraws')}>
                         <span className={cn('font-mono', pending > 0n && 'text-warning')}>{pending.toString()}</span>
                     </Metric>
-                    <Metric label={t('card.prizePool')}><span className="font-mono">{fmt(overview.prizePool)} {coinName}</span></Metric>
+                    <Metric label={t('card.prizePool')}><span className="font-mono">{fmt(overview.prizePool)} $</span></Metric>
                     {liveRtp != null && (
                         <Metric label={t('card.liveRtp')}>
                             <span className="font-mono">{(liveRtp * 100).toFixed(2)}%</span>

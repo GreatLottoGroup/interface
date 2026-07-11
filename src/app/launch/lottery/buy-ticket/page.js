@@ -143,7 +143,6 @@ export default function IssueTicket() {
                         />
                         <Sparkles size={14} className="text-accent-cyan" />
                         <span className="text-sm text-fg">{t('drawImmediately')}</span>
-                        <span className="text-xs text-fg-muted">{t('drawImmediatelyHint')}</span>
                     </label>
 
                     <Issue
