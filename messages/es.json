@@ -268,7 +268,8 @@
       "probabilityNote": "La probabilidad <b>en vivo</b> proviene de la contabilidad de sorteo sin reposición del contrato (<code>awardRemaining</code> ÷ <code>remainingCards</code>). Cambia tras cada sorteo: ganar un premio mayor pronto en realidad <em>aumenta</em> el valor esperado de las tarjetas posteriores si quedan premios menores.",
       "yourInflightDraws": "Tus sorteos en curso",
       "drawInMine": "Sortear en Mis tarjetas",
-      "drawRequestedUntracked": "Sorteo enviado — el seguimiento puede tardar; revisa la pestaña Sorteados."
+      "drawRequestedUntracked": "Sorteo enviado — el seguimiento puede tardar; revisa la pestaña Sorteados.",
+      "connectToBuy": "Conecta tu billetera para comprar esta tarjeta."
     },
     "mine": {
       "pageTitle": "Mis ScratchCards",
@@ -730,7 +731,8 @@
         "errCountMismatch": "Discrepancia de apuestas: {count}",
         "drawRequested": "Sorteo solicitado · esperando la respuesta de Pyth",
         "ticketIssued": "Boleto comprado"
-      }
+      },
+      "connectToPay": "Conecta tu billetera para pagar y comprar boletos."
     },
     "myTickets": {
       "title": "Mis boletos",

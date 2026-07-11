@@ -88,6 +88,9 @@ fork Arbitrum@480348820（真 USDC，`anvil_setStorageAt` 铸币，槽 9）+ 清
 - **claimDebt** → [00-c-lottery-debt.spec.js](00-c-lottery-debt.spec.js)（viem 造 debt → UI 领取，精确）。
 - **claimPayout** → [17-scratch-payout-wiring.spec.js](17-scratch-payout-wiring.spec.js)（GLC soft-fail 不可触发 → happy path + 空态 wiring + 文档）。
 
+### 第四轮已补齐 ✅（未连接钱包购买页）
+- **未连接可浏览购买页 + 支付区换连接按钮** → [21-disconnected-buy-pages.spec.js](21-disconnected-buy-pages.spec.js)：新 [fixtures/disconnected.js](fixtures/disconnected.js)（不注入钱包、pin 链 31337 + 地址覆盖）；断言彩票 `buy-ticket` 与刮刮卡 `buy-card`→`card` 详情在未连接下**照常打开**、支付区（coin-picker / Buy&Draw / Pay with）**不渲染**、代之以「Connect Wallet」CTA + 提示文案；并含 **hydration 回归守卫**（无 "Hydration failed" pageerror，护住 mounted 门控修复）。
+
 ### 仅剩（极小，非核心）
 - **manual reveal**（PendingDrawList onReveal，gas-only）——与 retry 同界面、同 recoverable 态；未单列用例。
 

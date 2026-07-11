@@ -84,9 +84,10 @@ test('open positions across the pay matrix with exact principal/cap/balance delt
   await expect(principalCell).toBeVisible({ timeout: 20_000 })
   await expect(principalCell).toHaveText(formatUnits(latestPrincipal, 18))
 
-  // Management list renders for the owner.
+  // Management list renders the owner's position. The lottery admin was redesigned (feat da0ca22)
+  // to auto-list ALL positions in a global paged table — the old per-owner "owner address" lookup
+  // + "load by owner" button were removed. With <20 positions in this spec's fresh-state context
+  // the newest sits on the first (auto-loaded) page, so just navigate and assert it shows.
   await page.goto('/launch/management/lottery')
-  await page.getByPlaceholder(/owner address/i).fill(acct)
-  await page.getByRole('button', { name: /load by owner/i }).click()
   await expect(page.getByText(new RegExp(`#${latest}\\b`)).first()).toBeVisible({ timeout: 20_000 })
 })

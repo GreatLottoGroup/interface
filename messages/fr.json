@@ -268,7 +268,8 @@
       "probabilityNote": "La probabilité <b>en direct</b> provient de la comptabilité de tirage sans remise du contrat (<code>awardRemaining</code> ÷ <code>remainingCards</code>). Elle change après chaque tirage — gagner un gros lot tôt <em>augmente</em> en réalité l'espérance des cartes suivantes s'il reste de plus petits gains.",
       "yourInflightDraws": "Vos tirages en cours",
       "drawInMine": "Tirer dans Mes cartes",
-      "drawRequestedUntracked": "Tirage envoyé — le suivi peut être différé ; consultez l’onglet Tirés."
+      "drawRequestedUntracked": "Tirage envoyé — le suivi peut être différé ; consultez l’onglet Tirés.",
+      "connectToBuy": "Connectez votre portefeuille pour acheter cette carte."
     },
     "mine": {
       "pageTitle": "Mes ScratchCards",
@@ -730,7 +731,8 @@
         "errCountMismatch": "Incohérence des mises : {count}",
         "drawRequested": "Tirage demandé · en attente du retour de Pyth",
         "ticketIssued": "Ticket acheté"
-      }
+      },
+      "connectToPay": "Connectez votre portefeuille pour payer et acheter des billets."
     },
     "myTickets": {
       "title": "Mes tickets",

@@ -18,6 +18,8 @@ import useScratchCard from '@/launch/hooks/contracts/ScratchCard';
 import useScratchCardNFT from '@/launch/hooks/contracts/ScratchCardNFT';
 import { useChannelAttribution } from '@/launch/hooks/channelAttribution';
 import ChannelTag from '@/launch/components/channelTag';
+import ConnectWalletCta from '@/launch/components/connectWalletCta';
+import useMounted from '@/launch/hooks/useMounted';
 import { formatAmount, MaxDrawQuantity, MaxBuyQuantity, getAddressUrl, ScratchCardPayCoins } from '@/launch/hooks/globalVars';
 import { SetGlobalToastContext } from '@/launch/hooks/globalToastContext';
 
@@ -70,6 +72,13 @@ function ScratchCardDetail() {
     const config = useConfig();
     const chainId = config.state.chainId;
     const { address: accountAddress, isConnected } = useAccount();
+    // The render below branches on both the wallet CHAIN (ScratchCardContractAddress from
+    // useAddress) and the CONNECTION (buy panel vs connect CTA) — both diverge between the
+    // default-chain/disconnected SSR-prerender and the client's persisted chain+connection.
+    // The `!mounted` early-return (render guards) holds a chain/connection-independent placeholder
+    // on the server AND the client's first paint, so past that gate raw isConnected /
+    // ScratchCardContractAddress are safe (their branches never render pre-mount).
+    const mounted = useMounted();
     const {
         ScratchCardContractAddress, entropyProvider,
         getTokenName, getTokenDecimals, CoinList, getScratchCardApproveSpender,
@@ -204,7 +213,8 @@ function ScratchCardDetail() {
     // (transient → muted gray). Mixing them in the same yellow box made first
     // paint look like an error state.
     const buyDisabledHard = (() => {
-        if (!isConnected) return t('card.buyDisabledConnect');
+        // Only rendered inside the connected buy panel (isConnected is guaranteed true there),
+        // so there is no not-connected branch here — the disconnected view is the CTA instead.
         if (!card) return null;
         if (status !== 'active') return t('card.buyDisabledNotActive');
         if (remaining < BigInt(quantity)) return t('card.buyDisabledLowRemaining', { n: remaining.toString() });
@@ -337,6 +347,8 @@ function ScratchCardDetail() {
     const isBusy = actionLoading || sc.isLoading || sc.isPending || coinIsLoading || coinIsPending;
 
     // ---- render guards ----
+    // Chain-independent placeholder until mounted (avoids SSR/client chain-split hydration mismatch).
+    if (!mounted) return <FallbackCard title={t('card.pageTitleFallback')} message={t('card.loading')} muted />;
     if (!ScratchCardContractAddress) return <FallbackCard title={t('card.pageTitleFallback')} message={t('card.contractNotConfigured')} />;
     if (tokenId == null) return <FallbackCard title={t('card.pageTitleFallback')} message={t('card.invalidId')} />;
     if (loading && !card) return <FallbackCard title={t('card.pageTitleFallback')} message={t('card.loading')} muted />;
@@ -406,66 +418,75 @@ function ScratchCardDetail() {
                         <Metric label={t('card.metricTotal')}>{usd(totalCost, true)}</Metric>
                     </MetricList>
 
-                    <div className="mb-3">
-                        <PayCoin
-                            payCoin={payCoin}
-                            setPayCoin={setPayCoin}
-                            getSpender={getScratchCardApproveSpender}
-                            options={buyCoinList}
-                            autoSelectFirst
-                            showPermit
-                        />
-                    </div>
+                    {isConnected ? (
+                        <>
+                            <div className="mb-3">
+                                <PayCoin
+                                    payCoin={payCoin}
+                                    setPayCoin={setPayCoin}
+                                    getSpender={getScratchCardApproveSpender}
+                                    options={buyCoinList}
+                                    autoSelectFirst
+                                    showPermit
+                                />
+                            </div>
 
-                    <label className="mb-4 flex items-center gap-2.5 cursor-pointer select-none rounded-md border border-border-subtle bg-white/[0.02] p-3">
-                        <input
-                            type="checkbox"
-                            checked={drawImmediately}
-                            onChange={(e) => onToggleDraw(e.target.checked)}
-                            className={checkboxBase}
-                        />
-                        <Sparkles size={14} className="text-accent-cyan" />
-                        <span className="text-sm text-fg">{t('card.drawImmediately')}</span>
-                    </label>
+                            <label className="mb-4 flex items-center gap-2.5 cursor-pointer select-none rounded-md border border-border-subtle bg-white/[0.02] p-3">
+                                <input
+                                    type="checkbox"
+                                    checked={drawImmediately}
+                                    onChange={(e) => onToggleDraw(e.target.checked)}
+                                    className={checkboxBase}
+                                />
+                                <Sparkles size={14} className="text-accent-cyan" />
+                                <span className="text-sm text-fg">{t('card.drawImmediately')}</span>
+                            </label>
 
-                    {drawImmediately && (
-                        <EntropyFeeHint
-                            fee={fee.fee}
-                            withBuffer={fee.withBuffer}
-                            loading={fee.loading}
-                            error={fee.error}
-                            onRefresh={fee.refresh}
-                            className="mb-4"
-                        />
-                    )}
-
-                    {buyDisabledHard && (
-                        <div className="mb-3 text-xs text-warning bg-warning/10 border border-warning/30 rounded px-3 py-2">
-                            {buyDisabledHard}
-                        </div>
-                    )}
-                    {!buyDisabledHard && buyLoadingSoft && (
-                        <div className="mb-3 text-xs text-fg-muted bg-bg-overlay/40 border border-border-subtle rounded px-3 py-2">
-                            {buyLoadingSoft}
-                        </div>
-                    )}
-
-                    <div className="flex flex-col gap-2">
-                        <WriteBtn
-                            action={drawImmediately ? onBuyAndDraw : onBuy}
-                            isLoading={isBusy}
-                            disabled={!!buyDisabledReason}
-                            variant="primary"
-                            size="lg"
-                            className={cn('justify-center', buyDisabledReason && 'opacity-50 cursor-not-allowed')}
-                        >
-                            {drawImmediately ? (
-                                <><Sparkles size={16} /> {t('card.buyAndDrawCta')} {quantity > 1 ? `× ${quantity}` : ''}</>
-                            ) : (
-                                <><ShoppingCart size={16} /> {t('card.buyOnlyCta')} {quantity > 1 ? `× ${quantity}` : ''}</>
+                            {drawImmediately && (
+                                <EntropyFeeHint
+                                    fee={fee.fee}
+                                    withBuffer={fee.withBuffer}
+                                    loading={fee.loading}
+                                    error={fee.error}
+                                    onRefresh={fee.refresh}
+                                    className="mb-4"
+                                />
                             )}
-                        </WriteBtn>
-                    </div>
+
+                            {buyDisabledHard && (
+                                <div className="mb-3 text-xs text-warning bg-warning/10 border border-warning/30 rounded px-3 py-2">
+                                    {buyDisabledHard}
+                                </div>
+                            )}
+                            {!buyDisabledHard && buyLoadingSoft && (
+                                <div className="mb-3 text-xs text-fg-muted bg-bg-overlay/40 border border-border-subtle rounded px-3 py-2">
+                                    {buyLoadingSoft}
+                                </div>
+                            )}
+
+                            <div className="flex flex-col gap-2">
+                                <WriteBtn
+                                    action={drawImmediately ? onBuyAndDraw : onBuy}
+                                    isLoading={isBusy}
+                                    disabled={!!buyDisabledReason}
+                                    variant="primary"
+                                    size="lg"
+                                    className={cn('justify-center', buyDisabledReason && 'opacity-50 cursor-not-allowed')}
+                                >
+                                    {drawImmediately ? (
+                                        <><Sparkles size={16} /> {t('card.buyAndDrawCta')} {quantity > 1 ? `× ${quantity}` : ''}</>
+                                    ) : (
+                                        <><ShoppingCart size={16} /> {t('card.buyOnlyCta')} {quantity > 1 ? `× ${quantity}` : ''}</>
+                                    )}
+                                </WriteBtn>
+                            </div>
+                        </>
+                    ) : (
+                        <div className="mt-2">
+                            <p className="mb-3 text-sm text-fg-secondary">{t('card.connectToBuy')}</p>
+                            <ConnectWalletCta />
+                        </div>
+                    )}
 
                     {channelId > 0n && channelData && (
                         <div className="mt-3 flex justify-end">

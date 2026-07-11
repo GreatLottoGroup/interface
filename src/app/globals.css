@@ -47,15 +47,17 @@
     --shadow-glowViolet:    var(--shadow-glow-violet);
 
     /* Fonts — mirror the v3 fontFamily stacks.
-       --font-mono-src is injected by next/font (JetBrains_Mono, see
-       styles/fonts.ts); referencing it here keeps --font-mono valid at :root
-       (a self-referential `--font-mono: var(--font-mono), …` would be invalid).
+       --font-geist-mono is injected by GeistMono (next/font/local, see styles/fonts.ts);
+       referencing it here keeps --font-mono valid at :root (a self-referential
+       `--font-mono: var(--font-mono), …` would be invalid). GeistMono is bundled locally
+       so it needs no Google-Fonts fetch, and its own fallback degrades to a real monospace
+       (never Arial) — the ui-monospace tail here is a further belt-and-braces fallback.
        The sans stack intentionally omits a leading custom-property: the v3
        config referenced var(--font-sans), but Geist injects --font-geist-sans
        (not --font-sans), so that var was always undefined and font-sans
        resolved to system-ui — reproduced here. */
     --font-sans:            system-ui, sans-serif;
-    --font-mono:            var(--font-mono-src), ui-monospace, SFMono-Regular, Menlo, monospace;
+    --font-mono:            var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
 /* Lottery ball gradients — reproduced from the v3 backgroundImage config.

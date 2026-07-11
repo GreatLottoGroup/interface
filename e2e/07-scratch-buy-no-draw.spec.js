@@ -53,7 +53,8 @@ test('buy cards (no draw) across the pay matrix — vault/channel/buyer splits e
     await setPermit(page, c.permit)
     await setDrawImmediately(page, false)
     await page.getByRole('spinbutton').first().fill(String(QTY))
-    const buyBtn = page.getByRole('button', { name: /^buy card$/i })
+    // Label carries a "× N" quantity suffix when qty > 1 (buyOnlyCta + `× ${quantity}`).
+    const buyBtn = page.getByRole('button', { name: /^buy card( × \d+)?$/i })
     await expect(buyBtn).toBeEnabled({ timeout: 20_000 })
     await buyBtn.click()
 

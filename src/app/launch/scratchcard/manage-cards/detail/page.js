@@ -256,7 +256,6 @@ function ScratchCardManageDetail() {
                 >
                     <ArrowLeft size={14} /> {t('manage.detailAllMyCards')}
                 </Link>
-                <CardStatusBadge status={status} />
             </div>
 
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
@@ -302,88 +301,84 @@ function ScratchCardManageDetail() {
             </Card>
 
             {isCreator && (
-                <Card title={t('manage.earningsTitle')}>
-                    <MetricList>
-                        <Metric label={t('manage.earningsAccrued')}>
-                            <span data-testid="creator-accrued">{glc(earnings.accrued)}</span>
-                        </Metric>
-                        <Metric label={t('manage.earningsWithdrawn')}>
-                            <span data-testid="creator-withdrawn">{glc(earnings.withdrawn)}</span>
-                        </Metric>
-                        <Metric label={t('manage.earningsPending')}>
-                            <span data-testid="creator-pending">{glc(earnings.pending)}</span>
-                        </Metric>
-                    </MetricList>
-                    <WriteBtn
-                        action={onWithdrawEarnings}
-                        isLoading={isBusy}
-                        disabled={!(earnings.pending > 0n)}
-                        variant="primary"
-                        size="md"
-                        className="w-full mt-4"
-                        dataTestId="creator-withdraw-btn"
-                    >
-                        {t('manage.earningsWithdraw')}
-                    </WriteBtn>
-                </Card>
-            )}
-
-            {isCreator && (
-                <Card title={t('manage.detailActionsTitle')}>
-                    {card.description && (
-                        <p className="text-sm text-fg-secondary mb-4">{card.description}</p>
-                    )}
-                    <div className="flex flex-wrap gap-3">
-                        {status === 'active' && (
-                            <WriteBtn
-                                action={onPause}
-                                isLoading={isBusy}
-                                variant="secondary"
-                                size="md"
-                                className="gap-2"
-                            >
-                                <Pause size={14} /> {t('manage.detailActionPauseSales')}
-                            </WriteBtn>
-                        )}
-                        {status === 'paused' && (
-                            <>
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+                    <Card title={t('manage.earningsTitle')}>
+                        <MetricList>
+                            <Metric label={t('manage.earningsAccrued')}>
+                                <span data-testid="creator-accrued">{glc(earnings.accrued)}</span>
+                            </Metric>
+                            <Metric label={t('manage.earningsWithdrawn')}>
+                                <span data-testid="creator-withdrawn">{glc(earnings.withdrawn)}</span>
+                            </Metric>
+                            <Metric label={t('manage.earningsPending')}>
+                                <span data-testid="creator-pending">{glc(earnings.pending)}</span>
+                            </Metric>
+                        </MetricList>
+                        <WriteBtn
+                            action={onWithdrawEarnings}
+                            isLoading={isBusy}
+                            disabled={!(earnings.pending > 0n)}
+                            variant="primary"
+                            size="md"
+                            className="w-full mt-4"
+                            dataTestId="creator-withdraw-btn"
+                        >
+                            {t('manage.earningsWithdraw')}
+                        </WriteBtn>
+                    </Card>
+                    <Card title={t('manage.detailActionsTitle')}>
+                        <div className="flex flex-wrap gap-3">
+                            {status === 'active' && (
                                 <WriteBtn
-                                    action={onUnpause}
+                                    action={onPause}
                                     isLoading={isBusy}
                                     variant="secondary"
                                     size="md"
                                     className="gap-2"
                                 >
-                                    <Play size={14} /> {t('manage.detailActionUnpauseSales')}
+                                    <Pause size={14} /> {t('manage.detailActionPauseSales')}
                                 </WriteBtn>
-                                <WriteBtn
-                                    action={onStop}
-                                    isLoading={isBusy}
-                                    disabled={!!stopBlocker}
-                                    variant="danger"
-                                    size="md"
-                                    className={cn('gap-2', stopBlocker && 'opacity-50 cursor-not-allowed')}
-                                    title={stopBlocker || ''}
-                                >
-                                    <StopCircle size={14} /> {t('manage.detailActionStopWithdraw')}
-                                </WriteBtn>
-                                {stopBlocker && (
-                                    <span className="text-xs text-fg-muted self-center">
-                                        {t('manage.detailStopBlockedPrefix')} {stopBlocker}
-                                    </span>
-                                )}
-                            </>
-                        )}
-                        {status === 'stopped' && (
-                            <span className="text-sm text-fg-muted">{t('manage.detailStoppedNote')}</span>
-                        )}
-                    </div>
-                    <div className="mt-4 text-[0.7rem] text-fg-muted leading-relaxed">
-                        {t.rich('manage.detailLifecycleNote', {
-                            code: (chunks) => <code>{chunks}</code>,
-                        })}
-                    </div>
-                </Card>
+                            )}
+                            {status === 'paused' && (
+                                <>
+                                    <WriteBtn
+                                        action={onUnpause}
+                                        isLoading={isBusy}
+                                        variant="secondary"
+                                        size="md"
+                                        className="gap-2"
+                                    >
+                                        <Play size={14} /> {t('manage.detailActionUnpauseSales')}
+                                    </WriteBtn>
+                                    <WriteBtn
+                                        action={onStop}
+                                        isLoading={isBusy}
+                                        disabled={!!stopBlocker}
+                                        variant="danger"
+                                        size="md"
+                                        className={cn('gap-2', stopBlocker && 'opacity-50 cursor-not-allowed')}
+                                        title={stopBlocker || ''}
+                                    >
+                                        <StopCircle size={14} /> {t('manage.detailActionStopWithdraw')}
+                                    </WriteBtn>
+                                    {stopBlocker && (
+                                        <span className="text-xs text-fg-muted self-center">
+                                            {t('manage.detailStopBlockedPrefix')} {stopBlocker}
+                                        </span>
+                                    )}
+                                </>
+                            )}
+                            {status === 'stopped' && (
+                                <span className="text-sm text-fg-muted">{t('manage.detailStoppedNote')}</span>
+                            )}
+                        </div>
+                        <div className="mt-4 text-[0.7rem] text-fg-muted leading-relaxed">
+                            {t.rich('manage.detailLifecycleNote', {
+                                code: (chunks) => <code>{chunks}</code>,
+                            })}
+                        </div>
+                    </Card>
+                </div>
             )}
 
             {!isCreator && (

@@ -11,7 +11,7 @@
 //
 // GLC everywhere (works with or without the Arbitrum fork); one USDC display check on lottery-buy
 // (guarded by the fork) proves the 6-dec formatting + multi-coin selection.
-import { formatUnits } from 'viem'
+import { displayAmount as display } from './helpers/format.js'
 import { test, expect, addresses } from './fixtures/wallet.js'
 import { connectWallet } from './helpers/connect.js'
 import { selectCoin, setPermit } from './helpers/pay.js'
@@ -23,9 +23,8 @@ import { positionCountOf, waitForNewPosition } from './helpers/position.js'
 
 const NO_FORK = process.env.E2E_NO_FORK === '1'
 
-// coinShow renders GLC/USDC as Number(formatUnits(wei, dec)).toFixed(2) — mirror it exactly so the
-// "displayed == on-chain" assertion is precise, not approximate.
-const display = (wei, dec) => Number(formatUnits(wei, dec)).toFixed(2)
+// `display` (= helpers/format.displayAmount) mirrors coinShow exactly — toFixed(2) + thousands
+// separators — so the "displayed == on-chain" assertions match the grouped on-screen text.
 
 // The three sites whose <PayCoin> renders on page load (no tokenId / no card needed). buy-card is
 // the same shared component but needs a live card in the URL — its selectCoin + submit are already

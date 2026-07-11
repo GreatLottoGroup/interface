@@ -268,7 +268,8 @@
       "probabilityNote": "A probabilidade <b>ao vivo</b> vem da contabilidade de sorteio sem reposição do contrato (<code>awardRemaining</code> ÷ <code>remainingCards</code>). Ela muda após cada sorteio — ganhar um prêmio máximo cedo na verdade <em>aumenta</em> o valor esperado das cartas seguintes se restarem prêmios menores.",
       "yourInflightDraws": "Seus sorteios em andamento",
       "drawInMine": "Sortear em Meus cartões",
-      "drawRequestedUntracked": "Sorteio enviado — o acompanhamento pode atrasar; veja a aba Sorteados."
+      "drawRequestedUntracked": "Sorteio enviado — o acompanhamento pode atrasar; veja a aba Sorteados.",
+      "connectToBuy": "Conecte sua carteira para comprar esta cartela."
     },
     "mine": {
       "pageTitle": "Minhas raspadinhas",
@@ -730,7 +731,8 @@
         "errCountMismatch": "Divergência de apostas: {count}",
         "drawRequested": "Sorteio solicitado · aguardando retorno do Pyth",
         "ticketIssued": "Bilhete comprado"
-      }
+      },
+      "connectToPay": "Conecte sua carteira para pagar e comprar bilhetes."
     },
     "myTickets": {
       "title": "Meus bilhetes",

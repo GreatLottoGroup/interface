@@ -268,7 +268,8 @@
       "probabilityNote": "<b>Live</b> probability comes from the contract's draw-without-replacement accounting (<code>awardRemaining</code> ÷ <code>remainingCards</code>). It changes after every draw — winning a top prize early actually <em>raises</em> later cards' expected value if smaller prizes remain.",
       "yourInflightDraws": "Your in-flight draws",
       "drawInMine": "Draw in My Cards",
-      "drawRequestedUntracked": "Draw submitted — tracking may lag; check the Drawn tab."
+      "drawRequestedUntracked": "Draw submitted — tracking may lag; check the Drawn tab.",
+      "connectToBuy": "Connect your wallet to buy this card."
     },
     "mine": {
       "pageTitle": "My ScratchCards",
@@ -730,7 +731,8 @@
         "errCountMismatch": "Count mismatch: {count}",
         "drawRequested": "Draw requested · waiting for Pyth callback",
         "ticketIssued": "Ticket purchased"
-      }
+      },
+      "connectToPay": "Connect your wallet to pay and buy tickets."
     },
     "myTickets": {
       "title": "My Tickets",

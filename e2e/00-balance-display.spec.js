@@ -16,8 +16,11 @@ import { formatUnits } from 'viem'
 import { test, expect, addresses } from './fixtures/wallet.js'
 import { connectWallet } from './helpers/connect.js'
 import { glcBalance, usdcBalance } from './helpers/onchain.js'
+import { displayAmount } from './helpers/format.js'
 
-// The /mine cards format token amounts to 2 decimals (coinShow → toFixed(2)).
+// The /mine cards format token amounts to 2 decimals + thousands separators (coinShow →
+// toFixed(2) → groupThousands). `shown` is the ungrouped numeric string used for the digits()
+// equality checks; on-screen text is grouped, so the toContainText assertions use displayAmount().
 const shown = (wei, decimals) => Number(formatUnits(wei, decimals)).toFixed(2)
 const digits = (s) => (s || '').replace(/[^0-9.]/g, '')
 
@@ -28,8 +31,7 @@ test('mine page shows GLC + USDC balances as whole tokens (not wei)', async ({ p
   expect(glcWei).toBe(10_000_000n * 10n ** 18n)
   expect(usdcWei).toBe(10_000_000n * 10n ** 6n)
 
-  const glcShown = shown(glcWei, 18)   // "10000000.00"
-  const usdcShown = shown(usdcWei, 6)  // "10000000.00"
+  const glcShown = shown(glcWei, 18)   // "10000000.00" — ungrouped, for the digits() equality check
 
   await page.goto('/launch/mine')
   await connectWallet(page)
@@ -39,8 +41,9 @@ test('mine page shows GLC + USDC balances as whole tokens (not wei)', async ({ p
   const usdcCell = page.getByTestId('wallet-balance-USDC')
 
   // Whole-token amount must be present (web-first assertion retries until the async read lands).
-  await expect(glcCell).toContainText(glcShown, { timeout: 20_000 })
-  await expect(usdcCell).toContainText(usdcShown, { timeout: 20_000 })
+  // On-screen text is comma-grouped → assert the grouped form ("10,000,000.00").
+  await expect(glcCell).toContainText(displayAmount(glcWei, 18), { timeout: 20_000 })
+  await expect(usdcCell).toContainText(displayAmount(usdcWei, 6), { timeout: 20_000 })
 
   // The exact failure signature: raw wei rendered as a JS number → "1e+25". Guard both cells.
   await expect(glcCell).not.toContainText('e+')
@@ -50,7 +53,7 @@ test('mine page shows GLC + USDC balances as whole tokens (not wei)', async ({ p
 
   // --- MY GREATLOTTO COIN card reads the SAME on-chain GLC balance → identical display --------
   const myCoinCell = page.getByTestId('mycoin-balance')
-  await expect(myCoinCell).toContainText(glcShown, { timeout: 20_000 })
+  await expect(myCoinCell).toContainText(displayAmount(glcWei, 18), { timeout: 20_000 })
 
   const walletGlc = digits(await glcCell.textContent())
   const myCoinGlc = digits(await myCoinCell.textContent())

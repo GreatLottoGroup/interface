@@ -65,7 +65,7 @@ test.describe('attribution persistence (buyer = #1)', () => {
     await setPermit(page, false)
     await setDrawImmediately(page, false)
     await page.getByRole('spinbutton').first().fill('1')
-    const buyBtn = page.getByRole('button', { name: /^buy card$/i })
+    const buyBtn = page.getByRole('button', { name: /^buy card( × \d+)?$/i })
     await expect(buyBtn).toBeEnabled({ timeout: 20_000 })
     await buyBtn.click()
     await waitFor(() => readChannelAccrued(chnId), (v) => v > ch0, { timeoutMs: 30_000, label: 'channel accrual after Link-nav buy' })

@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { usePathname } from 'next/navigation';
 import { useAccount } from 'wagmi'
 import { useTranslations } from 'next-intl'
 
@@ -34,6 +35,16 @@ const ownerNav = { key: 'management', name: 'management', href: '/launch/managem
 
 const baseNavList = [...productNav, ...sharedNav];
 
+// Routes that stay browsable WITHOUT a connected wallet. The buy flows render their own
+// in-page "connect wallet" CTA in place of the payment area (see connectWalletCta), so a
+// visitor can view prize pools / the card catalog / a card's odds before connecting.
+// Every other /launch route still hard-gates on connection (centered connect button).
+const publicPaths = [
+    '/launch/lottery/buy-ticket',   // 购买彩票
+    '/launch/scratchcard/buy-card', // 浏览/购买刮刮卡（列表）
+    '/launch/scratchcard/card',     // 单张刮刮卡详情（购买）
+];
+
 export default function Template({ children }) {
 
     const t = useTranslations('Nav');
@@ -42,6 +53,13 @@ export default function Template({ children }) {
     const [navList, setNavList] = useState(baseNavList);
 
     const { isConnected, address: accountAddress } = useAccount();
+
+    // trailingSlash:true 下浏览器 URL 带尾斜杠；usePathname 的返回口径按需归一，去尾斜杠再匹配。
+    const pathname = usePathname();
+    const normalizedPath = (pathname || '').replace(/\/+$/, '');
+    const isPublicPage = publicPaths.some(
+        (p) => normalizedPath === p || normalizedPath.startsWith(p + '/'),
+    );
 
     const { transactions, setTransaction, checkTransactions, hasPendingTrans, delTransaction } = useTransactions();
     const { globalToast, setGlobalToast } = useGlobalToast();
@@ -58,18 +76,25 @@ export default function Template({ children }) {
 
     const localizedNavList = navList.map((item) => ({ ...item, title: t(item.key) }));
 
-    if (connectedStatus && accountAddress) {
+    const walletReady = connectedStatus && accountAddress;
+
+    // Render full page content when the wallet is connected OR the route is a public buy page
+    // (browsable while disconnected). Toast/transaction context providers are always present so
+    // the buy pages' in-page CTAs work; the TransactionBar chip only shows once connected.
+    if (walletReady || isPublicPage) {
         return (
             <SetTransactionContext.Provider value={setTransaction}>
                 <SetGlobalToastContext.Provider value={setGlobalToast}>
                     <Header navList={localizedNavList}>
                         <ConnectWalletButton />
-                        <TransactionBar
-                            transactions={transactions}
-                            checkTransactions={checkTransactions}
-                            hasPendingTrans={hasPendingTrans}
-                            delTransaction={delTransaction}
-                        />
+                        {walletReady && (
+                            <TransactionBar
+                                transactions={transactions}
+                                checkTransactions={checkTransactions}
+                                hasPendingTrans={hasPendingTrans}
+                                delTransaction={delTransaction}
+                            />
+                        )}
                     </Header>
                     <BottomNav />
                     <main className="mx-auto max-w-7xl px-4 md:px-8">{children}</main>

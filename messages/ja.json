@@ -268,7 +268,8 @@
       "probabilityNote": "<b>ライブ</b>確率は、コントラクトの非復元抽選の会計（<code>awardRemaining</code> ÷ <code>remainingCards</code>）から算出されます。抽選のたびに変化します——小さな賞金が残っている場合、早い段階で最高賞金に当たると、実は後続カードの期待値が<em>上昇</em>します。",
       "yourInflightDraws": "処理中のあなたの抽選",
       "drawInMine": "マイカードで抽選",
-      "drawRequestedUntracked": "抽選を送信しました。反映が遅れる場合があります。「抽選済み」タブをご確認ください。"
+      "drawRequestedUntracked": "抽選を送信しました。反映が遅れる場合があります。「抽選済み」タブをご確認ください。",
+      "connectToBuy": "ウォレットを接続してこのカードを購入します。"
     },
     "mine": {
       "pageTitle": "マイスクラッチカード",
@@ -730,7 +731,8 @@
         "errCountMismatch": "口数が一致しません：{count}",
         "drawRequested": "抽選をリクエストしました · Pyth コールバック待ち",
         "ticketIssued": "チケットを購入しました"
-      }
+      },
+      "connectToPay": "ウォレットを接続して支払い、チケットを購入します。"
     },
     "myTickets": {
       "title": "マイチケット",

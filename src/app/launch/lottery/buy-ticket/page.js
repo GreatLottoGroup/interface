@@ -9,8 +9,10 @@ import { BallSelect, BallGroup, sumCount } from './components/ball'
 import { PayCoin } from '@/launch/components/payCoin'
 import Issue from './components/issue'
 import ChannelTag from '@/launch/components/channelTag'
+import ConnectWalletCta from '@/launch/components/connectWalletCta'
 import EntropyFeeHint from '@/launch/components/EntropyFeeHint'
 import { useChannelAttribution } from '@/launch/hooks/channelAttribution'
+import useHydratedIsConnected from '@/launch/hooks/useHydratedIsConnected'
 
 import usePrizePool from '@/launch/hooks/contracts/PrizePool'
 import useAddress from '@/launch/hooks/address'
@@ -65,6 +67,7 @@ function StatCard({ label, value, sub }) {
 
 export default function IssueTicket() {
     const t = useTranslations('Lottery.buyTicket');
+    const isConnected = useHydratedIsConnected();
     const [numberList, setNumberList] = useState([]);
     const [multiple, setMultiple] = useState(1);
     const [payCoin, setPayCoin] = useState({});
@@ -135,47 +138,56 @@ export default function IssueTicket() {
             {/* STEP 03 · pay & confirm */}
             <Section>
                 <StepHeader stepLabel={t('step.label', { index: '03' })} title={t('step.payConfirm')} />
-                <PayCoin payCoin={payCoin} setPayCoin={setPayCoin} />
+                {isConnected ? (
+                    <>
+                        <PayCoin payCoin={payCoin} setPayCoin={setPayCoin} />
 
-                <div className="mt-5 flex flex-col gap-3">
+                        <div className="mt-5 flex flex-col gap-3">
 
-                    <label className="flex items-center gap-2.5 cursor-pointer select-none rounded-md border border-border-subtle bg-white/[0.02] p-3">
-                        <input
-                            type="checkbox"
-                            checked={drawImmediately}
-                            onChange={(e) => setDrawImmediately(e.target.checked)}
-                            className={checkboxBase}
-                        />
-                        <Sparkles size={14} className="text-accent-cyan" />
-                        <span className="text-sm text-fg">{t('drawImmediately')}</span>
-                    </label>
+                            <label className="flex items-center gap-2.5 cursor-pointer select-none rounded-md border border-border-subtle bg-white/[0.02] p-3">
+                                <input
+                                    type="checkbox"
+                                    checked={drawImmediately}
+                                    onChange={(e) => setDrawImmediately(e.target.checked)}
+                                    className={checkboxBase}
+                                />
+                                <Sparkles size={14} className="text-accent-cyan" />
+                                <span className="text-sm text-fg">{t('drawImmediately')}</span>
+                            </label>
 
-                    {drawImmediately && (
-                        <EntropyFeeHint
-                            fee={fee.fee}
-                            withBuffer={fee.withBuffer}
-                            loading={fee.loading}
-                            error={fee.error}
-                            onRefresh={fee.refresh}
-                        />
-                    )}
+                            {drawImmediately && (
+                                <EntropyFeeHint
+                                    fee={fee.fee}
+                                    withBuffer={fee.withBuffer}
+                                    loading={fee.loading}
+                                    error={fee.error}
+                                    onRefresh={fee.refresh}
+                                />
+                            )}
 
-                    <Issue
-                        numberList={numberList}
-                        setNumberList={setNumberList}
-                        multiple={multiple}
-                        payCoin={payCoin}
-                        setPayCoin={setPayCoin}
-                        channelId={channelId}
-                        drawImmediately={drawImmediately}
-                    />
+                            <Issue
+                                numberList={numberList}
+                                setNumberList={setNumberList}
+                                multiple={multiple}
+                                payCoin={payCoin}
+                                setPayCoin={setPayCoin}
+                                channelId={channelId}
+                                drawImmediately={drawImmediately}
+                            />
 
-                    {channelId > 0n && channelData && (
-                        <div className="flex justify-end">
-                            <ChannelTag channelId={channelId} channelData={channelData} />
+                            {channelId > 0n && channelData && (
+                                <div className="flex justify-end">
+                                    <ChannelTag channelId={channelId} channelData={channelData} />
+                                </div>
+                            )}
                         </div>
-                    )}
-                </div>
+                    </>
+                ) : (
+                    <div className="mt-2">
+                        <p className="mb-3 text-sm text-fg-secondary">{t('connectToPay')}</p>
+                        <ConnectWalletCta />
+                    </div>
+                )}
             </Section>
         </div>
     );

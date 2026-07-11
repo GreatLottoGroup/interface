@@ -268,7 +268,8 @@
       "probabilityNote": "<b>即時</b>機率來自合約的不放回抽樣記賬（<code>awardRemaining</code> ÷ <code>remainingCards</code>）。它在每次開獎後都會變動——若小額獎仍在，提早中得最高獎反而會<em>抬升</em>後續卡的期望值。",
       "yourInflightDraws": "你進行中的開獎",
       "drawInMine": "去「我的刮刮卡」開獎",
-      "drawRequestedUntracked": "開獎已提交——進度追蹤可能延遲，請查看「已開獎」。"
+      "drawRequestedUntracked": "開獎已提交——進度追蹤可能延遲，請查看「已開獎」。",
+      "connectToBuy": "連接錢包以購買此刮刮卡。"
     },
     "mine": {
       "pageTitle": "我的刮刮卡",
@@ -730,7 +731,8 @@
         "errCountMismatch": "注數不匹配：{count}",
         "drawRequested": "已請求開獎 · 等待 Pyth 回調",
         "ticketIssued": "彩票已購買"
-      }
+      },
+      "connectToPay": "連接錢包以支付並購買彩票。"
     },
     "myTickets": {
       "title": "我的彩票",

@@ -3,18 +3,27 @@
 import { useTranslations } from 'next-intl'
 import { ConnectButton } from '@rainbow-me/rainbowkit';
 
-// 直接用 RainbowKit 官方 ConnectButton，一次满足两件事：
-//  - chain 段 = 官方链切换入口（icon + 名 + openChainModal 切链 modal）
-//  - account 段 = 自带 RainbowKit 默认渐变头像（无 ENS 也有图）+ 地址
-// 放弃自有 Button 样式（换官方按钮外观，颜色已被 greatLottoTheme token 对齐）。
-// accountStatus/chainStatus 用响应式对象：桌面显示全（头像+地址 / icon+名），窄屏收成头像 / icon 省空间。
-// 桌面保留地址文字，使 e2e connect helper 的地址 chip 判定仍有效。
+import ConnectWalletCta from './connectWalletCta'
+import useHydratedIsConnected from '@/launch/hooks/useHydratedIsConnected'
+
+// 未连接：复用站点自有定制按钮 <ConnectWalletCta>（与购买页内的连接 CTA 同一 Button(primary) 观感，
+//   仅收成 sm、不占满宽），使 header 连接按钮与页内连接按钮风格拉齐。
+// 已连接：沿用 RainbowKit 官方 ConnectButton —— chain 段（切链 modal）+ account 段（头像 + 地址，
+//   e2e connect helper 依赖桌面地址 chip 判定）。.rk-connect 把官方按钮压到 secondary/sm 观感，
+//   作用域限定此 div，不波及 body 上的 RainbowKit 弹窗。
+//
+// isConnected 用 useHydratedIsConnected（mounted 门控）而非裸 useAccount —— 否则 server 出
+// 「未连接」分支、client 首帧 wagmi 从 localStorage 恢复连接出「已连接」分支，DOM 不一致 →
+// React "Hydration failed"（详见该 hook）。
 export default function ConnectWalletButton() {
 
     const t = useTranslations('Common');
+    const isConnected = useHydratedIsConnected();
 
-    // .rk-connect 包裹：把 header 钱包按钮的 CSS 覆盖（globals.css）限定在这里，不波及
-    // RainbowKit 弹窗（弹窗 portal 挂到 body，在此 div 之外）。样式向自有 Button(secondary/sm) 拉齐。
+    if (!isConnected) {
+        return <ConnectWalletCta size="sm" fullWidth={false} iconSize={15} />;
+    }
+
     return (
         <div className="rk-connect">
             <ConnectButton

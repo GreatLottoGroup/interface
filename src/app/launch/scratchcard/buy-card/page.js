@@ -18,6 +18,7 @@ import CardSvgImage from '@/launch/scratchcard/components/CardSvgImage';
 import CardStatusBadge, { getCardStatus } from '@/launch/scratchcard/components/CardStatusBadge';
 
 import { chunkedAll } from '@/launch/scratchcard/lib/rpcChunk';
+import useMounted from '@/launch/hooks/useMounted';
 
 const RPC_CONCURRENCY = 20;  // SVG fan-out limit (Alchemy free tier ≈ 25 cps)
 
@@ -34,6 +35,9 @@ const RPC_CONCURRENCY = 20;  // SVG fan-out limit (Alchemy free tier ≈ 25 cps)
  */
 export default function ScratchCardExplore() {
     const t = useTranslations('ScratchCard');
+    // Chain-independent until mounted: the !ScratchCardContractAddress guard below is chain-
+    // dependent and would mismatch the default-chain SSR vs the client's persisted chain.
+    const mounted = useMounted();
     const { ScratchCardContractAddress, getTokenName, getTokenDecimals } = useAddress();
     const { getNftSVG } = useScratchCardNFT();
     const { listCardOverviewsByStatus } = useScratchCard();
@@ -115,12 +119,13 @@ export default function ScratchCardExplore() {
         return arr;
     }, [enriched, sortBy]);
 
-    if (!ScratchCardContractAddress) {
+    // Chain-independent placeholder until mounted (avoids SSR/client chain-split hydration mismatch).
+    if (!mounted || !ScratchCardContractAddress) {
         return (
             <div className="py-2">
                 <Card title={t('explore.pageTitle')}>
                     <div className="py-8 text-center text-fg-secondary">
-                        {t('explore.contractNotConfigured')}
+                        {mounted ? t('explore.contractNotConfigured') : t('explore.loading')}
                     </div>
                 </Card>
             </div>
