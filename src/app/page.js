@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import { useTranslations, useFormatter } from 'next-intl'
-import { ArrowRight, Zap, Lock, FileCode2, ExternalLink, Megaphone, Ticket, Sparkles } from 'lucide-react'
+import { ArrowRight, Zap, Lock, FileCode2, ExternalLink, Megaphone, Ticket, Sparkles, Rocket } from 'lucide-react'
 
 import Header from './components/header'
 import Footer from './launch/components/footer'
@@ -61,7 +61,7 @@ function ProductCard({ Icon, eyebrow, title, desc, bullets, ctaLabel, ctaHref, a
                 ))}
             </ul>
             <Link href={ctaHref}>
-                <Button variant="secondary" size="md">
+                <Button variant="primary" size="md">
                     {ctaLabel}
                     <ArrowRight size={14} />
                 </Button>
@@ -107,37 +107,6 @@ function FlowStep({ index, title, desc, isLast, stepLabel = 'STEP' }) {
     );
 }
 
-function TokenCard({ symbol, title, desc, meta, accent = 'cyan' }) {
-    const tone = {
-        cyan:   { text: 'text-accent-cyan',   glow: 'rgba(0,229,255,0.3)' },
-        violet: { text: 'text-accent-violet', glow: 'rgba(168,85,247,0.3)' },
-        pink:   { text: 'text-accent-pink',   glow: 'rgba(244,114,182,0.3)' },
-    }[accent] || { text: 'text-accent-cyan', glow: 'rgba(0,229,255,0.3)' };
-
-    return (
-        <div
-            className="relative overflow-hidden rounded-lg border border-border-subtle bg-gradient-to-b from-white/[0.03] to-white/[0.01] p-6"
-            style={{
-                backgroundImage: `radial-gradient(circle at 110% -10%, ${tone.glow}, transparent 60%)`,
-            }}
-        >
-            <span className={cn('inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-bg-overlay border border-border-subtle font-mono text-xs mb-3', tone.text)}>
-                {symbol}
-            </span>
-            <h3 className="text-xl font-bold mb-2">{title}</h3>
-            <p className="text-fg-secondary text-sm leading-relaxed mb-5">{desc}</p>
-            <div className="grid grid-cols-2 gap-3 pt-4 border-t border-white/[0.04]">
-                {meta.map((m, i) => (
-                    <div key={i}>
-                        <div className="text-[0.65rem] uppercase tracking-[0.16em] text-fg-muted">{m.label}</div>
-                        <div className="font-mono text-sm font-semibold mt-0.5">{m.value}</div>
-                    </div>
-                ))}
-            </div>
-        </div>
-    );
-}
-
 function BigStat({ value, label }) {
     return (
         <div className="bg-bg-elevated p-7 text-center">
@@ -152,16 +121,14 @@ function BigStat({ value, label }) {
 export default function Home() {
     const t = useTranslations('Landing');
     const fmt = useFormatter();
-    // m13: locale-aware formatting for hero / stats / tokenomics numbers.
+    // m13: locale-aware formatting for hero / stats numbers.
     // These are MOCK placeholder values — when real on-chain reads plug in
     // they pass through the same formatter so the locale shape is correct.
     const usd      = (n) => fmt.number(n, { style: 'currency', currency: 'USD', maximumFractionDigits: 0 });
     const usdSmall = (n) => fmt.number(n, { style: 'currency', currency: 'USD', notation: 'compact', maximumFractionDigits: 1 });
-    const intFmt   = (n) => fmt.number(n, { maximumFractionDigits: 0 });
     const nav = [
         { title: t('nav.games'),       name: 'games',       href: '#games' },
         { title: t('nav.how'),         name: 'how',         href: '#how' },
-        { title: t('nav.tokenomics'),  name: 'tokenomics',  href: '#tokenomics' },
         { title: t('nav.channels'),    name: 'channels',    href: '#channels' },
         { title: t('nav.stats'),       name: 'stats',       href: '#stats' },
     ];
@@ -170,6 +137,7 @@ export default function Home() {
             <Header navList={nav}>
                 <Link href="/launch/lottery/buy-ticket">
                     <Button variant="primary" size="sm">
+                        <Rocket size={14} />
                         {t('header.launchApp')}
                         <ArrowRight size={14} />
                     </Button>
@@ -203,25 +171,22 @@ export default function Home() {
                             </Button>
                         </Link>
                         <Link href="/launch/scratchcard/buy-card">
-                            <Button variant="secondary" size="lg">
+                            <Button variant="primary" size="lg">
                                 <Sparkles size={16} />
                                 {t('hero.ctaScratch')}
                             </Button>
                         </Link>
                     </div>
 
-                    <div className="mt-12 grid grid-cols-2 md:grid-cols-4 gap-3 max-w-2xl mx-auto">
-                        <HeroStat value={usd(128540)}      label={t('hero.stats.livePool')} />
-                        <HeroStat value={intFmt(2058)}     label={t('hero.stats.issuesDrawn')} />
-                        <HeroStat value={intFmt(12847)}    label={t('hero.stats.ticketsSold')} />
-                        <HeroStat value={intFmt(3412)}     label={t('hero.stats.investors')} />
+                    <div className="mt-12 grid grid-cols-2 gap-3 max-w-lg mx-auto">
+                        <HeroStat value={usd(128540)}      label={t('hero.stats.lotteryPool')} />
+                        <HeroStat value={usd(86200)}       label={t('hero.stats.scratchPool')} />
                     </div>
 
                     <div className="mt-10 flex items-center justify-center gap-3 flex-wrap text-fg-muted text-xs">
                         <span>{t('hero.deployedOn')}</span>
-                        <ChainPill label={t('hero.chains.ethereum')} dot="bg-accent-cyan" />
-                        <ChainPill label={t('hero.chains.base')}     dot="bg-accent-violet" />
-                        <ChainPill label={t('hero.chains.arbitrum')} dot="bg-accent-pink" />
+                        <ChainPill label={t('hero.chains.base')}     dot="bg-accent-cyan" />
+                        <ChainPill label={t('hero.chains.arbitrum')} dot="bg-accent-violet" />
                     </div>
                 </section>
 
@@ -294,45 +259,6 @@ export default function Home() {
                     </div>
                 </section>
 
-                {/* ===== TOKENOMICS ===== */}
-                <section id="tokenomics" className="py-12 md:py-20">
-                    <div className={eyebrowCls}>{t('tokenomics.eyebrow')}</div>
-                    <h2 className={sectionTitleCls}>{t('tokenomics.title')}</h2>
-                    <p className={sectionLeadCls}>{t('tokenomics.lead')}</p>
-                    <div className="mt-10 grid grid-cols-1 md:grid-cols-3 gap-4">
-                        <TokenCard
-                            symbol={t('tokenomics.glc.symbol')}
-                            title={t('tokenomics.glc.title')}
-                            desc={t('tokenomics.glc.desc')}
-                            meta={[
-                                { label: t('tokenomics.labels.supply'),   value: intFmt(21000000) },
-                                { label: t('tokenomics.labels.decimals'), value: intFmt(18) },
-                            ]}
-                            accent="cyan"
-                        />
-                        <TokenCard
-                            symbol={t('tokenomics.inv.symbol')}
-                            title={t('tokenomics.inv.title')}
-                            desc={t('tokenomics.inv.desc')}
-                            meta={[
-                                { label: t('tokenomics.labels.tvl'),     value: usdSmall(842000) },
-                                { label: t('tokenomics.labels.holders'), value: intFmt(3412) },
-                            ]}
-                            accent="violet"
-                        />
-                        <TokenCard
-                            symbol={t('tokenomics.dao.symbol')}
-                            title={t('tokenomics.dao.title')}
-                            desc={t('tokenomics.dao.desc')}
-                            meta={[
-                                { label: t('tokenomics.labels.voters'),    value: intFmt(1284) },
-                                { label: t('tokenomics.labels.proposals'), value: intFmt(42) },
-                            ]}
-                            accent="pink"
-                        />
-                    </div>
-                </section>
-
                 {/* ===== SALES CHANNELS ===== */}
                 <section id="channels" className="py-12 md:py-20">
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-10 items-center">
@@ -375,13 +301,13 @@ export default function Home() {
                             </div>
                             <div className="text-fg-muted">// Become a channel in one tx</div>
                             <div><span className="text-[#c084fc]">function</span> <span className="text-[#fbbf24]">registerChannel</span>(</div>
-                            <div>{'  '}<span className="text-[#c084fc]">address</span> beneficiary,</div>
-                            <div>{'  '}<span className="text-[#c084fc]">uint16</span> shareBps {'  '}<span className="text-fg-muted">// e.g. 200 = 2%</span></div>
-                            <div>) <span className="text-[#c084fc]">external returns</span> (<span className="text-[#c084fc]">bytes32</span> channelId);</div>
+                            <div>{'  '}<span className="text-[#c084fc]">string</span> name,</div>
+                            <div>{'  '}<span className="text-[#c084fc]">uint256</span> deadline</div>
+                            <div>) <span className="text-[#c084fc]">external returns</span> (<span className="text-[#c084fc]">bool</span>);</div>
                             <br />
-                            <div className="text-fg-muted">// Earn on every ticket</div>
-                            <div><span className="text-[#c084fc]">event</span> <span className="text-[#fbbf24]">ChannelRevenue</span>(</div>
-                            <div>{'  '}<span className="text-[#c084fc]">bytes32 indexed</span> channelId,</div>
+                            <div className="text-fg-muted">// Earn a fixed 5% on every sale</div>
+                            <div><span className="text-[#c084fc]">event</span> <span className="text-[#fbbf24]">SalesChannelCredited</span>(</div>
+                            <div>{'  '}<span className="text-[#c084fc]">uint256 indexed</span> chnId,</div>
                             <div>{'  '}<span className="text-[#c084fc]">uint256</span> amount</div>
                             <div>);</div>
                         </div>
@@ -393,11 +319,9 @@ export default function Home() {
                     <div className={eyebrowCls}>{t('stats.eyebrow')}</div>
                     <h2 className={sectionTitleCls}>{t('stats.title')}</h2>
                     <p className={sectionLeadCls}>{t('stats.lead')}</p>
-                    <div className="mt-10 grid grid-cols-2 md:grid-cols-4 gap-px bg-border-subtle border border-border-subtle rounded-lg overflow-hidden">
-                        <BigStat value={usdSmall(4200000)} label={t('stats.totalDistributed')} />
-                        <BigStat value={intFmt(2058)}      label={t('stats.issuesDrawn')} />
-                        <BigStat value={intFmt(8914)}      label={t('stats.uniqueWinners')} />
-                        <BigStat value={intFmt(3412)}      label={t('stats.activeInvestors')} />
+                    <div className="mt-10 grid grid-cols-1 md:grid-cols-2 gap-px bg-border-subtle border border-border-subtle rounded-lg overflow-hidden">
+                        <BigStat value={usdSmall(3180000)} label={t('stats.lotteryPrizes')} />
+                        <BigStat value={usdSmall(1020000)} label={t('stats.scratchPrizes')} />
                     </div>
                 </section>
 
@@ -434,15 +358,17 @@ export default function Home() {
                                     </Button>
                                 </Link>
                                 <Link href="/launch/scratchcard/buy-card">
-                                    <Button variant="secondary" size="lg">
+                                    <Button variant="primary" size="lg">
                                         <Sparkles size={16} />
                                         {t('footerCta.scratch')}
                                     </Button>
                                 </Link>
-                                <Button variant="ghost" size="lg">
-                                    {t('footerCta.whitepaper')}
-                                    <ExternalLink size={14} />
-                                </Button>
+                                <a href="https://github.com/GreatLottoGroup" target="_blank" rel="noopener noreferrer">
+                                    <Button variant="ghost" size="lg">
+                                        {t('footerCta.whitepaper')}
+                                        <ExternalLink size={14} />
+                                    </Button>
+                                </a>
                             </div>
                         </div>
                     </div>

@@ -22,10 +22,10 @@
   "Footer": {
     "copyright": "© 2026 GreatLotto Protocol",
     "home": "首页",
-    "features": "功能",
-    "pricing": "价格",
-    "faqs": "常见问题",
-    "about": "关于"
+    "githubLabel": "GitHub 仓库",
+    "repoInfra": "infrastructure",
+    "repoLottery": "GreatLottoCore",
+    "repoScratch": "ScratchCard"
   },
   "Common": {
     "connectWallet": "连接钱包"
@@ -34,7 +34,6 @@
     "nav": {
       "games": "游戏",
       "how": "运作方式",
-      "tokenomics": "代币经济",
       "channels": "渠道",
       "stats": "数据"
     },
@@ -45,18 +44,15 @@
       "badge": "GREATLOTTO 协议 · 现已上线",
       "titleA": "两款游戏。",
       "titleB": "一套链上协议。",
-      "subtitle": "无需信任的彩票与刮刮卡。每一次开奖都可验证，每一份奖金自动结算——没有庄家，没有托管方，只有代码、数学与 Ethereum。",
+      "subtitle": "无需信任的彩票与刮刮卡。每一次开奖都可验证，每一份奖金自动结算——没有庄家，没有托管方，只有代码、数学与链上合约。",
       "ctaLottery": "试玩彩票",
       "ctaScratch": "试玩刮刮卡",
       "deployedOn": "部署于",
       "stats": {
-        "livePool": "实时奖池",
-        "issuesDrawn": "已开奖期数",
-        "ticketsSold": "已售彩票",
-        "investors": "投资者"
+        "lotteryPool": "彩票总奖池",
+        "scratchPool": "刮刮卡总奖池"
       },
       "chains": {
-        "ethereum": "Ethereum",
         "base": "Base",
         "arbitrum": "Arbitrum"
       }
@@ -64,23 +60,23 @@
     "games": {
       "eyebrow": "两种玩法",
       "title": "选号，或刮卡赢奖",
-      "lead": "两款各具特色的游戏，共享同一套最小化信任协议。相同的链上支付、相同的投资池、相同的 DAO——不同的玩法与赢法。",
+      "lead": "两款各具特色的游戏，共享同一套最小化信任协议：相同的 GLC 链上结算、相同的 Pyth 随机数、相同的渠道分润与销售金库——不同的玩法与赢法。",
       "lottery": {
         "eyebrow": "彩票",
-        "title": "选 5+2，由区块驱动开奖。",
-        "desc": "选 5 个红球（1–35）和 2 个蓝球（1–12）。开奖以预先承诺的未来区块哈希为种子——确定、公开、不可伪造。",
-        "bullet1": "多期循环，按区块高度排期",
-        "bullet2": "支持 permit 的支付方式（USDT / USDC / DAI / WETH / GLC）",
-        "bullet3": "奖金自动结算；投资者共享未领奖池",
-        "cta": "浏览开放期次"
+        "title": "选 6+1，Pyth 可验证开奖。",
+        "desc": "前区 46 选 6、后区 16 选 1。开奖随机数来自 Pyth Entropy V2（两阶段 请求 → 回调），不可预测、不可操纵。奖池由投资人预先注入。",
+        "bullet1": "即开型：每张彩票都是独立 NFT，持有人随时自行开奖",
+        "bullet2": "支持 EIP-2612 permit 支付：USDC 与 GLC",
+        "bullet3": "投资人出资充当奖池，赚取每笔销售 68% 分润",
+        "cta": "购买彩票"
       },
       "scratch": {
         "eyebrow": "刮刮卡",
         "title": "发行你的卡片，刮开揭示。",
         "desc": "任何人都能发行带自定义奖级的卡片。购买者在链上刮开并揭示结果，随机数来自 Pyth Entropy V2。",
-        "bullet1": "无需许可的发行，支持自定义奖级（≤32 档）",
+        "bullet1": "无需许可发行，自定义奖级（≤20 档），创建者预付整卡奖池",
         "bullet2": "Base + Arbitrum 上的 Pyth Entropy V2 随机数",
-        "bullet3": "异步开奖，含超时 / 失败退款路径",
+        "bullet3": "异步开奖；不可退款，超时/失败仅可 retry 重试推进",
         "cta": "浏览卡片"
       },
       "trust": {
@@ -89,17 +85,17 @@
         "lead": "两款游戏均端到端运行在 Ethereum 智能合约上。人人可验证，无人可篡改。",
         "verifiable": {
           "title": "可验证的随机数",
-          "desc": "彩票开奖使用未来区块承诺。刮刮卡使用 Pyth Entropy V2，采用两阶段 request → callback。两者皆确定且不可伪造。",
+          "desc": "彩票与刮刮卡的开奖随机数都来自 Pyth Entropy V2，采用两阶段 request → callback——确定、不可预测、不可伪造。",
           "link": "查看随机数逻辑"
         },
         "noncustodial": {
           "title": "非托管奖池",
-          "desc": "彩票与卡片收入直接汇入 <code>PrizePool</code> / <code>GuaranteePool</code> 合约。资金仅由代码释放——绝不由我们持有。",
+          "desc": "彩票与卡片收入直接汇入独立部署的 <code>PrizePool</code> 合约。资金仅由代码释放——绝不由我们持有。",
           "link": "查看 PrizePool"
         },
         "open": {
           "title": "开放的合约",
-          "desc": "源码已在 Etherscan / Basescan / Arbiscan 验证。已审计。可分叉。协议属于持有它、玩它的人。",
+          "desc": "源码已在 Basescan / Arbiscan 验证。已审计。可分叉。协议属于持有它、玩它的人。",
           "link": "阅读合约"
         }
       }
@@ -111,53 +107,29 @@
       "step": "步骤",
       "step1": {
         "title": "选择玩法",
-        "desc": "选彩票号码（5+2），或浏览并购买带自定义奖级的刮刮卡。"
+        "desc": "选彩票号码（6+1），或浏览并购买带自定义奖级的刮刮卡。"
       },
       "step2": {
         "title": "链上提交",
-        "desc": "一笔交易，使用 USDT、USDC、DAI、WETH 或 GLC。支持时采用 EIP-2612 permit——无需二次授权。"
+        "desc": "一笔交易，使用 USDC 或 GLC。支持时采用 EIP-2612 permit——无需二次授权。"
       },
       "step3": {
         "title": "可证明的开奖",
-        "desc": "彩票：确定性的未来区块哈希种子。刮刮卡：Pyth Entropy V2 回调。两者皆可在链上验证。"
+        "desc": "彩票与刮刮卡都由 Pyth Entropy V2 回调提供随机数，两者皆可在链上验证。"
       },
       "step4": {
         "title": "自动结算",
-        "desc": "中奖者一键领取。投资与 DAO 持有者自动分得一份。渠道赚取推荐费。"
-      }
-    },
-    "tokenomics": {
-      "eyebrow": "代币经济",
-      "title": "三种代币，一个经济体",
-      "lead": "玩家、投资者与治理者各自拥有与其角色匹配的代币——各自捕获协议的不同份额。",
-      "labels": {
-        "supply": "供应量",
-        "decimals": "精度",
-        "tvl": "奖池 TVL",
-        "holders": "持有者",
-        "voters": "投票者",
-        "proposals": "提案"
-      },
-      "glc": {
-        "symbol": "GLC · ERC-20",
-        "title": "Great Coin",
-        "desc": "用于支付彩票和刮刮卡，领取奖金。协议的原生结算代币，完全链上。"
-      },
-      "inv": {
-        "symbol": "INV · ERC-20",
-        "title": "Investment Coin",
-        "desc": "质押进协议的奖池——彩票与刮刮卡皆可。共享未领奖金与收益。可与更广泛的 DeFi 体系组合。"
-      },
-      "dao": {
-        "symbol": "DAO · ERC-20",
-        "title": "DAO Coin",
-        "desc": "治理两款游戏的各项参数。从每一期、每一张卡片赚取分润池分红。一币一票，完全链上。"
+        "desc": "中奖者领取奖金。投资人赚取销售分润，平台利润进入销售金库，渠道赚取分润。"
       }
     },
     "channels": {
       "eyebrow": "销售渠道",
       "title": "销售彩票与卡片，在链上赚取收益",
       "lead": "任何人都能成为渠道——社区、dApp、Telegram 机器人——并对经其售出的每一张彩票或刮刮卡赚取手续费。无需文书。一次合约调用即可。",
+      "bullet1": "一次合约调用即可注册渠道，获得渠道 id。",
+      "bullet2": "经你售出的每一张彩票或刮刮卡赚取固定 5% 分润。",
+      "bullet3": "分润入账即成为你的链上债权，随时自行提取（pull payment）。",
+      "bullet4": "用 <code>?chn=</code> 链接或 <code>channelId</code> 参数归因；也可自建销售前端。",
       "cta": "成为渠道",
       "codeLabel": "SalesChannel.sol · register"
     },
@@ -165,10 +137,8 @@
       "eyebrow": "实时协议数据",
       "title": "数字，链上，此刻",
       "lead": "所有数值均自合约实时流出。无后端。",
-      "totalDistributed": "累计派发",
-      "issuesDrawn": "已开奖期数",
-      "uniqueWinners": "独立中奖人数",
-      "activeInvestors": "活跃投资者"
+      "lotteryPrizes": "彩票累计中奖奖金",
+      "scratchPrizes": "刮刮卡累计中奖奖金"
     },
     "footerCta": {
       "title": "准备好在链上开玩了吗？",

@@ -22,10 +22,10 @@
   "Footer": {
     "copyright": "© 2026 GreatLotto Protocol",
     "home": "Accueil",
-    "features": "Fonctionnalités",
-    "pricing": "Tarifs",
-    "faqs": "FAQ",
-    "about": "À propos"
+    "githubLabel": "GitHub",
+    "repoInfra": "infrastructure",
+    "repoLottery": "GreatLottoCore",
+    "repoScratch": "ScratchCard"
   },
   "Common": {
     "connectWallet": "Connecter le portefeuille"
@@ -34,7 +34,6 @@
     "nav": {
       "games": "Jeux",
       "how": "Fonctionnement",
-      "tokenomics": "Tokenomics",
       "channels": "Canaux",
       "stats": "Statistiques"
     },
@@ -45,18 +44,15 @@
       "badge": "PROTOCOLE GREATLOTTO · EN LIGNE",
       "titleA": "Deux jeux.",
       "titleB": "Un seul protocole on-chain.",
-      "subtitle": "Loterie et cartes à gratter sans tiers de confiance. Chaque tirage est vérifiable, chaque gain se règle automatiquement — pas de maison de jeu, pas de dépositaire, juste du code, des maths et Ethereum.",
+      "subtitle": "Loterie et cartes à gratter sans confiance. Chaque tirage est vérifiable, chaque gain se règle automatiquement — pas de maison de jeu, pas de dépositaire, juste du code, des maths et des contrats on-chain.",
       "ctaLottery": "Essayer la loterie",
       "ctaScratch": "Essayer la ScratchCard",
       "deployedOn": "Déployé sur",
       "stats": {
-        "livePool": "Cagnotte en direct",
-        "issuesDrawn": "Émissions tirées",
-        "ticketsSold": "Billets vendus",
-        "investors": "Investisseurs"
+        "lotteryPool": "Cagnotte totale loterie",
+        "scratchPool": "Cagnotte totale cartes à gratter"
       },
       "chains": {
-        "ethereum": "Ethereum",
         "base": "Base",
         "arbitrum": "Arbitrum"
       }
@@ -64,23 +60,23 @@
     "games": {
       "eyebrow": "Deux façons de jouer",
       "title": "Choisissez vos numéros, ou grattez pour gagner",
-      "lead": "Deux jeux distincts partageant un même protocole à confiance minimisée. Mêmes paiements on-chain, même pool d'investisseurs, même DAO — des façons différentes de jouer et de gagner.",
+      "lead": "Deux jeux distincts partageant un même protocole à confiance minimale : le même règlement on-chain en GLC, le même aléa Pyth, les mêmes revenus de canal et le même coffre de ventes — des façons différentes de jouer et de gagner.",
       "lottery": {
         "eyebrow": "LOTERIE",
-        "title": "5+2. Tirages pilotés par blocs.",
-        "desc": "Choisissez 5 rouges (1–35) et 2 bleus (1–12). Le tirage est amorcé par un blockhash futur engagé à l'avance — déterministe, public, infalsifiable.",
-        "bullet1": "Cycles multi-émissions, planifiés par hauteur de bloc",
-        "bullet2": "Paiements avec permit (USDT / USDC / DAI / WETH / GLC)",
-        "bullet3": "Gains réglés automatiquement ; les investisseurs se partagent les cagnottes non réclamées",
-        "cta": "Parcourir les émissions ouvertes"
+        "title": "Choisissez 6+1. Tirages Pyth vérifiables.",
+        "desc": "Choisissez 6 numéros dans la zone avant (1–46) et 1 dans la zone arrière (1–16). L'aléa provient de Pyth Entropy V2 (deux phases requête → rappel) — imprévisible et infalsifiable. Les cagnottes sont préfinancées par les investisseurs.",
+        "bullet1": "Jeu instantané : chaque billet est un NFT, tiré par son détenteur à tout moment",
+        "bullet2": "Paiements par permit EIP-2612 en USDC et GLC",
+        "bullet3": "Les investisseurs financent la cagnotte et touchent 68 % de chaque vente",
+        "cta": "Acheter un billet"
       },
       "scratch": {
         "eyebrow": "SCRATCHCARD",
         "title": "Émettez votre carte. Grattez pour révéler.",
         "desc": "Tout le monde peut émettre une carte avec ses propres paliers de gains. Les acheteurs grattent et révèlent le résultat on-chain, avec un aléa fourni par Pyth Entropy V2.",
-        "bullet1": "Émission sans permission avec paliers de gains personnalisés (≤32 paliers)",
+        "bullet1": "Émission sans permission, paliers de gains personnalisés (≤20), le créateur préfinance la cagnotte",
         "bullet2": "Aléa Pyth Entropy V2 sur Base + Arbitrum",
-        "bullet3": "Tirage asynchrone avec voies de remboursement en cas d'expiration / d'échec",
+        "bullet3": "Tirage asynchrone ; non remboursable — en cas d'expiration/échec, seul le retry fait avancer",
         "cta": "Parcourir les cartes"
       },
       "trust": {
@@ -89,17 +85,17 @@
         "lead": "Les deux jeux tournent de bout en bout sur des contrats intelligents Ethereum. Tout le monde peut vérifier. Personne ne peut altérer.",
         "verifiable": {
           "title": "Aléa vérifiable",
-          "desc": "Les tirages de loterie utilisent des engagements sur blocs futurs. Les ScratchCards utilisent Pyth Entropy V2 en deux phases : requête → callback. Les deux sont déterministes et infalsifiables.",
+          "desc": "Les tirages de la loterie comme des cartes à gratter utilisent Pyth Entropy V2 avec deux phases requête → rappel — déterministe, imprévisible et infalsifiable.",
           "link": "Voir la logique d'aléa"
         },
         "noncustodial": {
           "title": "Pools non dépositaires",
-          "desc": "Les revenus des billets et des cartes s'écoulent directement dans les contrats <code>PrizePool</code> / <code>GuaranteePool</code>. Les fonds ne sont libérés que par le code — jamais détenus par nous.",
+          "desc": "Les revenus des billets et des cartes affluent directement dans le contrat <code>PrizePool</code> déployé séparément. Les fonds ne sont libérés que par le code — jamais détenus par nous.",
           "link": "Voir le PrizePool"
         },
         "open": {
           "title": "Contrats ouverts",
-          "desc": "Code source vérifié sur Etherscan / Basescan / Arbiscan. Audité. Forkable. Le protocole appartient à ceux qui le détiennent et y jouent.",
+          "desc": "Code source vérifié sur Basescan / Arbiscan. Audité. Forkable. Le protocole appartient à ceux qui le détiennent et y jouent.",
           "link": "Lire les contrats"
         }
       }
@@ -111,53 +107,29 @@
       "step": "ÉTAPE",
       "step1": {
         "title": "Choisissez votre jeu",
-        "desc": "Choisissez vos numéros de loterie (5+2), ou parcourez et achetez une carte à gratter aux paliers de gains personnalisés."
+        "desc": "Choisissez vos numéros de loterie (6+1), ou parcourez et achetez une carte à gratter aux paliers de gains personnalisés."
       },
       "step2": {
         "title": "Engagement on-chain",
-        "desc": "Une transaction en USDT, USDC, DAI, WETH ou GLC. Permit EIP-2612 lorsqu'il est pris en charge — pas de double approbation."
+        "desc": "Une seule transaction en USDC ou GLC. Permit EIP-2612 lorsque pris en charge — pas de double approbation."
       },
       "step3": {
         "title": "Tirage prouvable",
-        "desc": "Loterie : amorce déterministe par blockhash futur. ScratchCard : callback Pyth Entropy V2. Les deux vérifiables on-chain."
+        "desc": "Les deux jeux tirent d'un rappel Pyth Entropy V2 — vérifiable on-chain."
       },
       "step4": {
         "title": "Règlement automatique",
-        "desc": "Les gagnants réclament en un clic. Les détenteurs d'Investment et de DAO se partagent automatiquement une part. Les canaux gagnent des commissions de parrainage."
-      }
-    },
-    "tokenomics": {
-      "eyebrow": "Tokenomics",
-      "title": "Trois tokens, une économie",
-      "lead": "Joueurs, investisseurs et gouverneurs reçoivent chacun un token aligné sur leur rôle — et chacun capte une part différente du protocole.",
-      "labels": {
-        "supply": "Offre",
-        "decimals": "Décimales",
-        "tvl": "TVL du pool",
-        "holders": "Détenteurs",
-        "voters": "Votants",
-        "proposals": "Propositions"
-      },
-      "glc": {
-        "symbol": "GLC · ERC-20",
-        "title": "Great Coin",
-        "desc": "Payez vos billets et cartes à gratter. Recevez vos gains. Le token de règlement natif du protocole, entièrement on-chain."
-      },
-      "inv": {
-        "symbol": "INV · ERC-20",
-        "title": "Investment Coin",
-        "desc": "Misez dans les cagnottes du protocole — loterie comme scratchcard. Partagez les gains non réclamés et le rendement. Composable avec l'écosystème DeFi élargi."
-      },
-      "dao": {
-        "symbol": "DAO · ERC-20",
-        "title": "DAO Coin",
-        "desc": "Gouvernez les paramètres des deux jeux. Touchez des dividendes du benefit-pool sur chaque émission et chaque carte. Un token, une voix, entièrement on-chain."
+        "desc": "Les gagnants réclament leurs lots. Les investisseurs touchent des dividendes de vente, le profit de la plateforme alimente le coffre de ventes et les canaux perçoivent une commission."
       }
     },
     "channels": {
       "eyebrow": "Canaux de vente",
       "title": "Vendez billets et cartes, gagnez on-chain",
       "lead": "Tout le monde peut devenir un canal — une communauté, une dApp, un bot Telegram — et gagner une commission sur chaque billet de loterie ou carte à gratter vendu par son intermédiaire. Sans paperasse. Un seul appel de contrat.",
+      "bullet1": "Enregistrez un canal en un seul appel de contrat et obtenez un id de canal.",
+      "bullet2": "Touchez 5 % fixes sur chaque billet ou carte vendu via vous.",
+      "bullet3": "Les revenus crédités sont votre créance on-chain — retirez-les à tout moment (pull payment).",
+      "bullet4": "Attribuez les ventes avec un lien <code>?chn=</code> ou le paramètre <code>channelId</code> ; créez aussi votre propre vitrine.",
       "cta": "Devenir un canal",
       "codeLabel": "SalesChannel.sol · register"
     },
@@ -165,10 +137,8 @@
       "eyebrow": "Statistiques du protocole en direct",
       "title": "Les chiffres, on-chain, en ce moment",
       "lead": "Toutes les valeurs proviennent en direct du contrat. Aucun backend.",
-      "totalDistributed": "Total distribué",
-      "issuesDrawn": "Émissions tirées",
-      "uniqueWinners": "Gagnants uniques",
-      "activeInvestors": "Investisseurs actifs"
+      "lotteryPrizes": "Gains de loterie versés",
+      "scratchPrizes": "Gains de cartes à gratter versés"
     },
     "footerCta": {
       "title": "Prêt à jouer on-chain ?",

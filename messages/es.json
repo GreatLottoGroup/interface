@@ -22,10 +22,10 @@
   "Footer": {
     "copyright": "© 2026 GreatLotto Protocol",
     "home": "Inicio",
-    "features": "Funciones",
-    "pricing": "Precios",
-    "faqs": "Preguntas frecuentes",
-    "about": "Acerca de"
+    "githubLabel": "GitHub",
+    "repoInfra": "infrastructure",
+    "repoLottery": "GreatLottoCore",
+    "repoScratch": "ScratchCard"
   },
   "Common": {
     "connectWallet": "Conectar billetera"
@@ -34,7 +34,6 @@
     "nav": {
       "games": "Juegos",
       "how": "Cómo funciona",
-      "tokenomics": "Tokenómica",
       "channels": "Canales",
       "stats": "Estadísticas"
     },
@@ -45,18 +44,15 @@
       "badge": "PROTOCOLO GREATLOTTO · YA DISPONIBLE",
       "titleA": "Dos juegos.",
       "titleB": "Un protocolo on-chain.",
-      "subtitle": "Lotería y rascas sin necesidad de confianza. Cada sorteo es verificable, cada premio se liquida de forma automática: sin casa, sin custodio, solo código, matemáticas y Ethereum.",
+      "subtitle": "Lotería y rasca y gana sin necesidad de confianza. Cada sorteo es verificable, cada premio se liquida automáticamente — sin casa de apuestas, sin custodio, solo código, matemáticas y contratos on-chain.",
       "ctaLottery": "Probar la Lotería",
       "ctaScratch": "Probar la ScratchCard",
       "deployedOn": "Desplegado en",
       "stats": {
-        "livePool": "Bote en vivo",
-        "issuesDrawn": "Emisiones sorteadas",
-        "ticketsSold": "Boletos vendidos",
-        "investors": "Inversores"
+        "lotteryPool": "Bote total de lotería",
+        "scratchPool": "Bote total de rasca y gana"
       },
       "chains": {
-        "ethereum": "Ethereum",
         "base": "Base",
         "arbitrum": "Arbitrum"
       }
@@ -64,23 +60,23 @@
     "games": {
       "eyebrow": "Dos formas de jugar",
       "title": "Elige números o rasca para ganar",
-      "lead": "Dos juegos distintos que comparten un único protocolo de confianza minimizada. Los mismos pagos on-chain, el mismo pool de inversores, la misma DAO: distintas formas de jugar y ganar.",
+      "lead": "Dos juegos distintos que comparten un mismo protocolo de confianza mínima: la misma liquidación on-chain en GLC, la misma aleatoriedad de Pyth, los mismos ingresos de canal y la misma bóveda de ventas — diferentes formas de jugar y ganar.",
       "lottery": {
         "eyebrow": "LOTERÍA",
-        "title": "Elige 5+2. Sorteos guiados por bloques.",
-        "desc": "Elige 5 rojos (1–35) y 2 azules (1–12). El sorteo se siembra con un blockhash futuro comprometido por adelantado: determinista, público e infalsificable.",
-        "bullet1": "Ciclos de múltiples emisiones, programados por altura de bloque",
-        "bullet2": "Pagos con permit (USDT / USDC / DAI / WETH / GLC)",
-        "bullet3": "Premios liquidados automáticamente; los inversores comparten los botes no reclamados",
-        "cta": "Ver emisiones abiertas"
+        "title": "Elige 6+1. Sorteos Pyth verificables.",
+        "desc": "Elige 6 números de la zona delantera (1–46) y 1 de la zona trasera (1–16). La aleatoriedad proviene de Pyth Entropy V2 (dos fases: solicitud → callback) — impredecible e inalterable. Los botes los prefinancian los inversores.",
+        "bullet1": "Juego instantáneo: cada boleto es su propio NFT, sorteado por el titular en cualquier momento",
+        "bullet2": "Pagos con permit EIP-2612 en USDC y GLC",
+        "bullet3": "Los inversores financian el bote y ganan el 68 % de cada venta",
+        "cta": "Comprar un boleto"
       },
       "scratch": {
         "eyebrow": "SCRATCHCARD",
         "title": "Emite tu tarjeta. Rasca para revelar.",
         "desc": "Cualquiera puede emitir una tarjeta con niveles de premio personalizados. Los compradores rascan y revelan el resultado on-chain, con aleatoriedad de Pyth Entropy V2.",
-        "bullet1": "Emisión sin permisos con niveles de premio personalizados (≤32 niveles)",
+        "bullet1": "Emisión sin permisos, niveles de premio personalizados (≤20), el creador prefinancia el bote",
         "bullet2": "Aleatoriedad de Pyth Entropy V2 en Base + Arbitrum",
-        "bullet3": "Sorteo asíncrono con vías de reembolso por tiempo agotado / fallo",
+        "bullet3": "Sorteo asíncrono; no reembolsable — ante caducidad/fallo, solo el retry lo hace avanzar",
         "cta": "Ver tarjetas"
       },
       "trust": {
@@ -89,17 +85,17 @@
         "lead": "Ambos juegos se ejecutan de principio a fin en contratos inteligentes de Ethereum. Cualquiera puede verificar. Nadie puede manipular.",
         "verifiable": {
           "title": "Aleatoriedad verificable",
-          "desc": "Los sorteos de lotería usan compromisos de bloques futuros. Las ScratchCards usan Pyth Entropy V2 con un proceso en dos fases: request → callback. Ambos son deterministas e infalsificables.",
+          "desc": "Tanto los sorteos de lotería como los de rasca y gana usan Pyth Entropy V2 con dos fases solicitud → callback — determinista, impredecible e infalsificable.",
           "link": "Ver la lógica de aleatoriedad"
         },
         "noncustodial": {
           "title": "Pools sin custodia",
-          "desc": "Los ingresos por boletos y tarjetas fluyen directamente a los contratos <code>PrizePool</code> / <code>GuaranteePool</code>. Los fondos se liberan solo por código: nunca los guardamos nosotros.",
+          "desc": "Los ingresos de boletos y tarjetas fluyen directamente al contrato <code>PrizePool</code> desplegado por separado. Los fondos solo se liberan por código — nunca los custodiamos nosotros.",
           "link": "Ver PrizePool"
         },
         "open": {
           "title": "Contratos abiertos",
-          "desc": "Código fuente verificado en Etherscan / Basescan / Arbiscan. Auditado. Forkeable. El protocolo pertenece a quienes lo poseen y juegan con él.",
+          "desc": "Código fuente verificado en Basescan / Arbiscan. Auditado. Bifurcable. El protocolo pertenece a quienes lo poseen y lo juegan.",
           "link": "Leer los contratos"
         }
       }
@@ -111,53 +107,29 @@
       "step": "PASO",
       "step1": {
         "title": "Elige tu jugada",
-        "desc": "Elige números de lotería (5+2), o explora y compra una rasca con niveles de premio personalizados."
+        "desc": "Elige números de lotería (6+1), o explora y compra una rasca con niveles de premio personalizados."
       },
       "step2": {
         "title": "Compromiso on-chain",
-        "desc": "Una transacción con USDT, USDC, DAI, WETH o GLC. Permit EIP-2612 cuando esté disponible: sin doble aprobación."
+        "desc": "Una transacción con USDC o GLC. Permit EIP-2612 cuando es compatible — sin doble aprobación."
       },
       "step3": {
         "title": "Sorteo demostrable",
-        "desc": "Lotería: semilla determinista de blockhash futuro. ScratchCard: callback de Pyth Entropy V2. Ambos verificables on-chain."
+        "desc": "Ambos juegos se sortean con un callback de Pyth Entropy V2 — verificable on-chain."
       },
       "step4": {
         "title": "Liquidación automática",
-        "desc": "Los ganadores reclaman con un solo clic. Los titulares de Investment y DAO comparten una parte de forma automática. Los canales ganan comisiones de referido."
-      }
-    },
-    "tokenomics": {
-      "eyebrow": "Tokenómica",
-      "title": "Tres tokens, una economía",
-      "lead": "Jugadores, inversores y gobernantes reciben cada uno un token alineado a su rol, y cada uno captura una porción distinta del protocolo.",
-      "labels": {
-        "supply": "Suministro",
-        "decimals": "Decimales",
-        "tvl": "TVL del pool",
-        "holders": "Titulares",
-        "voters": "Votantes",
-        "proposals": "Propuestas"
-      },
-      "glc": {
-        "symbol": "GLC · ERC-20",
-        "title": "Great Coin",
-        "desc": "Paga boletos y rascas. Recibe premios. El token de liquidación nativo del protocolo, totalmente on-chain."
-      },
-      "inv": {
-        "symbol": "INV · ERC-20",
-        "title": "Investment Coin",
-        "desc": "Aporta a los pools de premios del protocolo, tanto de lotería como de rascas. Comparte premios no reclamados y rendimientos. Componible con el ecosistema DeFi más amplio."
-      },
-      "dao": {
-        "symbol": "DAO · ERC-20",
-        "title": "DAO Coin",
-        "desc": "Gobierna los parámetros de ambos juegos. Gana dividendos del benefit-pool de cada emisión y de cada tarjeta. Un token, un voto, totalmente on-chain."
+        "desc": "Los ganadores reclaman sus premios. Los inversores ganan dividendos de ventas, el beneficio de la plataforma fluye a la bóveda de ventas y los canales cobran una comisión."
       }
     },
     "channels": {
       "eyebrow": "Canales de venta",
       "title": "Vende boletos y tarjetas, gana on-chain",
       "lead": "Cualquiera puede convertirse en canal —una comunidad, una dApp, un bot de Telegram— y ganar una comisión por cada boleto de lotería o rasca vendido a través suyo. Sin papeleo. Una sola llamada al contrato.",
+      "bullet1": "Registra un canal con una sola llamada al contrato y obtén un id de canal.",
+      "bullet2": "Gana un 5 % fijo por cada boleto o tarjeta vendido a través de ti.",
+      "bullet3": "Los ingresos acreditados son tu derecho on-chain — retíralos cuando quieras (pull payment).",
+      "bullet4": "Atribuye ventas con un enlace <code>?chn=</code> o el parámetro <code>channelId</code>; también puedes crear tu propia tienda.",
       "cta": "Conviértete en canal",
       "codeLabel": "SalesChannel.sol · register"
     },
@@ -165,10 +137,8 @@
       "eyebrow": "Estadísticas del protocolo en vivo",
       "title": "Números, on-chain, ahora mismo",
       "lead": "Todos los valores se transmiten desde el contrato. Sin backend.",
-      "totalDistributed": "Total distribuido",
-      "issuesDrawn": "Emisiones sorteadas",
-      "uniqueWinners": "Ganadores únicos",
-      "activeInvestors": "Inversores activos"
+      "lotteryPrizes": "Premios de lotería pagados",
+      "scratchPrizes": "Premios de rasca y gana pagados"
     },
     "footerCta": {
       "title": "¿Listo para jugar on-chain?",

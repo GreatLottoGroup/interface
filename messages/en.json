@@ -22,10 +22,10 @@
   "Footer": {
     "copyright": "© 2026 GreatLotto Protocol",
     "home": "Home",
-    "features": "Features",
-    "pricing": "Pricing",
-    "faqs": "FAQs",
-    "about": "About"
+    "githubLabel": "GitHub",
+    "repoInfra": "infrastructure",
+    "repoLottery": "GreatLottoCore",
+    "repoScratch": "ScratchCard"
   },
   "Common": {
     "connectWallet": "Connect Wallet"
@@ -34,7 +34,6 @@
     "nav": {
       "games": "Games",
       "how": "How it works",
-      "tokenomics": "Tokenomics",
       "channels": "Channels",
       "stats": "Stats"
     },
@@ -45,18 +44,15 @@
       "badge": "GREATLOTTO PROTOCOL · LIVE NOW",
       "titleA": "Two games.",
       "titleB": "One on-chain protocol.",
-      "subtitle": "Trustless lottery and scratchcards. Every draw is verifiable, every prize auto-settles — no house, no custodian, just code, math, and Ethereum.",
+      "subtitle": "Trustless lottery and scratchcards. Every draw is verifiable, every prize auto-settles — no house, no custodian, just code, math, and on-chain contracts.",
       "ctaLottery": "Try Lottery",
       "ctaScratch": "Try ScratchCard",
       "deployedOn": "Deployed on",
       "stats": {
-        "livePool": "Live Pool",
-        "issuesDrawn": "Issues Drawn",
-        "ticketsSold": "Tickets Sold",
-        "investors": "Investors"
+        "lotteryPool": "Lottery total pool",
+        "scratchPool": "ScratchCard total pool"
       },
       "chains": {
-        "ethereum": "Ethereum",
         "base": "Base",
         "arbitrum": "Arbitrum"
       }
@@ -64,23 +60,23 @@
     "games": {
       "eyebrow": "Two ways to play",
       "title": "Pick numbers, or scratch to win",
-      "lead": "Two distinct games sharing one trust-minimised protocol. Same on-chain payments, same investor pool, same DAO — different ways to play and win.",
+      "lead": "Two distinct games sharing one trust-minimised protocol: the same GLC on-chain settlement, the same Pyth randomness, the same channel revenue and sales vault — different ways to play and win.",
       "lottery": {
         "eyebrow": "LOTTERY",
-        "title": "Pick 5+2. Block-driven draws.",
-        "desc": "Choose 5 reds (1–35) and 2 blues (1–12). The draw is seeded by a future blockhash committed in advance — deterministic, public, unfakeable.",
-        "bullet1": "Multi-issue cycles, scheduled by block height",
-        "bullet2": "Permit-supported payments (USDT / USDC / DAI / WETH / GLC)",
-        "bullet3": "Auto-settled prizes; investors share unclaimed pots",
-        "cta": "Browse open issues"
+        "title": "Pick 6+1. Verifiable Pyth draws.",
+        "desc": "Pick 6 from the front zone (1–46) and 1 from the back zone (1–16). Randomness comes from Pyth Entropy V2 (two-phase request → callback) — unpredictable and untamperable. Prize pools are pre-funded by investors.",
+        "bullet1": "Instant-play: every ticket is its own NFT, drawn by the holder anytime",
+        "bullet2": "EIP-2612 permit payments in USDC and GLC",
+        "bullet3": "Investors fund the pool and earn 68% of every sale",
+        "cta": "Buy a ticket"
       },
       "scratch": {
         "eyebrow": "SCRATCHCARD",
         "title": "Issue your card. Scratch to reveal.",
         "desc": "Anyone can issue a card with custom prize tiers. Buyers scratch and reveal the result on-chain, with randomness from Pyth Entropy V2.",
-        "bullet1": "Permissionless issuance with custom award tiers (≤32 tiers)",
+        "bullet1": "Permissionless issuance, custom award tiers (≤20), creator pre-funds the pool",
         "bullet2": "Pyth Entropy V2 randomness on Base + Arbitrum",
-        "bullet3": "Async draw with timeout / failure refund paths",
+        "bullet3": "Async draw; non-refundable — timeout/failure is advanced only by retry",
         "cta": "Browse cards"
       },
       "trust": {
@@ -89,17 +85,17 @@
         "lead": "Both games run end-to-end on Ethereum smart contracts. Anyone can verify. No one can tamper.",
         "verifiable": {
           "title": "Verifiable Randomness",
-          "desc": "Lottery draws use future-block commits. ScratchCards use Pyth Entropy V2 with two-phase request → callback. Both are deterministic and unforgeable.",
+          "desc": "Both lottery and scratchcard draws use Pyth Entropy V2 with a two-phase request → callback — deterministic, unpredictable and unforgeable.",
           "link": "View randomness logic"
         },
         "noncustodial": {
           "title": "Non-custodial Pools",
-          "desc": "Ticket and card revenue funnels straight into <code>PrizePool</code> / <code>GuaranteePool</code> contracts. Funds release only by code — never held by us.",
+          "desc": "Ticket and card revenue funnels straight into the standalone <code>PrizePool</code> contract. Funds release only by code — never held by us.",
           "link": "View PrizePool"
         },
         "open": {
           "title": "Open Contracts",
-          "desc": "Source verified on Etherscan / Basescan / Arbiscan. Audited. Forkable. The protocol belongs to the people who hold and play it.",
+          "desc": "Source verified on Basescan / Arbiscan. Audited. Forkable. The protocol belongs to the people who hold and play it.",
           "link": "Read contracts"
         }
       }
@@ -111,53 +107,29 @@
       "step": "STEP",
       "step1": {
         "title": "Choose your play",
-        "desc": "Pick lottery numbers (5+2), or browse and buy a scratchcard with custom prize tiers."
+        "desc": "Pick lottery numbers (6+1), or browse and buy a scratchcard with custom prize tiers."
       },
       "step2": {
         "title": "On-chain commit",
-        "desc": "One transaction with USDT, USDC, DAI, WETH or GLC. EIP-2612 permit when supported — no double approval."
+        "desc": "One transaction with USDC or GLC. EIP-2612 permit when supported — no double approval."
       },
       "step3": {
         "title": "Provable draw",
-        "desc": "Lottery: deterministic future-blockhash seed. ScratchCard: Pyth Entropy V2 callback. Both verifiable on-chain."
+        "desc": "Both games draw from a Pyth Entropy V2 callback — verifiable on-chain."
       },
       "step4": {
         "title": "Auto settle",
-        "desc": "Winners claim with one click. Investment & DAO holders auto-share a slice. Channels earn referral fees."
-      }
-    },
-    "tokenomics": {
-      "eyebrow": "Tokenomics",
-      "title": "Three tokens, one economy",
-      "lead": "Players, investors and governors each get a token aligned to their role — and each captures a different slice of the protocol.",
-      "labels": {
-        "supply": "Supply",
-        "decimals": "Decimals",
-        "tvl": "Pool TVL",
-        "holders": "Holders",
-        "voters": "Voters",
-        "proposals": "Proposals"
-      },
-      "glc": {
-        "symbol": "GLC · ERC-20",
-        "title": "Great Coin",
-        "desc": "Pay for tickets and scratchcards. Receive prizes. The native settlement token of the protocol, fully on-chain."
-      },
-      "inv": {
-        "symbol": "INV · ERC-20",
-        "title": "Investment Coin",
-        "desc": "Stake into the protocol's prize pools — both lottery and scratchcard. Share unclaimed prizes & yield. Composable with the wider DeFi stack."
-      },
-      "dao": {
-        "symbol": "DAO · ERC-20",
-        "title": "DAO Coin",
-        "desc": "Govern parameters across both games. Earn benefit-pool dividends from every issue and every card. One-token-one-vote, fully on-chain."
+        "desc": "Winners claim prizes. Investors earn sales dividends, platform profit flows into the sales vault, and channels earn a fee."
       }
     },
     "channels": {
       "eyebrow": "Sales channels",
       "title": "Sell tickets and cards, earn on-chain",
       "lead": "Anyone can become a channel — a community, a dApp, a Telegram bot — and earn a fee on every lottery ticket or scratchcard sold through them. No paperwork. One contract call.",
+      "bullet1": "Register a channel in one contract call and get a channel id.",
+      "bullet2": "Earn a fixed 5% on every ticket or card sold through you.",
+      "bullet3": "Credited revenue is your on-chain claim — withdraw it anytime (pull payment).",
+      "bullet4": "Attribute sales with a <code>?chn=</code> link or the <code>channelId</code> param; build your own storefront too.",
       "cta": "Become a channel",
       "codeLabel": "SalesChannel.sol · register"
     },
@@ -165,10 +137,8 @@
       "eyebrow": "Live protocol stats",
       "title": "Numbers, on-chain, right now",
       "lead": "All values stream from the contract. No backend.",
-      "totalDistributed": "Total Distributed",
-      "issuesDrawn": "Issues Drawn",
-      "uniqueWinners": "Unique Winners",
-      "activeInvestors": "Active Investors"
+      "lotteryPrizes": "Lottery prizes won",
+      "scratchPrizes": "ScratchCard prizes won"
     },
     "footerCta": {
       "title": "Ready to play on-chain?",
