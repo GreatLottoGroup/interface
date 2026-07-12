@@ -30,6 +30,13 @@
   "Common": {
     "connectWallet": "Conectar billetera"
   },
+  "EntropyFeeHint": {
+    "title": "Comisión de Entropy (Pyth)",
+    "refresh": "Actualizar la cotización de la comisión",
+    "quote": "Cotización",
+    "sent": "Enviado (×1.2 margen)",
+    "note": "Se paga en ETH nativo por cada solicitud de sorteo. No se reembolsa en caso de tiempo de espera agotado o fallo del callback: el margen cubre los cambios de tarifa entre la consulta y el envío."
+  },
   "Landing": {
     "nav": {
       "games": "Juegos",

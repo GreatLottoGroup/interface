@@ -30,6 +30,13 @@
   "Common": {
     "connectWallet": "Connecter le portefeuille"
   },
+  "EntropyFeeHint": {
+    "title": "Frais Entropy (Pyth)",
+    "refresh": "Actualiser le devis des frais",
+    "quote": "Devis",
+    "sent": "Envoyé (×1,2 marge)",
+    "note": "Payé en ETH natif à chaque demande de tirage. Non remboursé en cas d’expiration ou d’échec du callback — la marge couvre les variations de tarif entre la consultation et l’envoi."
+  },
   "Landing": {
     "nav": {
       "games": "Jeux",

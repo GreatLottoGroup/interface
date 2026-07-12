@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { Info, RefreshCw } from 'lucide-react';
 import { cn } from '@/lib/cn';
 import { amount } from '@/launch/components/coinShow';
@@ -22,6 +23,7 @@ import { amount } from '@/launch/components/coinShow';
  * @param {string} [props.className]
  */
 export default function EntropyFeeHint({ fee, withBuffer, loading, error, onRefresh, className }) {
+    const t = useTranslations('EntropyFeeHint');
     return (
         <div className={cn(
             'rounded-md border border-border-subtle bg-bg-overlay/40 p-3 text-xs',
@@ -29,7 +31,7 @@ export default function EntropyFeeHint({ fee, withBuffer, loading, error, onRefr
         )}>
             <div className="flex items-center gap-2 mb-1.5">
                 <Info size={12} className="text-fg-muted" />
-                <span className="uppercase tracking-wider text-fg-muted">Entropy fee (Pyth)</span>
+                <span className="uppercase tracking-wider text-fg-muted">{t('title')}</span>
                 {onRefresh && (
                     <button
                         type="button"
@@ -38,7 +40,7 @@ export default function EntropyFeeHint({ fee, withBuffer, loading, error, onRefr
                             'ml-auto inline-flex items-center gap-1 text-fg-muted hover:text-fg-secondary',
                             loading && 'animate-spin',
                         )}
-                        title="Refresh fee quote"
+                        title={t('refresh')}
                     >
                         <RefreshCw size={11} />
                     </button>
@@ -50,15 +52,14 @@ export default function EntropyFeeHint({ fee, withBuffer, loading, error, onRefr
                 <span className="text-fg-muted font-mono">—</span>
             ) : (
                 <div className="grid grid-cols-2 items-center gap-x-3 gap-y-1.5 font-mono">
-                    <span className="text-fg-muted">Quote</span>
+                    <span className="text-fg-muted">{t('quote')}</span>
                     <span className="text-right">{amount(fee, false, 'ETH', undefined, 6)}</span>
-                    <span className="text-fg-muted">Sent (×1.2 buffer)</span>
+                    <span className="text-fg-muted">{t('sent')}</span>
                     <span className="text-right">{amount(withBuffer, false, 'ETH', undefined, 6)}</span>
                 </div>
             )}
             <div className="mt-2 text-[0.65rem] text-fg-muted leading-relaxed">
-                Paid in native ETH per draw request. Not refunded on timeout or callback
-                failure — the buffer covers fee rate changes between fetch and submit.
+                {t('note')}
             </div>
         </div>
     );

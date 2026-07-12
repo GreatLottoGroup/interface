@@ -30,6 +30,13 @@
   "Common": {
     "connectWallet": "連接錢包"
   },
+  "EntropyFeeHint": {
+    "title": "Entropy 費用（Pyth）",
+    "refresh": "重新整理費用報價",
+    "quote": "報價",
+    "sent": "實付（×1.2 緩衝）",
+    "note": "每次開獎請求以原生 ETH 支付；逾時或回調失敗均不退還——緩衝用於覆蓋報價與提交之間的費率變動。"
+  },
   "Landing": {
     "nav": {
       "games": "遊戲",

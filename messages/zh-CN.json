@@ -30,6 +30,13 @@
   "Common": {
     "connectWallet": "连接钱包"
   },
+  "EntropyFeeHint": {
+    "title": "Entropy 费用（Pyth）",
+    "refresh": "刷新费用报价",
+    "quote": "报价",
+    "sent": "实付（×1.2 缓冲）",
+    "note": "每次开奖请求以原生 ETH 支付；超时或回调失败均不退还——缓冲用于覆盖报价与提交之间的费率变动。"
+  },
   "Landing": {
     "nav": {
       "games": "游戏",

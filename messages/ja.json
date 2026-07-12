@@ -30,6 +30,13 @@
   "Common": {
     "connectWallet": "ウォレットを接続"
   },
+  "EntropyFeeHint": {
+    "title": "Entropy 手数料（Pyth）",
+    "refresh": "手数料見積もりを更新",
+    "quote": "見積もり",
+    "sent": "送金額（×1.2 バッファ）",
+    "note": "抽選リクエストごとにネイティブ ETH で支払います。タイムアウトやコールバック失敗時も返金されません——バッファは取得から送信までの手数料変動をカバーします。"
+  },
   "Landing": {
     "nav": {
       "games": "ゲーム",

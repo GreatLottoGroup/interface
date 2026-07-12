@@ -30,6 +30,13 @@
   "Common": {
     "connectWallet": "Connect Wallet"
   },
+  "EntropyFeeHint": {
+    "title": "Entropy fee (Pyth)",
+    "refresh": "Refresh fee quote",
+    "quote": "Quote",
+    "sent": "Sent (×1.2 buffer)",
+    "note": "Paid in native ETH per draw request. Not refunded on timeout or callback failure — the buffer covers fee rate changes between fetch and submit."
+  },
   "Landing": {
     "nav": {
       "games": "Games",

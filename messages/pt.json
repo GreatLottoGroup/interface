@@ -30,6 +30,13 @@
   "Common": {
     "connectWallet": "Conectar carteira"
   },
+  "EntropyFeeHint": {
+    "title": "Taxa de Entropy (Pyth)",
+    "refresh": "Atualizar cotação da taxa",
+    "quote": "Cotação",
+    "sent": "Enviado (×1,2 margem)",
+    "note": "Paga em ETH nativo por solicitação de sorteio. Não reembolsável em caso de tempo esgotado ou falha de callback — a margem cobre alterações de taxa entre a consulta e o envio."
+  },
   "Landing": {
     "nav": {
       "games": "Jogos",
