@@ -289,6 +289,7 @@
       "drawN": "Sorteio {n}",
       "openDetail": "Abrir detalhe",
       "ticketShort": "bilhete",
+      "cardShort": "cartão",
       "noPrize": "Sem prêmio",
       "cardsCount": "{n, plural, =0 {nenhum tipo} one {# tipo} other {# tipos}}",
       "cardsEmptyTitle": "Nenhuma carta não raspada.",

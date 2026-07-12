@@ -79,6 +79,7 @@ export default function VaultDeposit() {
                     {overCap && <p className="text-sm text-warning">{t('overCap')}</p>}
                     <button type="button" className="text-xs text-accent-cyan underline"
                         onClick={() => setInput(formatAmount(remainAssets, 18))}>{t('max')}</button>
+                    <br/>
                     <Button disabled={full || overCap || wantAssets <= 0n || busy} onClick={onDeposit}>{t('button')}</Button>
                 </>
             )}

@@ -289,6 +289,7 @@
       "drawN": "开奖 {n}",
       "openDetail": "查看详情",
       "ticketShort": "奖票",
+      "cardShort": "卡片",
       "noPrize": "未中奖",
       "cardsCount": "{n, plural, =0 {无种类} one {# 个种类} other {# 个种类}}",
       "cardsEmptyTitle": "没有未刮卡片。",

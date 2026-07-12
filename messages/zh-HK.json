@@ -289,6 +289,7 @@
       "drawN": "開獎第 {n} 次",
       "openDetail": "開啟詳情",
       "ticketShort": "獎票",
+      "cardShort": "卡片",
       "noPrize": "未中獎",
       "cardsCount": "{n, plural, =0 {無種類} one {# 種} other {# 種}}",
       "cardsEmptyTitle": "沒有未刮開的卡。",

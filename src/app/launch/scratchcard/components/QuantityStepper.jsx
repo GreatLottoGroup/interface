@@ -12,7 +12,7 @@ import { Minus, Plus } from 'lucide-react';
 export default function QuantityStepper({ value, onChange, max = 10, dataTestId }) {
     const clamp = (n) => Math.max(1, Math.min(max, n));
     return (
-        <div className="inline-flex items-stretch border border-border-subtle rounded overflow-hidden" data-testid={dataTestId}>
+        <div className="h-10 inline-flex items-stretch border border-border-subtle rounded overflow-hidden" data-testid={dataTestId}>
             <button
                 type="button"
                 onClick={() => onChange(clamp(value - 1))}

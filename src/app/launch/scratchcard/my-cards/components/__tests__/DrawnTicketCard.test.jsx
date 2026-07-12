@@ -29,6 +29,32 @@ describe('DrawnTicketCard', () => {
         expect(screen.getByText(/empty/i)).toBeInTheDocument();
     });
 
+    it('header: shows the source-card name + "card #id · ticket #id" line (aligned to the waiting card)', () => {
+        const { container } = renderCard({
+            ticket: { tokenId: 3n, bonus: 5n, cardTokenId: 1n, card: { name: 'Good1', tokenId: 1n } },
+            svgSrc: null, coinName: 'GLC', decimals: 18,
+        });
+        expect(screen.getByText('Good1')).toBeInTheDocument();      // bold source-card name
+        expect(container.textContent).toContain('card #1');          // source card id (localized cardShort)
+        expect(container.textContent).toContain('ticket #3');        // held ticket id
+    });
+
+    it('header: falls back to "Card #<cardId>" when the source card has no name', () => {
+        renderCard({
+            ticket: { tokenId: 9n, bonus: 0n, cardTokenId: 4n, card: { name: '', tokenId: 4n } },
+            svgSrc: null, coinName: 'GLC', decimals: 18,
+        });
+        expect(screen.getByText('Card #4')).toBeInTheDocument();    // explore.cardFallback, keyed off the card id
+    });
+
+    it('header: omits the "card #" segment when the ticket carries no cardTokenId', () => {
+        const { container } = renderCard({
+            ticket: { tokenId: 7n, bonus: 0n }, svgSrc: null, coinName: 'GLC', decimals: 18,
+        });
+        expect(container.textContent).toContain('ticket #7');
+        expect(container.textContent).not.toContain('card #');       // no source-card id available
+    });
+
     it('renders the NFT image path, NOT a scratch overlay (req 5)', () => {
         const { container } = renderCard({
             ticket: { tokenId: 3n, bonus: 5n },

@@ -289,6 +289,7 @@
       "drawN": "Tirage {n}",
       "openDetail": "Ouvrir le détail",
       "ticketShort": "ticket",
+      "cardShort": "carte",
       "noPrize": "Pas de gain",
       "cardsCount": "{n, plural, =0 {aucun type} one {# type} other {# types}}",
       "cardsEmptyTitle": "Aucune carte non grattée.",

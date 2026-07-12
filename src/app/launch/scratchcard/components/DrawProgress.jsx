@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useSyncExternalStore } from 'react';
+import { useState, useEffect, useSyncExternalStore } from 'react';
 import { useTranslations } from 'next-intl';
 import { CheckCircle2, Clock, AlertTriangle, Loader2, ExternalLink, Sparkles, RotateCw } from 'lucide-react';
 import { formatUnits } from 'viem';
@@ -8,10 +8,14 @@ import { formatUnits } from 'viem';
 import { cn } from '@/lib/cn';
 import WriteBtn from '@/launch/components/writeBtn';
 import DrawStateBadge from '@/launch/components/DrawStateBadge';
+import useScratchCardNFT from '@/launch/hooks/contracts/ScratchCardNFT';
+import CardSvgImage from './CardSvgImage';
 
 /**
- * Visualize the async draw state machine for a single sequenceNumber, aligned to
- * EntropyConsumerBase (no refund states):
+ * Visualize the async draw state machine for a single sequenceNumber as a card
+ * tile (matching WaitingCardCard / DrawnTicketCard so the Drawing filter reads as
+ * a card grid, not a full-width banner). Aligned to EntropyConsumerBase (no refund
+ * states):
  *   - 'requested'   : tx confirmed; waiting for Pyth callback
  *   - 'recoverable' : timed out or callback failed → manual reveal (gas only) then re-draw (new fee)
  *   - 'drawn'       : success — bonus + tickets minted (terminal)
@@ -37,6 +41,25 @@ export default function DrawProgress({
     const result = entry?.result ?? {};
     const [confirming, setConfirming] = useState(false);
 
+    // The persisted draw entry carries only the card tokenId (no name), so fetch the
+    // source card's name to render the same「name + #id」header as the waiting / drawn
+    // cards. The card is burned at draw time but its Card struct persists → getCard OK.
+    const { getCard } = useScratchCardNFT();
+    const [cardName, setCardName] = useState('');
+    useEffect(() => {
+        if (entry?.tokenId == null) { setCardName(''); return undefined; }
+        let alive = true;
+        (async () => {
+            try {
+                const c = await getCard(entry.tokenId);
+                if (alive && c?.name) setCardName(c.name);
+            } catch { /* leave fallback (card #id) */ }
+        })();
+        return () => { alive = false; };
+        // getCard identity is unstable (hook return); key off tokenId only.
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [entry?.tokenId]);
+
     if (process.env.NODE_ENV !== 'production' && rawStatus !== status && rawStatus !== 'unknown') {
         // eslint-disable-next-line no-console
         console.warn(`[DrawProgress] unrecognized entry.status="${rawStatus}", falling back to "unknown". Update STATE_KEYS / STATE_STYLES if the watcher added a new state.`);
@@ -45,7 +68,6 @@ export default function DrawProgress({
     const elapsed = useElapsed(entry?.requestedAt);
     const meta = STATE_STYLES[status] ?? STATE_STYLES.unknown;
     const stateKey = STATE_KEYS[status] ?? 'unknown';
-    const title = t(`drawProgress.${stateKey}.title`);
     // Always pass {elapsed}; messages that don't use it just ignore the value. (The i18n
     // bundle keys the requested state as `pending.*`, so STATE_KEYS maps requested → pending.)
     const body = t(`drawProgress.${stateKey}.body`, { elapsed });
@@ -59,41 +81,53 @@ export default function DrawProgress({
     };
 
     return (
-        <div className={cn('rounded-md border p-3 flex flex-col gap-2 text-sm', meta.boxClass)}>
-            <div className="flex items-start gap-3 flex-wrap">
-                <span className={cn('mt-0.5', meta.iconClass)}>
-                    {status === 'requested' && <Loader2 size={16} className="animate-spin" />}
-                    {status === 'drawn' && <CheckCircle2 size={16} />}
-                    {status === 'recoverable' && <AlertTriangle size={16} />}
-                    {status === 'unknown' && <Clock size={16} />}
-                </span>
-                <div className="flex-1 min-w-0">
-                    <div className="flex items-center gap-2 flex-wrap">
-                        <span className={cn('font-semibold', meta.titleClass)}>{title}</span>
-                        <DrawStateBadge status={status} />
-                        <span className="text-[0.7rem] text-fg-muted font-mono">{t('drawProgress.seq')} #{entry?.seq}</span>
-                        <span className="text-[0.7rem] text-fg-muted">·</span>
-                        <span className="text-[0.7rem] text-fg-muted font-mono">{t('drawProgress.card')} #{entry?.tokenId}</span>
-                        {entry?.quantity != null && (
-                            <>
-                                <span className="text-[0.7rem] text-fg-muted">·</span>
-                                <span className="text-[0.7rem] text-fg-muted">{t('drawProgress.qty')} {entry.quantity}</span>
-                            </>
-                        )}
-                    </div>
-                    <div className="text-xs text-fg-muted mt-1">{body}</div>
-                    {status === 'drawn' && result.bonus != null && (
-                        <div className="text-sm mt-1.5">
-                            {t('drawProgress.bonus')}{' '}
-                            <span className="font-mono text-success">
-                                {renderBonus(result.bonus)}{coinName ? ` ${coinName}` : ''}
-                            </span>
+        <div
+            data-testid="drawing-card"
+            data-token-id={entry?.tokenId != null ? String(entry.tokenId) : undefined}
+            className={cn('rounded-lg border flex flex-col text-sm', meta.boxClass)}
+        >
+            {entry?.tokenId != null && (
+                <div className="p-3 pb-2"><CardSvgImage tokenId={entry.tokenId} /></div>
+            )}
+
+            <div className={cn('px-4 pb-3 flex flex-col gap-2 flex-1', entry?.tokenId == null && 'pt-3')}>
+                <div className="flex items-center justify-between gap-2 flex-wrap">
+                    <div className="min-w-0">
+                        <div className="text-sm font-semibold truncate">
+                            {cardName || t('explore.cardFallback', { tokenId: entry?.tokenId })}
                         </div>
+                        <div className="text-[0.7rem] text-fg-muted font-mono">#{entry?.tokenId}</div>
+                    </div>
+                    <DrawStateBadge status={status} />
+                </div>
+                <div className="flex items-center gap-1.5 flex-wrap text-[0.7rem] text-fg-muted">
+                    <span className="font-mono">{t('drawProgress.seq')} #{entry?.seq}</span>
+                    {entry?.quantity != null && (
+                        <>
+                            <span>·</span>
+                            <span>{t('drawProgress.qty')} {entry.quantity}</span>
+                        </>
                     )}
                 </div>
-            </div>
+                <div className="text-xs text-fg-muted flex items-start gap-1.5">
+                    <span className={cn('mt-0.5 shrink-0', meta.iconClass)}>
+                        {status === 'requested' && <Loader2 size={14} className="animate-spin" />}
+                        {status === 'drawn' && <CheckCircle2 size={14} />}
+                        {status === 'recoverable' && <AlertTriangle size={14} />}
+                        {status === 'unknown' && <Clock size={14} />}
+                    </span>
+                    <span>{body}</span>
+                </div>
+                {status === 'drawn' && result.bonus != null && (
+                    <div className="text-sm mt-0.5">
+                        {t('drawProgress.bonus')}{' '}
+                        <span className="font-mono text-success">
+                            {renderBonus(result.bonus)}{coinName ? ` ${coinName}` : ''}
+                        </span>
+                    </div>
+                )}
 
-            <div className="flex items-center gap-2 flex-wrap">
+            <div className="flex items-center gap-2 flex-wrap mt-auto pt-1">
                 {status === 'recoverable' && (
                     <>
                         {onReveal && (
@@ -145,6 +179,7 @@ export default function DrawProgress({
                     </button>
                 )}
             </div>
+            </div>
         </div>
     );
 }
@@ -159,10 +194,10 @@ const STATE_KEYS = {
 };
 
 const STATE_STYLES = {
-    'requested':   { boxClass: 'border-accent-cyan/30 bg-accent-cyan/5', iconClass: 'text-accent-cyan', titleClass: 'text-fg' },
-    'drawn':       { boxClass: 'border-success/40 bg-success/5',         iconClass: 'text-success',     titleClass: 'text-success' },
-    'recoverable': { boxClass: 'border-danger/40 bg-danger/5',           iconClass: 'text-danger',      titleClass: 'text-danger' },
-    'unknown':     { boxClass: 'border-border-subtle bg-bg-overlay/40',  iconClass: 'text-fg-muted',    titleClass: 'text-fg-secondary' },
+    'requested':   { boxClass: 'border-accent-cyan/30 bg-accent-cyan/5', iconClass: 'text-accent-cyan' },
+    'drawn':       { boxClass: 'border-success/40 bg-success/5',         iconClass: 'text-success' },
+    'recoverable': { boxClass: 'border-danger/40 bg-danger/5',           iconClass: 'text-danger' },
+    'unknown':     { boxClass: 'border-border-subtle bg-bg-overlay/40',  iconClass: 'text-fg-muted' },
 };
 
 // Module-scoped 1-Hz tick shared by every DrawProgress instance.

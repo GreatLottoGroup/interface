@@ -289,6 +289,7 @@
       "drawN": "抽選 {n}",
       "openDetail": "詳細を開く",
       "ticketShort": "チケット",
+      "cardShort": "カード",
       "noPrize": "賞金なし",
       "cardsCount": "{n, plural, =0 {種類なし} one {# 種類} other {# 種類}}",
       "cardsEmptyTitle": "未使用のカードはありません。",

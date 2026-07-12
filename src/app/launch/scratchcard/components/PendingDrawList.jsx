@@ -5,9 +5,10 @@ import { Layers } from 'lucide-react';
 import DrawProgress from './DrawProgress';
 
 /**
- * Render a list of in-flight / recently terminal draw requests for the current
- * (chainId, account). Empty state hidden when the list is empty unless
- * `showEmpty` is set.
+ * Render a responsive card grid of in-flight / recently terminal draw requests
+ * for the current (chainId, account) — each entry is a DrawProgress card tile,
+ * matching the waiting / drawn filters. Empty state hidden when the list is empty
+ * unless `showEmpty` is set.
  *
  * Bonus formatting is per-entry (DrawProgress reads `entry.decimals` /
  * `entry.coinName` snapshotted at request time). The optional `formatBonus`
@@ -44,7 +45,7 @@ export default function PendingDrawList({
     }
 
     return (
-        <div className="flex flex-col gap-2">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
             {entries.map((e) => (
                 <DrawProgress
                     key={`${e.seq}`}

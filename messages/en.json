@@ -289,6 +289,7 @@
       "drawN": "Draw {n}",
       "openDetail": "Open detail",
       "ticketShort": "ticket",
+      "cardShort": "card",
       "noPrize": "No prize",
       "cardsCount": "{n, plural, =0 {no kinds} one {# kind} other {# kinds}}",
       "cardsEmptyTitle": "No unburned cards.",
