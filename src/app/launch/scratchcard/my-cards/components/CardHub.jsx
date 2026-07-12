@@ -101,6 +101,8 @@ export default function CardHub() {
     const [openGateTokenId, setOpenGateTokenId] = useState(null);
     const [actionBusy, setActionBusy] = useState(false);
     const [recoverBusy, setRecoverBusy] = useState(false);
+    // Stable identity so WaitingCardCard's Modal scroll-lock effect doesn't churn each render.
+    const closeGate = useCallback(() => setOpenGateTokenId(null), []);
 
     const toast = useCallback(
         (status, subKey, msgKey, msg) => setGlobalToast?.({ status, subTitle: t(subKey), message: msg ?? t(msgKey) }),
@@ -406,7 +408,7 @@ export default function CardHub() {
                         fee={fee}
                         openGateTokenId={openGateTokenId}
                         onOpenGate={setOpenGateTokenId}
-                        onCloseGate={() => setOpenGateTokenId(null)}
+                        onCloseGate={closeGate}
                         onDraw={onDraw}
                     />
                 )}

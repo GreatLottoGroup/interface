@@ -1,11 +1,17 @@
 import { describe, it, expect, vi } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import { NextIntlClientProvider } from 'next-intl';
 
 import messages from '../../../../../../../messages/en.json';
 
 vi.mock('@/launch/scratchcard/components/CardSvgImage', () => ({
     default: () => <div data-testid="card-svg" />,
+}));
+
+// Stub DrawGate — this suite tests WaitingCardCard's composition (modal wiring),
+// not DrawGate's canvas/scratch internals (covered by its own tests / e2e).
+vi.mock('../DrawGate', () => ({
+    default: () => <div data-testid="draw-gate" />,
 }));
 
 import WaitingCardCard from '../WaitingCardCard';
@@ -40,7 +46,7 @@ function renderCard(props) {
     return { onOpenGate, onCloseGate, onDraw, ...utils };
 }
 
-describe('WaitingCardCard — status gating (F9)', () => {
+describe('WaitingCardCard — status gating (draw-while-paused)', () => {
     it('active card: draw entry is enabled, no blocking reason', () => {
         renderCard({ group: group({ status: 'active' }) });
         const btn = screen.getByTestId('card-action-open-gate');
@@ -48,11 +54,10 @@ describe('WaitingCardCard — status gating (F9)', () => {
         expect(screen.queryByText(/can't draw|no longer drawable/i)).toBeNull();
     });
 
-    it('paused card: draw entry disabled with a reason', () => {
+    it('paused card: draw entry stays ENABLED with no blocking reason (pause only halts sales)', () => {
         renderCard({ group: group({ status: 'paused' }) });
-        expect(screen.getByTestId('card-action-open-gate')).toBeDisabled();
-        // assert the reason line specifically (the status badge also says "Paused")
-        expect(screen.getByText(/can't draw right now/i)).toBeInTheDocument();
+        expect(screen.getByTestId('card-action-open-gate')).not.toBeDisabled();
+        expect(screen.queryByText(/can't draw|no longer drawable/i)).toBeNull();
     });
 
     it('stopped card: draw entry disabled with a reason', () => {
@@ -64,5 +69,18 @@ describe('WaitingCardCard — status gating (F9)', () => {
     it('carries a scratch-card wrapper with its token id', () => {
         const { container } = renderCard({});
         expect(container.querySelector('[data-testid="scratch-card"][data-token-id="7"]')).not.toBeNull();
+    });
+
+    it('gateOpen: renders the DrawGate inside a modal dialog (not inline)', () => {
+        renderCard({ gateOpen: true });
+        // Modal portals to document.body → query via screen; role=dialog + our testId
+        const dialog = screen.getByTestId('draw-modal');
+        expect(dialog).toHaveAttribute('role', 'dialog');
+        expect(within(dialog).getByTestId('draw-gate')).toBeInTheDocument();
+    });
+
+    it('gate closed: no modal in the DOM', () => {
+        renderCard({ gateOpen: false });
+        expect(screen.queryByTestId('draw-modal')).toBeNull();
     });
 });

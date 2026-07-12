@@ -30,7 +30,7 @@ import EntropyFeeHint from '@/launch/components/EntropyFeeHint';
  * Held-card draws pull NO payToken (the card price was paid at buy time) — only the
  * entropy fee (F4), so we show just the fee hint, never a unit price.
  */
-export default function DrawGate({ tokenId, svgSrc, coinName, maxQty, fee, onDraw, onCancel }) {
+export default function DrawGate({ tokenId, svgSrc, coinName, maxQty, fee, onDraw, onCancel, onBusyChange }) {
     const t = useTranslations('ScratchCard');
     const [quantity, setQuantity] = useState(1);
     const [attempt, setAttempt] = useState(0);
@@ -44,6 +44,7 @@ export default function DrawGate({ tokenId, svgSrc, coinName, maxQty, fee, onDra
         if (submittedRef.current) return;      // at-least-once guard (F7)
         submittedRef.current = true;
         setSubmitting(true);
+        onBusyChange?.(true);                   // tell the host (modal) not to dismiss mid-tx
         try {
             const ok = await onDraw(qty);
             if (!ok) throw new Error('draw not submitted');
@@ -52,9 +53,10 @@ export default function DrawGate({ tokenId, svgSrc, coinName, maxQty, fee, onDra
             // Re-arm: reset the guard and remount ScratchOverlay so the user can scratch again.
             submittedRef.current = false;
             setSubmitting(false);
+            onBusyChange?.(false);
             setAttempt((n) => n + 1);
         }
-    }, [onDraw, qty]);
+    }, [onDraw, qty, onBusyChange]);
 
     return (
         <div className="flex flex-col gap-3" data-testid="draw-gate">
