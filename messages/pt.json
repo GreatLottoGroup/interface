@@ -310,7 +310,6 @@
       "waitingEmpty": "Nenhuma carta para sortear. Compre uma carta para começar.",
       "drawingEmpty": "Nenhum sorteio em andamento.",
       "drawnEmpty": "Ainda não há bilhetes sorteados.",
-      "pausedCantDraw": "Pausada — não é possível sortear agora.",
       "stoppedCantDraw": "Encerrada — não é mais possível sortear.",
       "ticketNftAlt": "Bilhete #{tokenId}",
       "drawRequestedUntracked": "Sorteio enviado — o acompanhamento pode atrasar; veja a aba Sorteados.",
@@ -660,6 +659,24 @@
       "title": "Ganhos do Criador",
       "totalAccrued": "Total Acumulado",
       "totalWithdrawn": "Total Sacado"
+    },
+    "lotteryStats": {
+      "title": "Estatísticas do fundo de investimento",
+      "totalCurrentPool": "Prêmio atual total",
+      "contractPool": "Prêmio do contrato",
+      "positionPool": "Prêmio das posições",
+      "totalPaidPrize": "Total de prêmios pagos",
+      "normalPrize": "Prêmios normais",
+      "topPrize": "Prêmios máximos",
+      "totalPrincipal": "Capital total das posições",
+      "totalBenefit": "Lucros totais das posições"
+    },
+    "scratchcardStats": {
+      "title": "Estatísticas do prêmio",
+      "totalCurrentPool": "Prêmio atual total",
+      "totalPaidPrize": "Total de prêmios pagos",
+      "totalFunded": "Prêmio total financiado",
+      "totalRefunded": "Prêmio total reembolsado"
     }
   },
   "Lottery": {

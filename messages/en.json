@@ -310,7 +310,6 @@
       "waitingEmpty": "No cards to draw. Buy a card to get started.",
       "drawingEmpty": "No draws in progress.",
       "drawnEmpty": "No drawn tickets yet.",
-      "pausedCantDraw": "Paused — can't draw right now.",
       "stoppedCantDraw": "Stopped — no longer drawable.",
       "ticketNftAlt": "Ticket #{tokenId}",
       "drawRequestedUntracked": "Draw submitted — tracking may lag; check the Drawn tab.",
@@ -660,6 +659,24 @@
       "title": "Creator Earnings",
       "totalAccrued": "Total Accrued",
       "totalWithdrawn": "Total Withdrawn"
+    },
+    "lotteryStats": {
+      "title": "Investment Pool Stats",
+      "totalCurrentPool": "Total Current Pool",
+      "contractPool": "Contract Pool",
+      "positionPool": "Position Pool",
+      "totalPaidPrize": "Total Prizes Paid",
+      "normalPrize": "Normal Prizes",
+      "topPrize": "Jackpot Prizes",
+      "totalPrincipal": "Total Position Principal",
+      "totalBenefit": "Total Position Benefit"
+    },
+    "scratchcardStats": {
+      "title": "Prize Pool Stats",
+      "totalCurrentPool": "Total Current Pool",
+      "totalPaidPrize": "Total Prizes Paid",
+      "totalFunded": "Total Prize Pool Funded",
+      "totalRefunded": "Total Prize Pool Refunded"
     }
   },
   "Lottery": {

@@ -310,7 +310,6 @@
       "waitingEmpty": "抽選できるカードがありません。カードを購入してください。",
       "drawingEmpty": "進行中の抽選はありません。",
       "drawnEmpty": "抽選済みのチケットはまだありません。",
-      "pausedCantDraw": "一時停止中 — 現在は抽選できません。",
       "stoppedCantDraw": "停止済み — 抽選できません。",
       "ticketNftAlt": "チケット #{tokenId}",
       "drawRequestedUntracked": "抽選を送信しました。反映が遅れる場合があります。「抽選済み」タブをご確認ください。",
@@ -660,6 +659,24 @@
       "title": "クリエイター収益",
       "totalAccrued": "累計計上額",
       "totalWithdrawn": "累計出金額"
+    },
+    "lotteryStats": {
+      "title": "投資プール統計",
+      "totalCurrentPool": "現在の総プール",
+      "contractPool": "コントラクトプール",
+      "positionPool": "ポジションプール",
+      "totalPaidPrize": "総支払い賞金",
+      "normalPrize": "通常賞金",
+      "topPrize": "ジャックポット賞金",
+      "totalPrincipal": "総ポジション元本",
+      "totalBenefit": "総ポジション分配"
+    },
+    "scratchcardStats": {
+      "title": "プール統計",
+      "totalCurrentPool": "現在の総プール",
+      "totalPaidPrize": "総支払い賞金",
+      "totalFunded": "総投入プール",
+      "totalRefunded": "総返金プール"
     }
   },
   "Lottery": {

@@ -310,7 +310,6 @@
       "waitingEmpty": "Aucune carte à tirer. Achetez une carte pour commencer.",
       "drawingEmpty": "Aucun tirage en cours.",
       "drawnEmpty": "Aucun ticket tiré pour le moment.",
-      "pausedCantDraw": "En pause — tirage impossible pour le moment.",
       "stoppedCantDraw": "Arrêtée — tirage impossible.",
       "ticketNftAlt": "Ticket #{tokenId}",
       "drawRequestedUntracked": "Tirage envoyé — le suivi peut être différé ; consultez l’onglet Tirés.",
@@ -660,6 +659,24 @@
       "title": "Gains des créateurs",
       "totalAccrued": "Total cumulé",
       "totalWithdrawn": "Total retiré"
+    },
+    "lotteryStats": {
+      "title": "Statistiques de la cagnotte d'investissement",
+      "totalCurrentPool": "Cagnotte actuelle totale",
+      "contractPool": "Cagnotte du contrat",
+      "positionPool": "Cagnotte des positions",
+      "totalPaidPrize": "Total des gains versés",
+      "normalPrize": "Gains ordinaires",
+      "topPrize": "Gains du gros lot",
+      "totalPrincipal": "Capital total des positions",
+      "totalBenefit": "Bénéfices totaux des positions"
+    },
+    "scratchcardStats": {
+      "title": "Statistiques de la cagnotte",
+      "totalCurrentPool": "Cagnotte actuelle totale",
+      "totalPaidPrize": "Total des gains versés",
+      "totalFunded": "Cagnotte totale approvisionnée",
+      "totalRefunded": "Cagnotte totale remboursée"
     }
   },
   "Lottery": {

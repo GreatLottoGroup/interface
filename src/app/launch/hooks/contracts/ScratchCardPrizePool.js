@@ -68,6 +68,16 @@ export default function useScratchCardPrizePool() {
     /** Platform-wide total creator earnings withdrawn (Σ creatorWithdrawnOf), wei. */
     const creatorTotalWithdrawn = async () => cachedRead('creatorTotalWithdrawn')
 
+    // ---- 全平台奖池统计（纯展示，均 wei / GLC 18-decimals）----
+    /** 总奖池当前锁定存量（funded - won - refunded）。 */
+    const totalPrizePool = async () => cachedRead('totalPrizePool')
+    /** 总中奖金额（Σ payBonus 付奖，含转 pendingPayout 未落袋部分）。 */
+    const totalBonusWon = async () => cachedRead('totalBonusWon')
+    /** 总奖池（Σ collectForIssue 注入的奖池）。 */
+    const totalPrizeFunded = async () => cachedRead('totalPrizeFunded')
+    /** 总奖池退还（Σ payBonusStrict，stopCard 退未售出奖池给创建者）。 */
+    const totalPrizeRefunded = async () => cachedRead('totalPrizeRefunded')
+
     // ============ Writes ============
 
     // ============ Admin (DEFAULT_ADMIN_ROLE) ============
@@ -121,6 +131,10 @@ export default function useScratchCardPrizePool() {
         creatorWithdrawnOf,
         creatorTotalAccrued,
         creatorTotalWithdrawn,
+        totalPrizePool,
+        totalBonusWon,
+        totalPrizeFunded,
+        totalPrizeRefunded,
         setSellBenefitRate,
         claimPayout,
         withdrawCreator,

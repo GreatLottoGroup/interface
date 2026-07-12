@@ -166,6 +166,18 @@ export default function usePrizePool() {
     // Total remaining payable across all live positions.
     const getTotalPoolRemaining = async () => cachedRead('getTotalPoolRemaining')
 
+    // ---- 全局中奖统计（纯展示，wei）----
+    /** 累计应得普通奖（含未清偿 debt），wei。 */
+    const getTotalNormalAwardWon = async () => cachedRead('getTotalNormalAwardWon')
+    /** 累计头奖中奖额（含转 pendingPayout 未落袋部分），wei。 */
+    const getTotalTopBonusWon = async () => cachedRead('getTotalTopBonusWon')
+
+    // ---- 投资仓位聚合量（纯展示，wei）----
+    /** 当前存活仓位 principal 之和（总仓位初始金额），wei。 */
+    const getTotalPrincipalAlive = async () => cachedRead('getTotalPrincipalAlive')
+    /** 当前未提分润之和（总仓位分润 = 合约对投资人负债），wei。 */
+    const getTotalAccruedBenefit = async () => cachedRead('getTotalAccruedBenefit')
+
     return useStableApi({
         getNormalPoolBalance,
         getRollingPoolBalance,
@@ -181,6 +193,10 @@ export default function usePrizePool() {
         investmentRedeem,
         getContractPool,
         getTotalPoolRemaining,
+        getTotalNormalAwardWon,
+        getTotalTopBonusWon,
+        getTotalPrincipalAlive,
+        getTotalAccruedBenefit,
 
         error: error || permit.error,
         isLoading: isLoading || permit.isLoading,

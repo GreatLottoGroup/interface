@@ -310,7 +310,6 @@
       "waitingEmpty": "暫無可開獎的卡片，先去購買一張吧。",
       "drawingEmpty": "沒有進行中的開獎。",
       "drawnEmpty": "還沒有已開獎的獎票。",
-      "pausedCantDraw": "已暫停，暫不可開獎。",
       "stoppedCantDraw": "已停售，不可開獎。",
       "ticketNftAlt": "獎票 #{tokenId}",
       "drawRequestedUntracked": "開獎已提交——進度追蹤可能延遲，請查看「已開獎」。",
@@ -660,6 +659,24 @@
       "title": "創建者分成",
       "totalAccrued": "累計入賬",
       "totalWithdrawn": "累計已提"
+    },
+    "lotteryStats": {
+      "title": "投資獎池統計",
+      "totalCurrentPool": "總當前獎池",
+      "contractPool": "合約獎池",
+      "positionPool": "總倉位獎池",
+      "totalPaidPrize": "總發放獎金",
+      "normalPrize": "總普通獎金",
+      "topPrize": "總頭獎獎金",
+      "totalPrincipal": "總倉位初始金額",
+      "totalBenefit": "總倉位分潤"
+    },
+    "scratchcardStats": {
+      "title": "獎池統計",
+      "totalCurrentPool": "總當前獎池",
+      "totalPaidPrize": "總發放獎金",
+      "totalFunded": "總獎池",
+      "totalRefunded": "總獎池退還"
     }
   },
   "Lottery": {

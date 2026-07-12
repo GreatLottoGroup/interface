@@ -310,7 +310,6 @@
       "waitingEmpty": "暂无可开奖的卡片，先去购买一张吧。",
       "drawingEmpty": "没有进行中的开奖。",
       "drawnEmpty": "还没有已开奖的奖票。",
-      "pausedCantDraw": "已暂停，暂不可开奖。",
       "stoppedCantDraw": "已停售，不可开奖。",
       "ticketNftAlt": "奖票 #{tokenId}",
       "drawRequestedUntracked": "开奖已提交——进度追踪可能延迟，请查看「已开奖」。",
@@ -660,6 +659,24 @@
       "title": "创建者分成",
       "totalAccrued": "累计入账",
       "totalWithdrawn": "累计已提"
+    },
+    "lotteryStats": {
+      "title": "投资奖池统计",
+      "totalCurrentPool": "总当前奖池",
+      "contractPool": "合约奖池",
+      "positionPool": "总仓位奖池",
+      "totalPaidPrize": "总发放奖金",
+      "normalPrize": "总普通奖金",
+      "topPrize": "总头奖奖金",
+      "totalPrincipal": "总仓位初始金额",
+      "totalBenefit": "总仓位分润"
+    },
+    "scratchcardStats": {
+      "title": "奖池统计",
+      "totalCurrentPool": "总当前奖池",
+      "totalPaidPrize": "总发放奖金",
+      "totalFunded": "总奖池",
+      "totalRefunded": "总奖池退还"
     }
   },
   "Lottery": {
