@@ -31,9 +31,13 @@ import ScratchCardPrizePoolABI from '@/abi/ScratchCardPrizePool.json';
 
 import { getCardStatus } from '@/launch/scratchcard/components/CardStatusBadge';
 import PendingDrawList from '@/launch/scratchcard/components/PendingDrawList';
+import ViewToggle from '@/launch/components/collection/ViewToggle';
+import CollectionView, { DEFAULT_GRID } from '@/launch/components/collection/CollectionView';
 
 import WaitingCardCard from './WaitingCardCard';
+import WaitingCardTable from './WaitingCardTable';
 import DrawnTicketCard from './DrawnTicketCard';
+import DrawnTicketTable from './DrawnTicketTable';
 import { FILTERS, parseTabParam, drawingEntries, drawnKey, hasOtherInFlight, counts } from '../lib/cardHubStatus';
 
 const RPC_CONCURRENCY = 20;
@@ -77,6 +81,9 @@ export default function CardHub() {
     const [filter, setFilter] = useState(() => parseTabParam(searchParams?.get('tab')));
     const filterRef = useRef(filter);
     filterRef.current = filter;
+
+    // grid ↔ list view toggle (shared across all three tabs; persists nothing).
+    const [view, setView] = useState('grid');
 
     // ---- waiting (held cards) ----
     const [groups, setGroups] = useState([]);
@@ -375,32 +382,38 @@ export default function CardHub() {
             )}
 
             <Card title={t('mine.pageTitle')} reload={filter === 'drawn' ? loadDrawn : loadWaiting}>
-                {/* filter tabs */}
-                <div className="mb-3 inline-flex items-center gap-1" role="tablist">
-                    {FILTERS.map((v) => (
-                        <button
-                            key={v}
-                            type="button"
-                            role="tab"
-                            data-testid={`card-filter-${v}`}
-                            aria-selected={filter === v}
-                            data-active={filter === v ? 'true' : undefined}
-                            onClick={() => setFilter(v)}
-                            className={cn(
-                                'px-2.5 py-1 rounded text-xs',
-                                filter === v
-                                    ? 'text-fg bg-bg-overlay shadow-[inset_0_0_0_1px_var(--border-subtle)]'
-                                    : 'text-fg-secondary hover:text-fg hover:bg-bg-overlay/60',
-                            )}
-                        >
-                            {filterLabel[v]} <span className="font-mono text-fg-muted">({tabCounts[v]})</span>
-                        </button>
-                    ))}
+                {/* filter tabs + grid/list view toggle */}
+                <div className="mb-3 flex items-center gap-2 flex-wrap">
+                    <div className="inline-flex items-center gap-1" role="tablist">
+                        {FILTERS.map((v) => (
+                            <button
+                                key={v}
+                                type="button"
+                                role="tab"
+                                data-testid={`card-filter-${v}`}
+                                aria-selected={filter === v}
+                                data-active={filter === v ? 'true' : undefined}
+                                onClick={() => setFilter(v)}
+                                className={cn(
+                                    'px-2.5 py-1 rounded text-xs',
+                                    filter === v
+                                        ? 'text-fg bg-bg-overlay shadow-[inset_0_0_0_1px_var(--border-subtle)]'
+                                        : 'text-fg-secondary hover:text-fg hover:bg-bg-overlay/60',
+                                )}
+                            >
+                                {filterLabel[v]} <span className="font-mono text-fg-muted">({tabCounts[v]})</span>
+                            </button>
+                        ))}
+                    </div>
+                    <div className="ml-auto">
+                        <ViewToggle current={view} onChange={setView} gridTitle={t('explore.viewGrid')} listTitle={t('explore.viewList')} />
+                    </div>
                 </div>
 
                 {filter === 'waiting' && (
                     <WaitingList
                         t={t}
+                        view={view}
                         loading={waitingLoading}
                         groups={groups}
                         svgById={waitingSvg}
@@ -418,6 +431,8 @@ export default function CardHub() {
                         ? <EmptyState icon={Layers} text={t('mine.drawingEmpty')} />
                         : <PendingDrawList
                             entries={drawing}
+                            view={view}
+                            resetKey="drawing"
                             onReveal={onReveal}
                             onRetry={onRetry}
                             onForget={watcher.forget}
@@ -427,58 +442,95 @@ export default function CardHub() {
                 )}
 
                 {filter === 'drawn' && (
-                    <DrawnList t={t} loading={drawnLoading} tickets={tickets} svgById={drawnSvg} getTokenName={getTokenName} getTokenDecimals={getTokenDecimals} />
+                    <DrawnList
+                        t={t}
+                        view={view}
+                        loading={drawnLoading}
+                        tickets={tickets}
+                        svgById={drawnSvg}
+                        getTokenName={getTokenName}
+                        getTokenDecimals={getTokenDecimals}
+                        payout={payout}
+                        claimBusy={recoverBusy}
+                        onClaimPayout={onClaimPayout}
+                    />
                 )}
             </Card>
         </div>
     );
 }
 
-function WaitingList({ t, loading, groups, svgById, getTokenName, fee, openGateTokenId, onOpenGate, onCloseGate, onDraw }) {
+function WaitingList({ t, view, loading, groups, svgById, getTokenName, fee, openGateTokenId, onOpenGate, onCloseGate, onDraw }) {
     if (loading && groups.length === 0) return <Loading t={t} />;
     if (groups.length === 0) return <EmptyState icon={Layers} text={t('mine.waitingEmpty')} />;
+    const cardProps = (group) => ({
+        group,
+        svgSrc: svgById[group.tokenId.toString()],
+        coinName: getTokenName(group.ov?.card?.payToken) || 'GLC',
+        fee,
+        gateOpen: openGateTokenId != null && openGateTokenId === group.tokenId,
+        onOpenGate,
+        onCloseGate,
+        onDraw,
+    });
     return (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-            {groups.map((group) => {
-                const coinName = getTokenName(group.ov?.card?.payToken) || 'GLC';
-                return (
-                    <WaitingCardCard
-                        key={group.tokenId.toString()}
-                        group={group}
-                        svgSrc={svgById[group.tokenId.toString()]}
-                        coinName={coinName}
-                        fee={fee}
-                        gateOpen={openGateTokenId != null && openGateTokenId === group.tokenId}
-                        onOpenGate={onOpenGate}
-                        onCloseGate={onCloseGate}
-                        onDraw={onDraw}
-                    />
-                );
-            })}
-        </div>
+        <CollectionView
+            items={groups}
+            view={view}
+            resetKey="waiting"
+            gridClassName={DEFAULT_GRID}
+            keyOf={(group) => group.tokenId.toString()}
+            renderGridItem={(group) => <WaitingCardCard {...cardProps(group)} />}
+            renderList={(rows) => (
+                <WaitingCardTable
+                    rows={rows}
+                    svgById={svgById}
+                    getTokenName={getTokenName}
+                    fee={fee}
+                    openGateTokenId={openGateTokenId}
+                    onOpenGate={onOpenGate}
+                    onCloseGate={onCloseGate}
+                    onDraw={onDraw}
+                />
+            )}
+        />
     );
 }
 
-function DrawnList({ t, loading, tickets, svgById, getTokenName, getTokenDecimals }) {
+function DrawnList({ t, view, loading, tickets, svgById, getTokenName, getTokenDecimals, payout, claimBusy, onClaimPayout }) {
     if (loading && tickets.length === 0) return <Loading t={t} />;
     if (tickets.length === 0) return <EmptyState icon={TicketIcon} text={t('mine.drawnEmpty')} />;
+    const cardProps = (ticket) => {
+        const card = ticket.card;
+        return {
+            ticket,
+            svgSrc: svgById[ticket.tokenId.toString()],
+            coinName: getTokenName(card?.payToken) || 'GLC',
+            decimals: getTokenDecimals(card?.payToken) ?? 18,
+        };
+    };
     return (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
-            {tickets.map((ticket) => {
-                const card = ticket.card;
-                const coinName = getTokenName(card?.payToken) || 'GLC';
-                const decimals = getTokenDecimals(card?.payToken) ?? 18;
-                return (
-                    <DrawnTicketCard
-                        key={ticket.tokenId.toString()}
-                        ticket={ticket}
-                        svgSrc={svgById[ticket.tokenId.toString()]}
-                        coinName={coinName}
-                        decimals={decimals}
-                    />
-                );
-            })}
-        </div>
+        <CollectionView
+            items={tickets}
+            view={view}
+            resetKey="drawn"
+            gridClassName={DEFAULT_GRID}
+            keyOf={(ticket) => ticket.tokenId.toString()}
+            renderGridItem={(ticket) => (
+                <DrawnTicketCard {...cardProps(ticket)} payout={payout} claimBusy={claimBusy} onClaimPayout={onClaimPayout} />
+            )}
+            renderList={(rows) => (
+                <DrawnTicketTable
+                    rows={rows}
+                    svgById={svgById}
+                    getTokenName={getTokenName}
+                    getTokenDecimals={getTokenDecimals}
+                    payout={payout}
+                    claimBusy={claimBusy}
+                    onClaimPayout={onClaimPayout}
+                />
+            )}
+        />
     );
 }
 

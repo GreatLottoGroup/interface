@@ -3,10 +3,12 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
-import { ChevronRight, Grid3x3, List, Layers } from 'lucide-react';
+import { ChevronRight, Layers } from 'lucide-react';
 
 import Card from '@/launch/components/card';
 import { cn } from '@/lib/cn';
+import ViewToggle from '@/launch/components/collection/ViewToggle';
+import CollectionView, { DEFAULT_GRID } from '@/launch/components/collection/CollectionView';
 import { selectBase } from '@/launch/components/inputStyles';
 
 import useAddress from '@/launch/hooks/address';
@@ -151,9 +153,13 @@ export default function ScratchCardExplore() {
                         <option value="top-prize">{t('explore.sortTopPrize')}</option>
                         <option value="win-rate">{t('explore.sortWinRate')}</option>
                     </select>
-                    <div className="ml-auto inline-flex items-center gap-1">
-                        <ViewToggle current={view} onChange={setView} t={t} />
-                    </div>
+                    <ViewToggle
+                        current={view}
+                        onChange={setView}
+                        gridTitle={t('explore.viewGrid')}
+                        listTitle={t('explore.viewList')}
+                        className="ml-auto"
+                    />
                 </div>
 
                 {error && (
@@ -166,47 +172,20 @@ export default function ScratchCardExplore() {
                 )}
                 {!loading && overviews.length === 0 && !error && <EmptyState t={t} />}
                 {sorted.length > 0 && (
-                    view === 'grid'
-                        ? <GridView items={sorted} t={t} svgById={svgById} />
-                        : <ListView items={sorted} t={t} />
+                    <CollectionView
+                        items={sorted}
+                        view={view}
+                        pageSize={20}
+                        resetKey={sortBy}
+                        gridClassName={DEFAULT_GRID}
+                        keyOf={(it) => it.card.tokenId.toString()}
+                        renderGridItem={(it) => (
+                            <GridCard t={t} svgSrc={svgById?.[it.card.tokenId.toString()]} {...it} />
+                        )}
+                        renderList={(rows) => <ListTable items={rows} t={t} svgById={svgById} />}
+                    />
                 )}
             </Card>
-        </div>
-    );
-}
-
-function ViewToggle({ current, onChange, t }) {
-    return (
-        <div className="inline-flex items-center gap-1">
-            {[
-                { v: 'grid', icon: Grid3x3, title: t('explore.viewGrid') },
-                { v: 'list', icon: List,    title: t('explore.viewList') },
-            ].map(({ v, icon: Icon, title }) => (
-                <button
-                    key={v}
-                    type="button"
-                    onClick={() => onChange(v)}
-                    className={cn(
-                        'p-1.5 rounded',
-                        current === v
-                            ? 'text-fg bg-bg-overlay shadow-[inset_0_0_0_1px_var(--border-subtle)]'
-                            : 'text-fg-muted hover:text-fg hover:bg-bg-overlay/60'
-                    )}
-                    title={title}
-                >
-                    <Icon size={14} />
-                </button>
-            ))}
-        </div>
-    );
-}
-
-function GridView({ items, t, svgById }) {
-    return (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-            {items.map((it) => (
-                <GridCard key={it.card.tokenId.toString()} t={t} svgSrc={svgById?.[it.card.tokenId.toString()]} {...it} />
-            ))}
         </div>
     );
 }
@@ -250,7 +229,8 @@ function GridCard({ ov, card, status, coinName, decimals, winRate, topPrize, t, 
     );
 }
 
-function ListView({ items, t }) {
+// LIST view: a table (restored from the original) with a leading NFT thumbnail column.
+function ListTable({ items, t, svgById }) {
     return (
         <div className="overflow-x-auto rounded-md border border-border-subtle">
             <table className="min-w-full text-sm">
@@ -266,30 +246,34 @@ function ListView({ items, t }) {
                     </tr>
                 </thead>
                 <tbody>
-                    {items.map(({ ov, card, status, coinName, decimals, winRate, topPrize }) => {
-                        const fmt = (units) => formatTok(units, decimals);
-                        return (
-                            <tr key={card.tokenId.toString()} className="border-t border-border-subtle/60 hover:bg-white/[0.02]">
-                                <td className="px-3 py-2">
-                                    <div className="font-medium truncate max-w-[12rem]">{card.name || t('explore.cardFallback', { tokenId: card.tokenId })}</div>
-                                    <div className="text-[0.7rem] text-fg-muted font-mono">#{card.tokenId.toString()}</div>
-                                </td>
-                                <td className="px-3 py-2 text-right font-mono">{formatWholeToken(card.price)} {coinName}</td>
-                                <td className="px-3 py-2 text-right font-mono">{formatWholeToken(topPrize)} {coinName}</td>
-                                <td className="px-3 py-2 text-right font-mono">{ov.remainingCards.toString()}</td>
-                                <td className="px-3 py-2 text-right font-mono">{(winRate * 100).toFixed(2)}%</td>
-                                <td className="px-3 py-2 text-center"><CardStatusBadge status={status} /></td>
-                                <td className="px-3 py-2 text-right">
-                                    <Link
-                                        href={`/launch/scratchcard/card/?tokenId=${card.tokenId.toString()}`}
-                                        className="inline-flex items-center gap-1 text-xs text-accent-cyan hover:underline"
-                                    >
-                                        {t('explore.tableOpen')} <ChevronRight size={12} />
-                                    </Link>
-                                </td>
-                            </tr>
-                        );
-                    })}
+                    {items.map(({ ov, card, status, coinName, winRate, topPrize }) => (
+                        <tr key={card.tokenId.toString()} className="border-t border-border-subtle/60 hover:bg-white/[0.02]">
+                            <td className="px-3 py-2">
+                                <div className="flex items-center gap-3">
+                                    <div className="w-16 shrink-0">
+                                        <CardSvgImage tokenId={card.tokenId} src={svgById?.[card.tokenId.toString()]} />
+                                    </div>
+                                    <div className="min-w-0">
+                                        <div className="font-medium truncate max-w-[12rem]">{card.name || t('explore.cardFallback', { tokenId: card.tokenId })}</div>
+                                        <div className="text-[0.7rem] text-fg-muted font-mono">#{card.tokenId.toString()}</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td className="px-3 py-2 text-right font-mono">{formatWholeToken(card.price)} {coinName}</td>
+                            <td className="px-3 py-2 text-right font-mono">{formatWholeToken(topPrize)} {coinName}</td>
+                            <td className="px-3 py-2 text-right font-mono">{ov.remainingCards.toString()}</td>
+                            <td className="px-3 py-2 text-right font-mono">{(winRate * 100).toFixed(2)}%</td>
+                            <td className="px-3 py-2 text-center"><CardStatusBadge status={status} /></td>
+                            <td className="px-3 py-2 text-right">
+                                <Link
+                                    href={`/launch/scratchcard/card/?tokenId=${card.tokenId.toString()}`}
+                                    className="inline-flex items-center gap-1 text-xs text-accent-cyan hover:underline"
+                                >
+                                    {t('explore.tableOpen')} <ChevronRight size={12} />
+                                </Link>
+                            </td>
+                        </tr>
+                    ))}
                 </tbody>
             </table>
         </div>

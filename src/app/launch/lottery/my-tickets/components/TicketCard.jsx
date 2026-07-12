@@ -1,16 +1,14 @@
 'use client';
 
-import { useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { formatUnits } from 'viem';
-import { Loader2, Sparkles, RotateCw } from 'lucide-react';
 
 import { cn } from '@/lib/cn';
 import NftSvgImage from '@/launch/components/NftSvgImage';
 import DrawStateBadge from '@/launch/components/DrawStateBadge';
-import WriteBtn from '@/launch/components/writeBtn';
 import { Ball } from '@/launch/components/balls';
 
+import TicketActions from './TicketActions';
 import { deriveTicketStatus, toBig } from '../lib/ticketStatus';
 
 const GLC_DECIMALS = 18;
@@ -27,7 +25,6 @@ export default function TicketCard({
     onRequestDraw, onReveal, onRetry, onClaimDebt,
 }) {
     const t = useTranslations('Lottery.myTickets');
-    const [confirming, setConfirming] = useState(false);
 
     const tokenId = ticket.tokenId;
     const idStr = tokenId?.toString?.() ?? String(tokenId);
@@ -96,81 +93,19 @@ export default function TicketCard({
                 </div>
             )}
 
-            <div className="flex items-center gap-2 flex-wrap mt-auto">
-                {coarse === 'pending' && (
-                    <WriteBtn
-                        dataTestId="ticket-action-draw"
-                        action={() => onRequestDraw(tokenId)}
-                        isLoading={busy}
-                        disabled={busy}
-                        variant="primary"
-                        size="sm"
-                    >
-                        <Sparkles size={13} className="mr-1" /> {feeStr ? t('requestDrawFee', { fee: Number(feeStr).toFixed(5) }) : t('requestDraw')}
-                    </WriteBtn>
-                )}
-
-                {coarse === 'drawing' && fine !== 'recoverable' && (
-                    <span className="text-xs text-fg-muted inline-flex items-center gap-1">
-                        <Loader2 size={12} className="animate-spin" /> {t('waitingCallback')}
-                    </span>
-                )}
-
-                {coarse === 'drawing' && fine === 'recoverable' && watchEntry && (
-                    <>
-                        <WriteBtn
-                            dataTestId="ticket-action-reveal"
-                            action={() => onReveal(watchEntry)}
-                            isLoading={busy}
-                            disabled={busy}
-                            variant="primary"
-                            size="sm"
-                        >
-                            <Sparkles size={13} className="mr-1" /> {t('manualReveal')}
-                        </WriteBtn>
-                        {!confirming && (
-                            <button
-                                type="button"
-                                data-testid="ticket-action-retry"
-                                disabled={busy}
-                                className="inline-flex items-center gap-1 text-xs text-warning hover:text-warning/80 underline disabled:opacity-50"
-                                onClick={() => setConfirming(true)}
-                            >
-                                <RotateCw size={12} /> {t('redraw')}
-                            </button>
-                        )}
-                        {confirming && (
-                            <span className="inline-flex items-center gap-2 text-xs flex-wrap">
-                                <span className="text-warning">{t('redrawConfirmHint')}</span>
-                                <WriteBtn
-                                    dataTestId="ticket-action-retry-confirm"
-                                    action={() => { setConfirming(false); onRetry(watchEntry); }}
-                                    isLoading={busy}
-                                    disabled={busy}
-                                    variant="secondary"
-                                    size="sm"
-                                >
-                                    {t('redrawConfirm')}
-                                </WriteBtn>
-                                <button type="button" className="text-fg-muted underline" onClick={() => setConfirming(false)}>{t('cancel')}</button>
-                            </span>
-                        )}
-                    </>
-                )}
-
-                {coarse === 'drawn' && debtBig > 0n && (
-                    <WriteBtn
-                        dataTestId="ticket-action-claim-debt"
-                        action={() => onClaimDebt(tokenId)}
-                        isLoading={busy}
-                        disabled={busy}
-                        variant="primary"
-                        size="sm"
-                    >
-                        {t('claimDebt')}
-                    </WriteBtn>
-                )}
-            </div>
+            <TicketActions
+                coarse={coarse}
+                fine={fine}
+                watchEntry={watchEntry}
+                tokenId={tokenId}
+                debtBig={debtBig}
+                feeStr={feeStr}
+                busy={busy}
+                onRequestDraw={onRequestDraw}
+                onReveal={onReveal}
+                onRetry={onRetry}
+                onClaimDebt={onClaimDebt}
+            />
         </div>
     );
 }

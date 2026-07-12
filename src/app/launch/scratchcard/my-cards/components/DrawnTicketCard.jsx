@@ -5,6 +5,7 @@ import { useTranslations } from 'next-intl';
 import { cn } from '@/lib/cn';
 import { formatAmount } from '@/launch/hooks/globalVars';
 import NftSvgImage from '@/launch/components/NftSvgImage';
+import WriteBtn from '@/launch/components/writeBtn';
 
 /**
  * A minted Ticket in the `drawn` filter (openspec change: scratchcard-draw-reveal-redesign).
@@ -16,7 +17,7 @@ import NftSvgImage from '@/launch/components/NftSvgImage';
  * payout via getAmount), so scale UP before formatting — formatting the raw whole
  * value as wei would render "0.000…001" dust for a 1-token prize.
  */
-export default function DrawnTicketCard({ ticket, svgSrc, coinName, decimals = 18 }) {
+export default function DrawnTicketCard({ ticket, svgSrc, coinName, decimals = 18, payout = 0n, claimBusy, onClaimPayout }) {
     const t = useTranslations('ScratchCard');
     const tokenId = ticket.tokenId;
     const idStr = tokenId?.toString?.() ?? String(tokenId);
@@ -62,6 +63,14 @@ export default function DrawnTicketCard({ ticket, svgSrc, coinName, decimals = 1
                         <span className="font-mono text-fg-muted">{t('mine.noPrize')}</span>
                     )}
                 </div>
+                {/* Payout-failure fallback: scratchcard unpaid prizes accrue to a per-USER
+                    pendingPayout (not per-ticket), redeemed via a single claimPayout(). Surface
+                    the claim on winning tickets whenever the account has an unpaid balance. */}
+                {(payout ?? 0n) > 0n && isWinning && onClaimPayout && (
+                    <WriteBtn dataTestId={`drawn-claim-payout-${idStr}`} action={onClaimPayout} isLoading={claimBusy} variant="primary" size="sm" className="self-start">
+                        {t('common.claim')}
+                    </WriteBtn>
+                )}
             </div>
         </div>
     );

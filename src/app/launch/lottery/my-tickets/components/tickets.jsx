@@ -23,7 +23,10 @@ import WriteBtn from '@/launch/components/writeBtn'
 import EntropyFeeHint from '@/launch/components/EntropyFeeHint'
 import { chunkedAll } from '@/launch/scratchcard/lib/rpcChunk'
 
+import ViewToggle from '@/launch/components/collection/ViewToggle'
+import CollectionView, { DEFAULT_GRID } from '@/launch/components/collection/CollectionView'
 import TicketCard from './TicketCard'
+import TicketTable from './TicketTable'
 import { deriveTicketStatus, hasOtherInFlight, countByCoarse } from '../lib/ticketStatus'
 
 import GreatLottoABI from '@/abi/GreatLotto.json'
@@ -72,6 +75,7 @@ export default function Tickets() {
     const [busy, setBusy] = useState(false)
     const [pendingPayout, setPendingPayout] = useState(0n)
     const [filter, setFilter] = useState('all')
+    const [view, setView] = useState('grid')
     // refs mirror latest state for the async drawnKey effect (avoid stale-closure reads).
     const filterRef = useRef(filter)
     filterRef.current = filter
@@ -315,27 +319,36 @@ export default function Tickets() {
                 />
             )}
 
-            <div className="mb-3 inline-flex items-center gap-1" role="tablist">
-                {FILTERS.map((v) => (
-                    <button
-                        key={v}
-                        type="button"
-                        role="tab"
-                        data-testid={`ticket-filter-${v}`}
-                        aria-selected={filter === v}
-                        data-active={filter === v ? 'true' : undefined}
-                        onClick={() => setFilter(v)}
-                        className={cn(
-                            'px-2.5 py-1 rounded text-xs',
-                            filter === v
-                                ? 'text-fg bg-bg-overlay shadow-[inset_0_0_0_1px_var(--border-subtle)]'
-                                : 'text-fg-secondary hover:text-fg hover:bg-bg-overlay/60',
-                        )}
-                    >
-                        {t(`filter${v.charAt(0).toUpperCase()}${v.slice(1)}`)}{' '}
-                        <span className="font-mono text-fg-muted">({tabCounts[v]})</span>
-                    </button>
-                ))}
+            <div className="mb-3 flex items-center gap-2 flex-wrap">
+                <div className="inline-flex items-center gap-1" role="tablist">
+                    {FILTERS.map((v) => (
+                        <button
+                            key={v}
+                            type="button"
+                            role="tab"
+                            data-testid={`ticket-filter-${v}`}
+                            aria-selected={filter === v}
+                            data-active={filter === v ? 'true' : undefined}
+                            onClick={() => setFilter(v)}
+                            className={cn(
+                                'px-2.5 py-1 rounded text-xs',
+                                filter === v
+                                    ? 'text-fg bg-bg-overlay shadow-[inset_0_0_0_1px_var(--border-subtle)]'
+                                    : 'text-fg-secondary hover:text-fg hover:bg-bg-overlay/60',
+                            )}
+                        >
+                            {t(`filter${v.charAt(0).toUpperCase()}${v.slice(1)}`)}{' '}
+                            <span className="font-mono text-fg-muted">({tabCounts[v]})</span>
+                        </button>
+                    ))}
+                </div>
+                <ViewToggle
+                    current={view}
+                    onChange={setView}
+                    gridTitle={t('viewGrid')}
+                    listTitle={t('viewList')}
+                    className="ml-auto"
+                />
             </div>
 
             {loading && tickets.length === 0 && (
@@ -348,23 +361,41 @@ export default function Tickets() {
                 </div>
             )}
 
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
-                {filtered.map(({ tk, key, watchEntry, debt, src }) => (
-                    <TicketCard
-                        key={key}
-                        ticket={tk}
-                        src={src}
-                        watchEntry={watchEntry}
-                        debt={debt}
-                        feeStr={feeStr}
-                        busy={busy}
-                        onRequestDraw={onRequestDraw}
-                        onReveal={onReveal}
-                        onRetry={onRetry}
-                        onClaimDebt={onClaimDebt}
-                    />
-                ))}
-            </div>
+            {filtered.length > 0 && (
+                <CollectionView
+                    items={filtered}
+                    view={view}
+                    pageSize={20}
+                    resetKey={filter}
+                    gridClassName={DEFAULT_GRID}
+                    keyOf={(it) => it.key}
+                    renderGridItem={({ tk, watchEntry, debt, src }) => (
+                        <TicketCard
+                            ticket={tk}
+                            src={src}
+                            watchEntry={watchEntry}
+                            debt={debt}
+                            feeStr={feeStr}
+                            busy={busy}
+                            onRequestDraw={onRequestDraw}
+                            onReveal={onReveal}
+                            onRetry={onRetry}
+                            onClaimDebt={onClaimDebt}
+                        />
+                    )}
+                    renderList={(rows) => (
+                        <TicketTable
+                            items={rows}
+                            feeStr={feeStr}
+                            busy={busy}
+                            onRequestDraw={onRequestDraw}
+                            onReveal={onReveal}
+                            onRetry={onRetry}
+                            onClaimDebt={onClaimDebt}
+                        />
+                    )}
+                />
+            )}
         </Card>
     )
 }

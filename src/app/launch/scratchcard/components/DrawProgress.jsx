@@ -44,21 +44,7 @@ export default function DrawProgress({
     // The persisted draw entry carries only the card tokenId (no name), so fetch the
     // source card's name to render the same「name + #id」header as the waiting / drawn
     // cards. The card is burned at draw time but its Card struct persists → getCard OK.
-    const { getCard } = useScratchCardNFT();
-    const [cardName, setCardName] = useState('');
-    useEffect(() => {
-        if (entry?.tokenId == null) { setCardName(''); return undefined; }
-        let alive = true;
-        (async () => {
-            try {
-                const c = await getCard(entry.tokenId);
-                if (alive && c?.name) setCardName(c.name);
-            } catch { /* leave fallback (card #id) */ }
-        })();
-        return () => { alive = false; };
-        // getCard identity is unstable (hook return); key off tokenId only.
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [entry?.tokenId]);
+    const cardName = useCardName(entry?.tokenId);
 
     if (process.env.NODE_ENV !== 'production' && rawStatus !== status && rawStatus !== 'unknown') {
         // eslint-disable-next-line no-console
@@ -84,7 +70,7 @@ export default function DrawProgress({
         <div
             data-testid="drawing-card"
             data-token-id={entry?.tokenId != null ? String(entry.tokenId) : undefined}
-            className={cn('rounded-lg border flex flex-col text-sm', meta.boxClass)}
+            className={cn('rounded-lg border text-sm flex flex-col', meta.boxClass)}
         >
             {entry?.tokenId != null && (
                 <div className="p-3 pb-2"><CardSvgImage tokenId={entry.tokenId} /></div>
@@ -184,16 +170,41 @@ export default function DrawProgress({
     );
 }
 
+/**
+ * Fetch the source Card's name for a burned draw entry (shared by the card tile and
+ * the list-view table row). The entry carries only the card tokenId; the Card struct
+ * persists after burn so getCard resolves. Returns '' until resolved (callers fall
+ * back to a `card #id` label).
+ */
+export function useCardName(tokenId) {
+    const { getCard } = useScratchCardNFT();
+    const [cardName, setCardName] = useState('');
+    useEffect(() => {
+        if (tokenId == null) { setCardName(''); return undefined; }
+        let alive = true;
+        (async () => {
+            try {
+                const c = await getCard(tokenId);
+                if (alive && c?.name) setCardName(c.name);
+            } catch { /* leave fallback (card #id) */ }
+        })();
+        return () => { alive = false; };
+        // getCard identity is unstable (hook return); key off tokenId only.
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [tokenId]);
+    return cardName;
+}
+
 /** Map watcher status → ScratchCard.drawProgress.* JSON sub-key.
  *  'requested' has no own message bundle — it reuses 'pending.*' ("Awaiting Pyth callback"). */
-const STATE_KEYS = {
+export const STATE_KEYS = {
     'requested':   'pending',
     'drawn':       'drawn',
     'recoverable': 'recoverable',
     'unknown':     'unknown',
 };
 
-const STATE_STYLES = {
+export const STATE_STYLES = {
     'requested':   { boxClass: 'border-accent-cyan/30 bg-accent-cyan/5', iconClass: 'text-accent-cyan' },
     'drawn':       { boxClass: 'border-success/40 bg-success/5',         iconClass: 'text-success' },
     'recoverable': { boxClass: 'border-danger/40 bg-danger/5',           iconClass: 'text-danger' },
@@ -222,7 +233,7 @@ function subscribeToTick(cb) {
     };
 }
 
-function useElapsed(requestedAtSec) {
+export function useElapsed(requestedAtSec) {
     const now = useSyncExternalStore(
         subscribeToTick,
         () => tickNow,

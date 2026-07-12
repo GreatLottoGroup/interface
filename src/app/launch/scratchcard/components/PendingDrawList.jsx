@@ -2,13 +2,16 @@
 
 import { Layers } from 'lucide-react';
 
+import CollectionView, { DEFAULT_GRID } from '@/launch/components/collection/CollectionView';
 import DrawProgress from './DrawProgress';
+import PendingDrawTable from './PendingDrawTable';
 
 /**
- * Render a responsive card grid of in-flight / recently terminal draw requests
- * for the current (chainId, account) — each entry is a DrawProgress card tile,
- * matching the waiting / drawn filters. Empty state hidden when the list is empty
- * unless `showEmpty` is set.
+ * Render in-flight / recently terminal draw requests for the current (chainId,
+ * account) — each entry is a DrawProgress tile, matching the waiting / drawn
+ * filters. Supports a grid ↔ list view toggle and client-side pagination (20/page)
+ * via the shared CollectionView. Empty state hidden when the list is empty unless
+ * `showEmpty` is set.
  *
  * Bonus formatting is per-entry (DrawProgress reads `entry.decimals` /
  * `entry.coinName` snapshotted at request time). The optional `formatBonus`
@@ -23,6 +26,8 @@ import DrawProgress from './DrawProgress';
  * @param {(amt: bigint) => string} [props.formatBonus] - override per-entry decimals
  * @param {(hash: string) => string} [props.txExplorer]
  * @param {boolean} [props.showEmpty]
+ * @param {'grid'|'list'} [props.view]
+ * @param {*} [props.resetKey] - reset pagination to page 1 when this changes
  */
 export default function PendingDrawList({
     entries,
@@ -33,6 +38,8 @@ export default function PendingDrawList({
     formatBonus,
     txExplorer,
     showEmpty = false,
+    view = 'grid',
+    resetKey,
 }) {
     if (!entries || entries.length === 0) {
         if (!showEmpty) return null;
@@ -45,10 +52,14 @@ export default function PendingDrawList({
     }
 
     return (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
-            {entries.map((e) => (
+        <CollectionView
+            items={entries}
+            view={view}
+            resetKey={resetKey}
+            gridClassName={DEFAULT_GRID}
+            keyOf={(e) => String(e.seq)}
+            renderGridItem={(e) => (
                 <DrawProgress
-                    key={`${e.seq}`}
                     entry={e}
                     onReveal={onReveal}
                     onRetry={onRetry}
@@ -57,7 +68,18 @@ export default function PendingDrawList({
                     formatBonus={formatBonus}
                     txExplorer={txExplorer}
                 />
-            ))}
-        </div>
+            )}
+            renderList={(pageEntries) => (
+                <PendingDrawTable
+                    rows={pageEntries}
+                    onReveal={onReveal}
+                    onRetry={onRetry}
+                    onForget={onForget}
+                    busy={busy}
+                    formatBonus={formatBonus}
+                    txExplorer={txExplorer}
+                />
+            )}
+        />
     );
 }

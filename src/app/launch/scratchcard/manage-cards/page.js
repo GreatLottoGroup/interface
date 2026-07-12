@@ -19,6 +19,9 @@ import CardStatusBadge, { getCardStatus } from '@/launch/scratchcard/components/
 import { deriveCardStats } from '@/launch/scratchcard/lib/cardStats';
 import { chunkedAll } from '@/launch/scratchcard/lib/rpcChunk';
 
+import ViewToggle from '@/launch/components/collection/ViewToggle';
+import CollectionView, { DEFAULT_GRID } from '@/launch/components/collection/CollectionView';
+
 const BATCH_SIZE = 20; // contract MAX_OVERVIEW_BATCH
 const BATCH_CONCURRENCY = 4; // keep batch reads under free RPC tier rate limits
 
@@ -33,6 +36,7 @@ export default function ScratchCardManage() {
     const [overviews, setOverviews] = useState([]);
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState(null);
+    const [view, setView] = useState('grid');
 
     const refresh = useCallback(async () => {
         if (!accountAddress || !ScratchCardContractAddress || !ScratchCardNFTContractAddress) return;
@@ -118,17 +122,39 @@ export default function ScratchCardManage() {
                     </div>
                 )}
                 {overviews.length > 0 && (
-                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                        {overviews.map((ov, i) => (
-                            <CardListItem
-                                t={t}
-                                key={ov.card.tokenId.toString() + ':' + i}
-                                overview={ov}
-                                getTokenName={getTokenName}
-                                getTokenDecimals={getTokenDecimals}
+                    <>
+                        <div className="mb-4 flex items-center justify-end">
+                            <ViewToggle
+                                current={view}
+                                onChange={setView}
+                                gridTitle={t('explore.viewGrid')}
+                                listTitle={t('explore.viewList')}
                             />
-                        ))}
-                    </div>
+                        </div>
+                        <CollectionView
+                            items={overviews}
+                            view={view}
+                            pageSize={20}
+                            gridClassName={DEFAULT_GRID}
+                            keyOf={(ov) => ov.card.tokenId.toString()}
+                            renderGridItem={(ov) => (
+                                <CardListItem
+                                    t={t}
+                                    overview={ov}
+                                    getTokenName={getTokenName}
+                                    getTokenDecimals={getTokenDecimals}
+                                />
+                            )}
+                            renderList={(rows) => (
+                                <CardTable
+                                    t={t}
+                                    items={rows}
+                                    getTokenName={getTokenName}
+                                    getTokenDecimals={getTokenDecimals}
+                                />
+                            )}
+                        />
+                    </>
                 )}
             </Card>
         </div>
@@ -186,6 +212,89 @@ function CardListItem({ t, overview, getTokenName, getTokenDecimals }) {
                 </div>
             </div>
         </Link>
+    );
+}
+
+// LIST view: a real table with a leading NFT thumbnail column and full issuer stats.
+function CardTable({ t, items, getTokenName, getTokenDecimals }) {
+    return (
+        <div className="overflow-x-auto rounded-md border border-border-subtle">
+            <table className="min-w-full text-sm">
+                <thead>
+                    <tr className="text-xs uppercase tracking-wider text-fg-muted bg-bg-overlay/40">
+                        <th className="text-left px-3 py-2 font-medium">{t('explore.headerCard')}</th>
+                        <th className="text-right px-3 py-2 font-medium">{t('manage.statPrice')}</th>
+                        <th className="text-right px-3 py-2 font-medium">{t('manage.headerSoldTotal')}</th>
+                        <th className="text-right px-3 py-2 font-medium">{t('explore.headerRemaining')}</th>
+                        <th className="text-right px-3 py-2 font-medium">{t('manage.statDrawn')}</th>
+                        <th className="text-right px-3 py-2 font-medium">{t('manage.statPending')}</th>
+                        <th className="text-right px-3 py-2 font-medium">{t('manage.statPool')}</th>
+                        <th className="text-center px-3 py-2 font-medium">{t('explore.headerStatus')}</th>
+                        <th className="text-right px-3 py-2 font-medium">{t('manage.headerManage')}</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {items.map((overview) => (
+                        <CardTableRow
+                            key={overview.card.tokenId.toString()}
+                            t={t}
+                            overview={overview}
+                            getTokenName={getTokenName}
+                            getTokenDecimals={getTokenDecimals}
+                        />
+                    ))}
+                </tbody>
+            </table>
+        </div>
+    );
+}
+
+function CardTableRow({ t, overview, getTokenName, getTokenDecimals }) {
+    const card = overview.card;
+    const tokenId = card.tokenId;
+    const coinName = getTokenName(card?.payToken) || 'USD';
+    const decimals = getTokenDecimals(card?.payToken) ?? 18;
+    // wei formatter — ONLY for genuine wei amounts (prizePool). card.price is a whole-token
+    // integer and MUST use formatWholeToken (see globalVars).
+    const formatTok = (units) => {
+        if (units == null) return '—';
+        try { return formatAmount(BigInt(units), decimals); } catch { return units.toString(); }
+    };
+
+    const { sold, quantity, pending, drawn, buyable } = deriveCardStats(card, overview);
+    const status = getCardStatus(card);
+
+    return (
+        <tr className="border-t border-border-subtle/60 hover:bg-white/[0.02]">
+            <td className="px-3 py-2">
+                <div className="flex items-center gap-3">
+                    <div className="w-16 shrink-0">
+                        <CardSvgImage tokenId={tokenId} />
+                    </div>
+                    <div className="min-w-0">
+                        <div className="font-medium truncate max-w-[12rem]">{card.name || t('explore.cardFallback', { tokenId })}</div>
+                        <div className="text-[0.7rem] text-fg-muted font-mono">#{tokenId.toString()}</div>
+                    </div>
+                </div>
+            </td>
+            <td className="px-3 py-2 text-right font-mono">{formatWholeToken(card.price)} {coinName}</td>
+            <td className="px-3 py-2 text-right font-mono">{formatWholeToken(sold)} / {formatWholeToken(quantity)}</td>
+            <td className="px-3 py-2 text-right font-mono">{formatWholeToken(buyable)}</td>
+            <td className="px-3 py-2 text-right font-mono">{formatWholeToken(drawn)}</td>
+            <td className={cn('px-3 py-2 text-right font-mono', pending > 0n ? 'text-warning' : 'text-fg-secondary')}>
+                {formatWholeToken(pending)}
+            </td>
+            <td className="px-3 py-2 text-right font-mono">{formatTok(overview.prizePool)} {coinName}</td>
+            <td className="px-3 py-2 text-center"><CardStatusBadge status={status} /></td>
+            <td className="px-3 py-2 text-right">
+                <Link
+                    href={`/launch/scratchcard/manage-cards/detail/?tokenId=${tokenId.toString()}`}
+                    className="inline-flex items-center gap-1 text-xs text-accent-cyan hover:underline"
+                >
+                    {t('manage.headerManage')} <ChevronRight size={12} />
+                </Link>
+            </td>
+        </tr>
     );
 }
 
