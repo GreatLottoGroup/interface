@@ -622,6 +622,21 @@
       "grant": "Accorder le rôle",
       "revoke": "Révoquer le rôle"
     },
+    "adminRole": {
+      "title": "Transfert du rôle Admin",
+      "caveat": "Le transfert de DEFAULT_ADMIN_ROLE est manuel et en deux étapes : accordez au nouvel admin, vérifiez qu'il détient le rôle, puis révoquez l'ancien admin. Aucune récupération on-chain — ne révoquez jamais le dernier admin. L'admin du mainnet doit être un multisig Safe (un contrat).",
+      "accountPlaceholder": "Adresse du nouvel admin (contrat / Safe recommandé)...",
+      "currentAdmin": "Admin actuel",
+      "adminHeld": "détient le rôle",
+      "adminNotHeld": "owner non détecté comme admin",
+      "onContract": "Sur le contrat",
+      "grant": "Accorder Admin",
+      "revoke": "Révoquer Admin",
+      "check": "Vérifier",
+      "candidateHolds": "Cette adresse détient le rôle admin",
+      "candidateMissing": "Cette adresse ne détient pas le rôle admin",
+      "confirmRevoke": "Vous supprimez l'admin actuel. Confirmez qu'un autre admin a été accordé ET vérifié. Ceci est irréversible."
+    },
     "testCoin": {
       "mintTitle": "Mint Test {coin}",
       "burnTitle": "Burn Test {coin}",
@@ -641,7 +656,8 @@
       "channel": "Canal",
       "lottery": "Loterie",
       "scratchcard": "Carte à gratter",
-      "partner": "Rôle PARTNER"
+      "partner": "Rôle PARTNER",
+      "adminRole": "Rôle Admin"
     },
     "channelAdmin": {
       "title": "Canaux de vente",

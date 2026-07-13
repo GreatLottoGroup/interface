@@ -622,6 +622,21 @@
       "grant": "Conceder rol",
       "revoke": "Revocar rol"
     },
+    "adminRole": {
+      "title": "Transferencia de rol de Admin",
+      "caveat": "La transferencia de DEFAULT_ADMIN_ROLE es manual y en dos pasos: concede al nuevo admin, verifica que tiene el rol y luego revoca al admin anterior. No hay recuperación on-chain: nunca revoques el último admin. El admin de mainnet debe ser un multisig Safe (un contrato).",
+      "accountPlaceholder": "Dirección del nuevo admin (contrato / Safe recomendado)...",
+      "currentAdmin": "Admin actual",
+      "adminHeld": "tiene el rol",
+      "adminNotHeld": "owner no detectado como admin",
+      "onContract": "En el contrato",
+      "grant": "Conceder Admin",
+      "revoke": "Revocar Admin",
+      "check": "Verificar",
+      "candidateHolds": "Esta dirección tiene admin",
+      "candidateMissing": "Esta dirección no tiene admin",
+      "confirmRevoke": "Estás eliminando al admin actual. Confirma que otro admin ha sido concedido Y verificado. Esto es irreversible."
+    },
     "testCoin": {
       "mintTitle": "Acuñar {coin} de prueba",
       "burnTitle": "Quemar {coin} de prueba",
@@ -641,7 +656,8 @@
       "channel": "Canal",
       "lottery": "Lotería",
       "scratchcard": "Rasca",
-      "partner": "Rol PARTNER"
+      "partner": "Rol PARTNER",
+      "adminRole": "Rol de Admin"
     },
     "channelAdmin": {
       "title": "Canales de venta",

@@ -622,6 +622,21 @@
       "grant": "授予角色",
       "revoke": "撤销角色"
     },
+    "adminRole": {
+      "title": "管理员角色转移",
+      "caveat": "DEFAULT_ADMIN_ROLE 转移为手动两步：先授予新管理员，校验其已持有角色，再撤销旧管理员。链上无法恢复——切勿撤销最后一个管理员。主网管理员应使用 Safe 多签（合约地址）。",
+      "accountPlaceholder": "新管理员地址（建议合约 / Safe）……",
+      "currentAdmin": "当前管理员",
+      "adminHeld": "已持有角色",
+      "adminNotHeld": "未检测到 owner 为管理员",
+      "onContract": "所在合约",
+      "grant": "授予管理员",
+      "revoke": "撤销管理员",
+      "check": "校验",
+      "candidateHolds": "该地址持有管理员权限",
+      "candidateMissing": "该地址不持有管理员权限",
+      "confirmRevoke": "你正在撤销当前管理员。请确认已授予并校验了另一个管理员。此操作不可逆。"
+    },
     "testCoin": {
       "mintTitle": "铸造测试 {coin}",
       "burnTitle": "销毁测试 {coin}",
@@ -641,7 +656,8 @@
       "channel": "渠道",
       "lottery": "彩票",
       "scratchcard": "刮刮卡",
-      "partner": "PARTNER 角色"
+      "partner": "PARTNER 角色",
+      "adminRole": "管理员角色"
     },
     "channelAdmin": {
       "title": "销售渠道",

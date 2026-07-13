@@ -622,6 +622,21 @@
       "grant": "Conceder papel",
       "revoke": "Revogar papel"
     },
+    "adminRole": {
+      "title": "Transferência de Papel de Admin",
+      "caveat": "A transferência de DEFAULT_ADMIN_ROLE é manual e em duas etapas: conceda ao novo admin, verifique que ele possui o papel e então revogue o admin antigo. Não há recuperação on-chain — nunca revogue o último admin. O admin da mainnet deve ser um multisig Safe (um contrato).",
+      "accountPlaceholder": "Endereço do novo admin (contrato / Safe recomendado)...",
+      "currentAdmin": "Admin atual",
+      "adminHeld": "possui o papel",
+      "adminNotHeld": "owner não detectado como admin",
+      "onContract": "No contrato",
+      "grant": "Conceder Admin",
+      "revoke": "Revogar Admin",
+      "check": "Verificar",
+      "candidateHolds": "Este endereço possui admin",
+      "candidateMissing": "Este endereço não possui admin",
+      "confirmRevoke": "Você está removendo o admin atual. Confirme que outro admin foi concedido E verificado. Isto é irreversível."
+    },
     "testCoin": {
       "mintTitle": "Cunhar {coin} de teste",
       "burnTitle": "Queimar {coin} de teste",
@@ -641,7 +656,8 @@
       "channel": "Canal",
       "lottery": "Loteria",
       "scratchcard": "Raspadinha",
-      "partner": "Função PARTNER"
+      "partner": "Função PARTNER",
+      "adminRole": "Papel de Admin"
     },
     "channelAdmin": {
       "title": "Canais de venda",

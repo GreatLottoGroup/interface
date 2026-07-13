@@ -622,6 +622,21 @@
       "grant": "Grant Role",
       "revoke": "Revoke Role"
     },
+    "adminRole": {
+      "title": "Admin Role Transfer",
+      "caveat": "DEFAULT_ADMIN_ROLE transfer is manual and two-step: grant the new admin, verify it holds the role, then revoke the old admin. There is no on-chain recovery — never revoke the last admin. Mainnet admin should be a Safe multisig (a contract).",
+      "accountPlaceholder": "New admin address (contract / Safe recommended)...",
+      "currentAdmin": "Current admin",
+      "adminHeld": "holds the role",
+      "adminNotHeld": "owner not detected as admin",
+      "onContract": "On contract",
+      "grant": "Grant Admin",
+      "revoke": "Revoke Admin",
+      "check": "Check",
+      "candidateHolds": "This address holds admin",
+      "candidateMissing": "This address does not hold admin",
+      "confirmRevoke": "You are removing the current admin. Confirm another admin has been granted AND verified. This is irreversible."
+    },
     "testCoin": {
       "mintTitle": "Mint Test {coin}",
       "burnTitle": "Burn Test {coin}",
@@ -641,7 +656,8 @@
       "channel": "Channel",
       "lottery": "Lottery",
       "scratchcard": "ScratchCard",
-      "partner": "PARTNER Role"
+      "partner": "PARTNER Role",
+      "adminRole": "Admin Role"
     },
     "channelAdmin": {
       "title": "Sales Channels",

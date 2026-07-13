@@ -622,6 +622,21 @@
       "grant": "ロールを付与",
       "revoke": "ロールを剥奪"
     },
+    "adminRole": {
+      "title": "管理者ロールの移譲",
+      "caveat": "DEFAULT_ADMIN_ROLE の移譲は手動の2ステップです：新しい管理者に付与し、ロール保有を確認してから、古い管理者を取り消します。オンチェーンでの復旧はできません——最後の管理者を取り消さないでください。メインネットの管理者は Safe マルチシグ（コントラクト）を推奨します。",
+      "accountPlaceholder": "新しい管理者アドレス（コントラクト / Safe 推奨）...",
+      "currentAdmin": "現在の管理者",
+      "adminHeld": "ロールを保有",
+      "adminNotHeld": "owner は管理者として検出されません",
+      "onContract": "対象コントラクト",
+      "grant": "管理者を付与",
+      "revoke": "管理者を取消",
+      "check": "確認",
+      "candidateHolds": "このアドレスは管理者権限を保有しています",
+      "candidateMissing": "このアドレスは管理者権限を保有していません",
+      "confirmRevoke": "現在の管理者を削除しようとしています。別の管理者を付与し確認済みであることを確認してください。この操作は元に戻せません。"
+    },
     "testCoin": {
       "mintTitle": "テスト{coin}をミント",
       "burnTitle": "テスト{coin}をバーン",
@@ -641,7 +656,8 @@
       "channel": "チャネル",
       "lottery": "宝くじ",
       "scratchcard": "スクラッチ",
-      "partner": "PARTNER ロール"
+      "partner": "PARTNER ロール",
+      "adminRole": "管理者ロール"
     },
     "channelAdmin": {
       "title": "販売チャネル",

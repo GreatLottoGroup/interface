@@ -15,6 +15,7 @@ const subNav = [
     { name: 'lottery',       key: 'lottery' },
     { name: 'scratchcard',   key: 'scratchcard' },
     { name: 'partner',       key: 'partner' },
+    { name: 'admin-role',    key: 'adminRole' },
 ];
 
 export default function ManagementLayout({ children }) {
