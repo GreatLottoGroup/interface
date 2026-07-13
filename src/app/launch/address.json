@@ -25,19 +25,19 @@
       "USDC": "0xaf88d065e77c8cC2239327C5EDb3A432268e5831"
     },
     "contracts": {
-      "GreatLottoContractAddress": "0x32c60E70baA38DbEbe5fBdedE1F7374e04384811",
-      "PrizePoolContractAddress": "0x0A7F18B7534Df3a6d539a435a2eEdf0c9111028b",
-      "GreatCoinContractAddress": "0x3CaDdc0B1cA2A87580777bf83902a5d13A991551",
-      "GreatNftContractAddress": "0x95F123532fA9a6D28008A5fEe9F9C4aB3b9194Bb",
-      "InvestmentPositionContractAddress": "0xC8027E77f9b806E508e37fE2e154A8B2156BCb69",
-      "SalesVaultContractAddress": "0x32Adc0aE21A3bC66A03bbB8C44fc65e39318332B",
-      "SalesChannelContractAddress": "0x0FB166bBA4e0E7EE8E58A2f19CD343B6Bd4792A8",
-      "ScratchCardContractAddress": "0x3ac7027D63Eeb2d3692F88a775132879443734c1",
-      "ScratchCardNFTContractAddress": "0x9836479F714A518c830C695B4EF3666828b7c6DE",
-      "ScratchCardPrizePoolContractAddress": "0x5197A834820f8b4AC94a9cfd63cFabF6DEB5A041"
+      "GreatLottoContractAddress": "0xcbe221dA923Ea9DFF51905F78B8A997B18FbFd55",
+      "PrizePoolContractAddress": "0x1405b8D39c2a4B3cAAA97B4Bb0e7Cbf3C2cB5e49",
+      "GreatCoinContractAddress": "0x88AA953c81D9f4444482539Dd7345ba61a23aCF5",
+      "GreatNftContractAddress": "0x12a1C05b80617C45FF9f1083A03e922a9052d875",
+      "InvestmentPositionContractAddress": "0x6018253be79EDE147eA438a1E7c48C0d4DE0f4AB",
+      "SalesVaultContractAddress": "0x01c95154B5Ab16Bb3a245f0D5c3a2a617DDB41a3",
+      "SalesChannelContractAddress": "0x5Ce06feae7501b8CDC10631c17C443b8F10b7233",
+      "ScratchCardContractAddress": "0x8C7ab1B167caB83486D518969d4D004C8E91b960",
+      "ScratchCardNFTContractAddress": "0xCff1c71006Eaf94725f8400f9414153a4e5eb510",
+      "ScratchCardPrizePoolContractAddress": "0x4127f32B7f66593c31A3444aA061aD97D880be82"
     },
     "entropy": {
-      "entropyAddress": "0x685627941a2ADD1f5eFe8ae4D484133477725adD",
+      "entropyAddress": "0xdc180d20bE9cda43302c69baA6D1d001ad443B15",
       "entropyProvider": "0x0000000000000000000000000000000000000001"
     }
   },
