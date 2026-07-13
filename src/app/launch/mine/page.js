@@ -91,7 +91,7 @@ export default function MinePage() {
                 <AssetAddress
                     label="GLC"
                     address={GreatCoinContractAddress}
-                    watch={{ symbol: 'GLC', decimals: CoinList.GLC?.decimals, image: '/logo-mark.svg' }}
+                    watch={{ symbol: 'GLC', decimals: CoinList.GLC?.decimals, image: '/logo-coin-wallet.svg' }}
                 />
                 {tokenNames.length === 0 ? (
                     <div className="py-4 text-sm text-fg-muted">
