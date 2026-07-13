@@ -603,9 +603,12 @@
     },
     "partnerRole": {
       "title": "Configuração do papel PARTNER",
-      "caveat": "grantRole só aceita endereços de CONTRATO (não EOA). Para cada contrato alvo abaixo, insira o endereço do contrato parceiro e depois conceda ou revogue o papel.",
+      "caveat": "As autorizações são fixadas pelos módulos de implantação; cada linha vem pré-preenchida com o endereço do contrato PARTNER conhecido (editável). grantRole só aceita endereços de CONTRATO (não EOA).",
       "accountPlaceholder": "Endereço do contrato parceiro...",
-      "target": "Alvo",
+      "authorizedPartner": "PARTNER autorizado",
+      "notAuthorized": "Não autorizado",
+      "onContract": "No contrato",
+      "partner": "PARTNER",
       "grant": "Conceder papel",
       "revoke": "Revogar papel"
     },

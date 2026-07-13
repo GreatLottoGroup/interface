@@ -603,9 +603,12 @@
     },
     "partnerRole": {
       "title": "PARTNER Role Wiring",
-      "caveat": "grantRole only accepts CONTRACT addresses (not EOA). For each target contract below, enter the partner contract address, then grant or revoke the role.",
+      "caveat": "Authorizations are fixed by the deployment modules; each row is prefilled with the known PARTNER contract address (editable). grantRole only accepts CONTRACT addresses (not EOA).",
       "accountPlaceholder": "Partner contract address...",
-      "target": "Target",
+      "authorizedPartner": "Authorized PARTNER",
+      "notAuthorized": "Not authorized",
+      "onContract": "On contract",
+      "partner": "PARTNER",
       "grant": "Grant Role",
       "revoke": "Revoke Role"
     },

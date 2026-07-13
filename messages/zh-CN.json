@@ -603,9 +603,12 @@
     },
     "partnerRole": {
       "title": "PARTNER 角色配置",
-      "caveat": "grantRole 仅接受合约地址（非 EOA）。在下方每个目标合约填入合作合约地址后，授予或撤销角色。",
+      "caveat": "授权关系由部署模块固定，每行已预填该关系的 PARTNER 合约地址（可编辑）。grantRole 仅接受合约地址（非 EOA）。",
       "accountPlaceholder": "合作合约地址...",
-      "target": "目标",
+      "authorizedPartner": "已授权 PARTNER",
+      "notAuthorized": "未授权",
+      "onContract": "授权于合约",
+      "partner": "PARTNER 合约",
       "grant": "授予角色",
       "revoke": "撤销角色"
     },

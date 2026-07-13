@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { renderHook } from '@testing-library/react'
+import { renderHook, waitFor, act } from '@testing-library/react'
 import { keccak256, toBytes } from 'viem'
 
 const writeSpy = vi.fn(async () => ['0xtx', 'success'])
@@ -8,11 +8,16 @@ vi.mock('@/launch/hooks/write', () => ({
 }))
 const readContract = vi.fn()
 vi.mock('wagmi/actions', () => ({ readContract: (_c, req) => readContract(req) }))
-vi.mock('wagmi', () => ({ useConfig: () => ({}), useChainId: () => 31337, useAccount: () => ({ address: '0xadmin' }) }))
+// Stable singletons: wagmi's useConfig / react-query's useQueryClient return the SAME
+// reference every render in production. Returning a fresh object here would churn the
+// reactive-watch callback deps and re-fire its effect in a loop (checking stuck true).
+const CONFIG = {}
+vi.mock('wagmi', () => ({ useConfig: () => CONFIG, useChainId: () => 31337, useAccount: () => ({ address: '0xadmin' }) }))
 const fetchQuerySpy = vi.fn((opts) => opts.queryFn())
 const invalidateSpy = vi.fn(async () => {})
+const QUERY_CLIENT = { fetchQuery: fetchQuerySpy, invalidateQueries: invalidateSpy }
 vi.mock('@tanstack/react-query', () => ({
-    useQueryClient: () => ({ fetchQuery: fetchQuerySpy, invalidateQueries: invalidateSpy }),
+    useQueryClient: () => QUERY_CLIENT,
 }))
 
 import usePartnerRole from '../usePartnerRole'
@@ -68,5 +73,53 @@ describe('usePartnerRole — role ops', () => {
 
         await result.current.revokeRole('0xc')
         expect(writeSpy.mock.calls[1][0].functionName).toBe('revokeRole')
+    })
+
+    it('does NOT reactively read without watchAccount (backward compat)', async () => {
+        readContract.mockResolvedValue('0xR')
+        const { result } = renderHook(() => usePartnerRole(TARGET, ABI))
+        // the reactive watch is inert: no read fires on mount, defaults are off
+        expect(readContract).not.toHaveBeenCalled()
+        expect(result.current.authorized).toBe(false)
+        expect(result.current.authorizedAccount).toBe(null)
+    })
+})
+
+describe('usePartnerRole — reactive authorization watch', () => {
+    const PARTNER = '0xpartner00000000000000000000000000partner'
+
+    it('reads hasRole(role, watchAccount) on mount and reflects an authorized partner', async () => {
+        readContract.mockImplementation((req) =>
+            Promise.resolve(req.functionName === 'PARTNER_CONTRACT_ROLE' ? '0xR'
+                : req.functionName === 'hasRole' ? true : undefined))
+        const { result } = renderHook(() => usePartnerRole(TARGET, ABI, { watchAccount: PARTNER }))
+        await waitFor(() => expect(result.current.authorized).toBe(true))
+        expect(result.current.authorizedAccount).toBe(PARTNER)
+        const hasRoleReq = readContract.mock.calls.find((c) => c[0].functionName === 'hasRole')[0]
+        expect(hasRoleReq.args).toEqual(['0xR', PARTNER])
+    })
+
+    it('stays unauthorized (empty) when the partner does not hold the role', async () => {
+        readContract.mockImplementation((req) =>
+            Promise.resolve(req.functionName === 'PARTNER_CONTRACT_ROLE' ? '0xR'
+                : req.functionName === 'hasRole' ? false : undefined))
+        const { result } = renderHook(() => usePartnerRole(TARGET, ABI, { watchAccount: PARTNER }))
+        await waitFor(() => expect(result.current.checkingAuthorization).toBe(false))
+        expect(result.current.authorized).toBe(false)
+        expect(result.current.authorizedAccount).toBe(null)
+    })
+
+    it('flips the watch to authorized after a successful grantRole', async () => {
+        let granted = false
+        readContract.mockImplementation((req) =>
+            Promise.resolve(req.functionName === 'PARTNER_CONTRACT_ROLE' ? '0xR'
+                : req.functionName === 'hasRole' ? granted : undefined))
+        const { result } = renderHook(() => usePartnerRole(TARGET, ABI, { watchAccount: PARTNER }))
+        await waitFor(() => expect(result.current.checkingAuthorization).toBe(false))
+        expect(result.current.authorized).toBe(false)
+
+        granted = true // the grant lands on-chain
+        await act(async () => { await result.current.grantRole(PARTNER) })
+        await waitFor(() => expect(result.current.authorized).toBe(true))
     })
 })

@@ -603,9 +603,12 @@
     },
     "partnerRole": {
       "title": "PARTNERロール設定",
-      "caveat": "grantRoleはCONTRACTアドレスのみを受け付けます（EOAは不可）。下記の各対象コントラクトにパートナーコントラクトのアドレスを入力し、ロールを付与または剥奪してください。",
+      "caveat": "認可関係はデプロイモジュールで固定されています。各行には既知のPARTNERコントラクトアドレスが事前入力されます（編集可能）。grantRoleはCONTRACTアドレスのみを受け付けます（EOAは不可）。",
       "accountPlaceholder": "パートナーコントラクトアドレス...",
-      "target": "対象",
+      "authorizedPartner": "認可済み PARTNER",
+      "notAuthorized": "未認可",
+      "onContract": "対象コントラクト",
+      "partner": "PARTNER コントラクト",
       "grant": "ロールを付与",
       "revoke": "ロールを剥奪"
     },

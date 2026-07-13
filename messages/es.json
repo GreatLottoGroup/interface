@@ -603,9 +603,12 @@
     },
     "partnerRole": {
       "title": "Asignación del rol PARTNER",
-      "caveat": "grantRole solo acepta direcciones de CONTRATO (no EOA). Para cada contrato objetivo de abajo, introduce la dirección del contrato partner y luego concede o revoca el rol.",
+      "caveat": "Las autorizaciones están fijadas por los módulos de despliegue; cada fila viene precargada con la dirección del contrato PARTNER conocido (editable). grantRole solo acepta direcciones de CONTRATO (no EOA).",
       "accountPlaceholder": "Dirección del contrato partner...",
-      "target": "Objetivo",
+      "authorizedPartner": "PARTNER autorizado",
+      "notAuthorized": "No autorizado",
+      "onContract": "En el contrato",
+      "partner": "PARTNER",
       "grant": "Conceder rol",
       "revoke": "Revocar rol"
     },

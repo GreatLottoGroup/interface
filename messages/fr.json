@@ -603,9 +603,12 @@
     },
     "partnerRole": {
       "title": "Câblage du rôle PARTNER",
-      "caveat": "grantRole n'accepte que des adresses de CONTRAT (pas d'EOA). Pour chaque contrat cible ci-dessous, saisissez l'adresse du contrat partenaire, puis accordez ou révoquez le rôle.",
+      "caveat": "Les autorisations sont fixées par les modules de déploiement ; chaque ligne est préremplie avec l'adresse du contrat PARTNER connu (modifiable). grantRole n'accepte que des adresses de CONTRAT (pas d'EOA).",
       "accountPlaceholder": "Adresse du contrat partenaire...",
-      "target": "Cible",
+      "authorizedPartner": "PARTNER autorisé",
+      "notAuthorized": "Non autorisé",
+      "onContract": "Sur le contrat",
+      "partner": "PARTNER",
       "grant": "Accorder le rôle",
       "revoke": "Révoquer le rôle"
     },
