@@ -19,6 +19,7 @@ import { SetGlobalToastContext } from '@/launch/hooks/globalToastContext'
 import { cn } from '@/lib/cn'
 
 import Card from '@/launch/components/card'
+import AssetAddress from '@/launch/components/assetAddress'
 import WriteBtn from '@/launch/components/writeBtn'
 import EntropyFeeHint from '@/launch/components/EntropyFeeHint'
 import { chunkedAll } from '@/launch/scratchcard/lib/rpcChunk'
@@ -48,6 +49,7 @@ export default function Tickets() {
     const setGlobalToast = useContext(SetGlobalToastContext)
     const {
         GreatLottoContractAddress, PrizePoolContractAddress,
+        GreatNftContractAddress,
         entropyAddress, entropyProvider,
     } = useAddress()
 
@@ -299,6 +301,8 @@ export default function Tickets() {
 
     return (
         <Card title={t('title')} reload={refresh}>
+            <AssetAddress label={t('nftLabel')} address={GreatNftContractAddress} />
+
             {pendingPayout > 0n && (
                 <div className="mb-4 rounded-md border border-warning/40 bg-warning/5 p-3 flex items-center justify-between gap-3 flex-wrap">
                     <span className="text-sm text-warning">

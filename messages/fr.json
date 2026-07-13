@@ -1,4 +1,13 @@
 {
+  "AssetAddress": {
+    "copy": "Copier l'adresse",
+    "copied": "Copié",
+    "explorer": "Voir sur l'explorateur",
+    "addToWallet": "Ajouter {symbol} au portefeuille",
+    "addSuccess": "{symbol} ajouté à votre portefeuille",
+    "addError": "Impossible d'ajouter {symbol} à votre portefeuille",
+    "walletUnsupported": "Votre portefeuille ne prend pas en charge l'ajout de jetons"
+  },
   "Setting": {
     "global-settings": "Paramètres globaux",
     "select-language": "Choisir la langue"
@@ -279,6 +288,7 @@
       "connectToBuy": "Connectez votre portefeuille pour acheter cette carte."
     },
     "mine": {
+      "nftLabel": "NFT de carte",
       "pageTitle": "Mes ScratchCards",
       "connectWallet": "Connectez votre wallet pour voir vos cartes.",
       "tabCards": "Mes cartes",
@@ -770,6 +780,7 @@
       "connectToPay": "Connectez votre portefeuille pour payer et acheter des billets."
     },
     "myTickets": {
+      "nftLabel": "NFT de ticket",
       "viewGrid": "Grille",
       "viewList": "Liste",
       "title": "Mes tickets",

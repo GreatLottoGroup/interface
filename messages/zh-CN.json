@@ -1,4 +1,13 @@
 {
+  "AssetAddress": {
+    "copy": "复制地址",
+    "copied": "已复制",
+    "explorer": "在区块浏览器查看",
+    "addToWallet": "加入 {symbol} 到钱包",
+    "addSuccess": "已把 {symbol} 加入钱包",
+    "addError": "无法把 {symbol} 加入钱包",
+    "walletUnsupported": "当前钱包不支持添加代币"
+  },
   "Setting": {
     "global-settings": "全局设置",
     "select-language": "选择语言"
@@ -279,6 +288,7 @@
       "connectToBuy": "连接钱包以购买此刮刮卡。"
     },
     "mine": {
+      "nftLabel": "刮刮卡 NFT",
       "pageTitle": "我的刮刮卡",
       "connectWallet": "连接钱包以查看你的卡片。",
       "tabCards": "我的卡片",
@@ -770,6 +780,7 @@
       "connectToPay": "连接钱包以支付并购买彩票。"
     },
     "myTickets": {
+      "nftLabel": "彩票 NFT",
       "viewGrid": "网格",
       "viewList": "列表",
       "title": "我的彩票",

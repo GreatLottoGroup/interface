@@ -1,4 +1,13 @@
 {
+  "AssetAddress": {
+    "copy": "Copiar dirección",
+    "copied": "Copiado",
+    "explorer": "Ver en el explorador",
+    "addToWallet": "Añadir {symbol} a la cartera",
+    "addSuccess": "{symbol} añadido a tu cartera",
+    "addError": "No se pudo añadir {symbol} a tu cartera",
+    "walletUnsupported": "Tu cartera no admite añadir tokens"
+  },
   "Setting": {
     "global-settings": "Ajustes globales",
     "select-language": "Seleccione el idioma"
@@ -279,6 +288,7 @@
       "connectToBuy": "Conecta tu billetera para comprar esta tarjeta."
     },
     "mine": {
+      "nftLabel": "NFT de tarjeta",
       "pageTitle": "Mis ScratchCards",
       "connectWallet": "Conecta tu wallet para ver tus tarjetas.",
       "tabCards": "Mis tarjetas",
@@ -770,6 +780,7 @@
       "connectToPay": "Conecta tu billetera para pagar y comprar boletos."
     },
     "myTickets": {
+      "nftLabel": "NFT de billete",
       "viewGrid": "Cuadrícula",
       "viewList": "Lista",
       "title": "Mis boletos",

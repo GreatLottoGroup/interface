@@ -9,6 +9,7 @@ import { useSearchParams } from 'next/navigation';
 import { Layers, Ticket as TicketIcon, Loader2, Coins, AlertCircle } from 'lucide-react';
 
 import Card from '@/launch/components/card';
+import AssetAddress from '@/launch/components/assetAddress';
 import WriteBtn from '@/launch/components/writeBtn';
 import { cn } from '@/lib/cn';
 
@@ -59,6 +60,7 @@ export default function CardHub() {
     const setGlobalToast = useContext(SetGlobalToastContext);
     const {
         ScratchCardContractAddress, ScratchCardPrizePoolContractAddress,
+        ScratchCardNFTContractAddress,
         entropyAddress, entropyProvider, getTokenName, getTokenDecimals,
     } = useAddress();
 
@@ -382,6 +384,8 @@ export default function CardHub() {
             )}
 
             <Card title={t('mine.pageTitle')} reload={filter === 'drawn' ? loadDrawn : loadWaiting}>
+                <AssetAddress label={t('mine.nftLabel')} address={ScratchCardNFTContractAddress} />
+
                 {/* filter tabs + grid/list view toggle */}
                 <div className="mb-3 flex items-center gap-2 flex-wrap">
                     <div className="inline-flex items-center gap-1" role="tablist">

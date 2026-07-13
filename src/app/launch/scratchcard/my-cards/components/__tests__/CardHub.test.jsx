@@ -25,6 +25,8 @@ vi.mock('wagmi', () => ({
     useAccount: () => ({ address: '0xabc0000000000000000000000000000000000001', isConnected: true }),
     useChainId: () => 31337,
     useConfig: () => ({ state: { chainId: 31337 } }),
+    // AssetAddress (rendered in the CardHub header) reads useWatchAsset for its ERC-20 add-to-wallet path.
+    useWatchAsset: () => ({ watchAssetAsync: vi.fn() }),
 }));
 
 vi.mock('@/launch/hooks/address', () => ({

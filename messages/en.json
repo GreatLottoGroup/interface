@@ -1,4 +1,13 @@
 {
+  "AssetAddress": {
+    "copy": "Copy address",
+    "copied": "Copied",
+    "explorer": "View on explorer",
+    "addToWallet": "Add {symbol} to Wallet",
+    "addSuccess": "{symbol} added to your wallet",
+    "addError": "Could not add {symbol} to your wallet",
+    "walletUnsupported": "Your wallet does not support adding tokens"
+  },
   "Setting": {
     "global-settings": "Global Settings",
     "select-language": "Select language"
@@ -279,6 +288,7 @@
       "connectToBuy": "Connect your wallet to buy this card."
     },
     "mine": {
+      "nftLabel": "Card NFT",
       "pageTitle": "My ScratchCards",
       "connectWallet": "Connect your wallet to view your cards.",
       "tabCards": "My Cards",
@@ -770,6 +780,7 @@
       "connectToPay": "Connect your wallet to pay and buy tickets."
     },
     "myTickets": {
+      "nftLabel": "Ticket NFT",
       "viewGrid": "Grid",
       "viewList": "List",
       "title": "My Tickets",

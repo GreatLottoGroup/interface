@@ -1,4 +1,13 @@
 {
+  "AssetAddress": {
+    "copy": "アドレスをコピー",
+    "copied": "コピーしました",
+    "explorer": "エクスプローラーで表示",
+    "addToWallet": "{symbol} をウォレットに追加",
+    "addSuccess": "{symbol} をウォレットに追加しました",
+    "addError": "{symbol} をウォレットに追加できませんでした",
+    "walletUnsupported": "お使いのウォレットはトークンの追加に対応していません"
+  },
   "Setting": {
     "global-settings": "全体設定",
     "select-language": "言語を選択する"
@@ -279,6 +288,7 @@
       "connectToBuy": "ウォレットを接続してこのカードを購入します。"
     },
     "mine": {
+      "nftLabel": "カード NFT",
       "pageTitle": "マイスクラッチカード",
       "connectWallet": "ウォレットを接続してカードを表示してください。",
       "tabCards": "マイカード",
@@ -770,6 +780,7 @@
       "connectToPay": "ウォレットを接続して支払い、チケットを購入します。"
     },
     "myTickets": {
+      "nftLabel": "チケット NFT",
       "viewGrid": "グリッド",
       "viewList": "リスト",
       "title": "マイチケット",

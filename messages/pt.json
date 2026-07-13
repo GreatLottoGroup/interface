@@ -1,4 +1,13 @@
 {
+  "AssetAddress": {
+    "copy": "Copiar endereço",
+    "copied": "Copiado",
+    "explorer": "Ver no explorador",
+    "addToWallet": "Adicionar {symbol} à carteira",
+    "addSuccess": "{symbol} adicionado à sua carteira",
+    "addError": "Não foi possível adicionar {symbol} à sua carteira",
+    "walletUnsupported": "Sua carteira não suporta adicionar tokens"
+  },
   "Setting": {
     "global-settings": "Configurações globais",
     "select-language": "Selecione o idioma"
@@ -279,6 +288,7 @@
       "connectToBuy": "Conecte sua carteira para comprar esta cartela."
     },
     "mine": {
+      "nftLabel": "NFT do cartão",
       "pageTitle": "Minhas raspadinhas",
       "connectWallet": "Conecte sua carteira para ver suas cartas.",
       "tabCards": "Minhas cartas",
@@ -770,6 +780,7 @@
       "connectToPay": "Conecte sua carteira para pagar e comprar bilhetes."
     },
     "myTickets": {
+      "nftLabel": "NFT do bilhete",
       "viewGrid": "Grade",
       "viewList": "Lista",
       "title": "Meus bilhetes",

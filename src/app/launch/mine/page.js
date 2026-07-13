@@ -11,6 +11,7 @@ import useGreatLottoCoin from '@/launch/hooks/contracts/GreatLottoCoin';
 import { SetGlobalToastContext } from '@/launch/hooks/globalToastContext';
 
 import Card from '@/launch/components/card';
+import AssetAddress from '@/launch/components/assetAddress';
 import Metric, { MetricList } from '@/launch/components/metric';
 import { coinShow } from '@/launch/components/coinShow';
 import WriteBtn from '@/launch/components/writeBtn';
@@ -87,6 +88,11 @@ export default function MinePage() {
     return (
         <div className="py-2 grid gap-5 md:grid-cols-2">
             <Card title={t('title')} reload={refresh}>
+                <AssetAddress
+                    label="GLC"
+                    address={GreatCoinContractAddress}
+                    watch={{ symbol: 'GLC', decimals: CoinList.GLC?.decimals, image: '/logo-mark.svg' }}
+                />
                 {tokenNames.length === 0 ? (
                     <div className="py-4 text-sm text-fg-muted">
                         {t('noTokens')}
