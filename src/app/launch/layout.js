@@ -54,12 +54,15 @@ const enableHardhat = process.env.NEXT_PUBLIC_ENABLE_HARDHAT === 'true';
 // lets disconnected browse (e.g. buy-card catalog) resolve the local ScratchCard address instead
 // of defaulting to Arbitrum (nothing deployed there locally → "contract not configured").
 // Production never sets NEXT_PUBLIC_ENABLE_HARDHAT, so it keeps Arbitrum first — unchanged.
-const appChains = [
-    ...(enableHardhat ? [hardhat] : []),
+
+const appChains = enableHardhat ? [
+    hardhat,
     arbitrumSepolia,
     baseSepolia,
     arbitrum,
     base,
+] : [
+    arbitrumSepolia,
 ];
 
 // 钱包弹窗慢的根因：默认给每条链建一个裸 http()（无批处理、无 fallback）。写交易前

@@ -158,9 +158,14 @@
     padding: 0px !important; 
 }
 
-/* 头像/链 icon 外面那个圆形容器（RainbowKit 原 24×24）：缩到 20px。 */
-.rk-connect button:first-child > div > div:first-child,
-.rk-connect button:first-child > div > div:first-child > div,
+/* 头像/链 icon 外面那个圆形容器（RainbowKit 原 24×24）：缩到 20px。
+   链按钮选择器一律加 :not(:last-child)：生产单链时 RainbowKit 不渲染链按钮
+   （其 gate 为 chains.length > 1 || unsupportedChain），只剩账户按钮一个，它会
+   同时是 :first-child 和 :last-child——若不排除，给链按钮（浅一层 DOM）写的规则
+   会命中账户按钮的错误内层元素、把它挤变形。:not(:last-child) 确保链规则仅在
+   真有两个按钮时生效；单按钮时账户按钮仍走下面的 :last-child 规则，效果一致。 */
+.rk-connect button:first-child:not(:last-child) > div > div:first-child,
+.rk-connect button:first-child:not(:last-child) > div > div:first-child > div,
 .rk-connect button:last-child > div > div > div:first-child,
 .rk-connect button:last-child > div > div > div:first-child > div,
 .rk-connect button:last-child > div > div > div:first-child > div > div {
@@ -169,11 +174,11 @@
     min-width: 20px !important;
     min-height: 20px !important;
 }
-.rk-connect button:first-child > div,
+.rk-connect button:first-child:not(:last-child) > div,
 .rk-connect button:last-child > div > div{
     gap: 0px !important;
 }
-.rk-connect button:first-child > div > div:last-child,
+.rk-connect button:first-child:not(:last-child) > div > div:last-child,
 .rk-connect button:last-child > div > div > div:last-child > div {
     margin-left: 6px !important;
 }

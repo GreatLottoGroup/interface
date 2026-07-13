@@ -3,13 +3,47 @@
 import { useState } from 'react'
 import { useConfig  } from 'wagmi'
 import { useAddRecentTransaction } from '@rainbow-me/rainbowkit'
-import { simulateContract, writeContract, signTypedData, waitForTransactionReceipt, getTransactionReceipt } from 'wagmi/actions'
+import { simulateContract, writeContract, signTypedData, waitForTransactionReceipt, getTransactionReceipt, getBlock, estimateMaxPriorityFeePerGas } from 'wagmi/actions'
 import { parseSignature } from 'viem'
 import { dateFormatLocalWithoutZone} from '@/launch/hooks/dateFormat'
 import { useContext } from 'react';
 import { SetTransactionContext } from '../hooks/transactionsContext';
 import { errorHandle } from '@/launch/hooks/globalVars'
 import { SetGlobalToastContext } from '@/launch/hooks/globalToastContext'
+
+// Injected wallets (MetaMask) estimate `maxFeePerGas ≈ current-block baseFee` with
+// essentially ZERO headroom, and viem does NOT re-estimate fees for json-rpc (injected)
+// accounts — its sendTransaction json-rpc branch skips prepareTransactionRequest and passes
+// through whatever we hand it. On L2 testnets like arbitrumSepolia the baseFee drifts up
+// every block, so the wallet's zero-headroom estimate lands just below the next block's
+// baseFee and the sequencer rejects with "max fee per gas less than block base fee".
+// We therefore compute maxFeePerGas ourselves from the *fresh* baseFee with a 20% cushion
+// and inject it into the request; MetaMask shows it as the site-suggested fee (user can
+// still edit). This is the only lever that reaches an injected wallet — chain.fees.
+// baseFeeMultiplier does not, since viem never runs its estimator for these accounts.
+const FEE_HEADROOM_NUM = 120n;   // baseFee × 120 / 100 → +20% headroom
+const FEE_HEADROOM_DEN = 100n;
+
+async function buildFeeOverrides(config, request) {
+    // Respect any explicit fee a caller already set; only fill when absent.
+    if (request?.maxFeePerGas != null || request?.gasPrice != null) return {};
+    try {
+        // Fresh reads (not cached): the cushion is only meaningful against the live baseFee.
+        // The batch:true transport folds both calls into a single HTTP round trip.
+        const [block, maxPriorityFeePerGas] = await Promise.all([
+            getBlock(config, { chainId: request?.chainId, blockTag: 'latest' }),
+            estimateMaxPriorityFeePerGas(config, { chainId: request?.chainId }),
+        ]);
+        // Legacy / pre-EIP-1559 chain → no baseFee to cushion; let the wallet decide.
+        if (block?.baseFeePerGas == null) return {};
+        const maxFeePerGas =
+            (block.baseFeePerGas * FEE_HEADROOM_NUM) / FEE_HEADROOM_DEN + maxPriorityFeePerGas;
+        return { maxFeePerGas, maxPriorityFeePerGas };
+    } catch {
+        // Estimation failed (RPC hiccup) → fall back to the wallet's own estimate.
+        return {};
+    }
+}
 
 export default function useWrite() {
 
@@ -70,8 +104,11 @@ export default function useWrite() {
         // `undefined` for void contract functions (withdraw / claimPayout / setSellBenefitRate
         // / registerChannel …). Requiring it silently skipped every void write.
         if(request){
+            // Inject a 20%-headroom maxFeePerGas so an injected wallet's zero-headroom
+            // estimate can't fall below a rising L2 baseFee (see buildFeeOverrides above).
+            const feeOverrides = await buildFeeOverrides(config, request);
             try {
-                tx = await writeContract(config, request)
+                tx = await writeContract(config, { ...request, ...feeOverrides })
             } catch (err) {
                 _errorHandle(err);
             }

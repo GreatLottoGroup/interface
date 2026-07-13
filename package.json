@@ -6,7 +6,7 @@
     "dev": "next dev -H 0.0.0.0",
     "dev:https": "next dev --experimental-https -H 0.0.0.0",
     "build": "next build",
-    "start": "next start",
+    "start": "npx serve@latest out",
     "lint": "next lint",
     "test": "vitest",
     "test:run": "vitest run",

@@ -18,7 +18,6 @@ describe('useAddress (按 chainId 解析合约/代币地址)', () => {
   it('chainId=421614 (arbitrumSepolia) 切到 arbitrumSepolia 合约组', () => {
     const { result } = renderHookWithProviders(() => useAddress(), { chainId: 421614 })
     expect(result.current.chainName).toBe('arbitrumSepolia')
-    // address.json 中该桶在 M1 阶段尚未填入真实合约地址；仅校验 chainName 解析正确
   })
 
   it('getApproveSpender: GLC → PrizePool', () => {
@@ -72,15 +71,18 @@ describe('useAddress (按 chainId 解析合约/代币地址)', () => {
     expect(result.current.payToken).toEqual({})
   })
 
-  it('arbitrumSepolia 桶：合约未部署仍为空，entropy 已按部署配置填入', () => {
+  it('arbitrumSepolia 桶：ScratchCard 已部署（合约地址 + entropy 均填入）', () => {
     const { result } = renderHookWithProviders(() => useAddress(), { chainId: 421614 })
-    expect(result.current.ScratchCardContractAddress).toBe('')
-    expect(result.current.ScratchCardNFTContractAddress).toBe('')
+    const c = addressJson['421614'].contracts
+    expect(result.current.ScratchCardContractAddress).toBe(c.ScratchCardContractAddress)
+    expect(result.current.ScratchCardNFTContractAddress).toBe(c.ScratchCardNFTContractAddress)
+    expect(result.current.ScratchCardContractAddress).toMatch(/^0x[0-9a-fA-F]{40}$/)
+    expect(result.current.ScratchCardNFTContractAddress).toMatch(/^0x[0-9a-fA-F]{40}$/)
     expect(result.current.entropyAddress).toBe(addressJson['421614'].entropy.entropyAddress)
     expect(result.current.entropyProvider).toBe(addressJson['421614'].entropy.entropyProvider)
   })
 
-  it('空地址桶下 getApproveSpender / getTokenName 不抛错', () => {
+  it('arbitrumSepolia 桶下 getApproveSpender / getTokenName 不抛错', () => {
     const { result } = renderHookWithProviders(() => useAddress(), { chainId: 421614 })
     expect(() => result.current.getApproveSpender('USDC')).not.toThrow()
     expect(() => result.current.getApproveSpender('GLC')).not.toThrow()

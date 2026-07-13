@@ -8,12 +8,16 @@ const writeContract = vi.fn()
 const signTypedData = vi.fn()
 const waitForTransactionReceipt = vi.fn()
 const getTransactionReceipt = vi.fn()
+const getBlock = vi.fn()
+const estimateMaxPriorityFeePerGas = vi.fn()
 vi.mock('wagmi/actions', () => ({
     simulateContract: (...a) => simulateContract(...a),
     writeContract: (...a) => writeContract(...a),
     signTypedData: (...a) => signTypedData(...a),
     waitForTransactionReceipt: (...a) => waitForTransactionReceipt(...a),
     getTransactionReceipt: (...a) => getTransactionReceipt(...a),
+    getBlock: (...a) => getBlock(...a),
+    estimateMaxPriorityFeePerGas: (...a) => estimateMaxPriorityFeePerGas(...a),
 }))
 // useConfig only needs to return *something*; we never touch its internals here.
 vi.mock('wagmi', () => ({ useConfig: () => ({}) }))
@@ -47,6 +51,12 @@ beforeEach(() => {
     signTypedData.mockReset()
     waitForTransactionReceipt.mockReset()
     getTransactionReceipt.mockReset()
+    getBlock.mockReset()
+    estimateMaxPriorityFeePerGas.mockReset()
+    // Default EIP-1559 fee reads so the happy-path tests exercise the real fee-injection
+    // branch. baseFee taken from the arbitrumSepolia error that motivated this (20066000).
+    getBlock.mockResolvedValue({ baseFeePerGas: 20066000n })
+    estimateMaxPriorityFeePerGas.mockResolvedValue(1000000n)
     setTransaction = vi.fn()
     setGlobalToast = vi.fn()
 })
@@ -89,6 +99,72 @@ describe('useWrite.write — happy path (loading→pending→confirm→success)'
 
         expect(writeContract).toHaveBeenCalled()
         expect(out).toEqual(['0xtx', 'success'])
+    })
+})
+
+describe('useWrite.write — fee headroom injection', () => {
+    // Regression: injected wallets estimate maxFeePerGas ≈ current baseFee with zero
+    // headroom; on arbitrumSepolia the baseFee drifts up every block → sequencer rejects
+    // with "max fee per gas less than block base fee". We inject baseFee×1.2 + priority.
+    it('injects maxFeePerGas = baseFee×1.2 + priority into the write request', async () => {
+        simulateContract.mockResolvedValue({ request: { chainId: 421614, ok: true }, result: true })
+        writeContract.mockResolvedValue('0xtx')
+        waitForTransactionReceipt.mockResolvedValue({ status: 'success' })
+
+        const { result } = renderHook(() => useWrite(), { wrapper })
+        await act(async () => { await result.current.write(REQ) })
+
+        // 20066000 × 120 / 100 = 24079200; + 1000000 priority = 25079200
+        expect(writeContract).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({
+            ok: true,
+            maxFeePerGas: 25079200n,
+            maxPriorityFeePerGas: 1000000n,
+        }))
+        // fee reads are scoped to the request's target chain
+        expect(getBlock).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ chainId: 421614 }))
+    })
+
+    it('does not inject fees on a pre-EIP-1559 chain (baseFeePerGas null)', async () => {
+        getBlock.mockResolvedValue({ baseFeePerGas: null })
+        simulateContract.mockResolvedValue({ request: { ok: true }, result: true })
+        writeContract.mockResolvedValue('0xtx')
+        waitForTransactionReceipt.mockResolvedValue({ status: 'success' })
+
+        const { result } = renderHook(() => useWrite(), { wrapper })
+        await act(async () => { await result.current.write(REQ) })
+
+        const arg = writeContract.mock.calls[0][1]
+        expect(arg.maxFeePerGas).toBeUndefined()
+        expect(arg.maxPriorityFeePerGas).toBeUndefined()
+    })
+
+    it('falls back to the wallet estimate when fee reads throw', async () => {
+        getBlock.mockRejectedValue(new Error('rpc down'))
+        simulateContract.mockResolvedValue({ request: { ok: true }, result: true })
+        writeContract.mockResolvedValue('0xtx')
+        waitForTransactionReceipt.mockResolvedValue({ status: 'success' })
+
+        const { result } = renderHook(() => useWrite(), { wrapper })
+        let out
+        await act(async () => { out = await result.current.write(REQ) })
+
+        // write still proceeds; no explicit fee fields handed to the wallet
+        const arg = writeContract.mock.calls[0][1]
+        expect(arg.maxFeePerGas).toBeUndefined()
+        expect(out).toEqual(['0xtx', 'success'])
+    })
+
+    it('respects an explicit fee already set on the request', async () => {
+        simulateContract.mockResolvedValue({ request: { ok: true, maxFeePerGas: 999n }, result: true })
+        writeContract.mockResolvedValue('0xtx')
+        waitForTransactionReceipt.mockResolvedValue({ status: 'success' })
+
+        const { result } = renderHook(() => useWrite(), { wrapper })
+        await act(async () => { await result.current.write(REQ) })
+
+        // caller's explicit fee is preserved; we don't even read the block
+        expect(getBlock).not.toHaveBeenCalled()
+        expect(writeContract.mock.calls[0][1].maxFeePerGas).toBe(999n)
     })
 })
 
