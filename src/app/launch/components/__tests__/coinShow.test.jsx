@@ -39,4 +39,14 @@ describe('coinShow rendering with thousands separators', () => {
         const { container } = render(address('0x1234567890abcdef1234567890abcdef12345678'))
         expect(container.textContent).toContain('0x1234...5678')
     })
+
+    it('renders 0.00 (not NaN) for a not-yet-loaded balance', () => {
+        // WALLET BALANCES reads balances async; before they resolve the value is undefined.
+        // Number(undefined).toFixed(2) used to render "NaN GLC" — must be "0.00" now.
+        for (const coin of ['GLC', 'USDC']) {
+            const { container } = render(coinShow(coin, undefined))
+            expect(container.textContent).not.toContain('NaN')
+            expect(container.textContent).toContain('0.00')
+        }
+    })
 })

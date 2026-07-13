@@ -53,7 +53,12 @@ const _coinShow = (value, isFormat, fixed, coinName, tint, coinIcon, coinAddr, i
     }
 
     if (fixed > 0) {
-        value = Number(value).toFixed(fixed);
+        // A not-yet-loaded balance arrives as undefined/null → Number(undefined) is NaN and
+        // NaN.toFixed(2) === "NaN" (the "NaN GLC / NaN USDC" the WALLET BALANCES card showed
+        // before the async read resolved). Fall back to 0 so an unloaded amount renders "0.00",
+        // matching a genuine zero balance. Addresses/ranges never reach here (they pass fixed=null).
+        const n = Number(value);
+        value = (Number.isFinite(n) ? n : 0).toFixed(fixed);
     }
 
     value = groupThousands(value);
