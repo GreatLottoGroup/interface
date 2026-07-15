@@ -12,7 +12,7 @@ import { test, expect, TEST_ACCOUNT_2 } from './fixtures/wallet.js'
 import { connectWallet } from './helpers/connect.js'
 import { fulfillDraw, currentBlock } from './helpers/mockReveal.js'
 import { recentCardTokenIds, drawHeldViaGate } from './helpers/scratchcard.js'
-import { readCardBalance, readTicketsCount, glcBalance, waitFor } from './helpers/onchain.js'
+import { readCardBalance, readTicketsCount, readScratchPrizePool, glcBalance, waitFor } from './helpers/onchain.js'
 
 test.use({ account: TEST_ACCOUNT_2 })
 
@@ -31,6 +31,7 @@ test('draw held cards via DrawGate — exact whole-GLC payout, drawn NFT + prize
 
   const tickets0 = await readTicketsCount(buyer)
   const glc0 = await glcBalance(buyer)
+  const pool0 = await readScratchPrizePool(tokenId) // prize pool before the draw (for exact conservation)
 
   await page.goto('/launch/scratchcard/my-cards')
   await connectWallet(page)
@@ -46,14 +47,16 @@ test('draw held cards via DrawGate — exact whole-GLC payout, drawn NFT + prize
 
   await fulfillDraw({ flow: 'scratchcard', fromBlock })
 
-  // Tickets minted (held consumed → tickets grew).
-  const tickets1 = await waitFor(() => readTicketsCount(buyer), (v) => v > tickets0, { timeoutMs: 40_000, label: 'tickets minted' })
-  expect(tickets1).toBeGreaterThan(tickets0)
+  // all:true consumes the FULL held balance → exactly `held` tickets mint.
+  const tickets1 = await waitFor(() => readTicketsCount(buyer), (v) => v === tickets0 + held, { timeoutMs: 40_000, label: 'tickets minted' })
+  expect(tickets1).toBe(tickets0 + held)
 
-  // ---- exact payout: whole-GLC multiple, ≥ 1 GLC (dust-bug guard) ----
+  // ---- exact payout: winner's GLC rise == the card's prize-pool drop (conservation), whole-GLC ----
   const payout = (await glcBalance(buyer)) - glc0
-  expect(payout).toBeGreaterThanOrEqual(E18) // ≥2 winning slots in practice
-  expect(payout % E18).toBe(0n)              // whole GLC — NOT wei dust
+  const poolDrop = pool0 - (await readScratchPrizePool(tokenId))
+  expect(payout).toBe(poolDrop)             // paid EXACTLY out of the card's prize pool
+  expect(payout % E18).toBe(0n)             // whole GLC — NOT wei dust
+  expect(payout).toBeGreaterThan(0n)        // ≥1 winning slot (held=3 on a 9/10 card → ≥2 wins)
 
   // ---- need-9 auto-switch: callback completion carries the user to the Drawn tab ----
   await expect(page.getByTestId('card-filter-drawn')).toHaveAttribute('aria-selected', 'true', { timeout: 40_000 })

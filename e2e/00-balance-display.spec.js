@@ -24,12 +24,16 @@ import { displayAmount } from './helpers/format.js'
 const shown = (wei, decimals) => Number(formatUnits(wei, decimals)).toFixed(2)
 const digits = (s) => (s || '').replace(/[^0-9.]/g, '')
 
+// GLC-only fast run (E2E_NO_FORK=1) deploys no USDC → addresses.payToken.USDC is undefined and
+// usdcBalance() would throw. Skip the USDC-specific checks in that mode (mirrors 19-pay-widget).
+const NO_FORK = process.env.E2E_NO_FORK === '1'
+
 test('mine page shows GLC + USDC balances as whole tokens (not wei)', async ({ page }) => {
   const acct = addresses.testAccount
   const glcWei = await glcBalance(acct)     // 10,000,000 × 1e18
-  const usdcWei = await usdcBalance(acct)   // 10,000,000 × 1e6
   expect(glcWei).toBe(10_000_000n * 10n ** 18n)
-  expect(usdcWei).toBe(10_000_000n * 10n ** 6n)
+  const usdcWei = NO_FORK ? null : await usdcBalance(acct) // 10,000,000 × 1e6
+  if (!NO_FORK) expect(usdcWei).toBe(10_000_000n * 10n ** 6n)
 
   const glcShown = shown(glcWei, 18)   // "10000000.00" — ungrouped, for the digits() equality check
 
@@ -38,18 +42,20 @@ test('mine page shows GLC + USDC balances as whole tokens (not wei)', async ({ p
 
   // --- WALLET BALANCES card, scoped per coin (data-testid="wallet-balance-<COIN>") ----------
   const glcCell = page.getByTestId('wallet-balance-GLC')
-  const usdcCell = page.getByTestId('wallet-balance-USDC')
 
   // Whole-token amount must be present (web-first assertion retries until the async read lands).
   // On-screen text is comma-grouped → assert the grouped form ("10,000,000.00").
   await expect(glcCell).toContainText(displayAmount(glcWei, 18), { timeout: 20_000 })
-  await expect(usdcCell).toContainText(displayAmount(usdcWei, 6), { timeout: 20_000 })
-
-  // The exact failure signature: raw wei rendered as a JS number → "1e+25". Guard both cells.
+  // The exact failure signature: raw wei rendered as a JS number → "1e+25". Guard the cell.
   await expect(glcCell).not.toContainText('e+')
-  await expect(usdcCell).not.toContainText('e+')
-  // And the raw-wei overshoot the wrong-decimals path would print for USDC (1e13 → "…0000.00").
-  await expect(usdcCell).not.toContainText('10000000000000')
+
+  if (!NO_FORK) {
+    const usdcCell = page.getByTestId('wallet-balance-USDC')
+    await expect(usdcCell).toContainText(displayAmount(usdcWei, 6), { timeout: 20_000 })
+    await expect(usdcCell).not.toContainText('e+')
+    // And the raw-wei overshoot the wrong-decimals path would print for USDC (1e13 → "…0000.00").
+    await expect(usdcCell).not.toContainText('10000000000000')
+  }
 
   // --- MY GREATLOTTO COIN card reads the SAME on-chain GLC balance → identical display --------
   const myCoinCell = page.getByTestId('mycoin-balance')

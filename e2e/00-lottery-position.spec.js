@@ -8,10 +8,11 @@
 //   payer balance drops EXACTLY: GLC → P·1e18, USDC → P·1e6 (6-dec!) — catches wei/whole misunit
 import { formatUnits } from 'viem'
 import { test, expect, addresses } from './fixtures/wallet.js'
+import { TEST_PRIVATE_KEY } from './setup/chain.js'
 import { connectWallet } from './helpers/connect.js'
 import { selectCoin, setPermit } from './helpers/pay.js'
 import { positionCountOf, waitForNewPosition } from './helpers/position.js'
-import { readPosition, glcBalance, usdcBalance } from './helpers/onchain.js'
+import { readPosition, glcBalance, usdcBalance, setAllowance, approveSpender } from './helpers/onchain.js'
 
 const E18 = 10n ** 18n
 const E6 = 10n ** 6n
@@ -28,24 +29,27 @@ test('open positions across the pay matrix with exact principal/cap/balance delt
   const acct = addresses.testAccount
   const before = await positionCountOf()
 
-  await page.goto('/launch/lottery/open-position')
-  await connectWallet(page)
-
   for (const c of CASES) {
     const glc0 = await glcBalance(acct)
     const usdc0 = await usdcBalance(acct)
     const prevCount = await positionCountOf()
 
+    // Re-arm the pay branch (see 02): zero this coin's allowance so BOTH the approve and permit
+    // combos genuinely run their branch. Do it before the fresh nav so the panel reads 0 on load —
+    // hence the goto is INSIDE the loop (a single load outside would carry a stale full allowance).
+    await setAllowance(c.coin, TEST_PRIVATE_KEY, approveSpender(c.coin, 'lottery'), 0n)
+
+    await page.goto('/launch/lottery/open-position')
+    await connectWallet(page)
+
     // Select coin via the shared CoinPicker (open-position now uses the shared <PayCoin> panel),
-    // let the async balance/allowance read settle so the permit toggle appears, set auth, fill, submit.
+    // set auth (setPermit waits for the zeroed-allowance toggle; throws if absent), fill, submit.
     await selectCoin(page, c.coin)
-    await page.waitForTimeout(800)
-    await setPermit(page, c.permit)
+    await setPermit(page, c.permit, { required: true })
     await page.getByPlaceholder(/amount/i).fill(c.principal.toString())
     await page.getByRole('button', { name: /open position/i }).click()
 
     const posId = await waitForNewPosition(prevCount)
-    expect(posId).not.toBeNull()
 
     // ---- exact on-chain amounts ----
     const pos = await readPosition(posId)

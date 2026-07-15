@@ -6,10 +6,11 @@
 //   creator pays EXACTLY 9e18 GLC  or  9e6 USDC (6-dec) — the misunit guard
 // After mint, the card is visible in BOTH manage-cards and the buy-card explore list.
 import { test, expect, addresses } from './fixtures/wallet.js'
+import { TEST_PRIVATE_KEY } from './setup/chain.js'
 import { connectWallet } from './helpers/connect.js'
 import { setPermit, selectCoinPicker } from './helpers/pay.js'
 import { cardCountOf, waitForNewCard } from './helpers/scratchcard.js'
-import { readCardOverview, glcBalance, usdcBalance } from './helpers/onchain.js'
+import { readCardOverview, glcBalance, usdcBalance, setAllowance, approveSpender } from './helpers/onchain.js'
 
 const E18 = 10n ** 18n
 const E6 = 10n ** 6n
@@ -29,12 +30,15 @@ test('mint cards across the pay matrix with exact prize-pool funding', async ({ 
     const glc0 = await glcBalance(acct)
     const usdc0 = await usdcBalance(acct)
 
+    // Re-arm the pay branch (see 02): zero this coin's allowance to the scratch pool / GLC contract
+    // so the permit combo actually signs a permit instead of riding a residual full approval.
+    await setAllowance(c.coin, TEST_PRIVATE_KEY, approveSpender(c.coin, 'scratch'), 0n)
+
     await page.goto('/launch/scratchcard/mint-card')
     await connectWallet(page)
     await page.getByPlaceholder('Lucky Star').fill(`E2E ${c.coin}-${c.permit ? 'permit' : 'approve'}`)
     await selectCoinPicker(page, c.coin)
-    await page.waitForTimeout(800) // let allowance/balance load so the permit toggle is present
-    await setPermit(page, c.permit)
+    await setPermit(page, c.permit, { required: true }) // waits for the (zeroed-allowance) toggle; throws if absent
     await page.getByPlaceholder('1.00').fill('1')
     await page.getByPlaceholder('1000', { exact: true }).fill('10')
     await page.getByLabel('Tier 1 prize').fill('1')

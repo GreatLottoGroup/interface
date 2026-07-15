@@ -8,12 +8,14 @@
 //   investor 680‰ splits across positions + contractPool → conservation: cpΔ + ΣaccruedΔ == 9e17
 // Depends on 00 (alive positions) + 01 (a registered channel, owned by #0).
 import { test, expect, addresses, TEST_ACCOUNT_2 } from './fixtures/wallet.js'
+import { TEST_PRIVATE_KEY_2 } from './setup/chain.js'
 import { connectWallet } from './helpers/connect.js'
 import { setPermit, setDrawImmediately, selectCoinLottery } from './helpers/pay.js'
 import { channelIdOf } from './helpers/channel.js'
 import {
   readChannelAccrued, readVaultAssets, readContractPool,
   readPositionsByOwner, readPositionBenefit, glcBalance, usdcBalance,
+  setAllowance, approveSpender,
 } from './helpers/onchain.js'
 
 test.use({ account: TEST_ACCOUNT_2 }) // buyer = anvil #1
@@ -47,6 +49,12 @@ test('buy (no draw) across the pay matrix — channel/vault/buyer splits exact',
     const glc0 = await glcBalance(buyer)
     const usdc0 = await usdcBalance(buyer)
 
+    // Re-arm the pay branch: zero this coin's allowance so BOTH the approve and the permit combo
+    // genuinely run their branch (the toggle is gated on allowance<balance, and the shared+serial
+    // chain would otherwise leave a full standing allowance → the permit combo silently degrades to
+    // the direct-transfer path). Do it BEFORE the fresh nav so the panel reads 0 on load.
+    await setAllowance(c.coin, TEST_PRIVATE_KEY_2, approveSpender(c.coin, 'lottery'), 0n)
+
     // Fresh navigation per combo resets the coin picker to "Select coin" (stable selector).
     await page.goto(`/launch/lottery/buy-ticket?chn=${chnId}`)
     await connectWallet(page)
@@ -57,10 +65,9 @@ test('buy (no draw) across the pay matrix — channel/vault/buyer splits exact',
     await page.getByRole('button', { name: /^confirm$/i }).click()
     await expect(page.getByText(/confirmed combinations/i)).toBeVisible()
     await selectCoinLottery(page, c.coin)
-    // Let changeCoin's async balance/allowance load settle so the permit toggle (gated on
-    // allowance<balance) is present before we set it.
-    await page.waitForTimeout(800)
-    await setPermit(page, c.permit)
+    // setPermit({required:true}) waits for the toggle (which the zeroed allowance guarantees) and
+    // throws if it's absent — so a degraded combo fails loudly instead of passing on the wrong path.
+    await setPermit(page, c.permit, { required: true })
     await setDrawImmediately(page, false)
     await page.getByRole('button', { name: /^buy ticket$/i }).click()
 

@@ -9,11 +9,12 @@
 // (the first buy is what adds it to the on-chain global enumeration — see 06's note).
 // Depends on 01 (channel, #0) + 06 (4 mintable cards, #0).
 import { test, expect, addresses, TEST_ACCOUNT_2 } from './fixtures/wallet.js'
+import { TEST_PRIVATE_KEY_2 } from './setup/chain.js'
 import { connectWallet } from './helpers/connect.js'
 import { setPermit, selectCoin, setDrawImmediately } from './helpers/pay.js'
 import { channelIdOf } from './helpers/channel.js'
 import { recentCardTokenIds } from './helpers/scratchcard.js'
-import { readVaultAssets, readChannelAccrued, readCardBalance, glcBalance, usdcBalance, waitFor } from './helpers/onchain.js'
+import { readVaultAssets, readChannelAccrued, readCardBalance, glcBalance, usdcBalance, waitFor, setAllowance, approveSpender } from './helpers/onchain.js'
 
 test.use({ account: TEST_ACCOUNT_2 }) // buyer = #1
 
@@ -45,12 +46,15 @@ test('buy cards (no draw) across the pay matrix — vault/channel/buyer splits e
     const glc0 = await glcBalance(buyer)
     const usdc0 = await usdcBalance(buyer)
 
+    // Re-arm the pay branch (see 02) so the permit combo signs a permit rather than riding a
+    // residual full approval on the shared+serial chain.
+    await setAllowance(c.coin, TEST_PRIVATE_KEY_2, approveSpender(c.coin, 'scratch'), 0n)
+
     await page.goto(`/launch/scratchcard/card?tokenId=${tokenId}&chn=${chnId}`)
     await connectWallet(page)
     await expect(page.getByText(new RegExp(`#${chnId}\\b`)).first()).toBeVisible({ timeout: 20_000 })
     await selectCoin(page, c.coin)
-    await page.waitForTimeout(800)
-    await setPermit(page, c.permit)
+    await setPermit(page, c.permit, { required: true }) // waits for the (zeroed-allowance) toggle; throws if absent
     await setDrawImmediately(page, false)
     await page.getByRole('spinbutton').first().fill(String(QTY))
     // Label carries a "× N" quantity suffix when qty > 1 (buyOnlyCta + `× ${quantity}`).

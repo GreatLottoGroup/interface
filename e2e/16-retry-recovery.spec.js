@@ -45,7 +45,7 @@ test('a failed-callback draw is recovered via Re-draw (retryRequest) and complet
   await expect(reDraw.first()).toBeVisible({ timeout: 30_000 }) // becomes visible once 'recoverable'
   await reDraw.first().click()
   const fromBlock2 = await currentBlock()
-  await page.getByRole('button', { name: /re-draw/i }).click() // confirm
+  await page.getByRole('button', { name: /re-draw/i }).first().click() // confirm (.first(): trigger/confirm are mutually exclusive today, but be safe if a 2nd row appears)
 
   // The retry re-requests under a new sequence (RequestRetried.newSequenceNumber). Fulfilling it
   // runs the callback → mints the QTY tickets → the draw is recovered.

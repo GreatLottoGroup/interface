@@ -61,8 +61,7 @@ test('buy & draw a 1/10 card — a no-win draw pays nothing (exact)', async ({ p
   for (let i = 0; i < 8 && !noWin; i++) {
     const g0 = await glcBalance(buyer)
     const poolBefore = await readScratchPrizePool(tokenId)
-    await buyAndDraw(page, tokenId, 1)
-    await page.waitForTimeout(1500) // let the callback settle
+    await buyAndDraw(page, tokenId, 1) // awaits fulfillDraw's reveal receipt → state already settled
     const poolAfter = await readScratchPrizePool(tokenId)
     const net = (await glcBalance(buyer)) - g0
     if (poolAfter === poolBefore) {

@@ -1,12 +1,17 @@
-// E2E (#11, runs LAST — perturbs vault supply): redeem an EXACT partial share amount, then
-// deposit again. This is the most direct "input N but sent as wei → tiny amount" guard: the vault
-// uses ERC4626 wei semantics, so redeeming "1000" must move EXACTLY 1000·1e18 shares (not 1000n).
-//   shares0 - after == 1000·1e18  (exact — a missing parseAmount would give a 1000n delta)
+// E2E (#11, perturbs vault supply — one of the later specs; Playwright runs specs alphabetically so
+// 12-21 actually run AFTER this, but none of them depend on the vault share total): redeem an EXACT
+// partial share amount, then deposit again. This is the most direct "input N but sent as wei → tiny
+// amount" guard: the vault uses ERC4626 wei semantics, so redeeming "1000" must move EXACTLY
+// 1000·1e18 shares (not 1000n).
+//   shares0 - after == 1000·1e18            (exact — a missing parseAmount would give a 1000n delta)
 //   GLC received   == previewRedeem(1000·1e18)  (exact)
+//   deposit MAX    → shares += previewDeposit(maxDeposit)  (exact — no conditional skip)
 import { formatUnits } from 'viem'
 import { test, expect, addresses } from './fixtures/wallet.js'
 import { connectWallet } from './helpers/connect.js'
-import { readVaultShares, readPreviewRedeem, glcBalance, waitFor } from './helpers/onchain.js'
+import {
+  readVaultShares, readPreviewRedeem, readMaxDeposit, readPreviewDeposit, glcBalance, waitFor,
+} from './helpers/onchain.js'
 
 const E18 = 10n ** 18n
 const REDEEM = 1000n
@@ -40,19 +45,22 @@ test('redeem exact vault shares, then deposit again (exact)', async ({ page }) =
   await waitFor(() => readVaultShares(acct), (v) => v === shares0 - REDEEM * E18, { timeoutMs: 30_000, label: 'redeem shares' })
   expect(await glcBalance(acct)).toBe(bal0 + expectedAssets) // exact assets out (not dust)
 
-  // ---- deposit again into the freed cap (exact) ----
+  // ---- deposit MAX back into the freed cap (exact, no conditional skip) ----
+  // The redeem above dropped totalAssets, so maxDeposit is now > 0 (freed cap). MAX fills
+  // formatUnits(maxDeposit,18); parseAmount round-trips it exactly, so the UI deposits exactly
+  // `maxAssets` asset-wei → shares grow by previewDeposit(maxAssets) (OZ ERC4626 rounding).
   await page.reload()
   await connectWallet(page)
   await expect(page.getByText(/total assets/i).first()).toBeVisible({ timeout: 20_000 })
   const sharesBeforeDep = await readVaultShares(acct)
+  const maxAssets = await readMaxDeposit(acct)
+  const expectedMinted = await readPreviewDeposit(maxAssets)
+  expect(maxAssets).toBeGreaterThan(0n) // redeem freed cap — deposit MUST be possible (no silent skip)
+
   const depositBtn = page.getByRole('button', { name: /^deposit$/i })
   await page.getByRole('button', { name: /^max$/i }).first().click()
-  await page.waitForTimeout(500)
-  if (await depositBtn.isEnabled()) {
-    await depositBtn.click()
-    await waitFor(() => readVaultShares(acct), (v) => v > sharesBeforeDep, { timeoutMs: 30_000, label: 'redeposit' })
-    expect(await readVaultShares(acct)).toBeGreaterThan(sharesBeforeDep)
-  } else {
-    test.info().annotations.push({ type: 'note', description: 'deposit skipped — no freed cap (unfunded vault standalone)' })
-  }
+  await expect(depositBtn).toBeEnabled({ timeout: 20_000 })
+  await depositBtn.click()
+  await waitFor(() => readVaultShares(acct), (v) => v === sharesBeforeDep + expectedMinted, { timeoutMs: 30_000, label: 'redeposit' })
+  expect(await readVaultShares(acct)).toBe(sharesBeforeDep + expectedMinted) // exact minted shares
 })

@@ -109,6 +109,11 @@ export const readVaultAssets = () => read(C.SalesVaultContractAddress, SALES_VAU
 export const readVaultTotalSupply = () => read(C.SalesVaultContractAddress, SALES_VAULT_ABI, 'totalSupply')
 export const readVaultShares = (addr) => read(C.SalesVaultContractAddress, SALES_VAULT_ABI, 'balanceOf', [addr])
 export const readPreviewRedeem = (shares) => read(C.SalesVaultContractAddress, SALES_VAULT_ABI, 'previewRedeem', [shares])
+// maxDeposit == what the deposit form's MAX button fills (formatUnits round-trips exactly, so the
+// UI deposits exactly this many asset-wei); previewDeposit == the shares that deposit will mint
+// (matches OZ ERC4626 deposit rounding). Together they let the deposit leg assert an EXACT delta.
+export const readMaxDeposit = (addr) => read(C.SalesVaultContractAddress, SALES_VAULT_ABI, 'maxDeposit', [addr])
+export const readPreviewDeposit = (assets) => read(C.SalesVaultContractAddress, SALES_VAULT_ABI, 'previewDeposit', [assets])
 export const readVaultValue = async (addr) => {
   const shares = await readVaultShares(addr)
   return read(C.SalesVaultContractAddress, SALES_VAULT_ABI, 'convertToAssets', [shares])

@@ -1,6 +1,8 @@
 // Orchestrates a deterministic local deployment of the three contract repos onto a
-// running anvil, funds the test account with GLC, pre-approves both prize pools, then
-// dumps the chain state + resolved addresses so later runs can `--load-state` instantly.
+// running anvil, funds BOTH test accounts with GLC (+ USDC on the fork), then dumps the
+// chain state + resolved addresses so later runs can `--load-state` instantly.
+// NOTE: the prize pools are deliberately NOT pre-approved — each payment flow does its own
+// approve/permit so the E2E actually exercises those branches (see step 4 / TEST-PLAN #1).
 //
 // Run directly to (re)generate the snapshot:  node e2e/setup/deploy.js
 import { spawnSync } from 'node:child_process'

@@ -32,8 +32,12 @@ test('issue form blocks submit when sum(award counts) >= quantity', async ({ pag
   const issueBtn = page.getByRole('button', { name: /issue scratchcard/i })
   await expect(issueBtn).toBeDisabled({ timeout: 20_000 })
 
-  // And the validateAwards message must surface (mirrors AwardUtils' ErrorAwardCount…).
-  await expect(page.getByText(/must be\s*<\s*quantity|exceeds|count/i).first()).toBeVisible({ timeout: 20_000 })
+  // And the validateAwards message must surface. Match the DISTINCTIVE error phrase only
+  // (awards.js: `sum(counts)=N must be < quantity=N`); the old `|count` alternative also matched
+  // the always-present "Count" column header, so it passed even when no error rendered. The real
+  // message legitimately renders twice (the AwardEditor inline hint + the formError banner), so
+  // .first() avoids a strict-mode violation while still asserting the genuine error text.
+  await expect(page.getByText(/must be\s*<\s*quantity/i).first()).toBeVisible({ timeout: 20_000 })
 
   // Fix the boundary (count 9 < quantity 10) → button re-enables.
   await page.getByLabel('Tier 1 count').fill('9')

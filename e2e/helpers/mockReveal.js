@@ -53,12 +53,14 @@ const FLOWS = {
     eventName: 'ScratchCardDrawRequested',
     mock: () => addresses.mockEntropy.scratchcard,
     firstArg: () => addresses.contracts.ScratchCardContractAddress, // requester
+    contract: () => addresses.contracts.ScratchCardContractAddress, // emitting contract (log filter)
   },
   lottery: {
     abi: GREATLOTTO_ABI,
     eventName: 'LottoDrawRequested',
     mock: () => addresses.mockEntropy.core,
     firstArg: () => addresses.entropy.entropyProvider, // provider
+    contract: () => addresses.contracts.GreatLottoContractAddress, // emitting contract (log filter)
   },
 }
 
@@ -68,7 +70,8 @@ async function waitForSequence({ flow, fromBlock, timeoutMs = 30_000 }) {
   const cfg = FLOWS[flow]
   const deadline = Date.now() + timeoutMs
   while (Date.now() < deadline) {
-    const logs = await publicClient.getLogs({ fromBlock, toBlock: 'latest' })
+    // Scope to the emitting contract so we never pick up a same-signature event from the other flow.
+    const logs = await publicClient.getLogs({ address: cfg.contract(), fromBlock, toBlock: 'latest' })
     const parsed = parseEventLogs({ abi: cfg.abi, logs, eventName: cfg.eventName })
     if (parsed.length) return parsed[parsed.length - 1].args.sequenceNumber
     await new Promise((r) => setTimeout(r, 500))

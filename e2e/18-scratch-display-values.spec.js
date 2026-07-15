@@ -58,7 +58,7 @@ test('displayed price / prize are human whole-token values, not wei dust', async
   // adjacent spans → "13.00USD", 2-decimals, no separator); the awards-table prize is a fixed
   // "$" chip ("77.00$"). \s* tolerates the no-space split; 2 zeros is NOT wei dust (needs 6+).
   await page.goto(`/launch/scratchcard/manage-cards/detail/?tokenId=${tokenId}`)
-  await expect(page.getByText(/^13\.00\s*USD$/)).toBeVisible()   // PRICE metric (coinShow coin chip)
+  await expect(page.getByText(/^13\.00\s*USD$/).first()).toBeVisible() // PRICE metric (coinShow coin chip)
   await expect(page.getByRole('cell', { name: /^77\.00\s*\$$/ })).toBeVisible() // awards table prize ("$" chip)
   await expect(page.getByText(DUST)).toHaveCount(0)
 

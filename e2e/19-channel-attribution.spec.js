@@ -11,7 +11,9 @@ import { test, expect, addresses, TEST_ACCOUNT_2 } from './fixtures/wallet.js'
 import { connectWallet } from './helpers/connect.js'
 import { selectCoin, setPermit, setDrawImmediately } from './helpers/pay.js'
 import { channelIdOf, ensureChannelRegistered } from './helpers/channel.js'
-import { readChannelAccrued, waitFor } from './helpers/onchain.js'
+import { readChannelAccrued, readScratchChannelRate, readCardOverview, waitFor } from './helpers/onchain.js'
+
+const E18 = 10n ** 18n
 
 test.describe('promo links (channel owner = #0)', () => {
   test('my channel shows copyable promo links that carry ?chn=<id>', async ({ page }) => {
@@ -58,7 +60,12 @@ test.describe('attribution persistence (buyer = #1)', () => {
     await expect(tag).toBeVisible({ timeout: 20_000 })
     await expect(tag).toContainText(`#${chnId}`)
 
-    // Display ↔ chain parity: buying now credits THAT channel (attribution survived the hop).
+    // Display ↔ chain parity: buying credits THAT channel by the EXACT cut (attribution survived
+    // the hop). qty 1 → amountByCoin = card.price × 1e18. Read the ACTUAL card price — the catalog's
+    // first card is not necessarily price 1 (e.g. 18-scratch mints a price-13 card that also lists
+    // here), so a hardcoded price-1 cut is wrong. cut = amount × channelRate‰ (contract integer floor).
+    const price = BigInt((await readCardOverview(BigInt(tokenId))).card.price)
+    const cut = (price * E18 * BigInt(await readScratchChannelRate())) / 1000n
     const ch0 = await readChannelAccrued(chnId)
     await selectCoin(page, 'GLC')
     await page.waitForTimeout(600)
@@ -68,7 +75,8 @@ test.describe('attribution persistence (buyer = #1)', () => {
     const buyBtn = page.getByRole('button', { name: /^buy card( × \d+)?$/i })
     await expect(buyBtn).toBeEnabled({ timeout: 20_000 })
     await buyBtn.click()
-    await waitFor(() => readChannelAccrued(chnId), (v) => v > ch0, { timeoutMs: 30_000, label: 'channel accrual after Link-nav buy' })
+    await waitFor(() => readChannelAccrued(chnId), (v) => v === ch0 + cut, { timeoutMs: 30_000, label: 'channel accrual after Link-nav buy' })
+    expect(await readChannelAccrued(chnId)).toBe(ch0 + cut) // exact cut, not just "increased"
   })
 
   test('organic traffic (no chn, cleared storage) shows no tag', async ({ page }) => {
