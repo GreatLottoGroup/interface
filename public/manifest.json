@@ -2,7 +2,7 @@
   "name": "Great Lotto",
   "short_name": "Great Lotto",
   "description": "Best Lotto in the world",
-  "start_url": "/launch/issue/",
+  "start_url": "/launch/lottery/buy-ticket/",
   "scope": "/",
   "display": "standalone",
   "background_color": "#ffffff",
