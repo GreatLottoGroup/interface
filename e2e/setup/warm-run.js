@@ -13,24 +13,12 @@
 // must be on PATH when you invoke this. Cleanup of a leftover server: `pnpm e2e:kill`.
 import { spawn } from 'node:child_process'
 import { killByPort, ANVIL_PORT } from './chain.js'
+import { WARM_ROUTES } from './warm-routes.js'
 
 const WEB_PORT = Number(process.env.E2E_WEB_PORT ?? 3100)
 const BASE = `http://localhost:${WEB_PORT}`
 
-// The launch SHELL (the expensive compile) is shared by every /launch route, so hitting any one
-// warms it for all specs; the rest pre-compile the per-page chunks the common flows navigate to.
-const WARM_ROUTES = [
-  // scratchcard side
-  '/launch/scratchcard/mint-card',
-  '/launch/scratchcard/manage-cards',
-  '/launch/scratchcard/manage-cards/detail/?tokenId=1',
-  '/launch/scratchcard/buy-card',
-  '/launch/scratchcard/card/?tokenId=1',
-  // lottery side
-  '/launch/lottery/buy-ticket',
-  '/launch/lottery/my-tickets',
-  '/launch/lottery/open-position',
-]
+// WARM_ROUTES is shared with the Playwright warmup setup project (see e2e/setup/warm-routes.js).
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
 
@@ -86,9 +74,13 @@ async function main() {
     console.log(`  ${r} -> ${code || 'ERR'}`)
   }
 
-  // Hand off to Playwright — reuses the warm server (config `reuseExistingServer`).
+  // Hand off to Playwright — reuses the warm server (config `reuseExistingServer`). Signal the
+  // warmup setup project (playwright.config.js) that routes are already warm so it no-ops.
   console.log(`[e2e:fast] running: playwright test ${args.join(' ')}`)
-  const pw = spawn('pnpm', ['exec', 'playwright', 'test', ...args], { stdio: 'inherit', env: process.env })
+  const pw = spawn('pnpm', ['exec', 'playwright', 'test', ...args], {
+    stdio: 'inherit',
+    env: { ...process.env, E2E_PREWARMED: '1' },
+  })
 
   const cleanup = () => {
     // Only tear down a server WE started; leave a developer's own server alone.

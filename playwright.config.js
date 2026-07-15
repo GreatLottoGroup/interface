@@ -29,7 +29,12 @@ module.exports = defineConfig({
     screenshot: 'only-on-failure',
     video: 'retain-on-failure',
   },
-  projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
+  projects: [
+    // Pre-compile the heavy /launch routes once (see e2e/setup/warmup.setup.js) so no spec eats a
+    // cold `next dev` on-demand compile — the root cause of ERR_ABORTED / waitForURL flakes.
+    { name: 'warmup', testMatch: /setup\/warmup\.setup\.js$/ },
+    { name: 'chromium', use: { ...devices['Desktop Chrome'] }, dependencies: ['warmup'] },
+  ],
   webServer: {
     command: 'pnpm exec next dev --port 3100',
     url: 'http://localhost:3100',

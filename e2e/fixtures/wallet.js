@@ -123,6 +123,34 @@ export const test = base.extend({
       await page.coverage.startJSCoverage({ resetOnNavigation: false, reportAnonymousScripts: true })
     }
 
+    // Harden navigation against `next dev` instability: on a long run the dev server can drop a
+    // navigation mid-flight — page.goto then throws net::ERR_ABORTED ("maybe frame was detached"),
+    // ERR_FAILED, or a connection error. These are transport-level flakes, not app failures.
+    // Route pre-warming (warmup setup project) removes the cold-compile case; this covers the rest.
+    const rawGoto = page.goto.bind(page)
+    page.goto = async (url, options) => {
+      // waitUntil:'commit' resolves the navigation as soon as the response commits — BEFORE the
+      // load/hydration phase where a client-side redirect can detach the frame and abort a default
+      // 'load' goto (the mid-run "frame was detached" flake). Specs auto-wait for real content via
+      // expect(...).toBeVisible afterward, so returning at commit is safe.
+      const opts = { waitUntil: 'commit', ...options }
+      let lastErr
+      for (let attempt = 1; attempt <= 3; attempt++) {
+        try {
+          return await rawGoto(url, opts)
+        } catch (err) {
+          lastErr = err
+          const msg = String(err?.message || err)
+          const retriable = /ERR_ABORTED|ERR_FAILED|ERR_CONNECTION|ERR_NETWORK|frame was detached|interrupted by another navigation/i.test(msg)
+          if (!retriable || attempt === 3) throw err
+          // Node-side delay — NOT page.waitForTimeout: on a detached frame that would itself hang
+          // until the test timeout, turning a fast nav flake into a 180s stall.
+          await new Promise((r) => setTimeout(r, 1500))
+        }
+      }
+      throw lastErr
+    }
+
     await use(page)
 
     // Collect coverage defensively: a crashed page / monocart hiccup here must never turn an
