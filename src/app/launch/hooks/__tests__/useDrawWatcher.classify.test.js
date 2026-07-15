@@ -61,7 +61,10 @@ describe('classifyEntries — new state machine, no refund states', () => {
         expect(out['42'].status).toBe('drawn')
     })
 
-    it('unknown (race) when request gone but fulfilled event not yet indexed', async () => {
+    it('settling (not unknown) when request gone but fulfilled event not yet indexed', async () => {
+        // The callback fired (exists=false) and the ticket was minted in the same tx; the
+        // RequestFulfilled log just hasn't surfaced. This is the normal finalize state — the
+        // consumer resolves it off the on-chain ticket, so the drawn transition never waits on getLogs.
         const out = await classifyEntries({
             entries: [entry('42')],
             timeoutS: TIMEOUT, now: NOW,
@@ -69,7 +72,8 @@ describe('classifyEntries — new state machine, no refund states', () => {
             readPythStatus: async () => null,
             findFulfilledSeqs: async () => new Set(),
         })
-        expect(out['42'].status).toBe('unknown')
+        expect(out['42'].status).toBe('settling')
+        expect(out['42'].fine).toBe('settling')
     })
 
     it('skips an entry whose on-chain read throws (retried next tick), classifies the rest', async () => {

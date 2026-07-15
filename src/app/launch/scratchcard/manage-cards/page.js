@@ -17,7 +17,7 @@ import { formatAmount, formatWholeToken } from '@/launch/hooks/globalVars';
 import CardSvgImage from '@/launch/scratchcard/components/CardSvgImage';
 import CardStatusBadge, { getCardStatus } from '@/launch/scratchcard/components/CardStatusBadge';
 import { deriveCardStats } from '@/launch/scratchcard/lib/cardStats';
-import { chunkedAll } from '@/launch/scratchcard/lib/rpcChunk';
+import { chunkedAll } from '@/launch/lib/rpcChunk';
 
 import ViewToggle from '@/launch/components/collection/ViewToggle';
 import CollectionView, { DEFAULT_GRID } from '@/launch/components/collection/CollectionView';

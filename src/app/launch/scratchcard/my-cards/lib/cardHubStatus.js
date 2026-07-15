@@ -11,6 +11,10 @@
 // which source to render — no cross-list derivation. Kept free of React/wagmi so
 // it is unit-testable in isolation.
 
+// Product-agnostic watcher-status helpers (resolved-set / last-in-flight gate) live in the shared
+// drawStatus lib — re-exported here so CardHub keeps importing them from cardHubStatus unchanged.
+export { resolvedSeqs, resolvedKey, hasOtherInFlight } from '@/launch/lib/drawStatus';
+
 export const FILTERS = ['waiting', 'drawing', 'drawn'];
 
 /** Normalize a `?tab=` query value to a valid filter; defaults to 'waiting'. */
@@ -19,37 +23,13 @@ export function parseTabParam(raw) {
 }
 
 /**
- * In-flight draws = watched entries not yet settled to 'drawn'. The Drawing tab
- * shows exactly these (requested / recoverable / unknown).
+ * In-flight draws = watched entries not yet settled. The Drawing tab shows exactly
+ * these (requested / recoverable). A `settling` entry lingers here only for the brief
+ * "finalizing" window until the hub confirms its minted ticket and forgets it.
  * @param {Array<{status?: string}>} watched
  */
 export function drawingEntries(watched) {
     return (watched ?? []).filter((w) => w?.status !== 'drawn');
-}
-
-/**
- * Seqs that just settled to 'drawn' among watched entries — the drawnKey effect
- * keys its refresh + forget-after-confirm on this set.
- * @param {Array<{status?: string, seq?: string}>} watched
- * @returns {string[]}
- */
-export function drawnSeqs(watched) {
-    return (watched ?? []).filter((w) => w?.status === 'drawn').map((w) => String(w.seq));
-}
-
-/** Stable key for the drawn-set effect (sorted seq list). */
-export function drawnKey(watched) {
-    return drawnSeqs(watched).sort().join(',');
-}
-
-/**
- * Whether any watched draw is still in flight EXCLUDING the given just-settled
- * seqs. Used to gate the auto-switch to `drawn`: only switch when this was the
- * last in-flight draw, so concurrent draws don't steal focus (F6/F10).
- */
-export function hasOtherInFlight(watched, excludeSeqs = []) {
-    const excluded = new Set(excludeSeqs.map(String));
-    return (watched ?? []).some((w) => w?.status !== 'drawn' && !excluded.has(String(w.seq)));
 }
 
 /** Per-filter item counts for the tab badges. */

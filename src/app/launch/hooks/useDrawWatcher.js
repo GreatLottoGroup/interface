@@ -35,8 +35,13 @@ export const evtRequestFulfilled = parseAbiItem(
  *   - 'requested'   : on-chain request exists, not timed out, callback not failed
  *   - 'recoverable' : timed out OR Pyth callbackStatus == CALLBACK_FAILED
  *                     (fine sub-cause on result.fine: recoverable-timed-out | recoverable-callback-failed)
- *   - 'drawn'       : request gone on-chain and RequestFulfilled(seq) found
- *   - 'unknown'     : transient race window; keep polling
+ *   - 'drawn'       : request gone on-chain AND RequestFulfilled(seq) found (fast path, may carry bonus)
+ *   - 'settling'    : request gone on-chain (callback fired, ticket minted in the same tx) but the
+ *                     RequestFulfilled log hasn't surfaced yet. This is a NORMAL terminal-ish state:
+ *                     consumers treat `settling` like `drawn` for the finalize/auto-switch flow and
+ *                     confirm via the on-chain ticket (count grew / drawState==Drawn), so the drawn
+ *                     transition NEVER depends on getLogs (which can lag on some RPCs / local chains).
+ *   - 'unknown'     : pre-classify / read-error fallback only (never emitted by Pass 3)
  *
  * Inject the product via opts: contract address+abi, the request-getter fn name
  * (default 'getRequest' from the base), entropy contract address/provider, the
@@ -278,7 +283,10 @@ export async function classifyEntries({ entries, timeoutS, now, readRequest, rea
         updates[r.e.seq] = { status: coarseStatus(fine), fine, tokenId: r.e.tokenId, requestedAt: r.e.requestedAt }
     }))
 
-    // Pass 3: resolved → confirm 'drawn' via RequestFulfilled(seq), else 'unknown' (race)
+    // Pass 3: resolved (exists===false) → the callback fired and the ticket was minted in the same
+    // tx. RequestFulfilled(seq) is the FAST path to 'drawn' (+bonus); if the log hasn't surfaced yet
+    // it's 'settling', NOT 'unknown' — a normal "finalizing" state the consumer resolves off the
+    // on-chain ticket. This keeps the drawn transition + auto-switch off the getLogs critical path.
     if (resolved.length > 0) {
         const fulfilled = await findFulfilledSeqs(resolved.map((r) => r.e))
         for (const r of resolved) {
@@ -290,7 +298,7 @@ export async function classifyEntries({ entries, timeoutS, now, readRequest, rea
                     ? { status: 'drawn', fine: 'drawn', tokenId: r.e.tokenId, bonus }
                     : { status: 'drawn', fine: 'drawn', tokenId: r.e.tokenId }
             } else {
-                updates[s] = { status: 'unknown', fine: 'unknown', tokenId: r.e.tokenId }
+                updates[s] = { status: 'settling', fine: 'settling', tokenId: r.e.tokenId }
             }
         }
     }

@@ -10,8 +10,9 @@ import { cn } from '@/lib/cn';
  *   - 'drawing'     : coarse — in flight (开奖中)
  *   - 'requested'   : fine — in flight, waiting for Pyth callback
  *   - 'recoverable' : fine — timed out or callback failed → manual reveal / retry
+ *   - 'settling'    : fine — callback fired, minting/finalizing (request gone on-chain)
  *   - 'drawn'       : fulfilled (已开奖)
- *   - 'unknown'     : transient race window
+ *   - 'unknown'     : pre-classify / read-error fallback
  *
  * i18n-agnostic: pass a `labels` map (e.g. translated strings) to override the
  * built-in fallback labels. `labels` is OPTIONAL — consumers that render without
@@ -23,6 +24,7 @@ const STATUS_STYLES = {
     drawing:     'bg-warning/15 text-warning border-warning/30',
     requested:   'bg-warning/15 text-warning border-warning/30',
     recoverable: 'bg-danger/15 text-danger border-danger/30',
+    settling:    'bg-accent-cyan/15 text-accent-cyan border-accent-cyan/30',
     drawn:       'bg-success/15 text-success border-success/30',
     unknown:     'bg-fg-muted/15 text-fg-muted border-fg-muted/30',
 };
@@ -32,6 +34,7 @@ const DOT_STYLES = {
     drawing:     'bg-warning animate-pulse',
     requested:   'bg-warning animate-pulse',
     recoverable: 'bg-danger',
+    settling:    'bg-accent-cyan animate-pulse',
     drawn:       'bg-success',
     unknown:     'bg-fg-muted',
 };
@@ -41,6 +44,7 @@ const DEFAULT_LABELS = {
     drawing: 'Drawing',
     requested: 'Requested',
     recoverable: 'Action needed',
+    settling: 'Finalizing',
     drawn: 'Drawn',
     unknown: '—',
 };

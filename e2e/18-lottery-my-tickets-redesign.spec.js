@@ -36,8 +36,9 @@ test('待开奖 + NFT: a held (undrawn) ticket shows an NFT image and the draw a
   const img = c.getByTestId('ticket-nft-image').locator('img')
   await expect(img).toBeVisible({ timeout: 30_000 })
   expect(await img.getAttribute('src')).toMatch(/^data:image\/svg\+xml;base64,.+/)
-  // count/multiple reflect the chain.
-  await expect(c).toContainText(`${Number(chain.count)} bets`)
+  // count/multiple reflect the chain — labelled meta ("Multiple: N · Count: N"), value coloured.
+  await expect(c).toContainText(`Multiple: ${Number(chain.multiple)}`)
+  await expect(c).toContainText(`Count: ${Number(chain.count)}`)
 })
 
 test('全状态迁移: draw → 开奖中 → 已开奖 with drawn numbers matching chain', async ({ page }) => {

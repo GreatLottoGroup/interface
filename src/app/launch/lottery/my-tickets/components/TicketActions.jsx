@@ -2,9 +2,10 @@
 
 import { useState } from 'react';
 import { useTranslations } from 'next-intl';
-import { Loader2, Sparkles, RotateCw } from 'lucide-react';
+import { Sparkles, RotateCw } from 'lucide-react';
 
 import WriteBtn from '@/launch/components/writeBtn';
+import DrawStatusBody from '@/launch/components/DrawStatusBody';
 
 /**
  * Shared per-state action area for a lottery ticket, extracted so both the grid
@@ -12,10 +13,13 @@ import WriteBtn from '@/launch/components/writeBtn';
  * (requestDraw / reveal / retry / claimDebt) with the same data-testids. The
  * two-step redraw confirm state lives here, local to the action block.
  *
+ * The in-flight (drawing, non-recoverable) readout reuses <DrawStatusBody> — the SAME
+ * block the scratchcard DrawProgress tile renders (elapsed timer, Pyth-Entropy waiting
+ * copy, seq #, request-tx link, "finalizing" state) — so both products read identically.
  * All action handlers are passed through from tickets.jsx unchanged.
  */
 export default function TicketActions({
-    coarse, fine, watchEntry, tokenId, debtBig = 0n, feeStr, busy,
+    coarse, fine, watchEntry, tokenId, debtBig = 0n, busy, txExplorer, fullWidth = false,
     onRequestDraw, onReveal, onRetry, onClaimDebt, className,
 }) {
     const t = useTranslations('Lottery.myTickets');
@@ -31,15 +35,22 @@ export default function TicketActions({
                     disabled={busy}
                     variant="primary"
                     size="sm"
+                    className={fullWidth ? 'w-full' : undefined}
                 >
-                    <Sparkles size={13} className="mr-1" /> {feeStr ? t('requestDrawFee', { fee: Number(feeStr).toFixed(5) }) : t('requestDraw')}
+                    <Sparkles size={13} className="mr-1" /> {t('requestDraw')}
                 </WriteBtn>
             )}
 
             {coarse === 'drawing' && fine !== 'recoverable' && (
-                <span className="text-xs text-fg-muted inline-flex items-center gap-1">
-                    <Loader2 size={12} className="animate-spin" /> {t('waitingCallback')}
-                </span>
+                <DrawStatusBody
+                    status={fine === 'settling' ? 'settling' : 'requested'}
+                    seq={watchEntry?.seq}
+                    requestedAt={watchEntry?.requestedAt}
+                    txHash={watchEntry?.txHash}
+                    getBody={(st, elapsed) => (st === 'settling' ? t('finalizing') : t('waitingRandom', { elapsed }))}
+                    labels={{ seq: t('seq'), requestTx: t('requestTx') }}
+                    txExplorer={txExplorer}
+                />
             )}
 
             {coarse === 'drawing' && fine === 'recoverable' && watchEntry && (

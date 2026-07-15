@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 
 import {
-    FILTERS, parseTabParam, drawingEntries, drawnSeqs, drawnKey, hasOtherInFlight, counts,
+    FILTERS, parseTabParam, drawingEntries, resolvedSeqs, resolvedKey, hasOtherInFlight, counts,
 } from '../cardHubStatus';
 
 describe('cardHubStatus', () => {
@@ -19,29 +19,30 @@ describe('cardHubStatus', () => {
         expect(parseTabParam(undefined)).toBe('waiting');
     });
 
-    it('drawingEntries excludes drawn (Drawing tab never shows settled draws)', () => {
+    it('drawingEntries excludes only drawn (settling still shows while finalizing)', () => {
         const watched = [
             { seq: '1', status: 'requested' },
             { seq: '2', status: 'drawn' },
             { seq: '3', status: 'recoverable' },
-            { seq: '4', status: 'unknown' },
+            { seq: '4', status: 'settling' },
         ];
         expect(drawingEntries(watched).map((w) => w.seq)).toEqual(['1', '3', '4']);
         expect(drawingEntries(undefined)).toEqual([]);
     });
 
-    it('drawnSeqs / drawnKey key off settled seqs only', () => {
+    it('resolvedSeqs / resolvedKey key off resolved seqs (drawn OR settling)', () => {
         const watched = [
             { seq: '10', status: 'drawn' },
             { seq: '2', status: 'requested' },
-            { seq: '5', status: 'drawn' },
+            { seq: '5', status: 'settling' },
+            { seq: '7', status: 'recoverable' },
         ];
-        expect(drawnSeqs(watched).sort()).toEqual(['10', '5']);
-        expect(drawnKey(watched)).toBe('10,5');   // sorted
-        expect(drawnKey([])).toBe('');
+        expect(resolvedSeqs(watched).sort()).toEqual(['10', '5']);
+        expect(resolvedKey(watched)).toBe('10,5');   // sorted
+        expect(resolvedKey([])).toBe('');
     });
 
-    it('hasOtherInFlight ignores the just-settled seqs (last-in-flight gate, F6/F10)', () => {
+    it('hasOtherInFlight ignores just-settled + resolved seqs (last-in-flight gate, F6/F10)', () => {
         const watched = [
             { seq: '1', status: 'drawn' },
             { seq: '2', status: 'requested' },
@@ -50,8 +51,11 @@ describe('cardHubStatus', () => {
         expect(hasOtherInFlight(watched, ['1'])).toBe(true);
         // both settled → nothing else in flight
         expect(hasOtherInFlight([{ seq: '1', status: 'drawn' }, { seq: '2', status: 'drawn' }], ['1', '2'])).toBe(false);
-        // single settled, nothing else → false (safe to auto-switch)
+        // single drawn, nothing else → false (safe to auto-switch)
         expect(hasOtherInFlight([{ seq: '1', status: 'drawn' }], ['1'])).toBe(false);
+        // a sibling `settling` is still shown in Drawing (Finalizing…) → it BLOCKS the switch
+        // (consistent with drawingEntries, which keeps `!== 'drawn'`).
+        expect(hasOtherInFlight([{ seq: '1', status: 'drawn' }, { seq: '2', status: 'settling' }], ['1'])).toBe(true);
     });
 
     it('counts reports per-filter item counts', () => {

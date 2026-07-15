@@ -54,6 +54,32 @@ async function buyDrawReveal(page, buyer, combos = 1) {
   return { prize, poolDrop, debtDelta }
 }
 
+// Auto-switch from the BUY flow (mirrors scratchcard 09): issue.js deep-links buy&draw to
+// my-tickets?tab=drawing, so the user lands on the 开奖中 tab watching the in-flight draw; the
+// Pyth callback (last in-flight) then advances 开奖中 → 已开奖. Losing numbers keep it pool-free.
+test('buy & draw routes to 开奖中, then the callback advances to 已开奖', async ({ page }) => {
+  await page.goto('/launch/lottery/buy-ticket')
+  await connectWallet(page)
+  await page.getByRole('button', { name: /^random$/i }).click()
+  await page.getByRole('button', { name: /^confirm$/i }).click()
+  await expect(page.getByText(/confirmed combinations/i)).toBeVisible()
+  await selectCoinLottery(page, 'GLC')
+  await page.waitForTimeout(800)
+  await setPermit(page, true)            // permit path → single tx (no separate approve to race)
+  await setDrawImmediately(page, true)
+
+  const fromBlock = await currentBlock()
+  await page.getByRole('button', { name: /buy & draw/i }).click()
+  // issue.js → router.push('…/my-tickets?tab=drawing'); the page opens on the 开奖中 tab
+  // (trailingSlash:true → the path carries a trailing slash before the query).
+  await page.waitForURL(/\/launch\/lottery\/my-tickets\/?\?tab=drawing/, { timeout: 30_000 })
+  await expect(page.getByTestId('ticket-filter-drawing')).toHaveAttribute('aria-selected', 'true', { timeout: 30_000 })
+
+  // Fulfil the callback (this being the last in-flight draw) → auto-advance to 已开奖.
+  await fulfillDraw({ flow: 'lottery', fromBlock })
+  await expect(page.getByTestId('ticket-filter-drawn')).toHaveAttribute('aria-selected', 'true', { timeout: 40_000 })
+})
+
 test('buy & draw — a no-win ticket pays nothing (exact 0)', async ({ page }) => {
   const buyer = TEST_ACCOUNT_2
   // With a fixed seed most tickets don't win; take the first no-win result.

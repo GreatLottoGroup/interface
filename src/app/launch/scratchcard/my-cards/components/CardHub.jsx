@@ -24,7 +24,7 @@ import { formatAmount, getTxUrl } from '@/launch/hooks/globalVars';
 import { SetGlobalToastContext } from '@/launch/hooks/globalToastContext';
 
 import { persistPendingFromReceipt } from '@/launch/lib/drawReceipt';
-import { chunkedAll } from '@/launch/scratchcard/lib/rpcChunk';
+import { chunkedAll } from '@/launch/lib/rpcChunk';
 
 import ScratchCardABI from '@/abi/ScratchCard.json';
 import ScratchCardNFTABI from '@/abi/ScratchCardNFT.json';
@@ -39,7 +39,8 @@ import WaitingCardCard from './WaitingCardCard';
 import WaitingCardTable from './WaitingCardTable';
 import DrawnTicketCard from './DrawnTicketCard';
 import DrawnTicketTable from './DrawnTicketTable';
-import { FILTERS, parseTabParam, drawingEntries, drawnKey, hasOtherInFlight, counts } from '../lib/cardHubStatus';
+import { FILTERS, parseTabParam, drawingEntries, resolvedSeqs, hasOtherInFlight, counts } from '../lib/cardHubStatus';
+import { MAX_CONFIRM_ATTEMPTS } from '@/launch/lib/drawStatus';
 
 const RPC_CONCURRENCY = 20;
 
@@ -98,7 +99,7 @@ export default function CardHub() {
     const [drawnLoading, setDrawnLoading] = useState(false);
     const [drawnLoaded, setDrawnLoaded] = useState(false);
     const [drawnCount, setDrawnCount] = useState(0);   // cheap balanceOfTickets count for the tab badge
-    // refs for the drawnKey effect (avoid stale-closure reads of loaded-state / count)
+    // refs for the finalize effect (avoid stale-closure reads of loaded-state / count)
     const drawnLoadedRef = useRef(false);
     drawnLoadedRef.current = drawnLoaded;
     const ticketsCountRef = useRef(0);
@@ -158,7 +159,7 @@ export default function CardHub() {
         }
     }, [accountAddress, ScratchCardContractAddress, nft, sc]);
 
-    // Load the full drawn list + SVGs. Returns the on-chain ticket count so the drawnKey
+    // Load the full drawn list + SVGs. Returns the on-chain ticket count so the finalize
     // effect can gate forget() on confirmed growth (F-B). Does NOT blank an already-loaded
     // non-empty list on a transient stale 0 read (F11 / F-B) — tickets only ever grow.
     const loadDrawn = useCallback(async () => {
@@ -216,38 +217,63 @@ export default function CardHub() {
         if (filter === 'drawn' && !drawnLoaded) loadDrawn();
     }, [filter, drawnLoaded, loadDrawn]);
 
-    // ================= drawnKey auto-refresh + conditional switch (F6/F10/F11) =================
-    // NOTE: unlike lottery's drawnKey effect (which only refreshes in place), we also
-    // setFilter — a net-new behavior guarded against stale-closure focus theft.
-    const dk = useMemo(() => drawnKey(watcher.watched), [watcher.watched]);
+    // ============ finalize (settling/drawn) auto-refresh + conditional switch (F6/F10/F11) ============
+    // Keyed on the RESOLVED set (status 'drawn' OR 'settling' = on-chain request gone), so the drawn
+    // transition + auto-switch fire off `exists===false` — NOT the getLogs RequestFulfilled match,
+    // which can lag on some RPCs/local chains and used to strand a completed draw in the old "unknown"
+    // (Syncing…) tile. Retry-safe: watcher.watched changes identity each 5s poll, so a transient failed
+    // confirm re-attempts next tick (guarded by settleBusyRef against concurrent loadDrawn). Like
+    // lottery's mirror, but scratchcard also setFilter (guarded against stale-closure focus theft).
     const watchedRef = useRef(watcher.watched);
     watchedRef.current = watcher.watched;
+    const settleBusyRef = useRef(false);
+    // Per-seq confirm-attempt counter — bounds the count-grew wait (see MAX_CONFIRM_ATTEMPTS).
+    const confirmAttemptsRef = useRef(new Map());
 
     useEffect(() => {
-        if (!dk) return;
-        const settled = dk.split(',');
+        const resolved = resolvedSeqs(watchedRef.current);
+        if (resolved.length === 0) { confirmAttemptsRef.current.clear(); return; }
+        if (settleBusyRef.current) return;
         const beforeCount = ticketsCountRef.current;
+        settleBusyRef.current = true;
         (async () => {
-            try { await sc.invalidateContractReads(); } catch { /* best-effort */ }
-            let freshCount;
             try {
-                freshCount = await loadDrawn();
-            } catch {
-                return;                     // F11: refresh failed → keep seqs, retry next poll; don't blank
-            }
-            // F-B: forget the settled seq(s) ONLY after the minted ticket is confirmed on-chain
-            // (the drawn count actually grew). A transient/stale read that didn't grow keeps the
-            // seq(s) in Drawing so the next poll retries — never stranding a burned card's ticket.
-            if (!(freshCount > beforeCount)) return;
-            settled.forEach((seq) => watcher.forget(seq));
-            // F6/F10: only switch to drawn if the user is still on drawing AND this was the
-            // last in-flight draw (don't yank focus while sibling draws are pending).
-            if (filterRef.current === 'drawing' && !hasOtherInFlight(watchedRef.current, settled)) {
-                setFilter('drawn');
+                try { await sc.invalidateContractReads(); } catch { /* best-effort */ }
+                let freshCount;
+                try {
+                    freshCount = await loadDrawn();
+                } catch {
+                    return;                 // F11: refresh failed → keep seqs, next poll retries; don't blank
+                }
+                // F-B: prefer to forget a resolved seq only after its minted ticket is confirmed on-chain
+                // (the drawn count grew), so the Drawing tile never vanishes before the ticket shows in
+                // Drawn. BUT bound the wait: after MAX_CONFIRM_ATTEMPTS polls with no growth the entry is
+                // either already-counted (Drawn tab was loaded before this baseline) or an orphan (e.g. a
+                // local-chain reset left a stale seq), so forget it to stop a perpetual "Finalizing…" tile
+                // + 5s loadDrawn churn. `settling`/`drawn` is terminal, so a bounded clear can't drop a
+                // still-pending draw. Only steal focus to Drawn on an ACTUAL confirm (grew), never a timeout-clear.
+                const grew = freshCount > beforeCount;
+                const attempts = confirmAttemptsRef.current;
+                const toForget = [];
+                for (const seq of resolved) {
+                    const n = (attempts.get(seq) ?? 0) + 1;
+                    attempts.set(seq, n);
+                    if (grew || n >= MAX_CONFIRM_ATTEMPTS) toForget.push(seq);
+                }
+                if (toForget.length === 0) return;   // ticket not visible yet → retry next poll (bounded)
+                toForget.forEach((seq) => { watcher.forget(seq); attempts.delete(seq); });
+                // F6/F10: only switch to drawn on a real confirm (grew) AND if the user is still on drawing
+                // AND this was the last in-flight draw. A bounded timeout-clear (orphan/already-counted) must
+                // NOT yank focus. hasOtherInFlight excludes `toForget` by seq (correct before watchedRef updates).
+                if (grew && filterRef.current === 'drawing' && !hasOtherInFlight(watchedRef.current, toForget)) {
+                    setFilter('drawn');
+                }
+            } finally {
+                settleBusyRef.current = false;
             }
         })();
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [dk]);
+    }, [watcher.watched]);
 
     // ================= draw (from a waiting card's DrawGate) =================
     const coinFor = useCallback((card) => {

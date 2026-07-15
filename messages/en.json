@@ -195,6 +195,10 @@
         "title": "Draw complete",
         "body": "The random number arrived and your tickets have been minted. Your prize is shown below."
       },
+      "settling": {
+        "title": "Finalizing…",
+        "body": "The random number arrived — minting your tickets…"
+      },
       "unknown": {
         "title": "Checking status…",
         "body": "Syncing the latest on-chain state — this usually clears in a moment."
@@ -807,15 +811,17 @@
       "pendingPayout": "Pending payout:",
       "claimPayout": "Claim Payout",
       "notDrawn": "Not drawn",
-      "multiple": "· multiple {n}",
+      "multiple": "Multiple",
       "numbers": "Numbers:",
       "award": "Award",
       "topBonus": "Top bonus",
       "unpaid": "Unpaid",
-      "requestDraw": "Request Draw",
-      "requestDrawFee": "Request Draw · fee ~{fee}",
+      "requestDraw": "Draw",
       "waitingCallback": "Waiting for Pyth callback…",
-      "manualReveal": "Manual reveal (gas only)",
+      "waitingRandom": "Your request is confirmed on-chain. Waiting for the random number from Pyth Entropy — {elapsed} elapsed.",
+      "finalizing": "Almost there — minting your ticket…",
+      "seq": "seq",
+            "manualReveal": "Manual reveal (gas only)",
       "redraw": "Re-draw (new fee)",
       "redrawConfirmHint": "Tried manual reveal first? Re-drawing abandons the current request and charges a new entropy fee.",
       "redrawConfirm": "Re-draw",
@@ -826,7 +832,7 @@
       "statusDrawing": "Drawing",
       "statusDrawn": "Drawn",
       "statusRecoverable": "Action needed",
-      "count": "· {n} bets",
+      "count": "Count",
       "drawnNumbers": "Winning numbers",
       "headerTicket": "Ticket",
       "headerStatus": "Status",

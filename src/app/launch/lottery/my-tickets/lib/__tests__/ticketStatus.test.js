@@ -72,6 +72,42 @@ describe('deriveTicketStatus', () => {
         expect(deriveTicketStatus({ drawState: 1 }, { status: 'unknown' }).coarse).toBe('drawing')
     })
 
+    // settling = callback fired (request gone), ticket minting/finalizing. On a still-Requested
+    // ticket it reads as drawing (finalizing) via the drawState=1 branch until refresh reads Drawn.
+    it('settling on a Requested ticket → drawing (finalizing), fine passes through', () => {
+        const r = deriveTicketStatus({ drawState: 1 }, { status: 'settling' })
+        expect(r.coarse).toBe('drawing')
+        expect(r.fine).toBe('settling')
+        expect(r.needsAction).toBe(false)
+    })
+
+    // Progress-visibility: while an in-flight watcher entry survives, keep showing 开奖中 even if the
+    // chain already read Drawn — the finalize effect forgets the entry (after confirming the mint) and
+    // THEN, with no watcher, it reads 'drawn'. Matches the scratchcard's watcher-lifetime drawing view.
+    it('settling on a Drawn ticket → still drawing (finalizing) until the entry is forgotten', () => {
+        expect(deriveTicketStatus({ drawState: 2 }, { status: 'settling' }).coarse).toBe('drawing')
+        expect(deriveTicketStatus({ drawState: 2 }, null).coarse).toBe('drawn')   // forgotten → drawn
+    })
+
+    // The bug this fixes: a fast Pyth callback (Arbitrum Sepolia ~1-2s) drew the ticket before the
+    // watcher repolled, so refresh read Drawn while the entry was still 'requested'. Keep it drawing
+    // so the "waiting for Pyth Entropy" progress is visible (was: collapsed to drawn instantly).
+    it('fast callback: drawState Drawn but watcher still requested → drawing (progress stays visible)', () => {
+        expect(deriveTicketStatus({ drawState: 2 }, { status: 'requested' }).coarse).toBe('drawing')
+    })
+
+    // A stale recoverable watcher on a Drawn ticket is contradictory (the draw succeeded) → drawn.
+    it('recoverable watcher on a Drawn ticket → drawn (draw already succeeded)', () => {
+        expect(deriveTicketStatus({ drawState: 2 }, { status: 'recoverable' }).coarse).toBe('drawn')
+    })
+
+    // A stale settling entry (request gone) on a None ticket is an orphan, like unknown → pending.
+    it('stale settling on a None ticket → pending (draw button restored, like unknown)', () => {
+        const r = deriveTicketStatus({ drawState: 0 }, { status: 'settling' })
+        expect(r.coarse).toBe('pending')
+        expect(r.needsAction).toBe(true)
+    })
+
     it('tolerates bigint/string drawState and missing debt', () => {
         expect(deriveTicketStatus({ drawState: 2n }, null).coarse).toBe('drawn')
         expect(deriveTicketStatus({ drawState: '1' }, null).coarse).toBe('drawing')
@@ -109,6 +145,15 @@ describe('hasOtherInFlight', () => {
         expect(hasOtherInFlight([{ seq: '1', status: 'drawn' }, { seq: '2', status: 'drawn' }], ['1', '2'])).toBe(false)
         // single settled, nothing else → false (safe to auto-switch)
         expect(hasOtherInFlight([{ seq: '1', status: 'drawn' }], ['1'])).toBe(false)
+    })
+
+    it('a sibling still shown in Drawing (settling / requested) blocks the auto-switch', () => {
+        // `settling` is still rendered as Finalizing… in the Drawing tab → it blocks until it resolves.
+        expect(hasOtherInFlight([{ seq: '1', status: 'drawn' }, { seq: '2', status: 'settling' }], ['1'])).toBe(true)
+        // a still-requested sibling also blocks
+        expect(hasOtherInFlight([{ seq: '1', status: 'settling' }, { seq: '2', status: 'requested' }], ['1'])).toBe(true)
+        // only when every other sibling is terminal `drawn` does the switch proceed
+        expect(hasOtherInFlight([{ seq: '1', status: 'drawn' }, { seq: '2', status: 'drawn' }], ['1'])).toBe(false)
     })
 
     it('tolerates nullish watched', () => {

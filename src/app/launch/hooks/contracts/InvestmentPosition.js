@@ -7,7 +7,7 @@ import useWrite from '@/launch/hooks/write'
 import useStableApi from '@/launch/hooks/useStableApi'
 import InvestmentPositionABI from '@/abi/InvestmentPosition.json'
 import { readKey, readKeyPrefix } from '@/launch/hooks/contracts/queryKeys'
-import { chunkedAll } from '@/launch/scratchcard/lib/rpcChunk'
+import { chunkedAll } from '@/launch/lib/rpcChunk'
 
 /**
  * Reads for the InvestmentPosition ERC721 (position-NFT investment model).

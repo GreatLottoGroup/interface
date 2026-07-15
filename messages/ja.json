@@ -195,6 +195,10 @@
         "title": "抽選完了",
         "body": "乱数が届き、チケットが発行されました。当選内容は下に表示されます。"
       },
+      "settling": {
+        "title": "確定中…",
+        "body": "乱数が到着しました。チケットを発行しています…"
+      },
       "unknown": {
         "title": "状態を確認中…",
         "body": "最新のオンチェーン状態を同期しています。通常はすぐに解消されます。"
@@ -807,15 +811,17 @@
       "pendingPayout": "未受取の賞金：",
       "claimPayout": "賞金を受け取る",
       "notDrawn": "未抽選",
-      "multiple": "· 倍率 {n}",
+      "multiple": "倍率",
       "numbers": "番号：",
       "award": "賞金",
       "topBonus": "トップボーナス",
       "unpaid": "未払い",
-      "requestDraw": "抽選をリクエスト",
-      "requestDrawFee": "抽選をリクエスト · 手数料 ~{fee}",
+      "requestDraw": "抽選",
       "waitingCallback": "Pyth コールバック待ち…",
-      "manualReveal": "手動公開（ガスのみ）",
+      "waitingRandom": "リクエストはオンチェーンで確認されました。Pyth Entropy の乱数を待っています — 経過 {elapsed}。",
+      "finalizing": "もうすぐ完了 — チケットを発行しています…",
+      "seq": "シーケンス",
+            "manualReveal": "手動公開（ガスのみ）",
       "redraw": "再抽選（新しい手数料）",
       "redrawConfirmHint": "先に手動公開を試しましたか？再抽選は現在のリクエストを破棄し、新しいエントロピー手数料がかかります。",
       "redrawConfirm": "再抽選",
@@ -826,7 +832,7 @@
       "statusDrawing": "抽選中",
       "statusDrawn": "抽選済み",
       "statusRecoverable": "要対応",
-      "count": "· {n} 口",
+      "count": "口数",
       "drawnNumbers": "当選番号",
       "headerTicket": "チケット",
       "headerStatus": "ステータス",

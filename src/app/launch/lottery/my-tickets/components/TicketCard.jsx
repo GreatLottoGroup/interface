@@ -21,7 +21,7 @@ const fmtGlc = (x) => `${formatUnits(BigInt(x ?? 0), GLC_DECIMALS)} GLC`;
  * Status is derived from drawState + the tokenId-matched watcher entry (double-lag-safe).
  */
 export default function TicketCard({
-    ticket, src, watchEntry, debt = 0n, feeStr, busy,
+    ticket, src, watchEntry, debt = 0n, busy, txExplorer,
     onRequestDraw, onReveal, onRetry, onClaimDebt,
 }) {
     const t = useTranslations('Lottery.myTickets');
@@ -50,7 +50,7 @@ export default function TicketCard({
             data-testid="ticket-card"
             data-token-id={idStr}
             className={cn(
-                'rounded-lg border p-3 flex flex-col gap-3',
+                'rounded-lg border p-3 flex flex-col gap-2',
                 isWin && coarse === 'drawn'
                     ? 'border-success/40 bg-success/5'
                     : 'border-border-subtle bg-bg-overlay/30',
@@ -58,12 +58,19 @@ export default function TicketCard({
         >
             <NftSvgImage src={src ?? null} alt={t('nftAlt', { tokenId: idStr })} />
 
-            <div className="flex items-center gap-2 flex-wrap">
-                <span className="font-mono text-sm text-fg">#{idStr}</span>
-                <span data-testid="ticket-status"><DrawStateBadge status={coarse} labels={statusLabels} /></span>
-                {fine === 'recoverable' && <DrawStateBadge status="recoverable" labels={statusLabels} />}
-                <span className="text-[0.7rem] text-fg-muted">{t('multiple', { n: Number(ticket.multiple ?? 1) })}</span>
-                <span className="text-[0.7rem] text-fg-muted">{t('count', { n: Number(ticket.count ?? 0) })}</span>
+            {/* header: #id on the left, status pill(s) right-aligned (mirrors scratchcard WaitingCardCard) */}
+            <div className="flex items-center justify-between gap-2 flex-wrap">
+                <span className="font-mono text-sm font-semibold text-fg">#{idStr}</span>
+                <div className="flex items-center gap-1.5 flex-wrap">
+                    <span data-testid="ticket-status"><DrawStateBadge status={coarse} labels={statusLabels} /></span>
+                    {fine === 'recoverable' && <DrawStateBadge status="recoverable" labels={statusLabels} />}
+                </div>
+            </div>
+            {/* meta: label muted, value highlighted (mirrors scratchcard "Held: 18 · Top prize: …") */}
+            <div className="text-xs text-fg-muted">
+                {t('multiple')}: <span className="font-mono text-fg-secondary">{Number(ticket.multiple ?? 1)}</span>
+                {' · '}
+                {t('count')}: <span className="font-mono text-fg-secondary">{Number(ticket.count ?? 0)}</span>
             </div>
 
             {coarse === 'drawn' && (
@@ -99,8 +106,9 @@ export default function TicketCard({
                 watchEntry={watchEntry}
                 tokenId={tokenId}
                 debtBig={debtBig}
-                feeStr={feeStr}
                 busy={busy}
+                txExplorer={txExplorer}
+                fullWidth
                 onRequestDraw={onRequestDraw}
                 onReveal={onReveal}
                 onRetry={onRetry}

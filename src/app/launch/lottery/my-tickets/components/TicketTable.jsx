@@ -25,7 +25,7 @@ const fmtGlc = (x) => `${formatUnits(BigInt(x ?? 0), GLC_DECIMALS)} GLC`;
  * and data-testids as the grid <TicketCard>). Presentation only — no data logic here.
  */
 export default function TicketTable({
-    items, feeStr, busy,
+    items, busy, txExplorer,
     onRequestDraw, onReveal, onRetry, onClaimDebt,
 }) {
     const t = useTranslations('Lottery.myTickets');
@@ -121,13 +121,13 @@ export default function TicketTable({
                                         watchEntry={watchEntry}
                                         tokenId={tokenId}
                                         debtBig={debtBig}
-                                        feeStr={feeStr}
                                         busy={busy}
+                                        txExplorer={txExplorer}
                                         onRequestDraw={onRequestDraw}
                                         onReveal={onReveal}
                                         onRetry={onRetry}
                                         onClaimDebt={onClaimDebt}
-                                        className="flex items-center gap-2 flex-wrap justify-end"
+                                        className="flex flex-col items-end gap-2"
                                     />
                                 </td>
                             </tr>

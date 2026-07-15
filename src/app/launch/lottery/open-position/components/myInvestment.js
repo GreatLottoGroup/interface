@@ -6,7 +6,7 @@ import { useTranslations } from 'next-intl';
 
 import useInvestmentPosition from '@/launch/hooks/contracts/InvestmentPosition';
 import { formatAmount } from '@/launch/hooks/globalVars';
-import { chunkedAll } from '@/launch/scratchcard/lib/rpcChunk';
+import { chunkedAll } from '@/launch/lib/rpcChunk';
 
 import PositionDetail from './positionDetail';
 

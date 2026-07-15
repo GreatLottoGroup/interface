@@ -10,7 +10,7 @@ import Card from '@/launch/components/card'
 import NftSvgImage from '@/launch/components/NftSvgImage'
 import { address as fmtAddress } from '@/launch/components/coinShow'
 import { GreatCoinDecimals, formatAmount } from '@/launch/hooks/globalVars'
-import { chunkedAll } from '@/launch/scratchcard/lib/rpcChunk'
+import { chunkedAll } from '@/launch/lib/rpcChunk'
 import { cn } from '@/lib/cn'
 
 const PAGE_SIZE = 20n; // 每页 20（与合约 owner 分页 MAX_QUERY_LIMIT 同口径）

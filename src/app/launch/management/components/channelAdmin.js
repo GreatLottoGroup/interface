@@ -10,7 +10,7 @@ import Card from '@/launch/components/card'
 import Metric, { MetricList } from '@/launch/components/metric'
 import { address } from '@/launch/components/coinShow'
 import { GreatCoinDecimals, formatAmount } from '@/launch/hooks/globalVars'
-import { chunkedAll } from '@/launch/scratchcard/lib/rpcChunk'
+import { chunkedAll } from '@/launch/lib/rpcChunk'
 import { cn } from '@/lib/cn'
 
 const PAGE_SIZE = 20n; // 合约 MAX_CHANNEL_PAGE 上限（count ≤ 20）

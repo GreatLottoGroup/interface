@@ -195,6 +195,10 @@
         "title": "Sorteio concluído",
         "body": "O número aleatório chegou e seus bilhetes foram cunhados. Seu prêmio é mostrado abaixo."
       },
+      "settling": {
+        "title": "Finalizando…",
+        "body": "O número aleatório chegou — emitindo seus bilhetes…"
+      },
       "unknown": {
         "title": "Verificando status…",
         "body": "Sincronizando o estado on-chain mais recente — normalmente resolve em um instante."
@@ -807,15 +811,17 @@
       "pendingPayout": "Pagamento pendente:",
       "claimPayout": "Resgatar pagamento",
       "notDrawn": "Não sorteado",
-      "multiple": "· multiplicador {n}",
+      "multiple": "Multiplicador",
       "numbers": "Números:",
       "award": "Prêmio",
       "topBonus": "Bônus máximo",
       "unpaid": "Não pago",
-      "requestDraw": "Solicitar sorteio",
-      "requestDrawFee": "Solicitar sorteio · taxa ~{fee}",
+      "requestDraw": "Sortear",
       "waitingCallback": "Aguardando retorno do Pyth…",
-      "manualReveal": "Revelação manual (apenas gas)",
+      "waitingRandom": "Sua solicitação foi confirmada on-chain. Aguardando o número aleatório do Pyth Entropy — {elapsed} decorridos.",
+      "finalizing": "Quase lá — emitindo seu bilhete…",
+      "seq": "seq",
+            "manualReveal": "Revelação manual (apenas gas)",
       "redraw": "Re-sortear (nova taxa)",
       "redrawConfirmHint": "Tentou a revelação manual primeiro? Re-sortear abandona a solicitação atual e cobra uma nova taxa de entropia.",
       "redrawConfirm": "Re-sortear",
@@ -826,7 +832,7 @@
       "statusDrawing": "Sorteando",
       "statusDrawn": "Sorteado",
       "statusRecoverable": "Ação necessária",
-      "count": "· {n} apostas",
+      "count": "Quantidade",
       "drawnNumbers": "Números sorteados",
       "headerTicket": "Bilhete",
       "headerStatus": "Estado",

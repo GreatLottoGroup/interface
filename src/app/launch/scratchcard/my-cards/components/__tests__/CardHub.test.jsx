@@ -135,12 +135,31 @@ describe('CardHub drawnKey auto-refresh (F6/F10/F11)', () => {
         await waitFor(() => expect(drawnTab()).toHaveAttribute('aria-selected', 'true'));
     });
 
-    it('seq flips to drawn but ticket count did NOT grow (stale read) → does NOT forget, stays on drawing', async () => {
+    it('seq settles WITHOUT the RequestFulfilled log (status "settling") + ticket grows → still forgets + auto-switches (getLogs-independent)', async () => {
+        H.box.watched = [{ seq: '9', status: 'requested', tokenId: '3' }];
+        const { rerender } = renderHub();
+        await waitFor(() => expect(drawingTab()).toHaveAttribute('aria-selected', 'true'));
+
+        // Pyth callback fired (request gone on-chain) but the RequestFulfilled log hasn't surfaced —
+        // the watcher reports 'settling', NOT 'drawn'. The finalize path must still resolve it.
+        H.box.watched = [{ seq: '9', status: 'settling', tokenId: '3' }];
+        H.box.ticketCount = 1;
+        rerender(
+            <NextIntlClientProvider locale="en" messages={messages}><CardHub /></NextIntlClientProvider>,
+        );
+
+        await waitFor(() => expect(H.invalidate).toHaveBeenCalled());
+        await waitFor(() => expect(H.forget).toHaveBeenCalledWith('9'));
+        await waitFor(() => expect(drawnTab()).toHaveAttribute('aria-selected', 'true'));
+    });
+
+    it('settle but ticket count did NOT grow (stale read) → holds the seq on the FIRST attempt (bounded retry)', async () => {
         H.box.watched = [{ seq: '2', status: 'requested', tokenId: '8' }];
         const { rerender } = renderHub();
         await waitFor(() => expect(drawingTab()).toHaveAttribute('aria-selected', 'true'));
 
-        // settle but ticketCount stays 0 (transient/stale) → growth gate must hold the seq.
+        // settle but ticketCount stays 0 (transient/stale) → growth gate holds the seq for the first
+        // MAX_CONFIRM_ATTEMPTS-1 polls so the tile never vanishes before a slow RPC surfaces the ticket.
         H.box.watched = [{ seq: '2', status: 'drawn', tokenId: '8' }];
         H.box.ticketCount = 0;
         rerender(
@@ -148,9 +167,27 @@ describe('CardHub drawnKey auto-refresh (F6/F10/F11)', () => {
         );
 
         await waitFor(() => expect(H.invalidate).toHaveBeenCalled());
-        // give the async effect time to (wrongly) forget
+        // one attempt only → still held (not forgotten), still on drawing
         await new Promise((r) => setTimeout(r, 30));
         expect(H.forget).not.toHaveBeenCalled();
+        expect(drawingTab()).toHaveAttribute('aria-selected', 'true');
+    });
+
+    it('settling that never confirms (orphan / already-counted) → bounded auto-forget, no perpetual stuck tile, no focus steal', async () => {
+        // ticketCount never grows → the count-grew confirm can never fire. Without a bound this would
+        // spin "Finalizing…" + refresh every 5s forever (the reviewed HIGH bug). MAX_CONFIRM_ATTEMPTS
+        // caps it: after a few polls the terminal (exists===false) entry is forgotten to stop the churn.
+        H.box.watched = [{ seq: '3', status: 'settling', tokenId: '9' }];
+        H.box.ticketCount = 0;
+        const { rerender } = renderHub();
+        // Drive several 5s polls (each = a new watcher.watched identity); let each async attempt settle.
+        for (let i = 0; i < 5; i++) {
+            H.box.watched = [{ seq: '3', status: 'settling', tokenId: '9' }];
+            rerender(<NextIntlClientProvider locale="en" messages={messages}><CardHub /></NextIntlClientProvider>);
+            await new Promise((r) => setTimeout(r, 25));
+        }
+        await waitFor(() => expect(H.forget).toHaveBeenCalledWith('3'), { timeout: 2000 });
+        // a bounded stale-clear must NOT steal focus to Drawn (no ticket actually landed)
         expect(drawingTab()).toHaveAttribute('aria-selected', 'true');
     });
 

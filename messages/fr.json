@@ -195,6 +195,10 @@
         "title": "Tirage terminé",
         "body": "Le nombre aléatoire est arrivé et vos tickets ont été émis. Votre gain est affiché ci-dessous."
       },
+      "settling": {
+        "title": "Finalisation…",
+        "body": "Le nombre aléatoire est arrivé — création de vos tickets…"
+      },
       "unknown": {
         "title": "Vérification du statut…",
         "body": "Synchronisation du dernier état on-chain — cela se résout généralement en un instant."
@@ -807,15 +811,17 @@
       "pendingPayout": "Paiement en attente :",
       "claimPayout": "Réclamer le paiement",
       "notDrawn": "Non tiré",
-      "multiple": "· multiplicateur {n}",
+      "multiple": "Multiplicateur",
       "numbers": "Numéros :",
       "award": "Gain",
       "topBonus": "Bonus jackpot",
       "unpaid": "Impayé",
-      "requestDraw": "Demander le tirage",
-      "requestDrawFee": "Demander le tirage · frais ~{fee}",
+      "requestDraw": "Tirer",
       "waitingCallback": "En attente du retour de Pyth…",
-      "manualReveal": "Révélation manuelle (gas uniquement)",
+      "waitingRandom": "Votre demande est confirmée on-chain. En attente du nombre aléatoire de Pyth Entropy — {elapsed} écoulées.",
+      "finalizing": "Presque terminé — création de votre ticket…",
+      "seq": "seq",
+            "manualReveal": "Révélation manuelle (gas uniquement)",
       "redraw": "Re-tirer (nouveaux frais)",
       "redrawConfirmHint": "Avez-vous d'abord essayé la révélation manuelle ? Re-tirer abandonne la demande actuelle et facture de nouveaux frais d'entropie.",
       "redrawConfirm": "Re-tirer",
@@ -826,7 +832,7 @@
       "statusDrawing": "Tirage en cours",
       "statusDrawn": "Tiré",
       "statusRecoverable": "Action requise",
-      "count": "· {n} paris",
+      "count": "Nombre",
       "drawnNumbers": "Numéros gagnants",
       "headerTicket": "Billet",
       "headerStatus": "Statut",

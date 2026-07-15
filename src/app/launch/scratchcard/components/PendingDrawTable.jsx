@@ -9,7 +9,8 @@ import { cn } from '@/lib/cn';
 import WriteBtn from '@/launch/components/writeBtn';
 import DrawStateBadge from '@/launch/components/DrawStateBadge';
 import CardSvgImage from './CardSvgImage';
-import { useCardName, useElapsed, STATE_KEYS, STATE_STYLES } from './DrawProgress';
+import { useElapsed } from '@/launch/hooks/useElapsed';
+import { useCardName, STATE_KEYS, STATE_STYLES } from './DrawProgress';
 
 /**
  * LIST view of the `drawing` filter: a real table (matching the buy-card ListTable
@@ -91,11 +92,12 @@ function PendingDrawTableRow({ t, entry, onReveal, onRetry, onForget, busy, form
                 </div>
             </td>
             <td className="px-3 py-2">
-                <div className="flex flex-col gap-1">
+                <div className="flex flex-col items-start gap-1">
                     <DrawStateBadge status={status} />
                     <div className="text-xs text-fg-muted flex items-start gap-1.5">
                         <span className={cn('mt-0.5 shrink-0', meta.iconClass)}>
                             {status === 'requested' && <Loader2 size={14} className="animate-spin" />}
+                            {status === 'settling' && <Loader2 size={14} className="animate-spin" />}
                             {status === 'drawn' && <CheckCircle2 size={14} />}
                             {status === 'recoverable' && <AlertTriangle size={14} />}
                             {status === 'unknown' && <Clock size={14} />}
@@ -155,15 +157,7 @@ function PendingDrawTableRow({ t, entry, onReveal, onRetry, onForget, busy, form
                             {t('drawProgress.requestTx')} <ExternalLink size={11} />
                         </a>
                     )}
-                    {(status === 'drawn' || status === 'unknown') && onForget && (
-                        <button
-                            type="button"
-                            className="text-xs text-fg-muted hover:text-fg-secondary underline"
-                            onClick={() => onForget(entry.seq)}
-                        >
-                            {t('common.dismiss')}
-                        </button>
-                    )}
+                    {/* No Dismiss: `settling`/`drawn` auto-resolve (see DrawProgress). */}
                 </div>
             </td>
         </tr>

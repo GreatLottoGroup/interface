@@ -1,13 +1,14 @@
 'use client';
 
-import { useState, useEffect, useSyncExternalStore } from 'react';
+import { useState, useEffect } from 'react';
 import { useTranslations } from 'next-intl';
-import { CheckCircle2, Clock, AlertTriangle, Loader2, ExternalLink, Sparkles, RotateCw } from 'lucide-react';
+import { Sparkles, RotateCw } from 'lucide-react';
 import { formatUnits } from 'viem';
 
 import { cn } from '@/lib/cn';
 import WriteBtn from '@/launch/components/writeBtn';
 import DrawStateBadge from '@/launch/components/DrawStateBadge';
+import DrawStatusBody from '@/launch/components/DrawStatusBody';
 import useScratchCardNFT from '@/launch/hooks/contracts/ScratchCardNFT';
 import CardSvgImage from './CardSvgImage';
 
@@ -18,8 +19,9 @@ import CardSvgImage from './CardSvgImage';
  * states):
  *   - 'requested'   : tx confirmed; waiting for Pyth callback
  *   - 'recoverable' : timed out or callback failed → manual reveal (gas only) then re-draw (new fee)
+ *   - 'settling'    : callback fired, tickets minting/finalizing (auto-resolves → drawn, no Dismiss)
  *   - 'drawn'       : success — bonus + tickets minted (terminal)
- *   - 'unknown'     : transient race window between request flip and RequestFulfilled
+ *   - 'unknown'     : pre-classify / read-error fallback
  *
  * Recovery ordering hazard: manual reveal MUST be attempted before re-draw —
  * once retryRequest runs, the old sequence's request is deleted and a reveal on
@@ -51,12 +53,16 @@ export default function DrawProgress({
         console.warn(`[DrawProgress] unrecognized entry.status="${rawStatus}", falling back to "unknown". Update STATE_KEYS / STATE_STYLES if the watcher added a new state.`);
     }
 
-    const elapsed = useElapsed(entry?.requestedAt);
     const meta = STATE_STYLES[status] ?? STATE_STYLES.unknown;
-    const stateKey = STATE_KEYS[status] ?? 'unknown';
-    // Always pass {elapsed}; messages that don't use it just ignore the value. (The i18n
-    // bundle keys the requested state as `pending.*`, so STATE_KEYS maps requested → pending.)
-    const body = t(`drawProgress.${stateKey}.body`, { elapsed });
+    // The seq/qty + icon + message + request-tx readout is shared with the lottery via
+    // <DrawStatusBody>. Map our status → the ScratchCard.drawProgress.* message key here
+    // (requested reuses `pending.*`); {elapsed} is injected by DrawStatusBody's own timer.
+    const getBody = (st, elapsed) => t(`drawProgress.${STATE_KEYS[st] ?? 'unknown'}.body`, { elapsed });
+    const statusLabels = {
+        seq: t('drawProgress.seq'),
+        qty: t('drawProgress.qty'),
+        requestTx: t('drawProgress.requestTx'),
+    };
 
     const coinName = entry?.coinName || '';
     const decimals = entry?.decimals;
@@ -86,24 +92,16 @@ export default function DrawProgress({
                     </div>
                     <DrawStateBadge status={status} />
                 </div>
-                <div className="flex items-center gap-1.5 flex-wrap text-[0.7rem] text-fg-muted">
-                    <span className="font-mono">{t('drawProgress.seq')} #{entry?.seq}</span>
-                    {entry?.quantity != null && (
-                        <>
-                            <span>·</span>
-                            <span>{t('drawProgress.qty')} {entry.quantity}</span>
-                        </>
-                    )}
-                </div>
-                <div className="text-xs text-fg-muted flex items-start gap-1.5">
-                    <span className={cn('mt-0.5 shrink-0', meta.iconClass)}>
-                        {status === 'requested' && <Loader2 size={14} className="animate-spin" />}
-                        {status === 'drawn' && <CheckCircle2 size={14} />}
-                        {status === 'recoverable' && <AlertTriangle size={14} />}
-                        {status === 'unknown' && <Clock size={14} />}
-                    </span>
-                    <span>{body}</span>
-                </div>
+                <DrawStatusBody
+                    status={status}
+                    seq={entry?.seq}
+                    quantity={entry?.quantity}
+                    requestedAt={entry?.requestedAt}
+                    txHash={entry?.txHash}
+                    getBody={getBody}
+                    labels={statusLabels}
+                    txExplorer={txExplorer}
+                />
                 {status === 'drawn' && result.bonus != null && (
                     <div className="text-sm mt-0.5">
                         {t('drawProgress.bonus')}{' '}
@@ -145,25 +143,9 @@ export default function DrawProgress({
                         )}
                     </>
                 )}
-                {status === 'requested' && entry?.txHash && txExplorer && (
-                    <a
-                        href={txExplorer(entry.txHash)}
-                        target="_blank"
-                        rel="noreferrer noopener"
-                        className="inline-flex items-center gap-1 text-xs text-fg-muted hover:text-fg-secondary"
-                    >
-                        {t('drawProgress.requestTx')} <ExternalLink size={11} />
-                    </a>
-                )}
-                {(status === 'drawn' || status === 'unknown') && onForget && (
-                    <button
-                        type="button"
-                        className="text-xs text-fg-muted hover:text-fg-secondary underline"
-                        onClick={() => onForget(entry.seq)}
-                    >
-                        {t('common.dismiss')}
-                    </button>
-                )}
+                {/* The request-tx link now lives in <DrawStatusBody>. No Dismiss: `settling`/`drawn`
+                    auto-resolve — the hub confirms the minted ticket on-chain, forgets the seq, and
+                    (on the Drawing tab) switches to Drawn. */}
             </div>
             </div>
         </div>
@@ -199,6 +181,7 @@ export function useCardName(tokenId) {
  *  'requested' has no own message bundle — it reuses 'pending.*' ("Awaiting Pyth callback"). */
 export const STATE_KEYS = {
     'requested':   'pending',
+    'settling':    'settling',
     'drawn':       'drawn',
     'recoverable': 'recoverable',
     'unknown':     'unknown',
@@ -206,44 +189,8 @@ export const STATE_KEYS = {
 
 export const STATE_STYLES = {
     'requested':   { boxClass: 'border-accent-cyan/30 bg-accent-cyan/5', iconClass: 'text-accent-cyan' },
+    'settling':    { boxClass: 'border-accent-cyan/30 bg-accent-cyan/5', iconClass: 'text-accent-cyan' },
     'drawn':       { boxClass: 'border-success/40 bg-success/5',         iconClass: 'text-success' },
     'recoverable': { boxClass: 'border-danger/40 bg-danger/5',           iconClass: 'text-danger' },
     'unknown':     { boxClass: 'border-border-subtle bg-bg-overlay/40',  iconClass: 'text-fg-muted' },
 };
-
-// Module-scoped 1-Hz tick shared by every DrawProgress instance.
-const tickSubscribers = new Set();
-let tickInterval = null;
-let tickNow = Math.floor(Date.now() / 1000);
-
-function subscribeToTick(cb) {
-    tickSubscribers.add(cb);
-    if (tickSubscribers.size === 1 && typeof window !== 'undefined') {
-        tickInterval = setInterval(() => {
-            tickNow = Math.floor(Date.now() / 1000);
-            for (const sub of tickSubscribers) sub();
-        }, 1000);
-    }
-    return () => {
-        tickSubscribers.delete(cb);
-        if (tickSubscribers.size === 0 && tickInterval !== null) {
-            clearInterval(tickInterval);
-            tickInterval = null;
-        }
-    };
-}
-
-export function useElapsed(requestedAtSec) {
-    const now = useSyncExternalStore(
-        subscribeToTick,
-        () => tickNow,
-        () => Math.floor(Date.now() / 1000),
-    );
-    if (!requestedAtSec) return '0s';
-    const d = Math.max(0, now - Number(requestedAtSec));
-    if (d < 60) return `${d}s`;
-    if (d < 3600) return `${Math.floor(d / 60)}m ${d % 60}s`;
-    const h = Math.floor(d / 3600);
-    const m = Math.floor((d % 3600) / 60);
-    return `${h}h ${m}m`;
-}

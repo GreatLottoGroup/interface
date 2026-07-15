@@ -195,6 +195,10 @@
         "title": "開獎完成",
         "body": "隨機數已傳回，獎票已鑄造。中獎結果顯示在下方。"
       },
+      "settling": {
+        "title": "結算中…",
+        "body": "隨機數已到達，正在鑄造獎票…"
+      },
       "unknown": {
         "title": "狀態確認中…",
         "body": "正在同步最新鏈上狀態，通常稍候即可回復。"
@@ -807,15 +811,17 @@
       "pendingPayout": "待領獎金：",
       "claimPayout": "領取獎金",
       "notDrawn": "未開獎",
-      "multiple": "· 倍數 {n}",
+      "multiple": "倍數",
       "numbers": "號碼：",
       "award": "獎金",
       "topBonus": "頭獎獎金",
       "unpaid": "未付",
-      "requestDraw": "請求開獎",
-      "requestDrawFee": "請求開獎 · 費用 ~{fee}",
+      "requestDraw": "開獎",
       "waitingCallback": "等待 Pyth 回調…",
-      "manualReveal": "手動揭曉（僅 gas）",
+      "waitingRandom": "請求已上鏈，等待 Pyth Entropy 隨機數 — 已耗時 {elapsed}。",
+      "finalizing": "即將完成 — 正在鑄造獎票…",
+      "seq": "序號",
+            "manualReveal": "手動揭曉（僅 gas）",
       "redraw": "重新開獎（新費用）",
       "redrawConfirmHint": "先試過手動揭曉了嗎？重新開獎會放棄當前請求並收取新的熵費。",
       "redrawConfirm": "重新開獎",
@@ -826,7 +832,7 @@
       "statusDrawing": "開獎中",
       "statusDrawn": "已開獎",
       "statusRecoverable": "需要處理",
-      "count": "· {n} 注",
+      "count": "注數",
       "drawnNumbers": "開獎號碼",
       "headerTicket": "彩票",
       "headerStatus": "狀態",

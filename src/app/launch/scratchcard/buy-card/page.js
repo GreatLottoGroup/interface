@@ -19,7 +19,7 @@ import { formatAmount, formatWholeToken } from '@/launch/hooks/globalVars';
 import CardSvgImage from '@/launch/scratchcard/components/CardSvgImage';
 import CardStatusBadge, { getCardStatus } from '@/launch/scratchcard/components/CardStatusBadge';
 
-import { chunkedAll } from '@/launch/scratchcard/lib/rpcChunk';
+import { chunkedAll } from '@/launch/lib/rpcChunk';
 import useMounted from '@/launch/hooks/useMounted';
 
 const RPC_CONCURRENCY = 20;  // SVG fan-out limit (Alchemy free tier ≈ 25 cps)

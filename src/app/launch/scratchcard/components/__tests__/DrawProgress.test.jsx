@@ -63,8 +63,7 @@ describe('DrawProgress (card tile)', () => {
         expect(onReveal).toHaveBeenCalledWith(entry);
     });
 
-    it('drawn: shows the bonus with the entry coin and a dismiss action wired to onForget(seq)', async () => {
-        const user = userEvent.setup();
+    it('drawn: shows the bonus with the entry coin; NO dismiss (settling/drawn auto-resolve)', async () => {
         const onForget = vi.fn();
         // DrawProgress.renderBonus does formatUnits(bonus, entry.decimals) directly (unlike
         // DrawnTicketCard's whole-token scaling), so use decimals:0 to assert a clean "5".
@@ -74,7 +73,18 @@ describe('DrawProgress (card tile)', () => {
         const bonus = await screen.findByText(/5 GLC/);
         expect(bonus).toBeInTheDocument();
 
-        await user.click(screen.getByRole('button', { name: /dismiss/i }));
-        expect(onForget).toHaveBeenCalledWith('42');
+        // The Dismiss escape hatch was removed: the hub confirms the minted ticket on-chain,
+        // forgets the seq, and auto-switches to Drawn — no manual dismiss needed.
+        expect(screen.queryByRole('button', { name: /dismiss/i })).toBeNull();
+    });
+
+    it('settling: shows the finalizing copy, no dismiss, no reveal/retry (auto-resolves)', async () => {
+        const entry = { ...baseEntry, status: 'settling' };
+        renderProgress(entry, { onReveal: vi.fn(), onRetry: vi.fn(), onForget: vi.fn() });
+
+        expect(await screen.findByText(/minting your tickets/i)).toBeInTheDocument();
+        expect(screen.queryByRole('button', { name: /dismiss/i })).toBeNull();
+        expect(screen.queryByRole('button', { name: /manual reveal/i })).toBeNull();
+        expect(screen.queryByRole('button', { name: /re-draw/i })).toBeNull();
     });
 });

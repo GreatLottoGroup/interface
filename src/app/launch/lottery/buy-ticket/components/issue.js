@@ -14,10 +14,9 @@ import WriteBtn from '@/launch/components/writeBtn'
 import { SetGlobalToastContext } from '@/launch/hooks/globalToastContext'
 import { addPending } from '@/launch/lib/pendingDraws'
 import { persistPendingFromReceipt } from '@/launch/lib/drawReceipt'
+import { LOTTERY_PREFIX } from '../../lib/pending'
 
 import GreatLottoABI from '@/abi/GreatLotto.json'
-
-const LOTTERY_PREFIX = 'lottery:pending:'
 
 /**
  * Issue a ticket, optionally requesting an immediate Pyth draw in the same tx.
@@ -117,7 +116,9 @@ export default function Issue({
                     }).catch(() => {});
                     setNumberList([]);
                     setGlobalToast({ status: 'success', subTitle: t('subjectIssueAndDraw'), message: t('drawRequested') });
-                    router.push('/launch/lottery/my-tickets');
+                    // Deep-link to the 开奖中 tab so the user lands on the in-flight draw (mirrors
+                    // scratchcard buyAndDraw → ?tab=drawing); the finalize effect auto-switches to 已开奖.
+                    router.push('/launch/lottery/my-tickets?tab=drawing');
                 }
             } else {
                 const tx = await payExecute(
@@ -129,7 +130,8 @@ export default function Issue({
                 if (tx) {
                     setNumberList([]);
                     setGlobalToast({ status: 'success', subTitle: t('subjectIssue'), message: t('ticketIssued') });
-                    router.push('/launch/lottery/my-tickets');
+                    // Bought without drawing → land on the 待开奖 tab where the Draw button lives.
+                    router.push('/launch/lottery/my-tickets?tab=pending');
                 }
             }
         } finally {
