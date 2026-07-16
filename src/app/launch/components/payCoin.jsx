@@ -12,7 +12,9 @@ import CoinPicker from '@/launch/components/coinPicker'
 import WriteBtn from '@/launch/components/writeBtn'
 import { txHashOf } from '@/launch/components/txResult'
 import PermitToggle from '@/launch/components/permitToggle'
+import { readBoolPref, USE_PERMIT_KEY } from '@/launch/lib/uiPrefs'
 import { SetGlobalToastContext } from '@/launch/hooks/globalToastContext'
+import { cn } from '@/lib/cn'
 
 // Shared payment orchestration hook. Runs a payment action, handling the
 // allowance / permit / increaseAllowance decision up front. `opts.getSpender`
@@ -94,6 +96,15 @@ export function usePayCoin(payCoin, setPayCoin, opts = {}) {
         // would report success even when nothing hit the chain. Unwrap for the truthiness checks.
         const txHash = txHashOf(txPay);
 
+        // A tx that was mined but REVERTED on-chain still has a hash (status 'reverted'), so
+        // txHash alone would report success and let `if (tx)` callers navigate on a failed buy.
+        // Downgrade an explicit 'reverted' receipt to failure here — one place fixes every plain
+        // `if (tx)` caller (buy / issue / deposit); draw-immediately callers that already gate on
+        // status === 'success' just receive `false` and behave the same. Only 'reverted' is
+        // intercepted, so a bare-hash return (no status tuple) still counts as success.
+        const txStatus = Array.isArray(txPay) ? txPay[1] : undefined;
+        if (txStatus === 'reverted') return false;
+
         // Fresh re-read after a spend (D6): the buy decremented balance/allowance on the ERC20
         // coin contract, but the buy's write-success invalidation only clears the
         // ScratchCard/GreatLotto/PrizePool contract prefix — never the coin address. Without
@@ -153,6 +164,9 @@ export function PayCoin({ payCoin, setPayCoin, getSpender, options, defaultCoin 
                 return;
             }
             const coinData = { ...CoinList[coin], name: coin };
+            // Seed the permit toggle from the remembered choice, but never above the coin's own
+            // capability (a non-permit coin stays false). CoinList[coin].isPermit is the capability.
+            coinData.isPermit = (coinData.isPermit ?? false) && readBoolPref(USE_PERMIT_KEY, true);
             if (coinData.address && accountAddress) {
                 try {
                     coinData.allowance = await getAllowance(spenderFn(coin), coinData.address);
@@ -217,16 +231,22 @@ export function PayCoin({ payCoin, setPayCoin, getSpender, options, defaultCoin 
 
                 {/* Balance / Allowance */}
                 <div className="flex flex-col gap-2">
-                    {payCoin?.name ? (
+                    {payCoin?.name && (
                         <>
-                            <div className="flex items-center gap-2">
+                            {/* When permit is on (allowance row hidden) push the lone balance down on
+                                PC so it lines up with the coin picker box, not the "PAY WITH" label. */}
+                            <div className={cn('flex items-center gap-2', payCoin?.isPermit && 'md:mt-7')}>
                                 <span className="text-xs uppercase tracking-wider text-fg-muted w-20 shrink-0">{t('balance')}</span>
                                 <span className="truncate" data-testid="pay-balance">{coinShow(payCoin.name, payCoin.balance, null, payCoin.address)}</span>
                             </div>
-                            <div className="flex items-center gap-2">
-                                <span className="text-xs uppercase tracking-wider text-fg-muted w-20 shrink-0">{t('allowance')}</span>
-                                <span className="truncate" data-testid="pay-allowance">{coinShow(payCoin.name, allowanceDisplay, null, payCoin.address)}</span>
-                            </div>
+                            {/* Permit path needs no ERC20 approve, so allowance is irrelevant —
+                                hide the row when permit is on (mirrors the showIncreaseBtn guard). */}
+                            {!payCoin?.isPermit && (
+                                <div className="flex items-center gap-2">
+                                    <span className="text-xs uppercase tracking-wider text-fg-muted w-20 shrink-0">{t('allowance')}</span>
+                                    <span className="truncate" data-testid="pay-allowance">{coinShow(payCoin.name, allowanceDisplay, null, payCoin.address)}</span>
+                                </div>
+                            )}
                             {showIncreaseBtn && (
                                 <WriteBtn
                                     action={increaseCoinAllowance}
@@ -240,8 +260,6 @@ export function PayCoin({ payCoin, setPayCoin, getSpender, options, defaultCoin 
                                 </WriteBtn>
                             )}
                         </>
-                    ) : (
-                        <span className="text-sm text-fg-muted">{t('selectCoinHint')}</span>
                     )}
                 </div>
             </div>

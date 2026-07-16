@@ -162,6 +162,15 @@ export default function useWrite() {
                     subTitle: 'Transaction Confirmed',
                     message: req.functionName
                 })
+            } else if(status == 'reverted'){
+                // A mined-but-reverted tx returns a normal receipt (no throw), so _errorHandle
+                // never fires — without this the failure is silent (no success toast, no error).
+                // Surface it explicitly so the user sees the buy/issue/deposit failed.
+                setGlobalToast({
+                    status: 'error',
+                    subTitle: 'Transaction Reverted',
+                    message: req.functionName
+                })
             }
         }
 

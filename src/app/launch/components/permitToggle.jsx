@@ -4,6 +4,7 @@ import { useTranslations } from 'next-intl';
 
 import { CoinList } from '@/launch/hooks/globalVars';
 import { checkboxBase } from '@/launch/components/inputStyles';
+import { writeBoolPref, USE_PERMIT_KEY } from '@/launch/lib/uiPrefs';
 import { cn } from '@/lib/cn';
 
 // Shared "use permit" toggle. Lets the payer choose EIP-2612 permit (no separate
@@ -31,7 +32,12 @@ export default function PermitToggle({ payCoin, setPayCoin, className }) {
             <input
                 type="checkbox"
                 checked={payCoin?.isPermit ?? false}
-                onChange={(e) => setPayCoin({ ...payCoin, isPermit: e.target.checked })}
+                onChange={(e) => {
+                    // Persist the choice so every PayCoin site (and next visit) opens with it.
+                    // Read back by PayCoin.changeCoin to seed isPermit on coin select.
+                    writeBoolPref(USE_PERMIT_KEY, e.target.checked);
+                    setPayCoin({ ...payCoin, isPermit: e.target.checked });
+                }}
                 className={checkboxBase}
             />
             <span>{t('usePermit')}</span>

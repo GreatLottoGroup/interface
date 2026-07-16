@@ -212,6 +212,26 @@ describe('useWrite.write — failure paths', () => {
         const toastStatuses = setGlobalToast.mock.calls.map((c) => c[0].status)
         expect(toastStatuses).not.toContain('success')
     })
+
+    it('mined-but-reverted receipt → returns [tx, "reverted"] with an error toast (not silent)', async () => {
+        // A normal reverted receipt does NOT throw, so _errorHandle never fires. Without the
+        // explicit reverted branch this failure was silent (no success + no error). The tx hash
+        // still exists, which is why payExecute must gate on the status, not the hash.
+        simulateContract.mockResolvedValue({ request: { ok: true }, result: true })
+        writeContract.mockResolvedValue('0xtx')
+        waitForTransactionReceipt.mockResolvedValue({ status: 'reverted' })
+
+        const { result } = renderHook(() => useWrite(), { wrapper })
+        let out
+        await act(async () => { out = await result.current.write(REQ) })
+
+        expect(out).toEqual(['0xtx', 'reverted'])
+        expect(result.current.status).toBe('reverted')
+        const toastStatuses = setGlobalToast.mock.calls.map((c) => c[0].status)
+        expect(toastStatuses).not.toContain('success')
+        // pending, then an explicit error toast for the revert
+        expect(toastStatuses).toEqual(['pending', 'error'])
+    })
 })
 
 describe('useWrite.sign', () => {

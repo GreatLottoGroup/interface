@@ -778,7 +778,6 @@
         "balance": "Solde",
         "allowance": "Autorisation",
         "increaseAllowance": "Augmenter l'autorisation",
-        "selectCoinHint": "Sélectionnez une monnaie pour voir le solde et l'autorisation.",
         "toastSubject": "pay",
         "balanceNotEnough": "solde insuffisant",
         "allowanceNotEnough": "autorisation insuffisante, veuillez réessayer"

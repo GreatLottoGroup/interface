@@ -778,7 +778,6 @@
         "balance": "余额",
         "allowance": "授权额度",
         "increaseAllowance": "增加授权额度",
-        "selectCoinHint": "选择币种以查看余额与授权额度。",
         "toastSubject": "pay",
         "balanceNotEnough": "余额不足",
         "allowanceNotEnough": "授权额度不足，请重试"

@@ -778,7 +778,6 @@
         "balance": "Balance",
         "allowance": "Allowance",
         "increaseAllowance": "Increase Allowance",
-        "selectCoinHint": "Select a coin to see balance & allowance.",
         "toastSubject": "pay",
         "balanceNotEnough": "balance is not enough",
         "allowanceNotEnough": "allowance is not enough, please try again"

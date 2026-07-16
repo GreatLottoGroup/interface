@@ -778,7 +778,6 @@
         "balance": "残高",
         "allowance": "承認額",
         "increaseAllowance": "承認額を増やす",
-        "selectCoinHint": "通貨を選択すると残高と承認額が表示されます。",
         "toastSubject": "pay",
         "balanceNotEnough": "残高が不足しています",
         "allowanceNotEnough": "承認額が不足しています。再度お試しください"

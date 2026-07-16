@@ -13,6 +13,8 @@ import ConnectWalletCta from '@/launch/components/connectWalletCta'
 import EntropyFeeHint from '@/launch/components/EntropyFeeHint'
 import { useChannelAttribution } from '@/launch/hooks/channelAttribution'
 import useHydratedIsConnected from '@/launch/hooks/useHydratedIsConnected'
+import usePersistedBool from '@/launch/hooks/usePersistedBool'
+import { LOTTERY_DRAW_KEY } from '@/launch/lib/uiPrefs'
 
 import usePrizePool from '@/launch/hooks/contracts/PrizePool'
 import useAddress from '@/launch/hooks/address'
@@ -73,7 +75,8 @@ export default function IssueTicket() {
     const [payCoin, setPayCoin] = useState({});
     // Shared, on-chain-validated channel attribution (survives navigation). BigInt (0n = none).
     const { channelId, channelData } = useChannelAttribution();
-    const [drawImmediately, setDrawImmediately] = useState(true);
+    // Persisted per product (own key, NOT shared with the scratchcard buy flow — deliberate).
+    const [drawImmediately, setDrawImmediately] = usePersistedBool(LOTTERY_DRAW_KEY, true);
 
     // Native Pyth entropy fee shown only when buying-and-drawing in the same tx (mirrors
     // scratchcard's buy page). The fee that actually funds the tx is read FRESH at submit

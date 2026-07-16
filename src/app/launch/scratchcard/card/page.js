@@ -20,6 +20,8 @@ import { useChannelAttribution } from '@/launch/hooks/channelAttribution';
 import ChannelTag from '@/launch/components/channelTag';
 import ConnectWalletCta from '@/launch/components/connectWalletCta';
 import useMounted from '@/launch/hooks/useMounted';
+import usePersistedBool from '@/launch/hooks/usePersistedBool';
+import { SCRATCHCARD_DRAW_KEY } from '@/launch/lib/uiPrefs';
 import { formatAmount, MaxDrawQuantity, MaxBuyQuantity, getAddressUrl, ScratchCardPayCoins } from '@/launch/hooks/globalVars';
 import { SetGlobalToastContext } from '@/launch/hooks/globalToastContext';
 
@@ -101,7 +103,8 @@ function ScratchCardDetail() {
     // Draw-immediately toggle (mirrors lottery buy-ticket): checked → buyAndDraw, unchecked → buy only.
     // Default checked, keeping the historical "Buy & Draw as primary action" emphasis. buyAndDraw does
     // NOT add a scratch gesture (design D1) — the scratch ritual lives on my-cards for held cards.
-    const [drawImmediately, setDrawImmediately] = useState(true);
+    // Persisted per product (own key, NOT shared with the lottery buy flow — deliberate).
+    const [drawImmediately, setDrawImmediately] = usePersistedBool(SCRATCHCARD_DRAW_KEY, true);
 
     // Persist an in-flight buyAndDraw straight to the shared localStorage bucket (no watcher hook
     // mounted here — the purchase page carries NO draw-progress UI, design §5). my-cards' watcher

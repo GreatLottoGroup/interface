@@ -778,7 +778,6 @@
         "balance": "Saldo",
         "allowance": "Aprobación",
         "increaseAllowance": "Aumentar aprobación",
-        "selectCoinHint": "Selecciona una moneda para ver saldo y aprobación.",
         "toastSubject": "pay",
         "balanceNotEnough": "saldo insuficiente",
         "allowanceNotEnough": "aprobación insuficiente, inténtalo de nuevo"
