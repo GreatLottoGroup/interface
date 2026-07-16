@@ -66,4 +66,29 @@ describe('NftSvgImage', () => {
         fireEvent.click(screen.getByTestId('nft-lightbox-backdrop'))
         expect(screen.queryByTestId('nft-lightbox')).toBeNull()
     })
+
+    it('opens and closes the lightbox without bubbling clicks to a clickable ancestor', () => {
+        // On the buy-card grid the image button is nested inside a whole-card <Link> (an <a>). Neither
+        // the image click (open) nor the backdrop/close clicks may reach the ancestor's onClick — the
+        // latter bubble through the React *tree* out of the portal, so a naive close would navigate.
+        const parentClick = vi.fn()
+        render(
+            // eslint-disable-next-line jsx-a11y/anchor-is-valid
+            <a href="/detail" onClick={parentClick}>
+                <NftSvgImage src={SRC} />
+            </a>,
+        )
+        // open
+        fireEvent.click(screen.getByTestId('ticket-nft-image'))
+        expect(screen.getByTestId('nft-lightbox')).toBeInTheDocument()
+        // close via the × button
+        fireEvent.click(screen.getByTestId('nft-lightbox-close'))
+        expect(screen.queryByTestId('nft-lightbox')).toBeNull()
+        // close via the backdrop
+        fireEvent.click(screen.getByTestId('ticket-nft-image'))
+        fireEvent.click(screen.getByTestId('nft-lightbox-backdrop'))
+        expect(screen.queryByTestId('nft-lightbox')).toBeNull()
+        // ...and the ancestor never navigated through any of it
+        expect(parentClick).not.toHaveBeenCalled()
+    })
 })

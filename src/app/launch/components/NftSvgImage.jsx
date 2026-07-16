@@ -49,6 +49,11 @@ export default function NftSvgImage({ src: srcProp, fetchSvg, alt = 'NFT', class
 
     const close = useCallback(() => setOpen(false), []);
 
+    // Clicks inside the portal lightbox bubble through the React *tree* (not the DOM) up to whatever
+    // rendered this component — e.g. the whole-card <Link> on the buy-card grid — so a backdrop/close
+    // click would otherwise fire that ancestor's navigation. Stop the click at the lightbox boundary.
+    const closeFromClick = useCallback((e) => { e.stopPropagation(); setOpen(false); }, []);
+
     // If the image disappears while the lightbox is open, close it (else the scroll-lock effect's
     // cleanup never runs and body scroll stays stuck).
     useEffect(() => { if (!src && open) setOpen(false); }, [src, open]);
@@ -79,16 +84,35 @@ export default function NftSvgImage({ src: srcProp, fetchSvg, alt = 'NFT', class
 
     return (
         <>
-            <button
-                type="button"
-                onClick={() => setOpen(true)}
-                aria-label={alt}
-                data-testid={testId}
-                className={cn(wrapClass, 'block cursor-zoom-in rounded-lg overflow-hidden focus:outline-none focus:ring-2 focus:ring-accent-cyan/50')}
-            >
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={src} alt={alt} className="absolute inset-0 w-full h-full object-contain" />
-            </button>
+            {/* Slot keeps the layout box (aspect ratio + max width). The inner `absolute inset-0` gives a
+                DEFINITE height (unlike aspect-ratio alone, whose % height iOS Safari fails to resolve), so
+                the button's `h-full` resolves to a definite height and `w-auto` collapses its width to the
+                artwork — the button hugs the image instead of filling the box. The letterbox blank around a
+                non-filling (portrait) SVG then belongs to the slot, so clicks there bubble to an ancestor
+                <Link> and navigate; only a click on the artwork zooms. `overflow-hidden` confines the
+                button's hit area to the slot as a safety net: even if a browser mis-sizes the image, the
+                button can never cover sibling content (e.g. the buy-card stats), so navigation stays
+                reachable. */}
+            <div className={cn(wrapClass, 'overflow-hidden')}>
+                <div className="absolute inset-0 flex items-center justify-center">
+                    <button
+                        type="button"
+                        // stopPropagation + preventDefault so a tap on the artwork only opens the lightbox
+                        // and never bubbles/navigates when nested inside a clickable ancestor (e.g. the
+                        // whole-card <Link> on the buy-card grid). Harmless no-op when standalone.
+                        onClick={(e) => { e.preventDefault(); e.stopPropagation(); setOpen(true); }}
+                        aria-label={alt}
+                        data-testid={testId}
+                        // h-full (not max-h-full) drives a DEFINITE height off the definite absolute-inset-0
+                        // parent; w-auto then collapses the width to the artwork, so the button hugs the
+                        // image instead of filling the box. max-w-full caps very wide art to the slot.
+                        className="relative h-full max-w-full cursor-zoom-in rounded-lg overflow-hidden focus:outline-none focus:ring-2 focus:ring-accent-cyan/50"
+                    >
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img src={src} alt={alt} className="block h-full w-auto max-w-full object-contain" />
+                    </button>
+                </div>
+            </div>
 
             {open && typeof document !== 'undefined' && createPortal(
                 <div
@@ -102,14 +126,14 @@ export default function NftSvgImage({ src: srcProp, fetchSvg, alt = 'NFT', class
                         image) closes. The image sits above it (z-10) so clicking the image does nothing. */}
                     <button
                         type="button"
-                        onClick={close}
+                        onClick={closeFromClick}
                         aria-label="Close"
                         data-testid="nft-lightbox-backdrop"
                         className="absolute inset-0 bg-black/70 backdrop-blur-sm"
                     />
                     <button
                         type="button"
-                        onClick={close}
+                        onClick={closeFromClick}
                         aria-label="Close"
                         data-testid="nft-lightbox-close"
                         className="absolute top-4 right-4 z-20 inline-flex items-center justify-center h-10 w-10 rounded-full bg-white/10 text-white hover:bg-white/20"
