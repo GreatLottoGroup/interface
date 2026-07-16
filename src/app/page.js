@@ -185,8 +185,8 @@ export default function Home() {
 
                     <div className="mt-10 flex items-center justify-center gap-3 flex-wrap text-fg-muted text-xs">
                         <span>{t('hero.deployedOn')}</span>
-                        <ChainPill label={t('hero.chains.base')}     dot="bg-accent-cyan" />
                         <ChainPill label={t('hero.chains.arbitrum')} dot="bg-accent-violet" />
+                        <ChainPill label={t('hero.chains.base')}     dot="bg-accent-cyan" />
                     </div>
                 </section>
 

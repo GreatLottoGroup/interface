@@ -63,6 +63,7 @@ const appChains = enableHardhat ? [
     base,
 ] : [
     arbitrumSepolia,
+    baseSepolia,
 ];
 
 // 钱包弹窗慢的根因：默认给每条链建一个裸 http()（无批处理、无 fallback）。写交易前
