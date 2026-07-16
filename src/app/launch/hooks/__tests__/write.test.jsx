@@ -211,6 +211,10 @@ describe('useWrite.write — failure paths', () => {
         // reverted ≠ success → no success toast
         const toastStatuses = setGlobalToast.mock.calls.map((c) => c[0].status)
         expect(toastStatuses).not.toContain('success')
+        // _errorHandle already toasted in the catch; the reverted branch must NOT add a 2nd error
+        // toast on this fallback path → exactly one error toast (pending + error).
+        expect(toastStatuses.filter((s) => s === 'error')).toHaveLength(1)
+        expect(toastStatuses).toEqual(['pending', 'error'])
     })
 
     it('mined-but-reverted receipt → returns [tx, "reverted"] with an error toast (not silent)', async () => {

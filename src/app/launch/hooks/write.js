@@ -140,9 +140,13 @@ export default function useWrite() {
                 message: req.functionName
             })
             let transactionReceipt;
+            // Tracks whether the wait threw: _errorHandle already toasts in the catch, so the
+            // reverted branch below must NOT toast again on the getTransactionReceipt fallback.
+            let waitErrored = false;
             try {
                 transactionReceipt = await waitForTransactionReceipt(config, {hash: tx});
             } catch (err) {
+                waitErrored = true;
                 _errorHandle(err);
                 transactionReceipt = await getTransactionReceipt(config, {hash: tx})
             }
@@ -162,10 +166,11 @@ export default function useWrite() {
                     subTitle: 'Transaction Confirmed',
                     message: req.functionName
                 })
-            } else if(status == 'reverted'){
+            } else if(status == 'reverted' && !waitErrored){
                 // A mined-but-reverted tx returns a normal receipt (no throw), so _errorHandle
                 // never fires — without this the failure is silent (no success toast, no error).
-                // Surface it explicitly so the user sees the buy/issue/deposit failed.
+                // Surface it explicitly so the user sees the buy/issue/deposit failed. Skip when
+                // the wait already threw: _errorHandle toasted in the catch, so this would dup it.
                 setGlobalToast({
                     status: 'error',
                     subTitle: 'Transaction Reverted',
