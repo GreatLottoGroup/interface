@@ -8,8 +8,10 @@ import useAddress from '@/launch/hooks/address';
 import { SetGlobalToastContext } from '@/launch/hooks/globalToastContext';
 import { parseAmount } from '@/launch/hooks/globalVars';
 import { PayCoin, usePayCoin } from '@/launch/components/payCoin';
+import { inputBase } from '@/launch/components/inputStyles';
 
 import { Button } from '@/components/ui/button';
+import { cn } from '@/lib/cn';
 
 export default function InvestmentDeposit({ onDeposited }) {
     const t = useTranslations('Investment.deposit');
@@ -83,7 +85,7 @@ export default function InvestmentDeposit({ onDeposited }) {
             />
 
             <input
-                className="w-full rounded border border-border-subtle bg-bg-base px-3 py-2 font-mono"
+                className={cn(inputBase, 'w-full px-3 py-2')}
                 placeholder={t('amountPlaceholder', { coin: payCoin?.name || t('coinFallback') })}
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
