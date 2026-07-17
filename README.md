@@ -6,11 +6,11 @@ GreatLottoGroup 的前端 DApp：Next.js 14 App Router + 静态导出（`output:
 
 ```bash
 pnpm install
-pnpm dev            # 本地 HTTPS dev server（next dev --experimental-https）
-pnpm dev --hostname 172.23.146.12   # 指定 hostname（局域网调试）
+pnpm dev            # 本地 dev server（HTTP，next dev -H 0.0.0.0，局域网可访问）
+pnpm dev:https      # 本地 HTTPS dev server（next dev --experimental-https，证书在 ./certificates）
 ```
 
-打开 https://localhost:3000 。
+打开 http://localhost:3000 （用 `pnpm dev:https` 时打开 https://localhost:3000）。
 
 ## 构建 / 部署
 
@@ -64,7 +64,7 @@ pnpm e2e:deploy
 
 - **链**：本地一条 anvil 31337。`e2e/setup/deploy.js` 编排三仓 ignition 部署（infra → core → scratchcard，确定性地址需 fresh 链 account#0），再给测试账户 `mintFor` GLC + 预 approve 两个 PrizePool。
 - **快照优先**：链状态存 `e2e/state/{anvil-state,addresses,manifest}.json`。`manifest` 是三仓合约的内容指纹——命中则用 `anvil_loadState` RPC 秒级加载；不匹配则全新 anvil 重部署并刷新快照。**改了任一仓合约重跑 `pnpm e2e` 会自动重部署**。
-- **钱包**：注入式无头钱包（`window.ethereum` EIP-1193 + EIP-6963 announce），wagmi/ConnectKit 自动重连，无需点 Connect。RPC 经 Playwright `exposeFunction` 转到 Node 侧 viem 执行。
+- **钱包**：注入式无头钱包（`window.ethereum` EIP-1193 + EIP-6963 announce），wagmi/RainbowKit 自动重连，无需点 Connect。RPC 经 Playwright `exposeFunction` 转到 Node 侧 viem 执行。
 - **dev server 走 HTTP**（不加 `--experimental-https`）：HTTPS 页面 fetch http 的 anvil 会被混合内容拦截，HTTP 彻底规避。
 - **支付币 = GLC + USDC**：`ScratchCardPayCoins` 恒为 `['USDC','GLC']`、生产与 E2E 同口径（**不再**按 `globalThis.__E2E_ADDRESSES__` 门控——历史上生产曾收窄为 `['USDC']`，使购买页只显示 USDC 且 E2E 无法召回，见 [globalVars.js](src/app/launch/hooks/globalVars.js) 注释）；本地 GLC 用 `GreatLottoCoinTest`（`mintFor` 充值），USDC 经 fork 提供真实合约。
 - **开奖回调**：测试侧从 request 事件解析 `sequenceNumber`，调 `MockEntropy.mockReveal(...)` 完成回调（ScratchCard 版首参 = requester，Core 版首参 = provider）。
@@ -89,6 +89,7 @@ e2e/
   fixtures/wallet.js          # 注入 window.ethereum + exposeFunction RPC 转发
   helpers/                    # connect / mockReveal / scratchcard
   state/                      # 提交的快照（anvil-state / addresses / manifest）
-  lottery.spec.js
-  scratchcard.spec.js
+  03-lottery-buy-and-draw.spec.js   # 编号 spec（彩票流程示例）
+  09-scratch-buy-and-draw.spec.js   # 编号 spec（刮刮卡流程示例）
+  ...                               # 共 25+ 个编号 spec（见 e2e/*.spec.js）
 ```
