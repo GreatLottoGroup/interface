@@ -796,7 +796,23 @@
         "drawRequested": "Draw requested · waiting for Pyth callback",
         "ticketIssued": "Ticket purchased"
       },
-      "connectToPay": "Connect your wallet to pay and buy tickets."
+      "connectToPay": "Connect your wallet to pay and buy tickets.",
+      "prizeTiers": {
+        "title": "Prize tiers",
+        "subtitle": "Fixed 6+1 prize table. Win rate and return rate are game constants; the jackpot amount is pool-driven.",
+        "colTier": "Tier",
+        "colMatch": "Match",
+        "colPrize": "Prize / bet",
+        "colOdds": "Odds / bet",
+        "colReturnRate": "Return / bet",
+        "oddsFormat": "≈ 1 in {n}",
+        "match": "{front} front · {back, select, 1 {back matched} other {no back}}",
+        "jackpot": "Jackpot",
+        "jackpotPrize": "Dynamic · 40% of pool",
+        "summaryWinRate": "Overall win rate",
+        "summaryReturnRate": "Return rate",
+        "returnRateNote": "Return rate excludes the jackpot, which is paid dynamically from the pool (40% of the pool, capped)."
+      }
     },
     "myTickets": {
       "nftLabel": "Ticket NFT",

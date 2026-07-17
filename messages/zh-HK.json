@@ -796,7 +796,23 @@
         "drawRequested": "已請求開獎 · 等待 Pyth 回調",
         "ticketIssued": "彩票已購買"
       },
-      "connectToPay": "連接錢包以支付並購買彩票。"
+      "connectToPay": "連接錢包以支付並購買彩票。",
+      "prizeTiers": {
+        "title": "中獎等級",
+        "subtitle": "6+1 玩法固定獎級表，中獎率與返獎率為遊戲固定值。頭獎金額由獎池動態決定。",
+        "colTier": "獎級",
+        "colMatch": "中獎條件",
+        "colPrize": "單注獎金",
+        "colOdds": "單注中獎率",
+        "colReturnRate": "單注返獎率",
+        "oddsFormat": "≈ 1 / {n}",
+        "match": "前區命中 {front} · {back, select, 1 {後區命中} other {後區未中}}",
+        "jackpot": "頭獎",
+        "jackpotPrize": "浮動 · 獎池 40%",
+        "summaryWinRate": "總中獎率",
+        "summaryReturnRate": "返獎率",
+        "returnRateNote": "返獎率不含頭獎；頭獎由獎池動態派發（獎池的 40%，設有封頂）。"
+      }
     },
     "myTickets": {
       "nftLabel": "彩票 NFT",

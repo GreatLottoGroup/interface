@@ -8,6 +8,7 @@ import { Multiple } from './components/multiple'
 import { BallSelect, BallGroup, sumCount } from './components/ball'
 import { PayCoin } from '@/launch/components/payCoin'
 import Issue from './components/issue'
+import PrizeTierTable from './components/PrizeTierTable'
 import ChannelTag from '@/launch/components/channelTag'
 import ConnectWalletCta from '@/launch/components/connectWalletCta'
 import EntropyFeeHint from '@/launch/components/EntropyFeeHint'
@@ -191,6 +192,15 @@ export default function IssueTicket() {
                         <ConnectWalletCta />
                     </div>
                 )}
+            </Section>
+
+            {/* prize tiers · 中奖等级 */}
+            <Section>
+                <div className="mb-4">
+                    <span className="text-[0.78rem] font-semibold uppercase tracking-[0.18em] text-fg leading-none">{t('prizeTiers.title')}</span>
+                    <p className="mt-1.5 text-sm text-fg-secondary">{t('prizeTiers.subtitle')}</p>
+                </div>
+                <PrizeTierTable jackpotPool={jackpotPool} />
             </Section>
         </div>
     );

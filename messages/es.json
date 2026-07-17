@@ -796,7 +796,23 @@
         "drawRequested": "Sorteo solicitado · esperando la respuesta de Pyth",
         "ticketIssued": "Boleto comprado"
       },
-      "connectToPay": "Conecta tu billetera para pagar y comprar boletos."
+      "connectToPay": "Conecta tu billetera para pagar y comprar boletos.",
+      "prizeTiers": {
+        "title": "Niveles de premio",
+        "subtitle": "Tabla de premios 6+1 fija. La tasa de acierto y la tasa de retorno son constantes del juego; el bote depende de la reserva.",
+        "colTier": "Nivel",
+        "colMatch": "Combinación",
+        "colPrize": "Premio / apuesta",
+        "colOdds": "Probabilidad / apuesta",
+        "colReturnRate": "Retorno / apuesta",
+        "oddsFormat": "≈ 1 de {n}",
+        "match": "{front} frontal · {back, select, 1 {posterior acertado} other {posterior fallado}}",
+        "jackpot": "Bote",
+        "jackpotPrize": "Variable · 40% de la reserva",
+        "summaryWinRate": "Tasa de acierto global",
+        "summaryReturnRate": "Tasa de retorno",
+        "returnRateNote": "La tasa de retorno no incluye el bote, que se paga dinámicamente desde la reserva (40% de la reserva, con tope)."
+      }
     },
     "myTickets": {
       "nftLabel": "NFT de billete",

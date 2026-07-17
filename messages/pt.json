@@ -796,7 +796,23 @@
         "drawRequested": "Sorteio solicitado · aguardando retorno do Pyth",
         "ticketIssued": "Bilhete comprado"
       },
-      "connectToPay": "Conecte sua carteira para pagar e comprar bilhetes."
+      "connectToPay": "Conecte sua carteira para pagar e comprar bilhetes.",
+      "prizeTiers": {
+        "title": "Níveis de prêmio",
+        "subtitle": "Tabela de prêmios 6+1 fixa. A taxa de acerto e a taxa de retorno são constantes do jogo; o prêmio máximo depende do fundo.",
+        "colTier": "Nível",
+        "colMatch": "Combinação",
+        "colPrize": "Prêmio / aposta",
+        "colOdds": "Probabilidade / aposta",
+        "colReturnRate": "Retorno / aposta",
+        "oddsFormat": "≈ 1 em {n}",
+        "match": "{front} da frente · {back, select, 1 {fundo acertado} other {fundo errado}}",
+        "jackpot": "Prêmio máximo",
+        "jackpotPrize": "Variável · 40% do fundo",
+        "summaryWinRate": "Taxa de acerto geral",
+        "summaryReturnRate": "Taxa de retorno",
+        "returnRateNote": "A taxa de retorno não inclui o prêmio máximo, pago dinamicamente a partir do fundo (40% do fundo, com limite)."
+      }
     },
     "myTickets": {
       "nftLabel": "NFT do bilhete",

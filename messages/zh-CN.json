@@ -796,7 +796,23 @@
         "drawRequested": "已请求开奖 · 等待 Pyth 回调",
         "ticketIssued": "彩票已购买"
       },
-      "connectToPay": "连接钱包以支付并购买彩票。"
+      "connectToPay": "连接钱包以支付并购买彩票。",
+      "prizeTiers": {
+        "title": "中奖等级",
+        "subtitle": "6+1 玩法固定奖级表，中奖率与返奖率为游戏固定值。头奖金额由奖池动态决定。",
+        "colTier": "奖级",
+        "colMatch": "中奖条件",
+        "colPrize": "单注奖金",
+        "colOdds": "单注中奖率",
+        "colReturnRate": "单注返奖率",
+        "oddsFormat": "≈ 1 / {n}",
+        "match": "前区命中 {front} · {back, select, 1 {后区命中} other {后区未中}}",
+        "jackpot": "头奖",
+        "jackpotPrize": "浮动 · 奖池 40%",
+        "summaryWinRate": "总中奖率",
+        "summaryReturnRate": "返奖率",
+        "returnRateNote": "返奖率不含头奖；头奖由奖池动态派发（奖池的 40%，设有封顶）。"
+      }
     },
     "myTickets": {
       "nftLabel": "彩票 NFT",

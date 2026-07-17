@@ -796,7 +796,23 @@
         "drawRequested": "抽選をリクエストしました · Pyth コールバック待ち",
         "ticketIssued": "チケットを購入しました"
       },
-      "connectToPay": "ウォレットを接続して支払い、チケットを購入します。"
+      "connectToPay": "ウォレットを接続して支払い、チケットを購入します。",
+      "prizeTiers": {
+        "title": "当せん等級",
+        "subtitle": "6+1 の固定当せん表です。当せん率と還元率はゲーム定数で、ジャックポット額はプール連動です。",
+        "colTier": "等級",
+        "colMatch": "当せん条件",
+        "colPrize": "1口あたり賞金",
+        "colOdds": "1口あたり当せん率",
+        "colReturnRate": "1口あたり還元率",
+        "oddsFormat": "≈ 1 / {n}",
+        "match": "フロント {front} 一致 · {back, select, 1 {バック一致} other {バック不一致}}",
+        "jackpot": "ジャックポット",
+        "jackpotPrize": "変動 · プールの40%",
+        "summaryWinRate": "総合当せん率",
+        "summaryReturnRate": "還元率",
+        "returnRateNote": "還元率にジャックポットは含まれません。ジャックポットはプール（プールの40%、上限あり）から動的に支払われます。"
+      }
     },
     "myTickets": {
       "nftLabel": "チケット NFT",

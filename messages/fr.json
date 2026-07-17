@@ -796,7 +796,23 @@
         "drawRequested": "Tirage demandé · en attente du retour de Pyth",
         "ticketIssued": "Ticket acheté"
       },
-      "connectToPay": "Connectez votre portefeuille pour payer et acheter des billets."
+      "connectToPay": "Connectez votre portefeuille pour payer et acheter des billets.",
+      "prizeTiers": {
+        "title": "Niveaux de gains",
+        "subtitle": "Table des gains 6+1 fixe. Le taux de gain et le taux de redistribution sont des constantes du jeu ; le jackpot dépend de la cagnotte.",
+        "colTier": "Niveau",
+        "colMatch": "Combinaison",
+        "colPrize": "Gain / mise",
+        "colOdds": "Probabilité / mise",
+        "colReturnRate": "Redistribution / mise",
+        "oddsFormat": "≈ 1 sur {n}",
+        "match": "{front} avant · {back, select, 1 {arrière trouvé} other {arrière manqué}}",
+        "jackpot": "Jackpot",
+        "jackpotPrize": "Variable · 40% de la cagnotte",
+        "summaryWinRate": "Taux de gain global",
+        "summaryReturnRate": "Taux de redistribution",
+        "returnRateNote": "Le taux de redistribution exclut le jackpot, versé dynamiquement depuis la cagnotte (40% de la cagnotte, plafonné)."
+      }
     },
     "myTickets": {
       "nftLabel": "NFT de ticket",
