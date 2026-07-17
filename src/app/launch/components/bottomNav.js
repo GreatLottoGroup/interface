@@ -1,6 +1,6 @@
 'use client';
 
-import { useContext, useEffect, useRef } from 'react'
+import { useContext } from 'react'
 import { useSelectedLayoutSegment } from 'next/navigation';
 import { useTranslations } from 'next-intl'
 import Link from 'next/link'
@@ -8,7 +8,6 @@ import Link from 'next/link'
 import { Ticket, Sparkles, User } from 'lucide-react'
 
 import { IsMobileContext } from '@/hooks/mediaQueryContext';
-import { SetBottomSpaceContext } from '@/hooks/bottomSpaceContext';
 import { BottomNavHeight } from '@/launch/hooks/globalVars'
 import { cn } from '@/lib/cn'
 
@@ -24,27 +23,16 @@ export default function BottomNav() {
     const t = useTranslations('Nav');
 
     const isMobile = useContext(IsMobileContext);
-    const setBottomSpace = useContext(SetBottomSpaceContext);
-    const navRef = useRef(null);
 
     let segment = useSelectedLayoutSegment()
     if (!segment) {
         segment = navList[0].name;
     }
 
-    useEffect(() => {
-        if (isMobile && navRef.current) {
-            setBottomSpace(navRef.current.offsetHeight);
-        } else {
-            setBottomSpace(0);
-        }
-    }, [isMobile, setBottomSpace]);
-
     if (!isMobile) return null;
 
     return (
         <nav
-            ref={navRef}
             className={cn(
                 'fixed bottom-0 inset-x-0 z-40',
                 'bg-[rgba(10,14,26,0.85)] backdrop-blur-xl',

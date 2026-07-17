@@ -51,7 +51,8 @@
       "games": "Games",
       "how": "How it works",
       "channels": "Channels",
-      "stats": "Stats"
+      "stats": "Stats",
+      "docs": "Docs"
     },
     "header": {
       "launchApp": "Launch App"
@@ -893,6 +894,18 @@
       "errInvalidValue": "Please enter the correct value & coin",
       "errInsufficientAccount": "Account has insufficient balance",
       "errInsufficientBase": "Base coin has insufficient balance"
+    }
+  },
+  "Docs": {
+    "title": "Docs",
+    "launchApp": "Launch App",
+    "contents": "Contents",
+    "onThisPage": "On this page",
+    "whitepaperIntro": "The full technical & economic whitepapers for each contract repository (opens on GitHub):",
+    "notFound": "Document not found.",
+    "home": {
+      "title": "Documentation",
+      "body": "Guides for players, investors, and channel partners, plus the on-chain contract interface reference."
     }
   }
 }

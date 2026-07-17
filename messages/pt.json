@@ -51,7 +51,8 @@
       "games": "Jogos",
       "how": "Como funciona",
       "channels": "Canais",
-      "stats": "Estatísticas"
+      "stats": "Estatísticas",
+      "docs": "Docs"
     },
     "header": {
       "launchApp": "Abrir o app"
@@ -893,6 +894,18 @@
       "errInvalidValue": "Insira o valor e a moeda corretos",
       "errInsufficientAccount": "A conta tem saldo insuficiente",
       "errInsufficientBase": "A moeda base tem saldo insuficiente"
+    }
+  },
+  "Docs": {
+    "title": "Docs",
+    "launchApp": "Abrir app",
+    "contents": "Conteúdo",
+    "onThisPage": "Nesta página",
+    "whitepaperIntro": "Os whitepapers técnicos e econômicos completos de cada repositório de contratos (abre no GitHub):",
+    "notFound": "Documento não encontrado.",
+    "home": {
+      "title": "Documentação",
+      "body": "Guias para jogadores, investidores e parceiros de canal, além da referência da interface dos contratos on-chain."
     }
   }
 }

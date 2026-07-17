@@ -1,6 +1,6 @@
 'use client';
 
-import { Suspense, useState } from 'react';
+import { Suspense } from 'react';
 import './globals.css'
 
 import ChannelCapture from './components/channelCapture';
@@ -12,7 +12,6 @@ import { LocaleContext, SwitchLocaleContext } from './hooks/localeContext'
 
 import { useMediaQueryContext } from './hooks/mediaQuery';
 import { IsMobileContext, IsTabletContext, IsDesktopContext } from "./hooks/mediaQueryContext"
-import { BottomSpaceContext, SetBottomSpaceContext } from './hooks/bottomSpaceContext';
 
 
 import {NextIntlClientProvider} from 'next-intl';
@@ -21,7 +20,6 @@ export default function RootLayout({ children }) {
 
     const {locale, switchLocale, messages} = useI18nLocale()
     const {isMobile, isTablet, isDesktop} = useMediaQueryContext()
-    const [bottomSpace, setBottomSpace] = useState(0)
 
   return (
     <html lang={locale} className={`dark ${fontSans.variable} ${fontMono.variable}`}>
@@ -63,8 +61,6 @@ export default function RootLayout({ children }) {
             <IsMobileContext.Provider value={isMobile}>
             <IsTabletContext.Provider value={isTablet}>
             <IsDesktopContext.Provider value={isDesktop}>
-            <BottomSpaceContext.Provider value={bottomSpace}>
-            <SetBottomSpaceContext.Provider value={setBottomSpace}>
                 <LocaleContext.Provider value={locale}>
                     <SwitchLocaleContext.Provider value={switchLocale}>
                         <NextIntlClientProvider key={locale} locale={locale} messages={messages} timeZone="UTC">
@@ -72,8 +68,6 @@ export default function RootLayout({ children }) {
                         </NextIntlClientProvider>
                     </SwitchLocaleContext.Provider>
                 </LocaleContext.Provider>
-            </SetBottomSpaceContext.Provider>
-            </BottomSpaceContext.Provider>
             </IsDesktopContext.Provider>
             </IsTabletContext.Provider>
             </IsMobileContext.Provider>

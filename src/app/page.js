@@ -2,10 +2,10 @@
 
 import Link from 'next/link'
 import { useTranslations, useFormatter } from 'next-intl'
-import { ArrowRight, Zap, Lock, FileCode2, ExternalLink, Megaphone, Ticket, Sparkles, Rocket } from 'lucide-react'
+import { ArrowRight, Zap, Lock, FileCode2, Megaphone, Ticket, Sparkles, Rocket } from 'lucide-react'
 
 import Header from './components/header'
-import Footer from './launch/components/footer'
+import Footer from './components/footer'
 import { Button } from './components/ui/button'
 import { cn } from './lib/cn'
 
@@ -131,6 +131,7 @@ export default function Home() {
         { title: t('nav.how'),         name: 'how',         href: '#how' },
         { title: t('nav.channels'),    name: 'channels',    href: '#channels' },
         { title: t('nav.stats'),       name: 'stats',       href: '#stats' },
+        { title: t('nav.docs'),        name: 'docs',        href: '/docs' },
     ];
     return (
         <>
@@ -350,25 +351,35 @@ export default function Home() {
                             <p className="mt-3 text-fg-secondary">
                                 {t('footerCta.subtitle')}
                             </p>
-                            <div className="mt-7 flex items-center justify-center gap-3 flex-wrap">
-                                <Link href="/launch/lottery/buy-ticket">
-                                    <Button variant="primary" size="lg">
-                                        <Ticket size={16} />
-                                        {t('footerCta.lottery')}
-                                    </Button>
-                                </Link>
-                                <Link href="/launch/scratchcard/buy-card">
-                                    <Button variant="primary" size="lg">
-                                        <Sparkles size={16} />
-                                        {t('footerCta.scratch')}
-                                    </Button>
-                                </Link>
-                                <a href="https://github.com/GreatLottoGroup" target="_blank" rel="noopener noreferrer">
-                                    <Button variant="ghost" size="lg">
-                                        {t('footerCta.whitepaper')}
-                                        <ExternalLink size={14} />
-                                    </Button>
-                                </a>
+                            <div className="mt-7 flex flex-col items-center gap-3">
+                                <div className="flex items-center justify-center gap-3 flex-wrap">
+                                    <Link href="/launch/lottery/buy-ticket">
+                                        <Button variant="primary" size="lg">
+                                            <Ticket size={16} />
+                                            {t('footerCta.lottery')}
+                                        </Button>
+                                    </Link>
+                                    <Link href="/launch/scratchcard/buy-card">
+                                        <Button variant="primary" size="lg">
+                                            <Sparkles size={16} />
+                                            {t('footerCta.scratch')}
+                                        </Button>
+                                    </Link>
+                                </div>
+                                <div className="flex items-center justify-center gap-3 flex-wrap">
+                                    <Link href="/docs">
+                                        <Button variant="ghost" size="lg">
+                                            {t('nav.docs')}
+                                            <ArrowRight size={14} />
+                                        </Button>
+                                    </Link>
+                                    <Link href="/docs/whitepaper">
+                                        <Button variant="ghost" size="lg">
+                                            {t('footerCta.whitepaper')}
+                                            <ArrowRight size={14} />
+                                        </Button>
+                                    </Link>
+                                </div>
                             </div>
                         </div>
                     </div>

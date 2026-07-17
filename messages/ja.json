@@ -51,7 +51,8 @@
       "games": "ゲーム",
       "how": "仕組み",
       "channels": "チャネル",
-      "stats": "統計"
+      "stats": "統計",
+      "docs": "ドキュメント"
     },
     "header": {
       "launchApp": "アプリを起動"
@@ -893,6 +894,18 @@
       "errInvalidValue": "正しい金額と通貨を入力してください",
       "errInsufficientAccount": "アカウントの残高が不足しています",
       "errInsufficientBase": "ベース通貨の残高が不足しています"
+    }
+  },
+  "Docs": {
+    "title": "ドキュメント",
+    "launchApp": "アプリを開く",
+    "contents": "目次",
+    "onThisPage": "このページの内容",
+    "whitepaperIntro": "各コントラクトリポジトリの技術・経済に関するホワイトペーパー全文（GitHub で開きます）：",
+    "notFound": "ドキュメントが見つかりません。",
+    "home": {
+      "title": "ドキュメント",
+      "body": "プレイヤー・投資家・チャネルパートナー向けのガイドと、オンチェーン契約のインターフェースリファレンス。"
     }
   }
 }

@@ -51,7 +51,8 @@
       "games": "遊戲",
       "how": "運作方式",
       "channels": "渠道",
-      "stats": "數據"
+      "stats": "數據",
+      "docs": "文檔"
     },
     "header": {
       "launchApp": "啟動 App"
@@ -893,6 +894,18 @@
       "errInvalidValue": "請輸入正確的金額與幣種",
       "errInsufficientAccount": "帳戶餘額不足",
       "errInsufficientBase": "基礎幣餘額不足"
+    }
+  },
+  "Docs": {
+    "title": "文檔",
+    "launchApp": "進入應用",
+    "contents": "目錄",
+    "onThisPage": "本頁目錄",
+    "whitepaperIntro": "各合約倉庫的完整技術與經濟白皮書（在 GitHub 開啟）：",
+    "notFound": "未找到該文檔。",
+    "home": {
+      "title": "文檔中心",
+      "body": "面向用戶、投資人與渠道商的說明，以及鏈上合約接口參考。"
     }
   }
 }

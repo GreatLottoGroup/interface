@@ -51,7 +51,8 @@
       "games": "游戏",
       "how": "运作方式",
       "channels": "渠道",
-      "stats": "数据"
+      "stats": "数据",
+      "docs": "文档"
     },
     "header": {
       "launchApp": "启动应用"
@@ -893,6 +894,18 @@
       "errInvalidValue": "请输入正确的金额与币种",
       "errInsufficientAccount": "账户余额不足",
       "errInsufficientBase": "基础币余额不足"
+    }
+  },
+  "Docs": {
+    "title": "文档",
+    "launchApp": "进入应用",
+    "contents": "目录",
+    "onThisPage": "本页目录",
+    "whitepaperIntro": "各合约仓库的完整技术与经济白皮书（在 GitHub 打开）：",
+    "notFound": "未找到该文档。",
+    "home": {
+      "title": "文档中心",
+      "body": "面向用户、投资人与渠道商的说明，以及链上合约接口参考。"
     }
   }
 }

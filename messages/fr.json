@@ -51,7 +51,8 @@
       "games": "Jeux",
       "how": "Fonctionnement",
       "channels": "Canaux",
-      "stats": "Statistiques"
+      "stats": "Statistiques",
+      "docs": "Docs"
     },
     "header": {
       "launchApp": "Lancer l'app"
@@ -893,6 +894,18 @@
       "errInvalidValue": "Veuillez saisir la valeur et la monnaie correctes",
       "errInsufficientAccount": "Le compte a un solde insuffisant",
       "errInsufficientBase": "La monnaie de base a un solde insuffisant"
+    }
+  },
+  "Docs": {
+    "title": "Docs",
+    "launchApp": "Lancer l'app",
+    "contents": "Sommaire",
+    "onThisPage": "Sur cette page",
+    "whitepaperIntro": "Les livres blancs techniques et économiques complets de chaque dépôt de contrats (ouvre sur GitHub) :",
+    "notFound": "Document introuvable.",
+    "home": {
+      "title": "Documentation",
+      "body": "Guides pour les joueurs, les investisseurs et les partenaires de distribution, ainsi que la référence de l'interface des contrats on-chain."
     }
   }
 }
