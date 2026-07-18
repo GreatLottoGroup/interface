@@ -37,6 +37,7 @@ const CONTENT_DIR = join(ROOT, 'docs-content');
 const DOCS_DIR = join(ROOT, 'src', 'app', 'docs');
 const OUT_DIR = join(DOCS_DIR, '_generated');
 const OUT_FILE = join(OUT_DIR, 'content.js');
+const PUBLIC_DOCS_DIR = join(ROOT, 'public', 'docs');
 
 // Each doc is a FLAT static route (src/app/docs/<slug>/page.js) rather than a
 // dynamic [slug] route: `next dev` with output:export throws "missing
@@ -122,6 +123,29 @@ function renderMarkdown(md) {
     return { html: withIds, toc };
 }
 
+/**
+ * First meaningful paragraph of a markdown doc as plain text, for <meta
+ * description>. Drops a leading H1, skips heading-only blocks, strips inline
+ * markdown punctuation, collapses whitespace, truncates with an ellipsis.
+ */
+function firstParagraphText(md, max = 155) {
+    if (!md) return '';
+    const body = md.replace(/^#[^\n]*\n/, '');
+    const block =
+        body
+            .split(/\n\s*\n/)
+            .map((b) => b.trim())
+            .find((b) => b && !b.startsWith('#')) || '';
+    const text = block
+        .replace(/`([^`]*)`/g, '$1')
+        .replace(/!?\[([^\]]*)\]\([^)]*\)/g, '$1')
+        .replace(/[#*_>`~]/g, '')
+        .replace(/^[-+]\s+/gm, '')
+        .replace(/\s+/g, ' ')
+        .trim();
+    return text.length > max ? `${text.slice(0, max - 1).trimEnd()}…` : text;
+}
+
 function readIfExists(path) {
     if (!existsSync(path)) return null;
     const s = readFileSync(path, 'utf8');
@@ -133,6 +157,7 @@ function readIfExists(path) {
 function buildContent() {
     // content[locale][slug] = { title, group, kind, html, toc, links? }
     const content = { zh: {}, en: {} };
+    const rawByLocale = {}; // { [slug]: { en?: string, zh?: string } }
     let topics = 0;
     let contracts = 0;
     let links = 0;
@@ -149,8 +174,12 @@ function buildContent() {
                 }
                 const en = renderMarkdown(enMd ?? zhMd ?? '');
                 const zh = renderMarkdown(zhMd ?? enMd ?? '');
-                content.en[item.slug] = { ...base, title: item.title.en, ...en };
-                content.zh[item.slug] = { ...base, title: item.title.zh, ...zh };
+                const enRaw = enMd ?? zhMd ?? '';
+                const zhRaw = zhMd ?? enMd ?? '';
+                const hasMd = !!enRaw;
+                content.en[item.slug] = { ...base, title: item.title.en, ...en, hasMd };
+                content.zh[item.slug] = { ...base, title: item.title.zh, ...zh, hasMd };
+                rawByLocale[item.slug] = { en: enRaw, zh: zhRaw };
                 topics += 1;
             } else if (item.kind === 'contract') {
                 const md = readIfExists(join(CONTENT_DIR, 'contracts', `${item.source}.md`));
@@ -159,8 +188,11 @@ function buildContent() {
                 }
                 const rendered = renderMarkdown(md ?? '_Contract reference not generated yet. Run `pnpm gen:docs:contracts`._');
                 // Solidity NatSpec is English; same body under both locales.
-                content.en[item.slug] = { ...base, title: item.title.en, ...rendered };
-                content.zh[item.slug] = { ...base, title: item.title.zh, ...rendered };
+                const cRaw = md ?? '';
+                const hasMd = !!cRaw;
+                content.en[item.slug] = { ...base, title: item.title.en, ...rendered, hasMd };
+                content.zh[item.slug] = { ...base, title: item.title.zh, ...rendered, hasMd };
+                if (cRaw) rawByLocale[item.slug] = { en: cRaw, zh: cRaw };
                 contracts += 1;
             } else if (item.kind === 'links') {
                 for (const loc of LOCALES) {
@@ -172,11 +204,11 @@ function buildContent() {
     }
 
     console.log(`[gen:docs] rendered ${topics} topics, ${contracts} contract refs, ${links} link pages.`);
-    return content;
+    return { content, rawByLocale };
 }
 
 /** Emit one flat static route page per slug, and remove stale generated ones. */
-function writeRoutePages(slugs) {
+function writeRoutePages(slugs, metaBySlug = {}) {
     const slugSet = new Set(slugs);
 
     // Remove stale generated route dirs (a slug that no longer exists).
@@ -204,16 +236,52 @@ function writeRoutePages(slugs) {
         }
         const dir = join(DOCS_DIR, slug);
         mkdirSync(dir, { recursive: true });
-        const src = `${ROUTE_MARKER}\nimport DocView from '@/docs/components/DocView';\n\nexport default function Page() {\n    return <DocView slug=${JSON.stringify(slug)} />;\n}\n`;
+        const metaLiteral = JSON.stringify(metaBySlug[slug] ?? {}, null, 4);
+        const src =
+            `${ROUTE_MARKER}\n` +
+            `import DocView from '@/docs/components/DocView';\n\n` +
+            `export const metadata = ${metaLiteral};\n\n` +
+            `export default function Page() {\n` +
+            `    return <DocView slug=${JSON.stringify(slug)} />;\n` +
+            `}\n`;
         writeFileSync(join(dir, 'page.js'), src, 'utf8');
     }
     console.log(`[gen:docs] wrote ${slugs.length} flat route pages under src/app/docs/`);
 }
 
+/** Write raw markdown files consumed by DocActions (View as Markdown / Open in *) + llms-full. */
+function writeRawMarkdown(rawByLocale) {
+    rmSync(PUBLIC_DOCS_DIR, { recursive: true, force: true }); // drop stale slugs
+    mkdirSync(PUBLIC_DOCS_DIR, { recursive: true });
+    let n = 0;
+    for (const [slug, byLoc] of Object.entries(rawByLocale)) {
+        if (byLoc.en) { writeFileSync(join(PUBLIC_DOCS_DIR, `${slug}.en.md`), byLoc.en, 'utf8'); n += 1; }
+        if (byLoc.zh) { writeFileSync(join(PUBLIC_DOCS_DIR, `${slug}.zh.md`), byLoc.zh, 'utf8'); n += 1; }
+    }
+    console.log(`[gen:docs] wrote ${n} raw markdown files under public/docs/`);
+}
+
 function main() {
     mkdirSync(OUT_DIR, { recursive: true });
-    const content = buildContent();
-    writeRoutePages(allSlugs);
+    const { content, rawByLocale } = buildContent();
+
+    // Per-page <meta> for the generated docs routes. Intentionally title +
+    // description ONLY: these are env-independent, so the tracked page.js files
+    // are deterministic (no NEXT_PUBLIC_SITE_URL leaks / churn into git).
+    // Canonical / OpenGraph (which need the absolute origin) are deferred to a
+    // future SEO change to keep the committed routes reproducible.
+    const metaBySlug = {};
+    for (const slug of allSlugs) {
+        const doc = content.en[slug] || content.zh[slug];
+        if (!doc) continue;
+        metaBySlug[slug] = {
+            title: doc.title,
+            description: firstParagraphText((rawByLocale[slug] && rawByLocale[slug].en) || ''),
+        };
+    }
+
+    writeRoutePages(allSlugs, metaBySlug);
+    writeRawMarkdown(rawByLocale);
 
     const file = [
         '// @generated by scripts/gen-docs.mjs — DO NOT EDIT.',
@@ -232,4 +300,10 @@ function main() {
     console.log(`[gen:docs] wrote src/app/docs/_generated/content.js`);
 }
 
-main();
+// Run only when invoked directly (node scripts/gen-docs.mjs); stay inert when
+// imported by unit tests.
+const invokedDirectly =
+    process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url);
+if (invokedDirectly) main();
+
+export { renderMarkdown, buildContent, firstParagraphText };

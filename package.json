@@ -3,10 +3,10 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "node scripts/gen-docs.mjs && next dev -H 0.0.0.0",
+    "dev": "pnpm gen:docs && next dev -H 0.0.0.0",
     "dev:https": "node scripts/gen-docs.mjs && next dev --experimental-https -H 0.0.0.0",
-    "build": "node scripts/gen-docs.mjs && next build",
-    "gen:docs": "node scripts/gen-docs.mjs",
+    "build": "node scripts/gen-docs.mjs && node scripts/gen-ai-manifest.mjs && next build",
+    "gen:docs": "node scripts/gen-docs.mjs && node scripts/gen-ai-manifest.mjs",
     "gen:docs:contracts": "node scripts/gen-contract-docs.mjs",
     "start": "npx serve@latest out",
     "lint": "next lint",

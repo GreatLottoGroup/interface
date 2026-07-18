@@ -6,6 +6,7 @@ import { ArrowRight, Zap, Lock, FileCode2, Megaphone, Ticket, Sparkles, Rocket }
 
 import Header from './components/header'
 import Footer from './components/footer'
+import StructuredData from './components/StructuredData'
 import { Button } from './components/ui/button'
 import { cn } from './lib/cn'
 
@@ -135,6 +136,7 @@ export default function Home() {
     ];
     return (
         <>
+            <StructuredData />
             <Header navList={nav}>
                 <Link href="/launch/lottery/buy-ticket">
                     <Button variant="primary" size="sm">

@@ -4,6 +4,7 @@ import { useLocale, useTranslations } from 'next-intl';
 
 import { content } from '@/docs/_generated/content';
 import { docLocaleOf } from '@/docs/lib/docLocale';
+import DocActions from './DocActions';
 import WhitepaperLinks from './WhitepaperLinks';
 
 /**
@@ -26,6 +27,7 @@ export default function DocView({ slug }) {
         <article>
             <header className="mb-6 pb-4 border-b border-border-subtle">
                 <h1 className="text-2xl md:text-3xl font-bold text-fg">{doc.title}</h1>
+                {doc.hasMd ? <DocActions slug={slug} /> : null}
             </header>
 
             <div className="lg:flex lg:gap-8">

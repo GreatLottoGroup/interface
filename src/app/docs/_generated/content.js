@@ -296,7 +296,8 @@ export const content = {
           "text": "六、需要知道的约定",
           "id": "六-需要知道的约定"
         }
-      ]
+      ],
+      "hasMd": true
     },
     "scratchcard": {
       "group": "user-guide",
@@ -339,7 +340,8 @@ export const content = {
           "text": "六、需要知道的约定",
           "id": "六-需要知道的约定"
         }
-      ]
+      ],
+      "hasMd": true
     },
     "draw-mechanism": {
       "group": "user-guide",
@@ -382,7 +384,8 @@ export const content = {
           "text": "五、安全要点",
           "id": "五-安全要点"
         }
-      ]
+      ],
+      "hasMd": true
     },
     "glc": {
       "group": "user-guide",
@@ -425,7 +428,8 @@ export const content = {
           "text": "五、需要知道的约定",
           "id": "五-需要知道的约定"
         }
-      ]
+      ],
+      "hasMd": true
     },
     "lottery-position": {
       "group": "partnership",
@@ -468,7 +472,8 @@ export const content = {
           "text": "六、偿付能力保证",
           "id": "六-偿付能力保证"
         }
-      ]
+      ],
+      "hasMd": true
     },
     "scratchcard-issue": {
       "group": "partnership",
@@ -516,7 +521,8 @@ export const content = {
           "text": "五、需要知道的约定",
           "id": "五-需要知道的约定"
         }
-      ]
+      ],
+      "hasMd": true
     },
     "channel": {
       "group": "partnership",
@@ -559,7 +565,8 @@ export const content = {
           "text": "六、安全与信任",
           "id": "六-安全与信任"
         }
-      ]
+      ],
+      "hasMd": true
     },
     "contract-lottery": {
       "group": "contracts",
@@ -612,7 +619,8 @@ export const content = {
           "text": "getEntropyFee",
           "id": "getentropyfee"
         }
-      ]
+      ],
+      "hasMd": true
     },
     "contract-lottery-nft": {
       "group": "contracts",
@@ -680,7 +688,8 @@ export const content = {
           "text": "supportsInterface",
           "id": "supportsinterface"
         }
-      ]
+      ],
+      "hasMd": true
     },
     "contract-lottery-prizepool": {
       "group": "contracts",
@@ -783,7 +792,8 @@ export const content = {
           "text": "getTotalTopBonusWon",
           "id": "gettotaltopbonuswon"
         }
-      ]
+      ],
+      "hasMd": true
     },
     "contract-lottery-investment": {
       "group": "contracts",
@@ -856,7 +866,8 @@ export const content = {
           "text": "supportsInterface",
           "id": "supportsinterface"
         }
-      ]
+      ],
+      "hasMd": true
     },
     "contract-scratchcard": {
       "group": "contracts",
@@ -949,7 +960,8 @@ export const content = {
           "text": "stopCard",
           "id": "stopcard"
         }
-      ]
+      ],
+      "hasMd": true
     },
     "contract-scratchcard-nft": {
       "group": "contracts",
@@ -1087,7 +1099,8 @@ export const content = {
           "text": "supportsInterface",
           "id": "supportsinterface"
         }
-      ]
+      ],
+      "hasMd": true
     },
     "contract-scratchcard-prizepool": {
       "group": "contracts",
@@ -1185,7 +1198,8 @@ export const content = {
           "text": "totalPrizePool",
           "id": "totalprizepool"
         }
-      ]
+      ],
+      "hasMd": true
     },
     "contract-glc": {
       "group": "contracts",
@@ -1238,7 +1252,8 @@ export const content = {
           "text": "version",
           "id": "version"
         }
-      ]
+      ],
+      "hasMd": true
     },
     "contract-saleschannel": {
       "group": "contracts",
@@ -1316,7 +1331,8 @@ export const content = {
           "text": "totalWithdrawn",
           "id": "totalwithdrawn"
         }
-      ]
+      ],
+      "hasMd": true
     },
     "contract-salesvault": {
       "group": "contracts",
@@ -1344,7 +1360,8 @@ export const content = {
           "text": "maxDeposit",
           "id": "maxdeposit"
         }
-      ]
+      ],
+      "hasMd": true
     },
     "contract-architecture": {
       "group": "contracts",
@@ -1377,7 +1394,8 @@ export const content = {
           "text": "权限（PARTNER_CONTRACT_ROLE）",
           "id": "权限-partner-contract-role"
         }
-      ]
+      ],
+      "hasMd": true
     },
     "whitepaper": {
       "group": "contracts",
@@ -1460,7 +1478,8 @@ export const content = {
           "text": "6. Things to know",
           "id": "6-things-to-know"
         }
-      ]
+      ],
+      "hasMd": true
     },
     "scratchcard": {
       "group": "user-guide",
@@ -1503,7 +1522,8 @@ export const content = {
           "text": "6. Things to know",
           "id": "6-things-to-know"
         }
-      ]
+      ],
+      "hasMd": true
     },
     "draw-mechanism": {
       "group": "user-guide",
@@ -1546,7 +1566,8 @@ export const content = {
           "text": "5. Security notes",
           "id": "5-security-notes"
         }
-      ]
+      ],
+      "hasMd": true
     },
     "glc": {
       "group": "user-guide",
@@ -1589,7 +1610,8 @@ export const content = {
           "text": "5. Things to know",
           "id": "5-things-to-know"
         }
-      ]
+      ],
+      "hasMd": true
     },
     "lottery-position": {
       "group": "partnership",
@@ -1632,7 +1654,8 @@ export const content = {
           "text": "6. Solvency guarantee",
           "id": "6-solvency-guarantee"
         }
-      ]
+      ],
+      "hasMd": true
     },
     "scratchcard-issue": {
       "group": "partnership",
@@ -1680,7 +1703,8 @@ export const content = {
           "text": "5. Things to know",
           "id": "5-things-to-know"
         }
-      ]
+      ],
+      "hasMd": true
     },
     "channel": {
       "group": "partnership",
@@ -1723,7 +1747,8 @@ export const content = {
           "text": "6. Security & trust",
           "id": "6-security-trust"
         }
-      ]
+      ],
+      "hasMd": true
     },
     "contract-lottery": {
       "group": "contracts",
@@ -1776,7 +1801,8 @@ export const content = {
           "text": "getEntropyFee",
           "id": "getentropyfee"
         }
-      ]
+      ],
+      "hasMd": true
     },
     "contract-lottery-nft": {
       "group": "contracts",
@@ -1844,7 +1870,8 @@ export const content = {
           "text": "supportsInterface",
           "id": "supportsinterface"
         }
-      ]
+      ],
+      "hasMd": true
     },
     "contract-lottery-prizepool": {
       "group": "contracts",
@@ -1947,7 +1974,8 @@ export const content = {
           "text": "getTotalTopBonusWon",
           "id": "gettotaltopbonuswon"
         }
-      ]
+      ],
+      "hasMd": true
     },
     "contract-lottery-investment": {
       "group": "contracts",
@@ -2020,7 +2048,8 @@ export const content = {
           "text": "supportsInterface",
           "id": "supportsinterface"
         }
-      ]
+      ],
+      "hasMd": true
     },
     "contract-scratchcard": {
       "group": "contracts",
@@ -2113,7 +2142,8 @@ export const content = {
           "text": "stopCard",
           "id": "stopcard"
         }
-      ]
+      ],
+      "hasMd": true
     },
     "contract-scratchcard-nft": {
       "group": "contracts",
@@ -2251,7 +2281,8 @@ export const content = {
           "text": "supportsInterface",
           "id": "supportsinterface"
         }
-      ]
+      ],
+      "hasMd": true
     },
     "contract-scratchcard-prizepool": {
       "group": "contracts",
@@ -2349,7 +2380,8 @@ export const content = {
           "text": "totalPrizePool",
           "id": "totalprizepool"
         }
-      ]
+      ],
+      "hasMd": true
     },
     "contract-glc": {
       "group": "contracts",
@@ -2402,7 +2434,8 @@ export const content = {
           "text": "version",
           "id": "version"
         }
-      ]
+      ],
+      "hasMd": true
     },
     "contract-saleschannel": {
       "group": "contracts",
@@ -2480,7 +2513,8 @@ export const content = {
           "text": "totalWithdrawn",
           "id": "totalwithdrawn"
         }
-      ]
+      ],
+      "hasMd": true
     },
     "contract-salesvault": {
       "group": "contracts",
@@ -2508,7 +2542,8 @@ export const content = {
           "text": "maxDeposit",
           "id": "maxdeposit"
         }
-      ]
+      ],
+      "hasMd": true
     },
     "contract-architecture": {
       "group": "contracts",
@@ -2541,7 +2576,8 @@ export const content = {
           "text": "Permissions (PARTNER_CONTRACT_ROLE)",
           "id": "permissions-partner-contract-role"
         }
-      ]
+      ],
+      "hasMd": true
     },
     "whitepaper": {
       "group": "contracts",

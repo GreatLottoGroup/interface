@@ -7,11 +7,13 @@ vi.mock('@/docs/_generated/content', () => ({
     nav: [],
     content: {
         en: {
-            alpha: { kind: 'topic', title: 'Alpha EN', html: '<p>alpha-en</p>', toc: [] },
+            alpha: { kind: 'topic', title: 'Alpha EN', html: '<p>alpha-en</p>', toc: [], hasMd: true },
             beta: { kind: 'topic', title: 'Beta EN', html: '<p>beta-en</p>', toc: [] },
+            wp: { kind: 'links', title: 'WP EN', html: '', toc: [], links: [] },
+            nomd: { kind: 'topic', title: 'No MD', html: '<p>x</p>', toc: [] },
         },
         zh: {
-            alpha: { kind: 'topic', title: 'Alpha ZH', html: '<p>alpha-zh</p>', toc: [] },
+            alpha: { kind: 'topic', title: 'Alpha ZH', html: '<p>alpha-zh</p>', toc: [], hasMd: true },
         },
     },
 }));
@@ -48,5 +50,20 @@ describe('DocView locale fallback', () => {
     it('shows notFound for an unknown slug', () => {
         renderDoc('missing', 'en');
         expect(screen.getByText('NOTFOUND')).toBeInTheDocument();
+    });
+});
+
+describe('DocView AI actions', () => {
+    it('renders the AI action row for a topic that has an md file', () => {
+        renderDoc('alpha', 'en');
+        expect(screen.getByRole('link', { name: /view as markdown/i })).toBeInTheDocument();
+    });
+    it('does not render the row for a links page', () => {
+        renderDoc('wp', 'en');
+        expect(screen.queryByRole('link', { name: /view as markdown/i })).not.toBeInTheDocument();
+    });
+    it('does not render the row for a doc without an md file (hasMd falsy)', () => {
+        renderDoc('nomd', 'en');
+        expect(screen.queryByRole('link', { name: /view as markdown/i })).not.toBeInTheDocument();
     });
 });
