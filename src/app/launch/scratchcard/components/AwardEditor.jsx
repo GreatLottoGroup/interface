@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { Plus, Trash2, AlertTriangle } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
@@ -25,6 +26,7 @@ import { MAX_AWARD_TIERS, normalizeAwards, getTotalBonus } from '@/launch/scratc
  * @param {string} [props.coinName]               — display-only coin label, e.g. "USDC"
  */
 export default function AwardEditor({ rows, onChange, quantity, coinName = '' }) {
+    const t = useTranslations('ScratchCard.awardEditor');
     const setRow = (i, patch) => {
         const next = rows.map((r, idx) => (idx === i ? { ...r, ...patch } : r));
         onChange(next);
@@ -54,9 +56,9 @@ export default function AwardEditor({ rows, onChange, quantity, coinName = '' })
                     <thead>
                         <tr className="text-xs uppercase tracking-wider text-fg-muted border-b border-border-subtle">
                             <th className="text-left font-medium px-3 py-2 w-10">#</th>
-                            <th className="text-left font-medium px-3 py-2">Prize per ticket</th>
-                            <th className="text-left font-medium px-3 py-2">Count</th>
-                            <th className="text-right font-medium px-3 py-2">Subtotal</th>
+                            <th className="text-left font-medium px-3 py-2">{t('prizePerTicket')}</th>
+                            <th className="text-left font-medium px-3 py-2">{t('count')}</th>
+                            <th className="text-right font-medium px-3 py-2">{t('subtotal')}</th>
                             <th className="text-right font-medium px-3 py-2 w-12"></th>
                         </tr>
                     </thead>
@@ -64,7 +66,7 @@ export default function AwardEditor({ rows, onChange, quantity, coinName = '' })
                         {rows.length === 0 && (
                             <tr>
                                 <td colSpan={5} className="px-3 py-6 text-center text-fg-muted text-xs">
-                                    No award tiers yet — click <span className="font-mono">Add tier</span> below.
+                                    {t('emptyHint')}
                                 </td>
                             </tr>
                         )}
@@ -77,25 +79,25 @@ export default function AwardEditor({ rows, onChange, quantity, coinName = '' })
                                         <input
                                             type="text"
                                             inputMode="numeric"
-                                            placeholder="e.g. 1000"
+                                            placeholder={t('prizePlaceholder')}
                                             value={row.prize}
                                             // Whole tokens only — the contract stores award prizes as integer
                                             // token counts (scaled on-chain), so a fractional prize would be
                                             // silently floored at submit. Keep prize integer-only like count.
                                             onChange={(e) => setRow(i, { prize: digitsOnly(e.target.value, true) })}
                                             className={inputCls}
-                                            aria-label={`Tier ${i + 1} prize`}
+                                            aria-label={t('ariaPrize', { tier: i + 1 })}
                                         />
                                     </td>
                                     <td className="px-3 py-2">
                                         <input
                                             type="text"
                                             inputMode="numeric"
-                                            placeholder="e.g. 5"
+                                            placeholder={t('countPlaceholder')}
                                             value={row.count}
                                             onChange={(e) => setRow(i, { count: digitsOnly(e.target.value, true) })}
                                             className={inputCls}
-                                            aria-label={`Tier ${i + 1} count`}
+                                            aria-label={t('ariaCount', { tier: i + 1 })}
                                         />
                                     </td>
                                     <td className="px-3 py-2 text-right text-fg-muted font-mono text-xs">
@@ -106,7 +108,7 @@ export default function AwardEditor({ rows, onChange, quantity, coinName = '' })
                                             type="button"
                                             onClick={() => removeRow(i)}
                                             className="text-fg-muted hover:text-danger transition-colors"
-                                            aria-label={`Remove tier ${i + 1}`}
+                                            aria-label={t('ariaRemove', { tier: i + 1 })}
                                         >
                                             <Trash2 size={14} />
                                         </button>
@@ -117,7 +119,7 @@ export default function AwardEditor({ rows, onChange, quantity, coinName = '' })
                         {/* Empty (派生展示) */}
                         <tr className="bg-white/[0.02] text-xs italic text-fg-muted">
                             <td className="px-3 py-2 font-mono">—</td>
-                            <td className="px-3 py-2">Empty (no prize)</td>
+                            <td className="px-3 py-2">{t('emptyRow')}</td>
                             <td className="px-3 py-2 font-mono">{emptyCount.toString()}</td>
                             <td className="px-3 py-2 text-right">—</td>
                             <td></td>
@@ -136,19 +138,28 @@ export default function AwardEditor({ rows, onChange, quantity, coinName = '' })
                     className="gap-1.5"
                 >
                     <Plus size={14} />
-                    Add tier {reachedMax && `(max ${MAX_AWARD_TIERS})`}
+                    {t('addTier')}{reachedMax && ` ${t('maxSuffix', { max: MAX_AWARD_TIERS })}`}
                 </Button>
                 <div className="text-xs text-fg-muted font-mono">
-                    {rows.length} / {MAX_AWARD_TIERS} tiers · winning {winningCount.toString()} / {String(quantity ?? '—')}
+                    {t('footerSummary', {
+                        tiers: rows.length,
+                        max: MAX_AWARD_TIERS,
+                        winning: winningCount.toString(),
+                        quantity: String(quantity ?? '—'),
+                    })}
                 </div>
             </div>
 
             {!validation.ok && (
-                <div className="flex items-start gap-2 text-xs text-warning bg-warning/10 border border-warning/30 rounded-md px-3 py-2">
+                <div
+                    data-testid="award-validation-error"
+                    data-code={validation.code}
+                    className="flex items-start gap-2 text-xs text-warning bg-warning/10 border border-warning/30 rounded-md px-3 py-2"
+                >
                     <AlertTriangle size={14} className="shrink-0 mt-0.5" />
                     <div>
-                        <div className="font-medium">{validation.code}</div>
-                        <div className="opacity-80">{validation.message}</div>
+                        <div className="font-medium">{t(`errTitle.${validation.code}`)}</div>
+                        <div className="opacity-80">{t(`errMsg.${validation.msgKey}`, validation.values)}</div>
                     </div>
                 </div>
             )}
@@ -204,13 +215,20 @@ function formatHuman(n) {
  * AwardUtils.sol so error UX is consistent, but tolerates decimal prize input
  * that hasn't been converted to token units yet.
  */
+/**
+ * Returns a structured result the component localizes: `code` picks the title,
+ * `msgKey` + `values` pick the templated message (see ScratchCard.awardEditor
+ * errTitle/errMsg). Codes mirror AwardUtils.sol; tiers are reported 1-based to
+ * match the visible "#" column.
+ */
 function validateRowsHuman(rows, quantity) {
     if (!Array.isArray(rows)) return { ok: true };
     if (rows.length > MAX_AWARD_TIERS) {
         return {
             ok: false,
             code: 'ErrorAwardLengthExceedsLimit',
-            message: `awards length ${rows.length} exceeds ${MAX_AWARD_TIERS}`,
+            msgKey: 'lengthExceeds',
+            values: { length: rows.length, max: MAX_AWARD_TIERS },
         };
     }
     let sumCount = 0n;
@@ -225,7 +243,8 @@ function validateRowsHuman(rows, quantity) {
             return {
                 ok: false,
                 code: 'ErrorAwardEntryInvalid',
-                message: `awards[${i}].prize must be > 0`,
+                msgKey: 'prizePositive',
+                values: { tier: i + 1 },
             };
         }
         let c;
@@ -234,7 +253,8 @@ function validateRowsHuman(rows, quantity) {
             return {
                 ok: false,
                 code: 'ErrorAwardEntryInvalid',
-                message: `awards[${i}].count must be a positive integer`,
+                msgKey: 'countPositive',
+                values: { tier: i + 1 },
             };
         }
         sumCount += c;
@@ -245,7 +265,8 @@ function validateRowsHuman(rows, quantity) {
         return {
             ok: false,
             code: 'ErrorAwardCountNotLessThanQuantity',
-            message: `sum(counts)=${sumCount} must be < quantity=${q}`,
+            msgKey: 'countLtQuantity',
+            values: { sum: sumCount.toString(), quantity: q.toString() },
         };
     }
     return { ok: true };

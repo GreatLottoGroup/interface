@@ -20,8 +20,10 @@ import { usePayCoin, PayCoin } from '@/launch/components/payCoin';
 import AwardEditor from '@/launch/scratchcard/components/AwardEditor';
 import ProbabilityTable from '@/launch/scratchcard/components/ProbabilityTable';
 import ProfitSummary from '@/launch/scratchcard/components/ProfitSummary';
+import CardFacePreview from '@/launch/scratchcard/components/CardFacePreview';
+import HuePickerModal from '@/launch/scratchcard/components/HuePickerModal';
 
-import { calcStats, validateAwards, normalizeAwards, getTotalBonus } from '@/launch/scratchcard/lib/awards';
+import { calcStats, validateAwards, normalizeAwards, getTotalBonus, MAX_AWARD_TIERS } from '@/launch/scratchcard/lib/awards';
 
 const STABLE_DECIMALS = 6; // USDC default
 
@@ -76,6 +78,7 @@ const inputCls = cn(inputBase, 'w-full px-3 py-2');
 
 export default function ScratchCardIssue() {
     const t = useTranslations('ScratchCard.issue');
+    const tAward = useTranslations('ScratchCard.awardEditor'); // shared error titles for the STEP 04 summary
     const router = useRouter();
     // ============ form state ============
     const [name, setName] = useState('');
@@ -84,7 +87,8 @@ export default function ScratchCardIssue() {
     const [quantityStr, setQuantityStr] = useState('');
     const [awardRows, setAwardRows] = useState([{ prize: '', count: '' }]);
     const [payCoin, setPayCoin] = useState({});
-    const [hue, setHue] = useState(0); // 卡面主色相；0 = 自动（按 keccak256(tokenId,name) 派生）
+    const [hue, setHue] = useState(THEME_HUES[0].hue); // 卡面主色相；1–359，明确选色（已去掉 auto=0）
+    const [pickerOpen, setPickerOpen] = useState(false); // 自定义色环弹窗
     const [actionLoading, setActionLoading] = useState(false);
 
     const { ScratchCardContractAddress, CoinList, getScratchCardApproveSpender } = useAddress();
@@ -132,6 +136,19 @@ export default function ScratchCardIssue() {
         try { return getTotalBonus(awardsAsUnits); } catch { return 0n; }
     }, [awardsAsUnits]);
 
+    // Live NFT-face preview inputs. Award prizes here are HUMAN whole-token values (awardRows) to
+    // match the card face's "$ amount" display; the awards table lives in STEP 02, so this is
+    // usually empty in STEP 01 and <CardFacePreview> falls back to a sample table.
+    const previewProps = useMemo(() => ({
+        name,
+        price: priceStr ? Number(priceStr) : undefined,
+        quantity: quantityStr ? Number(quantityStr) : undefined,
+        awards: normalizeAwards(awardRows).map(([p, c]) => [Number(p), Number(c)]),
+    }), [name, priceStr, quantityStr, awardRows]);
+
+    // hue is "custom" when it isn't one of the recommended theme hues → highlight the custom entry
+    const isPresetHue = THEME_HUES.some((h) => h.hue === hue);
+
     const formatTokenAmount = (units) => {
         if (units == null) return '—';
         try {
@@ -151,7 +168,7 @@ export default function ScratchCardIssue() {
         if (priceUnits == null || priceUnits === 0n) return t('errPriceZero');
         if (quantity == null || quantity === 0n) return t('errQuantityZero');
         if (!payCoin?.name) return t('errPayCoinMissing');
-        if (!validation.ok) return validation.message;
+        if (!validation.ok) return tAward(`errTitle.${validation.code}`); // localized error kind; full detail in STEP 02
         return null;
     })();
 
@@ -188,7 +205,7 @@ export default function ScratchCardIssue() {
                 awards: normalizeAwards(awardsAsUnits).map(([p, c]) => [toWhole(p), c]),
                 payToken: payCoin.address,
                 deadline: 0n, // overwritten by hook
-                hue, // 卡面主色相（0=自动派生）
+                hue, // 卡面主色相 1–359（发行人明确选色；0=auto 已从 UI 移除）
             };
 
             // totalBonus is the wei amount actually pulled from the creator (== getAmount(sum of
@@ -239,6 +256,8 @@ export default function ScratchCardIssue() {
             {/* ============ STEP 01 · basic info ============ */}
             <Section>
                 <StepHeader index={1} stepLabel={stepLabel} title={t('step01Title')} subtitle={t('step01Subtitle')} />
+                <div className="md:flex md:gap-6">
+                <div className="flex-1 min-w-0">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div className="flex flex-col gap-1.5">
                         <label className="text-xs uppercase tracking-wider text-fg-muted">{t('labelCardName')}</label>
@@ -291,20 +310,10 @@ export default function ScratchCardIssue() {
                     />
                     <span className="text-[0.7rem] text-fg-muted">{description.length}/200</span>
                 </div>
-                {/* 卡面主色相：7 个推荐主题 hue + 自动（0=按 keccak256(tokenId,name) 派生避脏带） */}
+                {/* 卡面主色相：7 个推荐主题 hue 快捷块 + 自定义色环入口（已去掉 auto=0） */}
                 <div className="mt-4 flex flex-col gap-1.5">
                     <label className="text-xs uppercase tracking-wider text-fg-muted">{t('labelHue')}</label>
                     <div className="flex flex-wrap items-center gap-2">
-                        <button
-                            type="button"
-                            onClick={() => setHue(0)}
-                            className={cn(
-                                'h-8 px-3 rounded-md text-xs font-medium border transition-colors',
-                                hue === 0 ? 'border-accent-cyan text-fg' : 'border-border-subtle text-fg-muted hover:text-fg',
-                            )}
-                        >
-                            {t('hueAuto')}
-                        </button>
                         {THEME_HUES.map((h) => (
                             <button
                                 key={h.hue}
@@ -318,8 +327,33 @@ export default function ScratchCardIssue() {
                                 style={{ background: `hsl(${h.hue} 65% 52%)` }}
                             />
                         ))}
+                        {/* 自定义：点击弹出色环 */}
+                        <button
+                            type="button"
+                            onClick={() => setPickerOpen(true)}
+                            title={t('hueCustom')}
+                            className={cn(
+                                'h-8 inline-flex items-center gap-1.5 rounded-md border-2 px-2.5 text-xs font-medium transition-colors',
+                                !isPresetHue ? 'border-accent-cyan text-fg' : 'border-border-subtle text-fg-muted hover:text-fg',
+                            )}
+                        >
+                            <span
+                                className="inline-block h-4 w-4 rounded-full border border-white/30"
+                                style={{ background: `hsl(${hue} 65% 52%)` }}
+                            />
+                            {t('hueCustom')}
+                        </button>
                     </div>
                     <span className="text-[0.7rem] text-fg-muted">{t('hintHue')}</span>
+                </div>
+                </div>
+                    {/* 右侧：NFT 卡面实时预览 */}
+                    <div className="mt-5 md:mt-0 md:w-52 md:shrink-0 flex flex-col gap-1.5">
+                        <label className="text-xs uppercase tracking-wider text-fg-muted">{t('huePreviewLabel')}</label>
+                        <div className="mx-auto w-full max-w-50">
+                            <CardFacePreview hue={hue} {...previewProps} />
+                        </div>
+                    </div>
                 </div>
             </Section>
 
@@ -361,7 +395,7 @@ export default function ScratchCardIssue() {
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-3 mb-4">
                     <SummaryCard label={t('summaryUpfront')}  value={`${formatTokenAmount(totalBonus)} ${payCoin?.name || ''}`} sub={t('summaryUpfrontSub')} highlight="warning" />
                     <SummaryCard label={t('summaryQuantity')} value={quantity?.toString() ?? '—'} sub={t('summaryQuantitySub')} />
-                    <SummaryCard label={t('summaryTiers')}    value={`${normalizeAwards(awardsAsUnits).length} / 32`} />
+                    <SummaryCard label={t('summaryTiers')}    value={`${normalizeAwards(awardsAsUnits).length} / ${MAX_AWARD_TIERS}`} />
                 </div>
                 {formError && (
                     <div className="mb-3 text-xs text-danger bg-danger/10 border border-danger/30 rounded-md px-3 py-2">
@@ -396,6 +430,17 @@ export default function ScratchCardIssue() {
                     </WriteBtn>
                 </div>
             </Section>
+
+            <HuePickerModal
+                open={pickerOpen}
+                onClose={() => setPickerOpen(false)}
+                hue={hue}
+                onChange={setHue}
+                previewProps={previewProps}
+                title={t('huePickerTitle')}
+                doneLabel={t('huePickerDone')}
+                wheelAriaLabel={t('hueWheelAria')}
+            />
         </div>
     );
 }

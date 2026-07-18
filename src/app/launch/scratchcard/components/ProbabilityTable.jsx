@@ -1,5 +1,7 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
+
 import { cn } from '@/lib/cn';
 import { usd } from '@/launch/components/coinShow';
 
@@ -27,6 +29,7 @@ export default function ProbabilityTable({
     awardRemaining,
     formatAmount = (v) => v?.toString?.() ?? '—',
 }) {
+    const t = useTranslations('ScratchCard.probabilityTable');
     const isLive = cardsRemaining != null && awardRemaining && awardRemaining.length === tiers.length;
     const liveCards = isLive ? cardsRemaining : 0n;
 
@@ -43,13 +46,13 @@ export default function ProbabilityTable({
             <table className="min-w-full text-sm">
                 <thead>
                     <tr className="text-xs uppercase tracking-wider text-fg-muted border-b border-border-subtle">
-                        <th className="text-left font-medium px-3 py-2">Tier</th>
-                        <th className="text-right font-medium px-3 py-2">Prize</th>
-                        <th className="text-right font-medium px-3 py-2">Initial count</th>
-                        {isLive && <th className="text-right font-medium px-3 py-2">Remaining</th>}
-                        <th className="text-right font-medium px-3 py-2">Initial p</th>
-                        {isLive && <th className="text-right font-medium px-3 py-2">Live p</th>}
-                        <th className="text-right font-medium px-3 py-2">EV</th>
+                        <th className="text-left font-medium px-3 py-2">{t('tier')}</th>
+                        <th className="text-right font-medium px-3 py-2">{t('prize')}</th>
+                        <th className="text-right font-medium px-3 py-2">{t('initialCount')}</th>
+                        {isLive && <th className="text-right font-medium px-3 py-2">{t('remaining')}</th>}
+                        <th className="text-right font-medium px-3 py-2">{t('initialP')}</th>
+                        {isLive && <th className="text-right font-medium px-3 py-2">{t('liveP')}</th>}
+                        <th className="text-right font-medium px-3 py-2">{t('ev')}</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -88,7 +91,7 @@ export default function ProbabilityTable({
                     {/* empty row */}
                     <tr className="bg-white/[0.02] text-xs italic text-fg-muted">
                         <td className="px-3 py-2 font-mono">—</td>
-                        <td className="px-3 py-2 text-right">Empty</td>
+                        <td className="px-3 py-2 text-right">{t('empty')}</td>
                         <td className="px-3 py-2 text-right font-mono">{emptyCount?.toString?.() ?? '—'}</td>
                         {isLive && (
                             <td className="px-3 py-2 text-right font-mono">{liveEmpty.toString()}</td>

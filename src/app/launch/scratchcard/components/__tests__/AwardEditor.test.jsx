@@ -2,7 +2,9 @@ import React from 'react'
 import { describe, it, expect, vi } from 'vitest'
 import { render, screen, fireEvent } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { NextIntlClientProvider } from 'next-intl'
 
+import messages from '../../../../../../messages/en.json'
 import AwardEditor from '../AwardEditor'
 
 /**
@@ -13,7 +15,9 @@ import AwardEditor from '../AwardEditor'
 function setup(initial = [{ prize: '', count: '' }], { quantity = 100n, coinName = 'USDC' } = {}) {
     const onChange = vi.fn()
     const utils = render(
-        <AwardEditor rows={initial} onChange={onChange} quantity={quantity} coinName={coinName} />,
+        <NextIntlClientProvider locale="en" messages={messages}>
+            <AwardEditor rows={initial} onChange={onChange} quantity={quantity} coinName={coinName} />
+        </NextIntlClientProvider>,
     )
     return { onChange, ...utils }
 }
@@ -53,32 +57,34 @@ describe('AwardEditor — subtotal column (C2 regression guard)', () => {
 })
 
 describe('AwardEditor — form-level validation', () => {
+    // The visible error text is localized; the stable `data-code` on the error box
+    // carries the (contract-mirrored) code, so assert on that.
     it('flags ErrorAwardCountNotLessThanQuantity when sum >= quantity', () => {
         setup([{ prize: '1', count: '100' }], { quantity: 100n })
-        expect(screen.getByText(/ErrorAwardCountNotLessThanQuantity/)).toBeInTheDocument()
+        expect(screen.getByTestId('award-validation-error')).toHaveAttribute('data-code', 'ErrorAwardCountNotLessThanQuantity')
     })
 
     it('passes when sum < quantity', () => {
         setup([{ prize: '1', count: '50' }], { quantity: 100n })
-        expect(screen.queryByText(/ErrorAward/)).not.toBeInTheDocument()
+        expect(screen.queryByTestId('award-validation-error')).not.toBeInTheDocument()
     })
 
     it('flags ErrorAwardEntryInvalid for prize <= 0', () => {
         setup([{ prize: '0', count: '1' }], { quantity: 100n })
-        expect(screen.getByText(/ErrorAwardEntryInvalid/)).toBeInTheDocument()
+        expect(screen.getByTestId('award-validation-error')).toHaveAttribute('data-code', 'ErrorAwardEntryInvalid')
     })
 
     it('flags ErrorAwardEntryInvalid for non-integer count', () => {
         // count input is integer-only at the input level, but if injected directly
         setup([{ prize: '1', count: '0' }], { quantity: 100n })
-        expect(screen.getByText(/ErrorAwardEntryInvalid/)).toBeInTheDocument()
+        expect(screen.getByTestId('award-validation-error')).toHaveAttribute('data-code', 'ErrorAwardEntryInvalid')
     })
 
     it('does not throw on decimal prize (was the secondary bug — used to throw via BigInt)', () => {
         // The lib's validateAwards would throw on BigInt("1.5"); our form-level
         // validateRowsHuman tolerates decimals.
         expect(() => setup([{ prize: '1.5', count: '5' }], { quantity: 100n })).not.toThrow()
-        expect(screen.queryByText(/ErrorAward/)).not.toBeInTheDocument()
+        expect(screen.queryByTestId('award-validation-error')).not.toBeInTheDocument()
     })
 })
 

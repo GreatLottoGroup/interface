@@ -1,5 +1,7 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
+
 import { cn } from '@/lib/cn';
 
 /**
@@ -11,43 +13,47 @@ import { cn } from '@/lib/cn';
  * @param {string} [props.coinName]
  */
 export default function ProfitSummary({ stats, formatAmount = (v) => v.toString(), coinName = '' }) {
+    const t = useTranslations('ScratchCard.profitSummary');
     const items = [
         {
-            label: 'Total revenue',
+            label: t('totalRevenue'),
             value: formatAmount(stats.totalRevenue),
-            sub: `${coinName} (price × quantity)`,
+            sub: t('totalRevenueSub', { coin: coinName }),
         },
         {
-            label: 'Total prize pool',
+            label: t('totalPrizePool'),
             value: formatAmount(stats.totalBonus),
-            sub: `${coinName} (sum prize × count)`,
+            sub: t('totalPrizePoolSub', { coin: coinName }),
         },
         {
-            label: 'Upfront cost',
+            label: t('upfrontCost'),
             value: formatAmount(stats.upfrontCost),
-            sub: 'Issuer must deposit this on issue',
+            sub: t('upfrontCostSub'),
             highlight: 'warning',
         },
         {
-            label: 'Overall win rate',
+            label: t('winRate'),
             value: pct(stats.overallWinRate),
-            sub: `${stats.winningCount.toString()} winning / ${(BigInt(stats.winningCount) + BigInt(stats.emptyCount)).toString()}`,
+            sub: t('winRateSub', {
+                winning: stats.winningCount.toString(),
+                total: (BigInt(stats.winningCount) + BigInt(stats.emptyCount)).toString(),
+            }),
         },
         {
-            label: 'RTP (return to player)',
+            label: t('rtp'),
             value: pct(stats.rtp),
-            sub: 'prize pool ÷ revenue',
+            sub: t('rtpSub'),
         },
         {
-            label: 'Gross margin',
+            label: t('grossMargin'),
             value: pct(stats.grossMargin),
-            sub: '1 - RTP',
+            sub: t('grossMarginSub'),
             highlight: stats.grossMargin > 0 ? 'success' : 'danger',
         },
         {
-            label: 'Net margin (after 10% fee)',
+            label: t('netMargin'),
             value: pct(stats.netMargin),
-            sub: 'gross - (channel 3% + sales 7%)',
+            sub: t('netMarginSub'),
             highlight: stats.netMargin > 0 ? 'success' : 'danger',
         },
     ];

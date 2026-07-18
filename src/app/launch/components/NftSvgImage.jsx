@@ -24,7 +24,7 @@ import { cn } from '@/lib/cn';
  * `testId` overrides the clickable-image `data-testid` (default keeps the shared
  * `ticket-nft-image` so existing unit/e2e selectors keep matching).
  */
-export default function NftSvgImage({ src: srcProp, fetchSvg, alt = 'NFT', className, aspect = 'aspect-[5/3]', testId = 'ticket-nft-image' }) {
+export default function NftSvgImage({ src: srcProp, fetchSvg, alt = 'NFT', className, aspect = 'aspect-[5/3]', testId = 'ticket-nft-image', zoomable = true }) {
     const [src, setSrc] = useState(srcProp ?? null);
     const [open, setOpen] = useState(false);
 
@@ -95,26 +95,33 @@ export default function NftSvgImage({ src: srcProp, fetchSvg, alt = 'NFT', class
                 reachable. */}
             <div className={cn(wrapClass, 'overflow-hidden')}>
                 <div className="absolute inset-0 flex items-center justify-center">
-                    <button
-                        type="button"
-                        // stopPropagation + preventDefault so a tap on the artwork only opens the lightbox
-                        // and never bubbles/navigates when nested inside a clickable ancestor (e.g. the
-                        // whole-card <Link> on the buy-card grid). Harmless no-op when standalone.
-                        onClick={(e) => { e.preventDefault(); e.stopPropagation(); setOpen(true); }}
-                        aria-label={alt}
-                        data-testid={testId}
-                        // h-full (not max-h-full) drives a DEFINITE height off the definite absolute-inset-0
-                        // parent; w-auto then collapses the width to the artwork, so the button hugs the
-                        // image instead of filling the box. max-w-full caps very wide art to the slot.
-                        className="relative h-full max-w-full cursor-zoom-in rounded-lg overflow-hidden focus:outline-none focus:ring-2 focus:ring-accent-cyan/50"
-                    >
-                        {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img src={src} alt={alt} className="block h-full w-auto max-w-full object-contain" />
-                    </button>
+                    {zoomable ? (
+                        <button
+                            type="button"
+                            // stopPropagation + preventDefault so a tap on the artwork only opens the lightbox
+                            // and never bubbles/navigates when nested inside a clickable ancestor (e.g. the
+                            // whole-card <Link> on the buy-card grid). Harmless no-op when standalone.
+                            onClick={(e) => { e.preventDefault(); e.stopPropagation(); setOpen(true); }}
+                            aria-label={alt}
+                            data-testid={testId}
+                            // h-full (not max-h-full) drives a DEFINITE height off the definite absolute-inset-0
+                            // parent; w-auto then collapses the width to the artwork, so the button hugs the
+                            // image instead of filling the box. max-w-full caps very wide art to the slot.
+                            className="relative h-full max-w-full cursor-zoom-in rounded-lg overflow-hidden focus:outline-none focus:ring-2 focus:ring-accent-cyan/50"
+                        >
+                            {/* eslint-disable-next-line @next/next/no-img-element */}
+                            <img src={src} alt={alt} className="block h-full w-auto max-w-full object-contain" />
+                        </button>
+                    ) : (
+                        // Non-zoomable: plain image, no lightbox. Used when nested in another dismissible
+                        // layer (e.g. the hue-picker Modal) so a single Escape doesn't collapse both.
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img src={src} alt={alt} data-testid={testId} className="block h-full w-auto max-w-full object-contain rounded-lg" />
+                    )}
                 </div>
             </div>
 
-            {open && typeof document !== 'undefined' && createPortal(
+            {zoomable && open && typeof document !== 'undefined' && createPortal(
                 <div
                     role="dialog"
                     aria-modal="true"
