@@ -25,7 +25,8 @@ export default function StructuredData() {
         <script
             type="application/ld+json"
             // eslint-disable-next-line react/no-danger -- static, build-determined JSON-LD
-            dangerouslySetInnerHTML={{ __html: JSON.stringify(graph) }}
+            // Escape "<" so a "</script>" in any string can't break out (defense-in-depth).
+            dangerouslySetInnerHTML={{ __html: JSON.stringify(graph).replace(/</g, '\\u003c') }}
         />
     );
 }

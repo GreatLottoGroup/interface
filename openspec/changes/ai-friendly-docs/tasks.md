@@ -6,7 +6,7 @@
 >
 > **Commits:** This repo's owner prefers **batched commits** (see memory `no-commit-each-step`). Commit at the 🚩 milestone checkpoints below, or when the owner asks — not per task. Commit messages follow the repo's `type(scope): 中文描述` convention.
 
-> **REVISION (2026-07-18): drop Copy Markdown; un-collapse the dropdown.** The docs action row is now **three inline buttons** — `Open in Claude` / `Open in ChatGPT` / `View as Markdown` — with **no Copy Markdown** and **no Popover**. Consequences applied below: (a) `content.js` no longer carries a `raw` field (Task 8); (b) `DocActions` takes only `{ slug }` and the DocView guard is `doc.kind !== 'links'` (Tasks 4–5); (c) per-page `<meta description>` sources text from the generator's internal `rawByLocale` map, not `doc.raw` (Task 9); (d) contract docs emit **both** `.en.md` and `.zh.md` (identical English body) so zh-locale links don't 404 (Task 8). See design doc §4.1–§4.2 改版 markers. Task code blocks below retain the pre-revision text where superseded — follow this banner + the design doc when they conflict.
+> **REVISION (2026-07-18): drop Copy Markdown; un-collapse the dropdown.** The docs action row is now **three inline buttons** — `Open in Claude` / `Open in ChatGPT` / `View as Markdown` — with **no Copy Markdown** and **no Popover**. Consequences applied below: (a) `content.js` no longer carries a `raw` field (Task 8); (b) `DocActions` takes only `{ slug }` and the DocView guard is `doc.hasMd` — a flag emitted onto content entries only when an `.md` was actually written, so a links page or a not-yet-generated contract snapshot hides the row instead of 404ing (Tasks 4–5, hardened); (c) per-page `<meta description>` sources text from the generator's internal `rawByLocale` map, not `doc.raw` (Task 9); (d) contract docs emit **both** `.en.md` and `.zh.md` (identical English body) so zh-locale links don't 404 (Task 8). See design doc §4.1–§4.2 改版 markers. Task code blocks below retain the pre-revision text where superseded — follow this banner + the design doc when they conflict.
 
 **Goal:** Make the deployed GreatLotto site legible to reading-type AIs — per-`/docs` "Open in Claude / Open in ChatGPT / View as Markdown" actions, raw markdown files, `llms.txt`, an English AI usage guide, homepage JSON-LD, `robots.txt`, and `sitemap.xml`.
 
@@ -29,7 +29,7 @@
 - Create: `src/app/lib/siteUrl.js`
 - Test: `test/lib/siteUrl.test.js`
 
-- [ ] **Step 1: Write the failing test**
+- [x] **Step 1: Write the failing test**
 
 ```js
 // test/lib/siteUrl.test.js
@@ -66,12 +66,12 @@ describe('absUrl', () => {
 });
 ```
 
-- [ ] **Step 2: Run test to verify it fails**
+- [x] **Step 2: Run test to verify it fails**
 
 Run: `pnpm exec vitest run test/lib/siteUrl.test.js`
 Expected: FAIL — cannot resolve `@/lib/siteUrl`.
 
-- [ ] **Step 3: Write minimal implementation**
+- [x] **Step 3: Write minimal implementation**
 
 ```js
 // src/app/lib/siteUrl.js
@@ -92,7 +92,7 @@ export function absUrl(path) {
 }
 ```
 
-- [ ] **Step 4: Run test to verify it passes**
+- [x] **Step 4: Run test to verify it passes**
 
 Run: `pnpm exec vitest run test/lib/siteUrl.test.js`
 Expected: PASS (4 tests).
@@ -104,7 +104,7 @@ Expected: PASS (4 tests).
 **Files:**
 - Modify: `.env.example`
 
-- [ ] **Step 1: Append the variable with a comment**
+- [x] **Step 1: Append the variable with a comment**
 
 Add these lines to `.env.example`:
 
@@ -115,7 +115,7 @@ Add these lines to `.env.example`:
 NEXT_PUBLIC_SITE_URL=
 ```
 
-- [ ] **Step 2: Verify no secrets committed**
+- [x] **Step 2: Verify no secrets committed**
 
 Run: `git diff .env.example`
 Expected: only the comment + empty-valued key added.
@@ -128,7 +128,7 @@ Expected: only the comment + empty-valued key added.
 - Create: `src/app/docs/lib/aiActionUrls.js`
 - Test: `test/docs/aiActionUrls.test.js`
 
-- [ ] **Step 1: Write the failing test**
+- [x] **Step 1: Write the failing test**
 
 ```js
 // test/docs/aiActionUrls.test.js
@@ -164,12 +164,12 @@ describe('aiActionUrls', () => {
 });
 ```
 
-- [ ] **Step 2: Run test to verify it fails**
+- [x] **Step 2: Run test to verify it fails**
 
 Run: `pnpm exec vitest run test/docs/aiActionUrls.test.js`
 Expected: FAIL — cannot resolve `@/docs/lib/aiActionUrls`.
 
-- [ ] **Step 3: Write minimal implementation**
+- [x] **Step 3: Write minimal implementation**
 
 ```js
 // src/app/docs/lib/aiActionUrls.js
@@ -189,7 +189,7 @@ export function aiActionUrls(slug, dl) {
 }
 ```
 
-- [ ] **Step 4: Run test to verify it passes**
+- [x] **Step 4: Run test to verify it passes**
 
 Run: `pnpm exec vitest run test/docs/aiActionUrls.test.js`
 Expected: PASS (3 tests).
@@ -202,7 +202,7 @@ Expected: PASS (3 tests).
 - Create: `src/app/docs/components/DocActions.jsx`
 - Test: `src/app/docs/components/__tests__/DocActions.test.jsx`
 
-- [ ] **Step 1: Write the failing test**
+- [x] **Step 1: Write the failing test**
 
 ```jsx
 // src/app/docs/components/__tests__/DocActions.test.jsx
@@ -240,12 +240,12 @@ describe('DocActions', () => {
 });
 ```
 
-- [ ] **Step 2: Run test to verify it fails**
+- [x] **Step 2: Run test to verify it fails**
 
 Run: `pnpm exec vitest run src/app/docs/components/__tests__/DocActions.test.jsx`
 Expected: FAIL — cannot resolve `../DocActions`.
 
-- [ ] **Step 3: Write the component**
+- [x] **Step 3: Write the component**
 
 ```jsx
 // src/app/docs/components/DocActions.jsx
@@ -312,7 +312,7 @@ export default function DocActions({ slug, raw }) {
 }
 ```
 
-- [ ] **Step 4: Run test to verify it passes**
+- [x] **Step 4: Run test to verify it passes**
 
 Run: `pnpm exec vitest run src/app/docs/components/__tests__/DocActions.test.jsx`
 Expected: PASS (2 tests).
@@ -325,7 +325,7 @@ Expected: PASS (2 tests).
 - Modify: `src/app/docs/components/DocView.jsx`
 - Test: `src/app/docs/components/__tests__/DocView.test.jsx`
 
-- [ ] **Step 1: Add a failing test for the render guard**
+- [x] **Step 1: Add a failing test for the render guard**
 
 Append to `src/app/docs/components/__tests__/DocView.test.jsx` (inside the existing file). First extend the `vi.mock` content so a doc carries `raw`:
 
@@ -353,12 +353,12 @@ describe('DocView AI actions', () => {
 });
 ```
 
-- [ ] **Step 2: Run test to verify it fails**
+- [x] **Step 2: Run test to verify it fails**
 
 Run: `pnpm exec vitest run src/app/docs/components/__tests__/DocView.test.jsx`
 Expected: FAIL — no "Copy this page as Markdown" button (DocActions not wired yet).
 
-- [ ] **Step 3: Wire DocActions into the header**
+- [x] **Step 3: Wire DocActions into the header**
 
 In `src/app/docs/components/DocView.jsx`, add the import near the top:
 
@@ -383,12 +383,12 @@ with:
             </header>
 ```
 
-- [ ] **Step 4: Run test to verify it passes**
+- [x] **Step 4: Run test to verify it passes**
 
 Run: `pnpm exec vitest run src/app/docs/components/__tests__/DocView.test.jsx`
 Expected: PASS (existing locale-fallback tests + 2 new).
 
-- [ ] **Step 5: 🚩 Commit milestone — runtime UI (no generator changes yet)**
+- [x] **Step 5: 🚩 Commit milestone — runtime UI (no generator changes yet)**
 
 ```bash
 git add src/app/lib/siteUrl.js test/lib/siteUrl.test.js \
@@ -409,12 +409,12 @@ git commit -m "feat(docs): AI 操作行 DocActions（Copy/View Markdown + Open i
 **Files:**
 - Modify: `scripts/gen-docs.mjs`
 
-- [ ] **Step 1: Capture current output as a baseline**
+- [x] **Step 1: Capture current output as a baseline**
 
 Run: `node scripts/gen-docs.mjs && git status --short src/app/docs/_generated/content.js`
 Expected: no diff (generated file already up to date) — or a diff you can `git checkout` to confirm determinism. Record that `content.js` is byte-stable across two runs.
 
-- [ ] **Step 2: Replace the unconditional `main()` call with a run guard and exports**
+- [x] **Step 2: Replace the unconditional `main()` call with a run guard and exports**
 
 At the bottom of `scripts/gen-docs.mjs`, replace:
 
@@ -436,7 +436,7 @@ export { renderMarkdown, buildContent };
 
 `process` is a Node global; `resolve` and `fileURLToPath` are already imported at the top of the file.
 
-- [ ] **Step 3: Verify the generator still runs identically**
+- [x] **Step 3: Verify the generator still runs identically**
 
 Run: `node scripts/gen-docs.mjs && git status --short src/app/docs/_generated/content.js`
 Expected: no diff vs. the baseline from Step 1 — behavior unchanged.
@@ -449,7 +449,7 @@ Expected: no diff vs. the baseline from Step 1 — behavior unchanged.
 - Modify: `scripts/gen-docs.mjs` (add + export a pure helper)
 - Test: `test/scripts/gen-docs.test.js`
 
-- [ ] **Step 1: Write the failing test**
+- [x] **Step 1: Write the failing test**
 
 ```js
 // test/scripts/gen-docs.test.js
@@ -479,12 +479,12 @@ describe('firstParagraphText', () => {
 });
 ```
 
-- [ ] **Step 2: Run test to verify it fails**
+- [x] **Step 2: Run test to verify it fails**
 
 Run: `pnpm exec vitest run test/scripts/gen-docs.test.js`
 Expected: FAIL — `firstParagraphText` is not exported.
 
-- [ ] **Step 3: Add the helper and export it**
+- [x] **Step 3: Add the helper and export it**
 
 In `scripts/gen-docs.mjs`, add this function (near `renderMarkdown`):
 
@@ -519,7 +519,7 @@ Add `firstParagraphText` to the existing `export { ... }` line:
 export { renderMarkdown, buildContent, firstParagraphText };
 ```
 
-- [ ] **Step 4: Run test to verify it passes**
+- [x] **Step 4: Run test to verify it passes**
 
 Run: `pnpm exec vitest run test/scripts/gen-docs.test.js`
 Expected: PASS (4 tests).
@@ -531,7 +531,7 @@ Expected: PASS (4 tests).
 **Files:**
 - Modify: `scripts/gen-docs.mjs`
 
-- [ ] **Step 1: Track a raw map inside `buildContent()`**
+- [x] **Step 1: Track a raw map inside `buildContent()`**
 
 In `buildContent()`, add a `raw` accumulator and attach `raw` to each content entry.
 
@@ -582,7 +582,7 @@ Change the return:
 }
 ```
 
-- [ ] **Step 2: Add `writeRawMarkdown()` and a `PUBLIC_DOCS_DIR` constant**
+- [x] **Step 2: Add `writeRawMarkdown()` and a `PUBLIC_DOCS_DIR` constant**
 
 Near the other path constants at the top:
 
@@ -606,7 +606,7 @@ function writeRawMarkdown(rawByLocale) {
 }
 ```
 
-- [ ] **Step 3: Update `main()` to destructure and call the writer**
+- [x] **Step 3: Update `main()` to destructure and call the writer**
 
 ```js
 function main() {
@@ -617,7 +617,7 @@ function main() {
     // ...existing content.js writing (uses `content` variable) unchanged...
 ```
 
-- [ ] **Step 4: Regenerate and verify the artifacts**
+- [x] **Step 4: Regenerate and verify the artifacts**
 
 Run:
 ```bash
@@ -629,7 +629,7 @@ test -s public/docs/lottery.zh.md && echo "lottery.zh.md OK"
 ```
 Expected: `public/docs/` contains `<slug>.en.md` / `.zh.md`; `content.js` has many `"raw":` entries; the two `test -s` lines print OK.
 
-- [ ] **Step 5: Verify `View as Markdown` now resolves in dev**
+- [x] **Step 5: Verify `View as Markdown` now resolves in dev**
 
 Run: `pnpm gen:docs && pnpm dev` (in a scratch shell), open `/docs/lottery/`, click **Open in AI → View as Markdown**.
 Expected: opens `/docs/lottery.en.md` showing raw markdown. Stop the dev server after checking.
@@ -641,7 +641,7 @@ Expected: opens `/docs/lottery.en.md` showing raw markdown. Stop the dev server 
 **Files:**
 - Modify: `scripts/gen-docs.mjs`
 
-- [ ] **Step 1: Compute a per-slug metadata map in `main()`**
+- [x] **Step 1: Compute a per-slug metadata map in `main()`**
 
 After `const { content, rawByLocale } = buildContent();`, build the map (English title + first paragraph; canonical/OG only when the site origin is set):
 
@@ -663,7 +663,7 @@ After `const { content, rawByLocale } = buildContent();`, build the map (English
     }
 ```
 
-- [ ] **Step 2: Thread the map into `writeRoutePages` and emit `metadata`**
+- [x] **Step 2: Thread the map into `writeRoutePages` and emit `metadata`**
 
 Change the call:
 
@@ -690,7 +690,7 @@ Replace the `const src = ...` line with:
             `}\n`;
 ```
 
-- [ ] **Step 3: Regenerate and verify metadata lands in a page**
+- [x] **Step 3: Regenerate and verify metadata lands in a page**
 
 Run:
 ```bash
@@ -699,7 +699,7 @@ sed -n '1,12p' src/app/docs/lottery/page.js
 ```
 Expected: `page.js` contains `export const metadata = { "title": "Lottery", "description": "...", "alternates": { "canonical": "https://greatlotto.eth.limo/docs/lottery/" }, "openGraph": {...} };`.
 
-- [ ] **Step 4: Verify the build accepts per-page metadata**
+- [x] **Step 4: Verify the build accepts per-page metadata**
 
 Run: `NEXT_PUBLIC_SITE_URL=https://greatlotto.eth.limo pnpm build`
 Expected: build succeeds; `out/docs/lottery/index.html` `<head>` contains `<title>Lottery</title>` and `<meta name="description" ...>` / `og:` tags.
@@ -707,7 +707,7 @@ Expected: build succeeds; `out/docs/lottery/index.html` `<head>` contains `<titl
 Run: `grep -o '<meta[^>]*og:title[^>]*>' out/docs/lottery/index.html | head -1`
 Expected: prints an `og:title` meta tag.
 
-- [ ] **Step 5: 🚩 Commit milestone — gen-docs generator changes**
+- [x] **Step 5: 🚩 Commit milestone — gen-docs generator changes**
 
 ```bash
 git add scripts/gen-docs.mjs test/scripts/gen-docs.test.js src/app/docs/
@@ -722,7 +722,7 @@ git commit -m "feat(docs): gen-docs 输出原始 markdown(public/docs) + content
 - Create: `scripts/gen-ai-manifest.mjs`
 - Test: `test/scripts/gen-ai-manifest.test.js`
 
-- [ ] **Step 1: Write the failing test for `buildLlmsTxt`**
+- [x] **Step 1: Write the failing test for `buildLlmsTxt`**
 
 ```js
 // test/scripts/gen-ai-manifest.test.js
@@ -769,12 +769,12 @@ describe('buildLlmsTxt', () => {
 });
 ```
 
-- [ ] **Step 2: Run test to verify it fails**
+- [x] **Step 2: Run test to verify it fails**
 
 Run: `pnpm exec vitest run test/scripts/gen-ai-manifest.test.js`
 Expected: FAIL — module not found.
 
-- [ ] **Step 3: Create the script with `buildLlmsTxt` + run guard**
+- [x] **Step 3: Create the script with `buildLlmsTxt` + run guard**
 
 ```js
 // scripts/gen-ai-manifest.mjs
@@ -849,12 +849,12 @@ const invokedDirectly =
 if (invokedDirectly) main();
 ```
 
-- [ ] **Step 4: Run test to verify it passes**
+- [x] **Step 4: Run test to verify it passes**
 
 Run: `pnpm exec vitest run test/scripts/gen-ai-manifest.test.js`
 Expected: PASS (3 tests).
 
-- [ ] **Step 5: Smoke-run the generator**
+- [x] **Step 5: Smoke-run the generator**
 
 Run:
 ```bash
@@ -872,7 +872,7 @@ Expected: `public/llms.txt` starts with `# GreatLotto Protocol`, a `>` summary, 
 - Modify: `scripts/gen-ai-manifest.mjs`
 - Modify: `test/scripts/gen-ai-manifest.test.js`
 
-- [ ] **Step 1: Add failing tests**
+- [x] **Step 1: Add failing tests**
 
 Append to `test/scripts/gen-ai-manifest.test.js`:
 
@@ -902,12 +902,12 @@ describe('buildSitemapXml', () => {
 });
 ```
 
-- [ ] **Step 2: Run to verify failure**
+- [x] **Step 2: Run to verify failure**
 
 Run: `pnpm exec vitest run test/scripts/gen-ai-manifest.test.js`
 Expected: FAIL — `buildRobotsTxt` / `buildSitemapXml` not exported.
 
-- [ ] **Step 3: Implement both builders and write them in `main()`**
+- [x] **Step 3: Implement both builders and write them in `main()`**
 
 Add to `scripts/gen-ai-manifest.mjs`:
 
@@ -947,7 +947,7 @@ Extend `main()`:
     console.log('[gen:ai-manifest] wrote robots.txt, sitemap.xml');
 ```
 
-- [ ] **Step 4: Run to verify pass**
+- [x] **Step 4: Run to verify pass**
 
 Run: `pnpm exec vitest run test/scripts/gen-ai-manifest.test.js`
 Expected: PASS (all buildLlmsTxt + robots + sitemap tests).
@@ -961,7 +961,7 @@ Expected: PASS (all buildLlmsTxt + robots + sitemap tests).
 - Modify: `scripts/gen-ai-manifest.mjs`
 - Modify: `test/scripts/gen-ai-manifest.test.js`
 
-- [ ] **Step 1: Author the guide source (English)**
+- [x] **Step 1: Author the guide source (English)**
 
 Create `docs-content/ai-guide.en.md`. Hand-write sections 1–3 and 5; leave a single marker line `<!-- @addresses -->` where the generated address section is injected:
 
@@ -1021,7 +1021,7 @@ Register a channel in one contract call to get a channel id, then attribute sale
 
 > If any number above drifts from the canonical docs during implementation, copy the current value from `docs-content/en/lottery.md` — that file is the source of truth for odds/RTP.
 
-- [ ] **Step 2: Write a failing test for `buildAddressSection`**
+- [x] **Step 2: Write a failing test for `buildAddressSection`**
 
 Append to `test/scripts/gen-ai-manifest.test.js`:
 
@@ -1052,7 +1052,7 @@ describe('buildAddressSection', () => {
 });
 ```
 
-- [ ] **Step 3: Implement `buildAddressSection` + guide emission**
+- [x] **Step 3: Implement `buildAddressSection` + guide emission**
 
 Add to `scripts/gen-ai-manifest.mjs`:
 
@@ -1097,7 +1097,7 @@ Add guide emission to `main()` (before the final console.log). Read the source, 
 
 > Note: `readFileSync` is already imported at the top of the file (Task 10 Step 3) — do NOT add the `_read` alias; that import line in the snippet above is illustrative. Use the existing `readFileSync`.
 
-- [ ] **Step 4: Run tests + smoke-run**
+- [x] **Step 4: Run tests + smoke-run**
 
 Run:
 ```bash
@@ -1116,7 +1116,7 @@ Expected: tests PASS; `public/ai-guide.en.md` has a Contract addresses section w
 - Modify: `src/app/page.js`
 - Test: `test/components/StructuredData.test.jsx`
 
-- [ ] **Step 1: Write the failing test**
+- [x] **Step 1: Write the failing test**
 
 ```jsx
 // test/components/StructuredData.test.jsx
@@ -1137,12 +1137,12 @@ describe('StructuredData', () => {
 });
 ```
 
-- [ ] **Step 2: Run to verify failure**
+- [x] **Step 2: Run to verify failure**
 
 Run: `pnpm exec vitest run test/components/StructuredData.test.jsx`
 Expected: FAIL — module not found.
 
-- [ ] **Step 3: Implement the component**
+- [x] **Step 3: Implement the component**
 
 ```jsx
 // src/app/components/StructuredData.jsx
@@ -1179,7 +1179,7 @@ export default function StructuredData() {
 }
 ```
 
-- [ ] **Step 4: Render it on the landing page**
+- [x] **Step 4: Render it on the landing page**
 
 In `src/app/page.js`, add the import (with the other local imports):
 
@@ -1193,7 +1193,7 @@ Render it as the first child of the page's top-level returned element (e.g. imme
         <StructuredData />
 ```
 
-- [ ] **Step 5: Run test + verify it lands in the exported HTML**
+- [x] **Step 5: Run test + verify it lands in the exported HTML**
 
 Run:
 ```bash
@@ -1211,7 +1211,7 @@ Expected: test PASS; grep prints `1` (or more) — JSON-LD present in `out/index
 - Modify: `package.json`
 - Modify: `.gitignore`
 
-- [ ] **Step 1: Chain `gen-ai-manifest` into the build pipeline**
+- [x] **Step 1: Chain `gen-ai-manifest` into the build pipeline**
 
 In `package.json` `scripts`, change:
 
@@ -1231,7 +1231,7 @@ to:
 
 > `gen-ai-manifest` runs AFTER `gen-docs` because `llms-full.txt` reads the `public/docs/*.md` that `gen-docs` writes.
 
-- [ ] **Step 2: Ignore the generated public artifacts**
+- [x] **Step 2: Ignore the generated public artifacts**
 
 Append to `.gitignore` (these are deterministic build outputs regenerated by the mandatory pre-`dev`/`build` `gen:docs` step; committing them would duplicate `docs-content/`):
 
@@ -1245,7 +1245,7 @@ Append to `.gitignore` (these are deterministic build outputs regenerated by the
 /public/sitemap.xml
 ```
 
-- [ ] **Step 3: Verify a clean `pnpm gen:docs` run produces everything**
+- [x] **Step 3: Verify a clean `pnpm gen:docs` run produces everything**
 
 Run:
 ```bash
@@ -1262,12 +1262,12 @@ Expected: all files listed exist; `git status` shows no untracked `public/` arti
 
 **Files:** none (verification only)
 
-- [ ] **Step 1: Lint**
+- [x] **Step 1: Lint**
 
 Run: `pnpm lint`
 Expected: no new errors (jsx-a11y clean — action links have `rel`, buttons have `aria-label`).
 
-- [ ] **Step 2: Full unit test suite + coverage gate**
+- [x] **Step 2: Full unit test suite + coverage gate**
 
 Run: `pnpm test:run`
 Expected: all tests pass, including the new `siteUrl` / `aiActionUrls` / `DocActions` / `DocView` / `gen-docs` / `gen-ai-manifest` / `StructuredData` tests.
@@ -1275,7 +1275,7 @@ Expected: all tests pass, including the new `siteUrl` / `aiActionUrls` / `DocAct
 Run: `pnpm test:coverage`
 Expected: coverage thresholds (90/90/90/80) still met — new files are outside the gate scope but must not break existing coverage.
 
-- [ ] **Step 3: Production build + artifact assertions**
+- [x] **Step 3: Production build + artifact assertions**
 
 Run:
 ```bash
@@ -1288,12 +1288,12 @@ grep -q 'application/ld+json' out/index.html && echo "json-ld OK"
 ```
 Expected: every line prints `OK`.
 
-- [ ] **Step 4: Manual smoke in a real browser**
+- [x] **Step 4: Manual smoke in a real browser**
 
 Run: `NEXT_PUBLIC_SITE_URL=https://greatlotto.eth.limo pnpm dev`, open `/docs/lottery/`.
 Verify: the action row shows **Copy Markdown** + **Open in AI**; clicking Copy flips the label to **Copied**; the dropdown has Claude / ChatGPT / View as Markdown; View as Markdown opens `/docs/lottery.en.md`. Switch UI locale to Chinese → View as Markdown targets `/docs/lottery.zh.md`. Stop the server.
 
-- [ ] **Step 5: 🚩 Final commit**
+- [x] **Step 5: 🚩 Final commit**
 
 ```bash
 git add scripts/gen-ai-manifest.mjs test/scripts/gen-ai-manifest.test.js \
