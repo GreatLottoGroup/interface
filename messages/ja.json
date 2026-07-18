@@ -800,9 +800,9 @@
         "payConfirm": "支払いと確認"
       },
       "balls": {
-        "pickBlue": "青ボールを <c>{min}+</c> 個選ぶ",
+        "pickBlue": "青ボールを <c>{min} +</c> 個選ぶ",
         "pickBlueHint": "（1 – {max}、再クリックで本命）",
-        "pickRed": "赤ボールを <c>{min}+</c> 個選ぶ",
+        "pickRed": "赤ボールを <c>{min} +</c> 個選ぶ",
         "pickRedHint": "（1 – {max}）",
         "selectAll": "すべて選択",
         "clear": "クリア",

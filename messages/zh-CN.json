@@ -800,9 +800,9 @@
         "payConfirm": "支付并确认"
       },
       "balls": {
-        "pickBlue": "选 <c>{min}+</c> 个蓝球",
+        "pickBlue": "选 <c>{min} +</c> 个蓝球",
         "pickBlueHint": "（1 – {max}，再次点击设为胆码）",
-        "pickRed": "选 <c>{min}+</c> 个红球",
+        "pickRed": "选 <c>{min} +</c> 个红球",
         "pickRedHint": "（1 – {max}）",
         "selectAll": "全选",
         "clear": "清空",

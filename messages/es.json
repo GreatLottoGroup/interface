@@ -800,9 +800,9 @@
         "payConfirm": "Pagar y confirmar"
       },
       "balls": {
-        "pickBlue": "Elige <c>{min}+</c> bolas azules",
+        "pickBlue": "Elige <c>{min} +</c> bolas azules",
         "pickBlueHint": "(1 – {max}, clic de nuevo para clave)",
-        "pickRed": "Elige <c>{min}+</c> bolas rojas",
+        "pickRed": "Elige <c>{min} +</c> bolas rojas",
         "pickRedHint": "(1 – {max})",
         "selectAll": "Seleccionar todo",
         "clear": "Limpiar",

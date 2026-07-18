@@ -802,7 +802,7 @@
       "balls": {
         "pickBlue": "選 <c>{min}+</c> 個藍球",
         "pickBlueHint": "（1 – {max}，再次點擊設為膽碼）",
-        "pickRed": "選 <c>{min}+</c> 個紅球",
+        "pickRed": "選 <c>{min} +</c> 個紅球",
         "pickRedHint": "（1 – {max}）",
         "selectAll": "全選",
         "clear": "清空",
