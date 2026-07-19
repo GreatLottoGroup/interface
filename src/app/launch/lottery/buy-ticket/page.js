@@ -50,7 +50,11 @@ function Section({ children, className }) {
     return (
         <section className={cn(
             'rounded-lg border border-border-subtle',
-            'bg-gradient-to-b from-white/[0.03] to-white/[0.01] backdrop-blur-sm',
+            // NOTE: no `backdrop-blur` here on purpose. iOS Safari caches a backdrop-filter
+            // layer and fails to repaint descendant text when React updates it (SUM PRICE /
+            // SUM COUNT froze after Confirm until a scroll forced a reflow — desktop is fine).
+            // The blur was imperceptible over the solid dark page bg anyway, so we drop it.
+            'bg-gradient-to-b from-white/[0.03] to-white/[0.01]',
             'p-4 md:p-6 mb-5', className,
         )}>
             {children}
