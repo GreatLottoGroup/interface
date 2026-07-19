@@ -42,8 +42,6 @@ next-env.d.ts
 
 certificates
 
-package-lock.json
-
 # Serwist
 public/sw*
 public/swe-worker*
@@ -52,9 +50,10 @@ public/swe-worker*
 .claude/settings.json
 .claude/settings.local.json
 
-# foreign build / lock artifacts (project uses npm + hardhat, not pnpm/next)
-pnpm-lock.yaml
-pnpm-workspace.yaml
+# lockfiles are committed for reproducible installs — regenerate BOTH when
+# changing dependencies to avoid local/server drift:
+#   - package-lock.json  → server build (npm ci)
+#   - pnpm-lock.yaml     → local dev (pnpm)
 
 # Playwright E2E
 /playwright-report/
