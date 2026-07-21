@@ -2,24 +2,19 @@
 
 import Link from 'next/link'
 import { useTranslations } from 'next-intl'
-import { ExternalLink } from 'lucide-react'
 
 import BrandLogo from '@/components/brandLogo'
 import { cn } from '@/lib/cn'
 
-// 三仓 GitHub 仓库首页（README 下方即白皮书）。
-const repoItems = [
-    { key: 'repoInfra',   href: 'https://github.com/GreatLottoGroup/infrastructure' },
-    { key: 'repoLottery', href: 'https://github.com/GreatLottoGroup/GreatLottoCore' },
-    { key: 'repoScratch', href: 'https://github.com/GreatLottoGroup/ScratchCard' },
-];
 
 // 图标为 public/social/*.svg，经 CSS mask + bg-current 渲染，以跟随文本色（hover 变色）。
 // TODO: href 待填真实社交主页地址。
 const socials = [
-    { src: '/social/x.svg',        href: '#', label: 'X' },
-    { src: '/social/discord.svg',  href: '#', label: 'Discord' },
-    { src: '/social/telegram.svg', href: '#', label: 'Telegram' },
+    { src: '/social/github.svg',   href: 'https://github.com/GreatLottoGroup', label: 'GitHub' },
+    { src: '/social/x.svg',        href: 'https://x.com/greatlottoeth', label: 'X' },
+    { src: '/social/discord.svg',  href: 'https://discord.gg/UNsgMbazWg', label: 'Discord' },
+    { src: '/social/reddit.svg',   href: 'https://www.reddit.com/r/Greatlotto', label: 'Reddit' },
+    { src: '/social/telegram.svg', href: 'https://t.me/greatlotto', label: 'Telegram' },
 ];
 
 export default function Footer() {
@@ -43,19 +38,6 @@ export default function Footer() {
                 <Link href="/" className="hover:text-fg transition-colors">{t('home')}</Link>
                 <Link href="/docs" className="hover:text-fg transition-colors">{tl('nav.docs')}</Link>
                 <Link href="/docs/whitepaper" className="hover:text-fg transition-colors">{tl('footerCta.whitepaper')}</Link>
-                <span className="text-fg-muted text-xs uppercase tracking-[0.16em]">{t('githubLabel')}</span>
-                {repoItems.map((item) => (
-                    <a
-                        key={item.key}
-                        href={item.href}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1 hover:text-fg transition-colors"
-                    >
-                        {t(item.key)}
-                        <ExternalLink size={12} />
-                    </a>
-                ))}
             </nav>
 
             <div className="flex items-center gap-2">
@@ -63,6 +45,8 @@ export default function Footer() {
                     <a
                         key={label}
                         href={href}
+                        target="_blank"
+                        rel="noopener noreferrer"
                         aria-label={label}
                         className={cn(
                             'h-9 w-9 grid place-items-center rounded-md',
