@@ -71,7 +71,9 @@
       },
       "chains": {
         "base": "Base",
-        "arbitrum": "Arbitrum"
+        "arbitrum": "Arbitrum",
+        "optimism": "Optimism",
+        "unichain": "Unichain"
       }
     },
     "games": {
@@ -92,7 +94,7 @@
         "title": "Emita sua carta. Raspe para revelar.",
         "desc": "Qualquer pessoa pode emitir uma carta com faixas de prêmio personalizadas. Compradores raspam e revelam o resultado on-chain, com aleatoriedade do Pyth Entropy V2.",
         "bullet1": "Emissão sem permissão, faixas de prêmio personalizadas (≤20), o criador pré-financia o prêmio",
-        "bullet2": "Aleatoriedade Pyth Entropy V2 em Base + Arbitrum",
+        "bullet2": "Aleatoriedade Pyth Entropy V2 em Base, Arbitrum, Optimism, Unichain",
         "bullet3": "Sorteio assíncrono; não reembolsável — em caso de expiração/falha, só o retry faz avançar",
         "cta": "Ver cartas"
       },

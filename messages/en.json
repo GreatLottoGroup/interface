@@ -71,7 +71,9 @@
       },
       "chains": {
         "base": "Base",
-        "arbitrum": "Arbitrum"
+        "arbitrum": "Arbitrum",
+        "optimism": "Optimism",
+        "unichain": "Unichain"
       }
     },
     "games": {
@@ -92,7 +94,7 @@
         "title": "Issue your card. Scratch to reveal.",
         "desc": "Anyone can issue a card with custom prize tiers. Buyers scratch and reveal the result on-chain, with randomness from Pyth Entropy V2.",
         "bullet1": "Permissionless issuance, custom award tiers (≤20), creator pre-funds the pool",
-        "bullet2": "Pyth Entropy V2 randomness on Base + Arbitrum",
+        "bullet2": "Pyth Entropy V2 randomness on Base, Arbitrum, Optimism, Unichain",
         "bullet3": "Async draw; non-refundable — timeout/failure is advanced only by retry",
         "cta": "Browse cards"
       },

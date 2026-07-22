@@ -71,7 +71,9 @@
       },
       "chains": {
         "base": "Base",
-        "arbitrum": "Arbitrum"
+        "arbitrum": "Arbitrum",
+        "optimism": "Optimism",
+        "unichain": "Unichain"
       }
     },
     "games": {
@@ -92,7 +94,7 @@
         "title": "Émettez votre carte. Grattez pour révéler.",
         "desc": "Tout le monde peut émettre une carte avec ses propres paliers de gains. Les acheteurs grattent et révèlent le résultat on-chain, avec un aléa fourni par Pyth Entropy V2.",
         "bullet1": "Émission sans permission, paliers de gains personnalisés (≤20), le créateur préfinance la cagnotte",
-        "bullet2": "Aléa Pyth Entropy V2 sur Base + Arbitrum",
+        "bullet2": "Aléa Pyth Entropy V2 sur Base, Arbitrum, Optimism, Unichain",
         "bullet3": "Tirage asynchrone ; non remboursable — en cas d'expiration/échec, seul le retry fait avancer",
         "cta": "Parcourir les cartes"
       },

@@ -71,7 +71,9 @@
       },
       "chains": {
         "base": "Base",
-        "arbitrum": "Arbitrum"
+        "arbitrum": "Arbitrum",
+        "optimism": "Optimism",
+        "unichain": "Unichain"
       }
     },
     "games": {
@@ -92,7 +94,7 @@
         "title": "發行你的卡。刮開揭曉。",
         "desc": "任何人都可發行帶有自訂獎級的刮刮卡。買家在鏈上刮開並揭曉結果，隨機數來自 Pyth Entropy V2。",
         "bullet1": "無需許可發行，自訂獎級（≤20 檔），創建者預付整卡獎池",
-        "bullet2": "Pyth Entropy V2 隨機數，運行於 Base + Arbitrum",
+        "bullet2": "Pyth Entropy V2 隨機數，運行於 Base, Arbitrum, Optimism, Unichain",
         "bullet3": "非同步開獎；不可退款，逾時/失敗僅可 retry 重試推進",
         "cta": "瀏覽刮刮卡"
       },

@@ -8,7 +8,7 @@ import GreatCoin from '@/launch/components/greatCoin';
 import CoinManagement from '../components/coinM';
 import MintCoinBase from '../minttestcoin/components/mintCoinBase';
 
-const TEST_CHAINS = [31337, 84532, 421614];
+const TEST_CHAINS = [31337, 84532, 421614, 11155420, 1301];
 
 export default function Page() {
     const chainId = useChainId();

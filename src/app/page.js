@@ -190,6 +190,8 @@ export default function Home() {
                         <span>{t('hero.deployedOn')}</span>
                         <ChainPill label={t('hero.chains.arbitrum')} dot="bg-accent-violet" />
                         <ChainPill label={t('hero.chains.base')}     dot="bg-accent-cyan" />
+                        <ChainPill label={t('hero.chains.optimism')} dot="bg-danger" />
+                        <ChainPill label={t('hero.chains.unichain')} dot="bg-accent-pink" />
                     </div>
                 </section>
 

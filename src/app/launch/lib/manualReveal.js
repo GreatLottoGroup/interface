@@ -32,6 +32,10 @@ export const PYTH_CHAIN_ID_MAP = {
     42161: 'arbitrum',
     84532: 'base-sepolia',
     421614: 'arbitrum-sepolia',
+    10: 'optimism',
+    11155420: 'optimism-sepolia',
+    130: 'unichain',
+    1301: 'unichain-sepolia',
     // 31337 (local hardhat/anvil) has no fortuna — recovery there is retry-only.
 }
 

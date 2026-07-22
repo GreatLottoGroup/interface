@@ -9,7 +9,7 @@ GreatLotto is a trust-minimised, on-chain protocol with two games that share one
 - **Lottery** — a pick-6+1 instant lottery. Each ticket is an NFT; the holder draws it anytime. Prize pools are pre-funded by investors.
 - **Scratch Cards** — anyone can issue a card with custom prize tiers; buyers scratch and reveal on-chain.
 
-Draws are asynchronous two-phase (request → Pyth callback) and settle automatically. Deployed on Base and Arbitrum.
+Draws are asynchronous two-phase (request → Pyth callback) and settle automatically. Deployed on Base, Arbitrum, Optimism and Unichain.
 
 ## How to play (user flows)
 

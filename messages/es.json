@@ -71,7 +71,9 @@
       },
       "chains": {
         "base": "Base",
-        "arbitrum": "Arbitrum"
+        "arbitrum": "Arbitrum",
+        "optimism": "Optimism",
+        "unichain": "Unichain"
       }
     },
     "games": {
@@ -92,7 +94,7 @@
         "title": "Emite tu tarjeta. Rasca para revelar.",
         "desc": "Cualquiera puede emitir una tarjeta con niveles de premio personalizados. Los compradores rascan y revelan el resultado on-chain, con aleatoriedad de Pyth Entropy V2.",
         "bullet1": "Emisión sin permisos, niveles de premio personalizados (≤20), el creador prefinancia el bote",
-        "bullet2": "Aleatoriedad de Pyth Entropy V2 en Base + Arbitrum",
+        "bullet2": "Aleatoriedad de Pyth Entropy V2 en Base, Arbitrum, Optimism, Unichain",
         "bullet3": "Sorteo asíncrono; no reembolsable — ante caducidad/fallo, solo el retry lo hace avanzar",
         "cta": "Ver tarjetas"
       },

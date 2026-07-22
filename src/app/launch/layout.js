@@ -4,7 +4,7 @@ import { Suspense, useContext } from 'react';
 
 import { WagmiProvider } from 'wagmi'
 import { http } from 'viem'
-import { arbitrum, arbitrumSepolia, base, baseSepolia, hardhat, mainnet } from 'wagmi/chains'
+import { arbitrum, arbitrumSepolia, base, baseSepolia, optimism, optimismSepolia, unichain, unichainSepolia, hardhat, mainnet } from 'wagmi/chains'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { getDefaultConfig, RainbowKitProvider, darkTheme } from '@rainbow-me/rainbowkit';
 import { metaMaskWallet, rainbowWallet, injectedWallet, rabbyWallet, walletConnectWallet, coinbaseWallet, base as baseWallet } from '@rainbow-me/rainbowkit/wallets';
@@ -39,6 +39,18 @@ base.rpcUrls.default.http = [
 baseSepolia.rpcUrls.default.http = [
     'https://base-sepolia.g.alchemy.com/v2/' + process.env.NEXT_PUBLIC_ALCHEMY_API_KEY,
 ];
+optimism.rpcUrls.default.http = [
+    'https://opt-mainnet.g.alchemy.com/v2/' + process.env.NEXT_PUBLIC_ALCHEMY_API_KEY,
+];
+optimismSepolia.rpcUrls.default.http = [
+    'https://opt-sepolia.g.alchemy.com/v2/' + process.env.NEXT_PUBLIC_ALCHEMY_API_KEY,
+];
+unichain.rpcUrls.default.http = [
+    'https://unichain-mainnet.g.alchemy.com/v2/' + process.env.NEXT_PUBLIC_ALCHEMY_API_KEY,
+];
+unichainSepolia.rpcUrls.default.http = [
+    'https://unichain-sepolia.g.alchemy.com/v2/' + process.env.NEXT_PUBLIC_ALCHEMY_API_KEY,
+];
 // RainbowKit/wagmi 隐式用 Ethereum mainnet 做 ENS 解析（连接后反向解析地址→ENS 名/头像）。
 // mainnet 不在 chains 列表里也无 RPC override 时，viem 回退到内置默认公共 RPC eth.merkle.io，
 // 该端点无 Access-Control-Allow-Origin，从 localhost 发请求被 CORS 预检拦下并刷屏报错。
@@ -59,11 +71,17 @@ const appChains = enableHardhat ? [
     hardhat,
     arbitrumSepolia,
     baseSepolia,
+    optimismSepolia,
+    unichainSepolia,
     arbitrum,
     base,
+    optimism,
+    unichain,
 ] : [
     arbitrumSepolia,
     baseSepolia,
+    optimismSepolia,
+    unichainSepolia,
 ];
 
 // 钱包弹窗慢的根因：默认给每条链建一个裸 http()（无批处理、无 fallback）。写交易前

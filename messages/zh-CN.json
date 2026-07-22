@@ -71,7 +71,9 @@
       },
       "chains": {
         "base": "Base",
-        "arbitrum": "Arbitrum"
+        "arbitrum": "Arbitrum",
+        "optimism": "Optimism",
+        "unichain": "Unichain"
       }
     },
     "games": {
@@ -92,7 +94,7 @@
         "title": "发行你的卡片，刮开揭示。",
         "desc": "任何人都能发行带自定义奖级的卡片。购买者在链上刮开并揭示结果，随机数来自 Pyth Entropy V2。",
         "bullet1": "无需许可发行，自定义奖级（≤20 档），创建者预付整卡奖池",
-        "bullet2": "Base + Arbitrum 上的 Pyth Entropy V2 随机数",
+        "bullet2": "Base, Arbitrum, Optimism, Unichain 上的 Pyth Entropy V2 随机数",
         "bullet3": "异步开奖；不可退款，超时/失败仅可 retry 重试推进",
         "cta": "浏览卡片"
       },

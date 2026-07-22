@@ -26,7 +26,7 @@ export function buildLlmsTxt(groupsArg, site, hasMd = () => true) {
     const lines = [
         '# GreatLotto Protocol',
         '',
-        '> On-chain lottery and scratchcard protocol on Base and Arbitrum. Verifiable Pyth Entropy V2 draws, auto-settling prize pools, permissionless scratchcard issuance, and on-chain sales channels. This file indexes the documentation for AI assistants.',
+        '> On-chain lottery and scratchcard protocol on Base, Arbitrum, Optimism, and Unichain. Verifiable Pyth Entropy V2 draws, auto-settling prize pools, permissionless scratchcard issuance, and on-chain sales channels. This file indexes the documentation for AI assistants.',
         '',
         '## Start here',
         `- [GreatLotto AI Usage Guide](${origin}/ai-guide.en.md): self-contained overview of the protocol, user flows, economics, and live contract addresses.`,
@@ -87,6 +87,8 @@ export function buildSitemapXml(site, slugs) {
 const PROD_CHAINS = [
     { id: '8453', name: 'Base' },
     { id: '42161', name: 'Arbitrum One' },
+    { id: '10', name: 'OP Mainnet' },
+    { id: '130', name: 'Unichain' },
 ];
 
 /** Markdown address block for the AI guide, generated from address.json. */

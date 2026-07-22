@@ -15,13 +15,19 @@ describe('toPythChainId (managed map — locked for regression)', () => {
         expect(toPythChainId(42161)).toBe('arbitrum')
         expect(toPythChainId(84532)).toBe('base-sepolia')
         expect(toPythChainId(421614)).toBe('arbitrum-sepolia')
+        expect(toPythChainId(10)).toBe('optimism')
+        expect(toPythChainId(11155420)).toBe('optimism-sepolia')
+        expect(toPythChainId(130)).toBe('unichain')
+        expect(toPythChainId(1301)).toBe('unichain-sepolia')
     })
     it('returns null for chains without fortuna (e.g. local 31337)', () => {
         expect(toPythChainId(31337)).toBeNull()
         expect(toPythChainId(999999)).toBeNull()
     })
-    it('map only contains the four supported testnets/mainnets', () => {
-        expect(Object.keys(PYTH_CHAIN_ID_MAP).sort()).toEqual(['42161', '421614', '8453', '84532'])
+    it('map only contains the supported testnets/mainnets', () => {
+        expect(Object.keys(PYTH_CHAIN_ID_MAP).sort()).toEqual(
+            ['10', '11155420', '130', '1301', '42161', '421614', '8453', '84532'],
+        )
     })
 })
 

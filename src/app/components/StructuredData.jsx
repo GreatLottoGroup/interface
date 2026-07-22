@@ -12,7 +12,7 @@ export default function StructuredData() {
                 name: 'GreatLotto Protocol',
                 url: origin,
                 description:
-                    'Trust-minimised on-chain lottery and scratchcard protocol on Base and Arbitrum, with verifiable Pyth Entropy V2 draws.',
+                    'Trust-minimised on-chain lottery and scratchcard protocol on Base, Arbitrum, Optimism and Unichain, with verifiable Pyth Entropy V2 draws.',
             },
             {
                 '@type': 'WebSite',

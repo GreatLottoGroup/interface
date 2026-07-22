@@ -9,7 +9,7 @@ The hardest part of an on-chain instant lottery is obtaining a random number tha
 - Block hash / `block.prevrandao` and similar on-chain data → miners/validators can influence it to some degree.
 - Commit-reveal → depends on a counterparty revealing on time; limits both UX and security.
 
-Pyth Entropy V2 is a **VRF (verifiable random function)** service: an off-chain Provider generates a random number with a proof, and the Pyth SDK verifies its origin on-chain. Nobody can predict the outcome or back out once it is known. Base and Arbitrum share one interface, and the fee is paid in the chain's native gas token (ETH on both).
+Pyth Entropy V2 is a **VRF (verifiable random function)** service: an off-chain Provider generates a random number with a proof, and the Pyth SDK verifies its origin on-chain. Nobody can predict the outcome or back out once it is known. Base, Arbitrum, Optimism and Unichain share one interface, and the fee is paid in the chain's native gas token (ETH on all).
 
 ## 2. The two-phase flow
 

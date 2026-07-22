@@ -71,7 +71,9 @@
       },
       "chains": {
         "base": "Base",
-        "arbitrum": "Arbitrum"
+        "arbitrum": "Arbitrum",
+        "optimism": "Optimism",
+        "unichain": "Unichain"
       }
     },
     "games": {
@@ -92,7 +94,7 @@
         "title": "カードを発行。削って結果を表示。",
         "desc": "誰でもカスタムの賞金階層付きでカードを発行できます。購入者はPyth Entropy V2による乱数を使い、オンチェーンで削って結果を表示します。",
         "bullet1": "許可不要の発行、カスタム賞金ティア（≤20）、発行者がプールを事前拠出",
-        "bullet2": "Base + ArbitrumでのPyth Entropy V2乱数",
+        "bullet2": "Base, Arbitrum, Optimism, UnichainでのPyth Entropy V2乱数",
         "bullet3": "非同期抽選；返金不可——タイムアウト/失敗は retry でのみ前進",
         "cta": "カードを見る"
       },

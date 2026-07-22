@@ -15,16 +15,21 @@ const GreatCoinDecimals = 18
 const BottomNavHeight = 67;
 
 const chains = {
-    "42161":  "arbitrum",
-    "421614": "arbitrumSepolia",
-    "8453":   "base",
-    "84532":  "baseSepolia",
-    "31337":  "hardhat",
+    "42161":    "arbitrum",
+    "421614":   "arbitrumSepolia",
+    "8453":     "base",
+    "84532":    "baseSepolia",
+    "10":       "optimism",
+    "11155420": "optimismSepolia",
+    "130":      "unichain",
+    "1301":     "unichainSepolia",
+    "31337":    "hardhat",
 }
 
-// 测试环境链：本地 hardhat（31337）+ 测试网（baseSepolia 84532 / arbitrumSepolia 421614）。
-// 仅这些链启用测试水龙头等「仅测试」能力；生产主网（base 8453 / arbitrum 42161）不在其列。
-const TestChainIds = new Set([31337, 84532, 421614]);
+// 测试环境链：本地 hardhat（31337）+ 测试网（baseSepolia 84532 / arbitrumSepolia 421614 /
+// optimismSepolia 11155420 / unichainSepolia 1301）。仅这些链启用测试水龙头等「仅测试」能力；
+// 生产主网（base 8453 / arbitrum 42161 / optimism 10 / unichain 130）不在其列。
+const TestChainIds = new Set([31337, 84532, 421614, 11155420, 1301]);
 const isTestEnv = (chainId) => TestChainIds.has(Number(chainId));
 
 // ScratchCard 相关常量
@@ -40,11 +45,15 @@ const ScratchCardPayCoins = ['USDC', 'GLC']
 
 // 区块浏览器映射（按 chainId）
 const blockExplorers = {
-    42161:  'https://arbiscan.io',
-    421614: 'https://sepolia.arbiscan.io',
-    8453:   'https://basescan.org',
-    84532:  'https://sepolia.basescan.org',
-    31337:  '',  // 本地无浏览器
+    42161:    'https://arbiscan.io',
+    421614:   'https://sepolia.arbiscan.io',
+    8453:     'https://basescan.org',
+    84532:    'https://sepolia.basescan.org',
+    10:       'https://optimistic.etherscan.io',
+    11155420: 'https://sepolia-optimism.etherscan.io',
+    130:      'https://uniscan.xyz',
+    1301:     'https://sepolia.uniscan.xyz',
+    31337:    '',  // 本地无浏览器
 }
 
 const getTxUrl = (chainId, hash) => {
@@ -58,15 +67,20 @@ const getAddressUrl = (chainId, address) => {
 }
 
 const getNftMarketplaceUrl = (chainId, nftAddr, tokenId) => {
-    // OpenSea 在 Arbitrum / Base 上同样支持
+    // OpenSea 在 Arbitrum / Base / Optimism / Unichain 上同样支持
     const path = ({
-        42161:  'arbitrum',
-        421614: 'arbitrum_sepolia',
-        8453:   'base',
-        84532:  'base_sepolia',
+        42161:    'arbitrum',
+        421614:   'arbitrum_sepolia',
+        8453:     'base',
+        84532:    'base_sepolia',
+        10:       'optimism',
+        11155420: 'optimism_sepolia',
+        130:      'unichain',
+        1301:     'unichain_sepolia',
     })[chainId];
     if (!path) return '';
-    const root = (chainId === 421614 || chainId === 84532)
+    // 测试网走 testnets.opensea.io（复用 TestChainIds；31337 无 path 已在上方提前返回）。
+    const root = TestChainIds.has(Number(chainId))
         ? 'https://testnets.opensea.io/assets/'
         : 'https://opensea.io/assets/';
     return `${root}${path}/${nftAddr}/${tokenId}`;

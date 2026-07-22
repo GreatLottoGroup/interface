@@ -9,7 +9,7 @@
 - 用区块哈希 / `block.prevrandao` 等链上数据 → 可被矿工/验证者一定程度操纵。
 - commit-reveal → 依赖对手方按时揭示，体验与安全都受限。
 
-Pyth Entropy V2 是一套 **VRF（可验证随机函数）** 服务：由链外 Provider 生成随机数并附带证明，合约端由 Pyth SDK 校验来源，任何人都无法预测结果、也无法在结果已知后反悔。Base 与 Arbitrum 接口一致，费用以链上原生 gas 代币支付（两条链上即 ETH）。
+Pyth Entropy V2 是一套 **VRF（可验证随机函数）** 服务：由链外 Provider 生成随机数并附带证明，合约端由 Pyth SDK 校验来源，任何人都无法预测结果、也无法在结果已知后反悔。Base、Arbitrum、Optimism 与 Unichain 接口一致，费用以链上原生 gas 代币支付（这些链上均为 ETH）。
 
 ## 二、异步两阶段流程
 
