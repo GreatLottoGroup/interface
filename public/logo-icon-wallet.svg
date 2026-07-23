@@ -26,22 +26,11 @@
     <radialGradient id="iNode" cx="40%" cy="36%" r="70%">
       <stop offset="0%" stop-color="#D6FBFF"/><stop offset="100%" stop-color="#0A0E1A"/>
     </radialGradient>
-    <filter id="iGlow" x="-60%" y="-60%" width="220%" height="220%">
-      <feGaussianBlur stdDeviation="3" result="b"/>
-      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
-    </filter>
-    <filter id="iHalo" x="-80%" y="-80%" width="260%" height="260%">
-      <feGaussianBlur stdDeviation="11"/>
-    </filter>
   </defs>
 
   <rect x="0" y="0" width="256" height="256" rx="56" fill="url(#iBg)"/>
 
-  <g filter="url(#iHalo)" opacity="0.5">
-    <circle cx="128" cy="124" r="58" fill="#A855F7" opacity="0.40"/>
-    <circle cx="104" cy="108" r="40" fill="#00E5FF" opacity="0.30"/>
-    <circle cx="150" cy="150" r="40" fill="#F472B6" opacity="0.28"/>
-  </g>
+  <!-- no filters at all → renders crisp everywhere incl. Safari/Retina -->
 
   <g stroke="url(#iRim)" fill="none" stroke-linecap="round">
     <g stroke-width="2.2" opacity="0.5">
@@ -56,36 +45,30 @@
     </g>
   </g>
 
-  <g filter="url(#iGlow)">
-    <g stroke="url(#iRim)" stroke-width="2.5" stroke-linejoin="round">
-      <path fill="url(#iLeafTop)"    d="M128 120 C108 96 94 82 106 66 C117 52 128 74 128 74 C128 74 139 52 150 66 C162 82 148 96 128 120 Z"/>
-      <path fill="url(#iLeafRight)"  d="M136 128 C160 108 174 94 190 106 C204 117 182 128 182 128 C182 128 204 139 190 150 C174 162 160 148 136 128 Z"/>
-      <path fill="url(#iLeafBottom)" d="M128 136 C108 160 94 174 106 190 C117 204 128 182 128 182 C128 182 139 204 150 190 C162 174 148 160 128 136 Z"/>
-      <path fill="url(#iLeafLeft)"   d="M120 128 C96 108 82 94 66 106 C52 117 74 128 74 128 C74 128 52 139 66 150 C82 162 96 148 120 128 Z"/>
-    </g>
-    <g fill="#FFFFFF" opacity="0.28">
-      <ellipse cx="121" cy="84" rx="6" ry="10" transform="rotate(-18 121 84)"/>
-      <ellipse cx="100" cy="121" rx="10" ry="6" transform="rotate(-18 100 121)"/>
-    </g>
+  <g stroke="url(#iRim)" stroke-width="2.5" stroke-linejoin="round">
+    <path fill="url(#iLeafTop)"    d="M128 120 C108 96 94 82 106 66 C117 52 128 74 128 74 C128 74 139 52 150 66 C162 82 148 96 128 120 Z"/>
+    <path fill="url(#iLeafRight)"  d="M136 128 C160 108 174 94 190 106 C204 117 182 128 182 128 C182 128 204 139 190 150 C174 162 160 148 136 128 Z"/>
+    <path fill="url(#iLeafBottom)" d="M128 136 C108 160 94 174 106 190 C117 204 128 182 128 182 C128 182 139 204 150 190 C162 174 148 160 128 136 Z"/>
+    <path fill="url(#iLeafLeft)"   d="M120 128 C96 108 82 94 66 106 C52 117 74 128 74 128 C74 128 52 139 66 150 C82 162 96 148 120 128 Z"/>
+  </g>
+  <g fill="#FFFFFF" opacity="0.28">
+    <ellipse cx="121" cy="84" rx="6" ry="10" transform="rotate(-18 121 84)"/>
+    <ellipse cx="100" cy="121" rx="10" ry="6" transform="rotate(-18 100 121)"/>
   </g>
 
-  <g filter="url(#iGlow)">
-    <g stroke="#7FF3FF" stroke-width="2.6" fill="url(#iNode)">
-      <circle cx="128" cy="74" r="7"/>
-      <circle cx="182" cy="128" r="7"/>
-      <circle cx="128" cy="182" r="7"/>
-      <circle cx="74" cy="128" r="7"/>
-    </g>
-    <g fill="#9BE7FF" opacity="0.95">
-      <circle cx="128" cy="74" r="2"/>
-      <circle cx="182" cy="128" r="2"/>
-      <circle cx="128" cy="182" r="2"/>
-      <circle cx="74" cy="128" r="2"/>
-    </g>
+  <g stroke="#7FF3FF" stroke-width="2.6" fill="url(#iNode)">
+    <circle cx="128" cy="74" r="7"/>
+    <circle cx="182" cy="128" r="7"/>
+    <circle cx="128" cy="182" r="7"/>
+    <circle cx="74" cy="128" r="7"/>
+  </g>
+  <g fill="#9BE7FF" opacity="0.95">
+    <circle cx="128" cy="74" r="2"/>
+    <circle cx="182" cy="128" r="2"/>
+    <circle cx="128" cy="182" r="2"/>
+    <circle cx="74" cy="128" r="2"/>
   </g>
 
-  <g filter="url(#iGlow)">
-    <circle cx="128" cy="128" r="11" fill="url(#iCore)"/>
-    <circle cx="128" cy="128" r="11" fill="none" stroke="#FFFFFF" stroke-width="1.4" opacity="0.8"/>
-  </g>
+  <circle cx="128" cy="128" r="11" fill="url(#iCore)"/>
+  <circle cx="128" cy="128" r="11" fill="none" stroke="#FFFFFF" stroke-width="1.4" opacity="0.8"/>
 </svg>
