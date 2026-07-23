@@ -963,7 +963,37 @@
     "notFound": "Document introuvable.",
     "home": {
       "title": "Documentation",
-      "body": "Guides pour les joueurs, les investisseurs et les partenaires de distribution, ainsi que la référence de l'interface des contrats on-chain."
+      "body": "Guides pour les joueurs, les investisseurs et les partenaires de distribution, ainsi que la référence de l'interface des contrats on-chain.",
+      "overview": {
+        "eyebrow": "Pourquoi GreatLotto",
+        "lead": "GreatLotto est une plateforme de loterie et de cartes à gratter entièrement on-chain. Chaque tirage est réglé par une fonction aléatoire vérifiable, chaque cagnotte est financée avant la vente du premier billet, et chaque carte, billet et paiement vit on-chain — sans dépôt confié à l’opérateur, sans confiance requise.",
+        "features": {
+          "randomness": {
+            "title": "Des tirages vérifiablement équitables",
+            "desc": "Les résultats proviennent de Pyth Entropy V2, une fonction aléatoire vérifiable qu’aucun joueur, émetteur ou opérateur ne peut prédire ni manipuler."
+          },
+          "solvency": {
+            "title": "Cagnottes financées d’avance",
+            "desc": "Chaque lot est déposé à l’émission d’une carte ou lorsqu’un investisseur alimente la cagnotte : les gagnants sont payés avec des fonds déjà présents — une cagnotte ne peut jamais être vidée par les joueurs suivants."
+          },
+          "onchain": {
+            "title": "Cartes et billets sont des NFT",
+            "desc": "Les billets et cartes à gratter sont des jetons ERC-721 / ERC-6909 dont le visuel est rendu on-chain en SVG. Vous possédez l’actif lui-même, pas une ligne de base de données."
+          },
+          "settlement": {
+            "title": "Règlement en stablecoin",
+            "desc": "Payez en USDC. La plateforme l’emballe 1:1 en GLC, une monnaie de compte entièrement collatéralisée, et verse les gains dans la même unité."
+          },
+          "partners": {
+            "title": "Chacun partage les bénéfices",
+            "desc": "Émetteurs, canaux de vente et investisseurs perçoivent des parts de revenus on-chain, inscrites dans des registres auditables et retirables à la demande — jamais détenues par l’opérateur."
+          },
+          "chains": {
+            "title": "Conçu pour les L2 Ethereum",
+            "desc": "Déployé sur Base, Arbitrum One, Optimism et Unichain pour des frais réduits et un règlement rapide."
+          }
+        }
+      }
     }
   }
 }

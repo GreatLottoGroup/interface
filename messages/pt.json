@@ -963,7 +963,37 @@
     "notFound": "Documento não encontrado.",
     "home": {
       "title": "Documentação",
-      "body": "Guias para jogadores, investidores e parceiros de canal, além da referência da interface dos contratos on-chain."
+      "body": "Guias para jogadores, investidores e parceiros de canal, além da referência da interface dos contratos on-chain.",
+      "overview": {
+        "eyebrow": "Por que a GreatLotto",
+        "lead": "A GreatLotto é uma plataforma de loteria e raspadinhas totalmente on-chain. Cada sorteio é liquidado por uma função aleatória verificável, cada prêmio acumulado é financiado antes da venda do primeiro bilhete, e cada cartela, bilhete e pagamento vive on-chain — sem custódia do operador, sem exigir confiança.",
+        "features": {
+          "randomness": {
+            "title": "Sorteios comprovadamente justos",
+            "desc": "Os resultados vêm do Pyth Entropy V2, uma função aleatória verificável que nenhum jogador, emissor ou operador consegue prever ou manipular."
+          },
+          "solvency": {
+            "title": "Prêmios financiados antecipadamente",
+            "desc": "Cada prêmio é depositado ao emitir uma cartela ou quando um investidor financia o pool, então os ganhadores são pagos com capital que já existe — um pool nunca pode ser esvaziado por jogadores posteriores."
+          },
+          "onchain": {
+            "title": "Cartelas e bilhetes são NFTs",
+            "desc": "Bilhetes e raspadinhas são tokens ERC-721 / ERC-6909 com a arte renderizada on-chain como SVG. Você possui o ativo em si, não uma linha de banco de dados."
+          },
+          "settlement": {
+            "title": "Liquidação em stablecoin",
+            "desc": "Pague em USDC. A plataforma o envolve 1:1 em GLC, uma moeda contábil totalmente colateralizada, e paga os prêmios na mesma unidade."
+          },
+          "partners": {
+            "title": "Todos compartilham os ganhos",
+            "desc": "Emissores, canais de venda e investidores recebem participações de receita on-chain, creditadas em livros auditáveis e sacadas quando quiserem — nunca retidas pelo operador."
+          },
+          "chains": {
+            "title": "Feito para as L2 da Ethereum",
+            "desc": "Implantado na Base, Arbitrum One, Optimism e Unichain para taxas baixas e liquidação rápida."
+          }
+        }
+      }
     }
   }
 }

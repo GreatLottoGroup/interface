@@ -963,7 +963,37 @@
     "notFound": "Document not found.",
     "home": {
       "title": "Documentation",
-      "body": "Guides for players, investors, and channel partners, plus the on-chain contract interface reference."
+      "body": "Guides for players, investors, and channel partners, plus the on-chain contract interface reference.",
+      "overview": {
+        "eyebrow": "Why GreatLotto",
+        "lead": "GreatLotto is a fully on-chain lottery and scratch-card platform. Every draw is settled by a verifiable random function, every prize pool is funded before the first ticket is sold, and every card, ticket, and payout lives on-chain — no operator custody, no trust required.",
+        "features": {
+          "randomness": {
+            "title": "Provably fair draws",
+            "desc": "Outcomes come from Pyth Entropy V2, a verifiable random function that no player, issuer, or operator can predict or manipulate."
+          },
+          "solvency": {
+            "title": "Prize pools funded up front",
+            "desc": "Every prize is deposited when a card is issued or an investor funds the pool, so winners are paid from capital that already exists — a pool can never be drained by later players."
+          },
+          "onchain": {
+            "title": "Cards and tickets are NFTs",
+            "desc": "Tickets and scratch cards are ERC-721 / ERC-6909 tokens with artwork rendered on-chain as SVG. You own the asset itself, not a database row."
+          },
+          "settlement": {
+            "title": "Stablecoin settlement",
+            "desc": "Pay in USDC. The platform wraps it 1:1 into GLC, a fully collateralized accounting coin, and pays winnings in the same unit."
+          },
+          "partners": {
+            "title": "Everyone shares the upside",
+            "desc": "Issuers, sales channels, and investors earn on-chain revenue shares, credited to auditable ledgers and withdrawn on demand — never held by the operator."
+          },
+          "chains": {
+            "title": "Built for Ethereum L2s",
+            "desc": "Deployed on Base, Arbitrum One, Optimism, and Unichain for low fees and fast settlement."
+          }
+        }
+      }
     }
   }
 }
