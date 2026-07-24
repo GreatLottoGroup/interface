@@ -2,6 +2,7 @@
   "name": "interface",
   "version": "0.1.0",
   "private": true,
+  "license": "AGPL-3.0-or-later",
   "scripts": {
     "dev": "pnpm gen:docs && next dev -H 0.0.0.0",
     "dev:https": "node scripts/gen-docs.mjs && next dev --experimental-https -H 0.0.0.0",

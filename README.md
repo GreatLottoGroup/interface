@@ -93,3 +93,9 @@ e2e/
   09-scratch-buy-and-draw.spec.js   # 编号 spec（刮刮卡流程示例）
   ...                               # 共 25+ 个编号 spec（见 e2e/*.spec.js）
 ```
+
+## 许可证
+
+本前端 DApp 以 **AGPL-3.0-or-later**（GNU Affero General Public License v3.0 或更新版本）授权，全文见 [LICENSE](LICENSE)。AGPL 在 GPL 基础上补上「网络托管即分发」条款：任何通过网络向用户提供本软件（含修改版）的部署，都必须向这些用户提供对应的完整源码。
+
+> 合约仓采用不同许可证：`ScratchCard` / `GreatLottoCore` 为 **BUSL-1.1**（保护期至 2030-07-24 后转 GPL-3.0-or-later），`infrastructure` 为 **GPL-3.0**。
